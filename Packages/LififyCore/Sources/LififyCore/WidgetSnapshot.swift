@@ -43,6 +43,23 @@ public struct WidgetFinance: Codable, Equatable, Sendable {
     }
 }
 
+/// The level, rank, and progress a widget shows.
+public struct WidgetLevel: Codable, Equatable, Sendable {
+    public var level: Int
+    public var rankTitle: String
+    public var rankSymbol: String
+    /// The share of the current level done, from 0 to 1.
+    public var fraction: Double
+
+    /// Creates a level line.
+    public init(level: Int, rankTitle: String, rankSymbol: String, fraction: Double) {
+        self.level = level
+        self.rankTitle = rankTitle
+        self.rankSymbol = rankSymbol
+        self.fraction = fraction
+    }
+}
+
 /// A calendar slot or training with its time.
 public struct WidgetAppointment: Codable, Equatable, Sendable {
     public var title: String
@@ -73,6 +90,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var longestStreak: Int
     /// Today's steps and when Apple Health was last read, or `nil` while it is off.
     public var steps: WidgetSteps?
+    /// The level and rank; absent in snapshots written before levels existed.
+    public var level: WidgetLevel?
 
     /// Creates a snapshot.
     public init(
@@ -86,7 +105,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         nextTraining: WidgetAppointment?,
         coins: Int,
         longestStreak: Int,
-        steps: WidgetSteps? = nil
+        steps: WidgetSteps? = nil,
+        level: WidgetLevel? = nil
     ) {
         self.generatedAt = generatedAt
         self.isGerman = isGerman
@@ -99,6 +119,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         self.coins = coins
         self.longestStreak = longestStreak
         self.steps = steps
+        self.level = level
     }
 
     /// A negative wallet locks the shop.

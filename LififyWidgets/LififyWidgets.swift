@@ -8,12 +8,7 @@ import WidgetKit
 @main
 struct LififyWidgetBundle: WidgetBundle {
     var body: some Widget {
-        BudgetWidget()
-        TodayWidget()
-        CoinsWidget()
-        DepotWidget()
-        TrainingWidget()
-        OverviewWidget()
+        LififyWidget()
         BudgetRingLockWidget()
         NextChallengeLockWidget()
         CoinsLockWidget()
@@ -229,156 +224,6 @@ private struct CoinsStreakLine: View {
     }
 }
 
-/// Today's remaining budget as a ring.
-struct BudgetWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LififyBudget", provider: LififyProvider()) { entry in
-            Group {
-                if let finance = entry.snapshot?.finance {
-                    VStack(spacing: 6) {
-                        BudgetRing(finance: finance, tint: accent(entry.snapshot))
-                        if let daily = finance.dailyCents {
-                            Text("\(text(entry.snapshot, "Pro Tag", "Per day")) \(euros(daily))")
-                                .font(.caption2)
-                                .minimumScaleFactor(0.7)
-                                .lineLimit(1)
-                        }
-                    }
-                } else {
-                    LockedAmounts(snapshot: entry.snapshot)
-                }
-            }
-            .widgetSurface(entry.snapshot)
-        }
-        .configurationDisplayName("Tagesbudget")
-        .description("Restbudget und Betrag pro Tag.")
-        .supportedFamilies([.systemSmall])
-    }
-}
-
-/// Today's challenges with the next slot.
-struct TodayWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LififyToday", provider: LififyProvider()) { entry in
-            VStack(alignment: .leading, spacing: 6) {
-                ChallengeList(entry: entry, limit: 4)
-                Spacer(minLength: 0)
-                HStack {
-                    if let slot = entry.snapshot?.nextSlot {
-                        Label("\(slot.date.formatted(date: .omitted, time: .shortened)) \(slot.title)", systemImage: "calendar")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 8)
-                    CoinsStreakLine(snapshot: entry.snapshot)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .widgetSurface(entry.snapshot)
-        }
-        .configurationDisplayName("Heute")
-        .description("Offene Challenges zum Abhaken und der nächste Termin.")
-        .supportedFamilies([.systemMedium])
-    }
-}
-
-/// The wallet and the longest streak.
-struct CoinsWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LififyCoins", provider: LififyProvider()) { entry in
-            VStack(alignment: .leading, spacing: 6) {
-                WidgetHeader(title: "Coins", symbol: "bitcoinsign.circle.fill", snapshot: entry.snapshot)
-                Spacer(minLength: 0)
-                Text("\(entry.snapshot?.coins ?? 0)")
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(entry.snapshot?.isShopLocked == true ? .red : .primary)
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                if entry.snapshot?.isShopLocked == true {
-                    Text(text(entry.snapshot, "Shop gesperrt", "Shop locked")).font(.caption2.bold()).foregroundStyle(.red)
-                }
-                Spacer(minLength: 0)
-                Label("\(entry.snapshot?.longestStreak ?? 0) \(text(entry.snapshot, "Streak", "streak"))", systemImage: "flame.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.orange)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.orange.opacity(0.15), in: Capsule())
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .widgetSurface(entry.snapshot)
-        }
-        .configurationDisplayName("Coins & Streak")
-        .description("Wallet und längster laufender Streak.")
-        .supportedFamilies([.systemSmall])
-    }
-}
-
-/// The depot value with today's change.
-struct DepotWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LififyDepot", provider: LififyProvider()) { entry in
-            Group {
-                if let finance = entry.snapshot?.finance {
-                    DepotContent(finance: finance, entry: entry)
-                } else {
-                    LockedAmounts(snapshot: entry.snapshot)
-                }
-            }
-            .widgetSurface(entry.snapshot)
-        }
-        .configurationDisplayName("Depot")
-        .description("Depotwert und Veränderung zum Vortag.")
-        .supportedFamilies([.systemSmall, .systemMedium])
-    }
-}
-
-/// The depot value with today's change; the medium size adds the day's budget ring beside it.
-private struct DepotContent: View {
-    let finance: WidgetFinance
-    let entry: LififyEntry
-    @Environment(\.widgetFamily) private var family
-
-    var body: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                WidgetHeader(title: text(entry.snapshot, "Depot", "Portfolio"), symbol: "chart.line.uptrend.xyaxis", snapshot: entry.snapshot)
-                Spacer(minLength: 0)
-                Text(euros(finance.depotCents))
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                if let change = finance.depotChangeCents {
-                    changePill(change)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if family == .systemMedium {
-                VStack(spacing: 4) {
-                    BudgetRing(finance: finance, tint: accent(entry.snapshot))
-                    Text(text(entry.snapshot, "Budget heute", "Budget today"))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(width: 110)
-            }
-        }
-    }
-
-    /// The change against the day before, colored and in a capsule.
-    private func changePill(_ change: Int) -> some View {
-        let color: Color = change < 0 ? .red : (change > 0 ? .green : .secondary)
-        return Text("\(change > 0 ? "+" : "")\(euros(change))")
-            .font(.caption.bold())
-            .foregroundStyle(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(color.opacity(0.15), in: Capsule())
-    }
-}
-
 /// The next training with its slot.
 private struct TrainingBlock: View {
     let snapshot: WidgetSnapshot?
@@ -413,58 +258,196 @@ private struct StepsLine: View {
     }
 }
 
-/// The next training, opened with a tap.
-struct TrainingWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LififyTraining", provider: LififyProvider()) { entry in
-            VStack(alignment: .leading, spacing: 6) {
-                TrainingBlock(snapshot: entry.snapshot)
-                Spacer(minLength: 0)
-                if let steps = entry.snapshot?.steps, Calendar.current.isDate(steps.readAt, inSameDayAs: entry.date) {
-                    StepsLine(steps: steps, snapshot: entry.snapshot)
+/// The level with the rank symbol and a thin progress bar.
+private struct LevelLine: View {
+    let snapshot: WidgetSnapshot?
+    var showsBar = true
+
+    var body: some View {
+        if let level = snapshot?.level {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Image(systemName: level.rankSymbol).foregroundStyle(accent(snapshot))
+                    Text("Lvl \(level.level)").font(.caption.weight(.bold)).monospacedDigit()
+                    if showsBar {
+                        Text(level.rankTitle).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                .font(.caption)
+                if showsBar {
+                    ProgressView(value: min(max(level.fraction, 0), 1))
+                        .tint(accent(snapshot))
                 }
             }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .widgetURL(entry.snapshot?.nextTraining?.planID.flatMap(WidgetRoute.url(plan:)))
-                .widgetSurface(entry.snapshot)
         }
-        .configurationDisplayName("Nächstes Training")
-        .description("Plan und Termin. Ein Tipp öffnet das Training.")
-        .supportedFamilies([.systemSmall])
     }
 }
 
-/// Budget, challenges, and the next training.
-struct OverviewWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LififyOverview", provider: LififyProvider()) { entry in
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 14) {
-                    Group {
-                        if let finance = entry.snapshot?.finance {
-                            BudgetRing(finance: finance, tint: accent(entry.snapshot))
-                        } else {
-                            LockedAmounts(snapshot: entry.snapshot)
-                        }
-                    }
-                    .frame(width: 104, height: 104)
-                    VStack(alignment: .leading, spacing: 10) {
-                        TrainingBlock(snapshot: entry.snapshot)
-                        if let steps = entry.snapshot?.steps, Calendar.current.isDate(steps.readAt, inSameDayAs: entry.date) {
-                            StepsLine(steps: steps, snapshot: entry.snapshot)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                ChallengeList(entry: entry, limit: 7)
+/// The budget ring, or the lock while the Finance lock hides amounts.
+private struct BudgetOrLock: View {
+    let snapshot: WidgetSnapshot?
+
+    var body: some View {
+        if let finance = snapshot?.finance {
+            BudgetRing(finance: finance, tint: accent(snapshot))
+        } else {
+            LockedAmounts(snapshot: snapshot)
+        }
+    }
+}
+
+/// The amount per day under the ring, when the budget has one.
+private struct DailyLine: View {
+    let snapshot: WidgetSnapshot?
+
+    var body: some View {
+        if let daily = snapshot?.finance?.dailyCents {
+            Text("\(text(snapshot, "Pro Tag", "Per day")) \(euros(daily))")
+                .font(.caption2)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// The depot value with the change against the day before.
+private struct DepotLine: View {
+    let finance: WidgetFinance
+    let snapshot: WidgetSnapshot?
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "chart.line.uptrend.xyaxis").foregroundStyle(accent(snapshot))
+            Text(euros(finance.depotCents)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            if let change = finance.depotChangeCents {
+                let color: Color = change < 0 ? .red : (change > 0 ? .green : .secondary)
+                Text("\(change > 0 ? "+" : "")\(euros(change))")
+                    .font(.caption2.bold())
+                    .foregroundStyle(color)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(color.opacity(0.15), in: Capsule())
+            }
+        }
+    }
+}
+
+/// Small: level and coins on top, the day's budget ring below.
+private struct SmallContent: View {
+    let entry: LififyEntry
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack {
+                LevelLine(snapshot: entry.snapshot, showsBar: false)
+                Spacer(minLength: 4)
+                Label("\(entry.snapshot?.coins ?? 0)", systemImage: "bitcoinsign.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(entry.snapshot?.isShopLocked == true ? .red : .primary)
+                    .lineLimit(1)
+            }
+            BudgetOrLock(snapshot: entry.snapshot)
+            DailyLine(snapshot: entry.snapshot)
+        }
+    }
+}
+
+/// Medium: the budget ring beside the level and today's open challenges.
+private struct MediumContent: View {
+    let entry: LififyEntry
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(spacing: 4) {
+                BudgetOrLock(snapshot: entry.snapshot)
+                DailyLine(snapshot: entry.snapshot)
+            }
+            .frame(width: 104)
+            VStack(alignment: .leading, spacing: 6) {
+                LevelLine(snapshot: entry.snapshot)
+                ChallengeList(entry: entry, limit: 3)
                 Spacer(minLength: 0)
                 CoinsStreakLine(snapshot: entry.snapshot)
             }
-            .widgetSurface(entry.snapshot)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .configurationDisplayName("Überblick")
-        .description("Budgetring, Challenges von heute und nächstes Training.")
-        .supportedFamilies([.systemLarge])
+    }
+}
+
+/// Large: budget, level, next training, steps, challenges, depot, coins, and streak.
+private struct LargeContent: View {
+    let entry: LififyEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                VStack(spacing: 4) {
+                    BudgetOrLock(snapshot: entry.snapshot)
+                    DailyLine(snapshot: entry.snapshot)
+                }
+                .frame(width: 104, height: 116)
+                VStack(alignment: .leading, spacing: 8) {
+                    LevelLine(snapshot: entry.snapshot)
+                    training
+                    if let steps = entry.snapshot?.steps, Calendar.current.isDate(steps.readAt, inSameDayAs: entry.date) {
+                        StepsLine(steps: steps, snapshot: entry.snapshot)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            ChallengeList(entry: entry, limit: 6)
+            Spacer(minLength: 0)
+            HStack {
+                if let finance = entry.snapshot?.finance {
+                    DepotLine(finance: finance, snapshot: entry.snapshot)
+                }
+                Spacer(minLength: 8)
+                CoinsStreakLine(snapshot: entry.snapshot)
+            }
+        }
+    }
+
+    /// The next training; a tap opens it when it has a plan.
+    @ViewBuilder
+    private var training: some View {
+        if let url = entry.snapshot?.nextTraining?.planID.flatMap(WidgetRoute.url(plan:)) {
+            Link(destination: url) { TrainingBlock(snapshot: entry.snapshot) }
+        } else {
+            TrainingBlock(snapshot: entry.snapshot)
+        }
+    }
+}
+
+/// The one home-screen widget. Each size shows what fits, most important first:
+/// small the level, coins, and budget; medium adds today's challenges; large adds the next
+/// training, steps, and the depot.
+struct LififyWidget: Widget {
+    /// Kept from the former overview widget, so a placed large widget stays.
+    static let kind = "LififyOverview"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: Self.kind, provider: LififyProvider()) { entry in
+            LififyWidgetView(entry: entry)
+                .widgetSurface(entry.snapshot)
+        }
+        .configurationDisplayName("Lifify")
+        .description("Budget, Level, Challenges und mehr, je nach Größe.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+/// Picks the layout of the widget's size.
+private struct LififyWidgetView: View {
+    let entry: LififyEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .systemSmall: SmallContent(entry: entry)
+        case .systemMedium: MediumContent(entry: entry)
+        default: LargeContent(entry: entry)
+        }
     }
 }
 

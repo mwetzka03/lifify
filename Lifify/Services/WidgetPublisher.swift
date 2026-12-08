@@ -78,8 +78,17 @@ enum WidgetPublisher {
             nextTraining: nextTraining(context: context, plans: plans, sessions: sessions, now: now),
             coins: ChallengeService.walletBalance(transactions: (try? context.fetch(FetchDescriptor<CoinTransaction>())) ?? []),
             longestStreak: longestStreak(context: context, now: now),
-            steps: AppleHealthSync.cachedTodaySteps(now: now).map { WidgetSteps(count: $0.count, readAt: $0.readAt) }
+            steps: AppleHealthSync.cachedTodaySteps(now: now).map { WidgetSteps(count: $0.count, readAt: $0.readAt) },
+            level: level(context: context, now: now)
         )
+    }
+
+    /// The level and rank as the Achievements tab counts them.
+    private static func level(context: ModelContext, now: Date) -> WidgetLevel {
+        let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
+        let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
+        let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions, now: now))
+        return WidgetLevel(level: progress.level, rankTitle: progress.rank.title, rankSymbol: progress.rank.symbol, fraction: progress.fraction)
     }
 
     /// The budget and depot amounts.

@@ -132,5 +132,22 @@ extension LififyRuleTests {
                 #expect(next?.planID == plan.id)
             }
         }
+
+        @Test func theSnapshotCarriesTheLevelAndOldSnapshotsStillRead() async throws {
+            try await withTestStore { store in
+                let reading = ChallengeItem(title: "Lesen", category: .habit, recurrence: .daily, rewardCoins: 5)
+                store.context.insert(reading)
+                store.context.insert(ChallengeCompletion(challengeID: reading.id, date: date(2026, 3, 10), earnedCoins: 5))
+                store.context.insert(ChallengeCompletion(challengeID: reading.id, date: date(2026, 3, 11), earnedCoins: 5))
+                try store.context.save()
+                let snapshot = WidgetPublisher.snapshot(context: store.context, plans: [], now: now)
+                #expect(snapshot.level?.level == 2)
+                #expect(snapshot.level?.rankSymbol == ExperienceRank.newcomer.symbol)
+                var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any]
+                old?.removeValue(forKey: "level")
+                let data = try JSONSerialization.data(withJSONObject: try #require(old))
+                #expect(try JSONDecoder().decode(WidgetSnapshot.self, from: data).level == nil)
+            }
+        }
     }
 }

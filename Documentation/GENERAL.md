@@ -20,13 +20,15 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ### Widgets, Siri, and notifications
 
-- **Widgets:** daily budget, today's challenges (check off right in the
-  widget), coins and streak, portfolio, next workout, an overview with steps,
-  and three Lock Screen widgets. Finance amounts stay hidden while the Finance
-  lock is on, unless you allow them.
-  The widgets carry a soft wash of the chosen style and fill their room: the
-  portfolio widget shows the budget ring in the medium size, the workout widget
-  today's steps, and the Today and overview widgets coins and streak.
+- **Widgets:** one Home Screen widget "Lifify" in three sizes, each showing
+  what fits, most important first. Small: level with rank symbol, coins, and
+  the day's budget ring with the amount per day. Medium: the budget ring beside
+  the level with its progress bar, up to three of today's challenges (check off
+  right in the widget), coins, and streak. Large: adds the next workout (a tap
+  opens it), today's steps, up to six challenges, and the portfolio value with
+  its change. Three Lock Screen widgets stay. Finance amounts stay hidden while
+  the Finance lock is on, unless you allow them. The widgets carry a soft wash
+  of the chosen style.
 - **Loading:** a short start screen with the app name, and one loading
   animation without a box on every screen that loads: three rings in the style
   color turning at slightly different speeds.
@@ -34,7 +36,8 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
   remaining budget, and book a bank notice in the background. Triggers such as
   Wallet transactions, messages, or emails can run these.
 - **Notifications:** a daily briefing per weekday, challenge reminders, streak
-  warnings, abstinence milestones, budget alerts at 80 % and 100 % and for the
+  warnings, abstinence milestones, new levels, ranks, and milestone steps,
+  price rises of fixed costs, budget alerts at 80 % and 100 % and for the
   daily budget, the calorie and step notes, and an optional note for the
   period review.
 
@@ -83,14 +86,16 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 ### Widgets, Siri und Mitteilungen
 
-- **Widgets:** Tagesbudget, Challenges von heute (direkt im Widget abhakbar),
-  Coins und Streak, Depot, nächstes Training, ein Überblick mit Schritten und
-  drei Widgets für den Sperrbildschirm. Finanzbeträge bleiben bei aktiver
-  Finanzsperre verborgen, außer du erlaubst sie.
-  Die Widgets tragen einen leichten Verlauf im gewählten Stil und nutzen ihren
-  Platz: das Depot-Widget zeigt in mittlerer Größe den Budgetring, das
-  Trainings-Widget die Schritte von heute, die Widgets Heute und Überblick
-  Coins und Streak.
+- **Widgets:** ein Home-Bildschirm-Widget „Lifify“ in drei Größen, jede zeigt,
+  was hineinpasst, das Wichtigste zuerst. Klein: Level mit Rangsymbol, Coins
+  und der Budgetring des Tages mit dem Betrag pro Tag. Mittel: der Budgetring
+  neben dem Level mit Fortschrittsbalken, bis zu drei Challenges von heute
+  (direkt im Widget abhakbar), Coins und Streak. Groß: dazu das nächste
+  Training (ein Tipp öffnet es), die Schritte von heute, bis zu sechs
+  Challenges und der Depotwert mit Veränderung. Die drei Widgets für den
+  Sperrbildschirm bleiben. Finanzbeträge bleiben bei aktiver Finanzsperre
+  verborgen, außer du erlaubst sie. Die Widgets tragen einen leichten Verlauf
+  im gewählten Stil.
 - **Laden:** ein kurzer Startbildschirm mit dem App-Namen und eine
   Ladeanimation ohne Box auf jedem Bildschirm, der lädt: drei Ringe in der
   Stilfarbe, die sich unterschiedlich schnell drehen.
@@ -98,7 +103,8 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   abfragen und eine Bankmitteilung im Hintergrund buchen. Auslöser wie
   Wallet-Zahlungen, Nachrichten oder E-Mails können das starten.
 - **Mitteilungen:** ein Tagesbriefing je Wochentag, Challenge-Erinnerungen,
-  Streak-Warnungen, Abstinenz-Meilensteine, Budget-Warnungen bei 80 % und 100 %
+  Streak-Warnungen, Abstinenz-Meilensteine, neue Level, Ränge und
+  Meilensteinstufen, Preiserhöhungen von Fixkosten, Budget-Warnungen bei 80 % und 100 %
   und fürs Tagesbudget, die Kalorien- und Schritt-Mitteilungen und optional
   eine Mitteilung zum Zeitraumsrückblick.
 

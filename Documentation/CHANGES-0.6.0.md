@@ -566,6 +566,13 @@ of the method splitting are still open (see the last section).
 - **Siri:** The level and depot shortcuts from the suggestion list were not wanted and are not part of the app.
 - **Storage:** Two new link kinds, both optional when reading. No schema change, no migration.
 
+### Owner feedback: One widget in three sizes
+
+- **What:** The six Home Screen widgets (daily budget, Today, coins, depot, next workout, overview) are one widget "Lifify" in small, medium, and large. Small shows level, coins, and the budget ring; medium adds the level bar and three of today's challenges; large adds the next workout, steps, six challenges, and the depot. Lock Screen widgets and the Live Activity stay.
+- **Why:** The owner wanted one widget per size with the most important content that fits, not one widget per topic.
+- **Effect:** The widget keeps the kind of the former overview widget, so a placed large overview stays. Other placed widgets disappear and are added again from the gallery.
+- **Storage:** `WidgetSnapshot` gains an optional `level` (level, rank title and symbol, progress). Snapshots without it still read. No database change. Test: `theSnapshotCarriesTheLevelAndOldSnapshotsStillRead`.
+
 ## Deutsch
 
 ### Überblick
@@ -1149,3 +1156,10 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Preiswarnung:** Eine Fixkosten-Buchung über dem geplanten Betrag sendet je neuem Preis eine Mitteilung (`FixedCostPriceWatch`, Verknüpfungsart `priceIncreaseNotice` im Finanz-Backup). Läuft nach Bankimporten und Mitteilungen. Test: `aPricierFixedCostChargeWarnsOncePerNewPrice`.
 - **Siri:** Die Level- und Depot-Kurzbefehle aus der Vorschlagsliste waren nicht gewünscht und sind nicht Teil der App.
 - **Speicher:** Zwei neue Verknüpfungsarten, beim Lesen optional. Keine Schemaänderung, keine Migration.
+
+### Rückmeldung des Eigentümers: Ein Widget in drei Größen
+
+- **Was:** Die sechs Home-Bildschirm-Widgets (Tagesbudget, Heute, Coins, Depot, nächstes Training, Überblick) sind ein Widget „Lifify“ in klein, mittel und groß. Klein zeigt Level, Coins und den Budgetring; mittel dazu den Levelbalken und drei Challenges von heute; groß dazu das nächste Training, Schritte, sechs Challenges und das Depot. Sperrbildschirm-Widgets und Live Activity bleiben.
+- **Warum:** Der Eigentümer wollte ein Widget je Größe mit dem Wichtigsten, was hineinpasst, statt eines Widgets je Thema.
+- **Auswirkung:** Das Widget behält die Kennung des bisherigen Überblick-Widgets, ein platzierter großer Überblick bleibt also. Andere platzierte Widgets verschwinden und werden aus der Galerie neu hinzugefügt.
+- **Speicher:** `WidgetSnapshot` bekommt ein optionales `level` (Level, Rangname und -symbol, Fortschritt). Schnappschüsse ohne es werden weiter gelesen. Keine Datenbankänderung. Test: `theSnapshotCarriesTheLevelAndOldSnapshotsStillRead`.
