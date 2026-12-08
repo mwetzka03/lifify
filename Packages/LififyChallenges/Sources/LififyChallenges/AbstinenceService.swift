@@ -45,10 +45,7 @@ public enum AbstinenceService {
                 let difficulty = AbstinenceSettings.difficulty(for: challenge.id)
                 var awarded = AbstinenceSettings.awarded(for: challenge.id)
                 for milestone in plan.milestones {
-                    let coins = AbstinenceRules.bonusCoins(
-                        base: base,
-                        multiplier: AbstinenceSettings.multiplier(for: difficulty, milestone: milestone)
-                    )
+                    let coins = MilestoneBonus.abstinenceCoins(milestone, difficulty)
                     awarded.insert(milestone.rawValue)
                     let due = milestone.due(from: start, calendar: calendar)
                     if coins > 0 {

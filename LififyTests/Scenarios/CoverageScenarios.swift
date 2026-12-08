@@ -528,7 +528,7 @@ enum CoverageScenarios {
             && tabs.map(\.title) == [
                 L("Home", "Home"),
                 L("Finanzen", "Finance"),
-                L("Challenges", "Challenges"),
+                L("Erfolge", "Achievements"),
                 L("Gesundheit", "Health"),
                 L("Einstellungen", "Settings")
             ]

@@ -76,7 +76,7 @@ struct RootView: View {
             SavingsPlanFixedCosts.sync(context: context)
             renamePayPalBookings()
             await backfillTrainingEvents()
-            ProgressionService.settle(context: context, sessions: workouts.sessions)
+            await ProgressionService.refreshAndSettle(context: context, sessions: workouts.sessions)
             NutritionLedger.settle(context: context, sessions: workouts.sessions)
             WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions)
             // Plans for a fund not held yet get an empty position, priced by the refresh below.
@@ -232,7 +232,7 @@ struct RootView: View {
         )
         AbstinenceService.settle(context: context)
         BirthdayBonusService.settle(context: context)
-        ProgressionService.settle(context: context, sessions: workouts.sessions)
+        await ProgressionService.refreshAndSettle(context: context, sessions: workouts.sessions)
         await DailyBriefingService.refresh(context: context)
         await DailyBriefingService.scheduleAbstinence(context: context)
         await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)

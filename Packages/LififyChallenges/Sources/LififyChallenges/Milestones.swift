@@ -12,8 +12,15 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     case checkOffs
     /// The longest running streak in periods.
     case streak
+    /// All steps Apple Health has counted.
+    case steps
+    /// A value the person keeps up to date, such as books read.
+    case custom
 
     public var id: String { rawValue }
+
+    /// Built-in ladders exist on their own when their data exists; only `custom` is made by hand.
+    public var isBuiltIn: Bool { self != .custom }
 
     public var title: String {
         switch self {
@@ -21,6 +28,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .workouts: L("Trainings", "Workouts")
         case .checkOffs: L("Erledigte Challenges", "Checked challenges")
         case .streak: L("Längste Streak", "Longest streak")
+        case .steps: L("Schritte gesamt", "Total steps")
+        case .custom: L("Eigener Meilenstein", "Own milestone")
         }
     }
 
@@ -30,6 +39,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .workouts: "figure.strengthtraining.traditional"
         case .checkOffs: "checkmark.seal.fill"
         case .streak: "flame.fill"
+        case .steps: "figure.walk"
+        case .custom: "flag.checkered"
         }
     }
 
@@ -40,6 +51,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .workouts: [10, 50, 100, 250, 500]
         case .checkOffs: [50, 100, 500, 1_000, 5_000]
         case .streak: [7, 30, 100, 365]
+        case .steps: [1_000_000, 5_000_000, 10_000_000, 25_000_000]
+        case .custom: [10, 25, 50, 100]
         }
     }
 
@@ -48,17 +61,56 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
 }
 
 /// One ladder of steps the person chose for a measure, such as 10,000 to 1,000,000 euros of depot.
+///
+/// Fields added later are optional, so ladders stored before them still read.
 public struct MilestoneLadder: Codable, Identifiable, Equatable, Sendable {
     public var id: UUID
     public var kind: MilestoneKind
     /// The steps in ascending order; money in cents.
     public var thresholds: [Int]
+    /// Hidden built-in ladders stay stored, so they are not made again.
+    public var isHidden: Bool?
+    /// The difficulty that scales XP and coins; medium when not set.
+    public var difficultyRaw: String?
+    /// The name of an own milestone.
+    public var name: String?
+    /// The unit of an own milestone, such as "Bücher".
+    public var unit: String?
+    /// The value of an own milestone, kept by the person.
+    public var ownValue: Int?
 
-    public init(id: UUID = UUID(), kind: MilestoneKind, thresholds: [Int]? = nil) {
+    public init(
+        id: UUID = UUID(),
+        kind: MilestoneKind,
+        thresholds: [Int]? = nil,
+        difficulty: AbstinenceDifficulty = .medium,
+        name: String? = nil,
+        unit: String? = nil,
+        ownValue: Int? = nil
+    ) {
         self.id = id
         self.kind = kind
-        self.thresholds = (thresholds ?? kind.defaultThresholds).filter { $0 > 0 }.sorted()
+        self.thresholds = Array(Set((thresholds ?? kind.defaultThresholds).filter { $0 > 0 })).sorted()
+        self.difficultyRaw = difficulty.rawValue
+        self.name = name
+        self.unit = unit
+        self.ownValue = ownValue
     }
+
+    /// The difficulty of the ladder.
+    public var difficulty: AbstinenceDifficulty {
+        get { difficultyRaw.flatMap(AbstinenceDifficulty.init(rawValue:)) ?? .medium }
+        set { difficultyRaw = newValue.rawValue }
+    }
+
+    /// The title shown: the own name, or the kind's.
+    public var title: String {
+        let own = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return own.isEmpty ? kind.title : own
+    }
+
+    /// Whether the ladder is hidden.
+    public var hidden: Bool { isHidden ?? false }
 }
 
 /// The values the milestone ladders measure, read by the app from all areas.
@@ -67,36 +119,98 @@ public struct MilestoneValues: Equatable, Sendable {
     public var workouts: Int
     public var checkOffs: Int
     public var streak: Int
+    public var steps: Int
 
-    public init(depotCents: Int, workouts: Int, checkOffs: Int, streak: Int) {
+    public init(depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0) {
         self.depotCents = depotCents
         self.workouts = workouts
         self.checkOffs = checkOffs
         self.streak = streak
+        self.steps = steps
     }
 
-    /// The value one kind measures.
-    public func value(of kind: MilestoneKind) -> Int {
-        switch kind {
+    /// The value a ladder measures; an own milestone brings its own.
+    public func value(for ladder: MilestoneLadder) -> Int {
+        switch ladder.kind {
         case .depotValue: depotCents
         case .workouts: workouts
         case .checkOffs: checkOffs
         case .streak: streak
+        case .steps: steps
+        case .custom: ladder.ownValue ?? 0
         }
     }
 }
 
-/// Rewards of milestone steps: they grow with each step of a ladder.
+/// The one multiplier per difficulty that scales XP and coins of every milestone step, abstinence
+/// included. Easy ×1, medium ×1.5, hard ×2 unless changed in the settings.
+@MainActor
+public enum MilestoneBonus {
+    /// The settings key of a difficulty's multiplier.
+    public static func key(_ difficulty: AbstinenceDifficulty) -> String {
+        "lifify.milestoneMultiplier.\(difficulty.rawValue)"
+    }
+
+    /// The multiplier without a setting.
+    public nonisolated static func standard(_ difficulty: AbstinenceDifficulty) -> Double {
+        switch difficulty {
+        case .easy: 1
+        case .medium: 1.5
+        case .hard: 2
+        }
+    }
+
+    /// The multiplier of a difficulty.
+    public static func multiplier(_ difficulty: AbstinenceDifficulty) -> Double {
+        let stored = AppDefaults.store.double(forKey: key(difficulty))
+        return stored > 0 ? stored : standard(difficulty)
+    }
+
+    /// Stores a multiplier; zero or less goes back to the standard.
+    public static func set(_ value: Double, for difficulty: AbstinenceDifficulty) {
+        if value > 0 {
+            AppDefaults.store.set(value, forKey: key(difficulty))
+        } else {
+            AppDefaults.store.removeObject(forKey: key(difficulty))
+        }
+    }
+
+    /// Scales a base reward by the difficulty.
+    public static func scaled(_ base: Int, _ difficulty: AbstinenceDifficulty) -> Int {
+        Int((Double(base) * multiplier(difficulty)).rounded())
+    }
+
+    /// The base coins of an abstinence step, before the difficulty: 3 for an hour up to 700 for a year.
+    public nonisolated static func abstinenceBaseCoins(_ milestone: AbstinenceMilestone) -> Int {
+        let table = [3, 5, 10, 15, 25, 40, 80, 130, 200, 700]
+        let index = AbstinenceMilestone.allCases.firstIndex(of: milestone) ?? 0
+        return table[min(index, table.count - 1)]
+    }
+
+    /// The coins of an abstinence step at a difficulty.
+    public static func abstinenceCoins(_ milestone: AbstinenceMilestone, _ difficulty: AbstinenceDifficulty) -> Int {
+        scaled(abstinenceBaseCoins(milestone), difficulty)
+    }
+}
+
+/// Rewards of milestone steps: they grow with each step of a ladder and with its difficulty.
 public enum MilestoneRules {
-    /// The XP of the step at an index: 100, 250, 500, 1,000, 2,500, then 5,000.
-    public static func xp(stepIndex: Int) -> Int {
+    /// The base XP of the step at an index: 100, 250, 500, 1,000, 2,500, then 5,000.
+    public static func baseXP(stepIndex: Int) -> Int {
         let ladder = [100, 250, 500, 1_000, 2_500, 5_000]
         return ladder[min(max(stepIndex, 0), ladder.count - 1)]
     }
 
-    /// The coins of the step at an index: a fifth of its XP.
-    public static func coins(stepIndex: Int) -> Int {
-        xp(stepIndex: stepIndex) / 5
+    /// The XP of the step at an index at a difficulty.
+    @MainActor
+    public static func xp(stepIndex: Int, difficulty: AbstinenceDifficulty = .easy) -> Int {
+        MilestoneBonus.scaled(baseXP(stepIndex: stepIndex), difficulty)
+    }
+
+    /// The coins of the step at an index at a difficulty: a fifth of its XP.
+    @MainActor
+    public static func coins(stepIndex: Int, difficulty: AbstinenceDifficulty = .easy) -> Int {
+        xp(stepIndex: stepIndex, difficulty: difficulty) / 5
     }
 
     /// The steps a value reaches that are not marked reached yet.
@@ -109,7 +223,7 @@ public enum MilestoneRules {
 /// value falls again.
 @MainActor
 public enum MilestoneStore {
-    /// All ladders.
+    /// All ladders, hidden ones included.
     public static func all() -> [MilestoneLadder] {
         LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
             .values
@@ -148,19 +262,31 @@ public enum MilestoneStore {
         all().reduce(0) { sum, ladder in
             let reached = reached(ladder)
             return sum + ladder.thresholds.enumerated().reduce(0) { inner, step in
-                inner + (reached[step.element] != nil ? MilestoneRules.xp(stepIndex: step.offset) : 0)
+                inner + (reached[step.element] != nil ? MilestoneRules.xp(stepIndex: step.offset, difficulty: ladder.difficulty) : 0)
             }
         }
     }
 
-    /// Adds the usual ladders once, when the person has none yet.
+    /// Makes sure every built-in ladder whose data exists is there, once each; a hidden one stays hidden.
     ///
-    /// - Parameter hasDepot: Whether a depot exists, so the depot ladder makes sense.
-    public static func seedIfEmpty(hasDepot: Bool) {
-        guard LinkTable.map(.milestoneLadders).isEmpty, LinkTable.map(.levelRewarded)["seeded"] == nil else { return }
-        let kinds: [MilestoneKind] = (hasDepot ? [.depotValue] : []) + [.workouts, .checkOffs, .streak]
-        kinds.forEach { save(MilestoneLadder(kind: $0)) }
-        LinkTable.set(.levelRewarded, key: "seeded", value: "1")
+    /// - Parameter available: The built-in kinds that make sense now, such as the depot only with a depot.
+    public static func ensureBuiltIns(available: Set<MilestoneKind>) {
+        let present = Set(all().map(\.kind))
+        for kind in MilestoneKind.allCases where kind.isBuiltIn && available.contains(kind) && !present.contains(kind) {
+            save(MilestoneLadder(kind: kind))
+        }
+    }
+
+    /// The ladders to show: own ones, and built-in ones whose data exists, without hidden ones.
+    public static func visible(available: Set<MilestoneKind>) -> [MilestoneLadder] {
+        all().filter { !$0.hidden && (!$0.kind.isBuiltIn || available.contains($0.kind)) }
+    }
+
+    /// Hides or shows a ladder again.
+    public static func setHidden(_ hidden: Bool, for id: UUID) {
+        guard var ladder = all().first(where: { $0.id == id }) else { return }
+        ladder.isHidden = hidden
+        save(ladder)
     }
 
     /// Marks new steps reached and pays their coins.
@@ -180,14 +306,14 @@ public enum MilestoneStore {
         var map = LinkTable.map(.milestoneReached)
         for ladder in all() {
             let reached = Set(reached(ladder).keys)
-            for threshold in MilestoneRules.newlyReached(ladder, value: values.value(of: ladder.kind), reached: reached) {
+            for threshold in MilestoneRules.newlyReached(ladder, value: values.value(for: ladder), reached: reached) {
                 map["\(ladder.id.uuidString)|\(threshold)"] = String(now.timeIntervalSince1970)
                 newly.append((ladder, threshold))
                 guard !firstCheck, let index = ladder.thresholds.firstIndex(of: threshold) else { continue }
                 context.insert(CoinTransaction(
                     date: now,
-                    title: "\(L("Meilenstein", "Milestone")): \(ladder.kind.title) · \(MilestoneFormat.value(threshold, kind: ladder.kind))",
-                    amount: MilestoneRules.coins(stepIndex: index)
+                    title: "\(L("Meilenstein", "Milestone")): \(ladder.title) · \(MilestoneFormat.value(threshold, ladder: ladder))",
+                    amount: MilestoneRules.coins(stepIndex: index, difficulty: ladder.difficulty)
                 ))
             }
         }
@@ -206,5 +332,12 @@ public enum MilestoneFormat {
             return (Double(value) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "de_DE")))
         }
         return value.formatted()
+    }
+
+    /// A value of a ladder, with the unit of an own milestone, such as "25 Bücher".
+    public static func value(_ value: Int, ladder: MilestoneLadder) -> String {
+        let unit = ladder.unit?.trimmingCharacters(in: .whitespaces) ?? ""
+        let text = Self.value(value, kind: ladder.kind)
+        return unit.isEmpty ? text : "\(text) \(unit)"
     }
 }

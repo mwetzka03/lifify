@@ -161,10 +161,7 @@ struct AbstinenceDetailView: View {
             Section {
                 ForEach(AbstinenceMilestone.allCases) { milestone in
                     let reached = now >= milestone.due(from: start)
-                    let coins = AbstinenceRules.bonusCoins(
-                        base: challenge.rewardCoins,
-                        multiplier: AbstinenceSettings.multiplier(for: difficulty, milestone: milestone)
-                    )
+                    let coins = MilestoneBonus.abstinenceCoins(milestone, difficulty)
                     HStack {
                         Image(systemName: reached ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(reached ? Color.green : Color.secondary)

@@ -79,10 +79,12 @@ public enum PayPalBookings {
     }
 }
 
-/// Bookings from bank notices, which a later bank import fills in instead of booking twice.
+/// Bookings from bank notices and bookings entered by hand, which a later bank import fills in
+/// instead of booking twice.
 ///
-/// The import overwrites the notice booking in place, so its ID, and with it every assignment,
-/// split, pool, and refund link, stays.
+/// The import fills the booking in place, so its ID, and with it every assignment, split, pool, and
+/// refund link, stays. A notice booking takes the bank's title; a booking entered by hand keeps its
+/// own title and gains the bank's notes and IBAN.
 @MainActor
 public enum NoticeBookings {
     /// Marks a booking as coming from a notice.
@@ -95,8 +97,17 @@ public enum NoticeBookings {
         LinkTable.map(.noticeBooking)[id.uuidString] != nil
     }
 
-    /// The notice booking an import row stands for: same account, same amount and direction, same
-    /// day, and the same name or IBAN.
+    /// Says whether a booking was entered by hand: an expense or income without import, that is no
+    /// opening balance, correction, or other generated booking.
+    public static func isManual(_ entry: LedgerEntry) -> Bool {
+        entry.importFingerprint == nil
+            && (entry.kind == .expense || entry.kind == .income)
+            && !entry.notes.contains("Typ: ")
+            && !isNotice(entry.id)
+    }
+
+    /// The notice or hand-entered booking an import row stands for: same account, same amount and
+    /// direction, same day, and the same name or IBAN.
     ///
     /// - Parameters:
     ///   - row: The imported row.
@@ -107,7 +118,7 @@ public enum NoticeBookings {
         let calendar = Calendar.current
         let names = rowNames(row)
         return entries.first { entry in
-            isNotice(entry.id)
+            (isNotice(entry.id) || isManual(entry))
                 && entry.importFingerprint == nil
                 && entry.accountID == accountID
                 && entry.amountCents == row.amountCents
@@ -116,10 +127,18 @@ public enum NoticeBookings {
         }
     }
 
-    /// Fills a notice booking with the import row and ends its waiting.
+    /// Fills a notice or hand-entered booking with the import row and ends its waiting.
+    ///
+    /// A notice's short text gives way to the bank's title; a title typed by hand stays, and own
+    /// notes stay above the bank's.
     public static func fill(_ entry: LedgerEntry, with row: ImportedTransaction) {
-        entry.title = PayPalBookings.title(for: row.title, notes: row.notes)
-        entry.notes = row.notes
+        if isNotice(entry.id) {
+            entry.title = PayPalBookings.title(for: row.title, notes: row.notes)
+            entry.notes = row.notes
+        } else {
+            let own = entry.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+            entry.notes = own.isEmpty ? row.notes : own + "\n" + row.notes
+        }
         entry.date = row.date
         entry.importFingerprint = row.fingerprint
         LinkTable.set(.noticeBooking, key: entry.id.uuidString, value: nil)

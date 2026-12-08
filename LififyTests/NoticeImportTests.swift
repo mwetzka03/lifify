@@ -140,6 +140,34 @@ extension LififyRuleTests {
                 #expect(BankNoticeURL.decode(URL(string: "lifify://notice?account=paypal&text=x")!)?.bank == .paypal)
             }
         }
+
+        @Test func anImportFillsInABookingEnteredByHandAndKeepsItsTitle() async throws {
+            try await withTestStore { store in
+                let giro = Account(name: "Sparkasse Giro", isMain: true)
+                store.context.insert(giro)
+                let pool = UUID()
+                let manual = LedgerEntry(date: date(2026, 3, 5, 18), title: "REWE Markt", notes: "für Party", amountCents: -4_210, kind: .expense, accountID: giro.id, variableBudgetID: pool)
+                let opening = LedgerEntry(date: date(2026, 3, 5), title: "Startsaldo", notes: "Typ: Startsaldo", amountCents: -4_210, kind: .expense, accountID: giro.id)
+                [manual, opening].forEach(store.context.insert)
+                try store.context.save()
+                #expect(NoticeBookings.isManual(manual))
+                #expect(!NoticeBookings.isManual(opening))
+                let row = BankImportService.imported(
+                    date: date(2026, 3, 5), title: "REWE Markt GmbH", amount: -4_210, senderIBAN: "", recipientIBAN: "",
+                    legacyIBAN: "", legacyTitle: "REWE Markt GmbH", details: "Verwendungszweck: Karte", trade: nil, distinct: "r"
+                )
+                _ = try BankImportApplier.apply(
+                    document: BankImportDocument(rows: [row], tradeRepublic: nil),
+                    to: .account(giro.id), detectDuplicates: false, context: store.context
+                )
+                let entries = try store.context.fetch(FetchDescriptor<LedgerEntry>()).filter { $0.amountCents == -4_210 }
+                #expect(entries.count == 2)
+                #expect(manual.title == "REWE Markt")
+                #expect(manual.notes.hasPrefix("für Party\n"))
+                #expect(manual.importFingerprint == row.fingerprint)
+                #expect(manual.variableBudgetID == pool)
+            }
+        }
     }
 }
 

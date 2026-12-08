@@ -53,6 +53,7 @@ struct ChallengesView: View {
                 if showsMilestones {
                     MilestoneBoard(
                         values: ProgressionService.values(context: context, sessions: workouts.sessions),
+                        available: ProgressionService.availableKinds(context: context),
                         abstinence: challenges.filter { $0.category == .abstinence && !$0.isArchived }
                     )
                     .id(ladderRevision)
@@ -89,14 +90,16 @@ struct ChallengesView: View {
             leadingChallengeLinks
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button(ChallengeCreateMenu.other) { createCategory = .other }
-                    Button(ChallengeCreateMenu.sport) { createCategory = .sport }
+                    Menu(ChallengeCreateMenu.challenge) {
+                        Button { createCategory = .sport } label: { Label(ChallengeCreateMenu.sport, systemImage: "figure.run") }
+                        Button { createCategory = .other } label: { Label(ChallengeCreateMenu.other, systemImage: "target") }
+                    }
                     Menu(ChallengeCreateMenu.milestone) {
                         Button { createCategory = .abstinence } label: {
                             Label(ChallengeCreateMenu.abstinence, systemImage: "hourglass")
                         }
-                        ForEach(MilestoneKind.allCases) { kind in
-                            Button { newLadder = MilestoneLadder(kind: kind) } label: { Label(kind.title, systemImage: kind.symbol) }
+                        Button { newLadder = MilestoneLadder(kind: .custom) } label: {
+                            Label(ChallengeCreateMenu.ownMilestone, systemImage: MilestoneKind.custom.symbol)
                         }
                     }
                     Button(ChallengeCreateMenu.group) { showingNewGroup = true }
@@ -1124,20 +1127,28 @@ struct ChallengeForm: View {
             Section {
                 DisclosureGroup {
                     ForEach(openRecommendations) { recommendation in
-                        HStack(spacing: 12) {
+                        // Title above, buttons below on one line each, so a long title never stretches them.
+                        VStack(alignment: .leading, spacing: 8) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(recommendation.title).font(.subheadline).lineLimit(2)
+                                Text(recommendation.title).font(.subheadline)
                                 Text(AppDate.numeric(recommendation.startDate)).font(.caption2).foregroundStyle(.secondary)
                             }
-                            Spacer(minLength: 12)
-                            Button(L("Übernehmen", "Accept")) { adopt(recommendation) }
-                                .buttonStyle(.bordered)
-                            Button(L("Ablehnen", "Dismiss"), role: .destructive) {
-                                RecommendationRejection.reject(recommendation)
-                                rejectionRevision += 1
+                            HStack(spacing: 12) {
+                                Button(L("Übernehmen", "Accept")) { adopt(recommendation) }
+                                    .buttonStyle(.bordered)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                                Button(L("Ablehnen", "Dismiss"), role: .destructive) {
+                                    RecommendationRejection.reject(recommendation)
+                                    rejectionRevision += 1
+                                }
+                                .buttonStyle(.borderless)
+                                .lineLimit(1)
+                                .fixedSize()
+                                Spacer(minLength: 0)
                             }
-                            .buttonStyle(.borderless)
                         }
+                        .padding(.vertical, 4)
                     }
                 } label: {
                     Label("\(RecommendationCopy.heading) (\(openRecommendations.count))", systemImage: "lightbulb.fill")

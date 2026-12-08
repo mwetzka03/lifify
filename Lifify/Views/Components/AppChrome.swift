@@ -45,7 +45,7 @@ enum AppTabs {
         [
             AppTab(title: L("Home", "Home"), symbol: "house", tag: 0),
             AppTab(title: L("Finanzen", "Finance"), symbol: "eurosign.circle", tag: 1),
-            AppTab(title: L("Challenges", "Challenges"), symbol: "target", tag: 2),
+            AppTab(title: L("Erfolge", "Achievements"), symbol: "target", tag: 2),
             AppTab(title: L("Gesundheit", "Health"), symbol: "leaf.fill", tag: 3),
             AppTab(title: L("Einstellungen", "Settings"), symbol: "gear", tag: 4)
         ]
@@ -78,14 +78,17 @@ enum ChallengeCreateCopy {
 
 /// The plus menu on the challenges page.
 enum ChallengeCreateMenu {
-    static var other: String { L("Challenge", "Challenge") }
+    static var challenge: String { L("Challenge", "Challenge") }
     static var sport: String { L("Sport-Challenge", "Sport challenge") }
+    static var other: String { L("Sonstige Challenge", "Other challenge") }
     static var milestone: String { L("Meilenstein", "Milestone") }
-    static var group: String { L("Gruppe", "Group") }
     /// An abstinence timer, offered as a kind of milestone.
     static var abstinence: String { L("Abstinenz", "Abstinence") }
-    /// The order of the plus menu.
-    static var labels: [String] { [other, sport, milestone, group] }
+    /// A milestone with a value the person keeps up to date.
+    static var ownMilestone: String { L("Sonstiger Meilenstein", "Other milestone") }
+    static var group: String { L("Gruppe", "Group") }
+    /// The top level of the plus menu, in its order.
+    static var labels: [String] { [challenge, milestone, group] }
 }
 
 /// A category with nothing left unpinned is not shown. A workout-locked card has no check circle.
@@ -288,7 +291,7 @@ enum SettingsDirectory {
             SettingsDirectoryRow(title: L("Nutzereinstellungen", "User settings"), symbol: "person.fill"),
             SettingsDirectoryRow(title: L("Allgemein", "General"), symbol: "gearshape.fill"),
             SettingsDirectoryRow(title: L("Finanzen", "Finance"), symbol: "eurosign"),
-            SettingsDirectoryRow(title: L("Herausforderung", "Challenges"), symbol: "flame.fill"),
+            SettingsDirectoryRow(title: L("Erfolge", "Achievements"), symbol: "flame.fill"),
             SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: "heart.fill"),
             SettingsDirectoryRow(title: L("Daten", "Data"), symbol: "externaldrive.fill")
         ]

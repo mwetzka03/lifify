@@ -184,13 +184,7 @@ enum DailyBriefingService {
                 let due = milestone.due(from: start)
                 let id = "\(challenge.id.uuidString)|\(milestone.rawValue)|\(start.timeIntervalSince1970)"
                 guard due > now else { continue }
-                let coins = AbstinenceRules.bonusCoins(
-                    base: challenge.rewardCoins,
-                    multiplier: AbstinenceSettings.multiplier(
-                        for: AbstinenceSettings.difficulty(for: challenge.id),
-                        milestone: milestone
-                    )
-                )
+                let coins = MilestoneBonus.abstinenceCoins(milestone, AbstinenceSettings.difficulty(for: challenge.id))
                 LififyNotifications.schedule(
                     id: id,
                     title: AbstinenceCheer.title(for: milestone),

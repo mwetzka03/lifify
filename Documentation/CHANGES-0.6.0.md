@@ -530,6 +530,18 @@ of the method splitting are still open (see the last section).
 - **Stale abstinence notices:** Planned step notices of deleted or restarted abstinence challenges stayed in iOS and arrived with coins never paid ("a whole month smoke-free"). Planning now first removes every abstinence notice that no running challenge needs (`AbstinenceNoticePlan`). Test: `plannedAbstinenceNoticesBelongOnlyToRunningChallenges`.
 - **Level on Home:** The greeting shows the level with its rank symbol in the style color, without a bar. Each rank has its own symbol. Test: `everyRankHasItsOwnSymbol`.
 
+### Owner feedback: Achievements area, built-in and own milestones, one bonus per difficulty, manual bookings and imports
+
+- **Name:** The tab and the settings area for challenges, milestones, shop, and coins are now called "Achievements" ("Erfolge").
+- **Suggestions:** "Accept" and "Dismiss" stay on one line below the suggestion's title.
+- **Plus menu:** Challenge (Sport challenge, Other challenge), Milestone (Abstinence, Other milestone), Group.
+- **Built-in milestones:** Checked challenges, longest streak, trainings, depot value (with a depot), and total steps (with Apple Health) exist on their own once their data exists; they can be edited and hidden, not deleted. Total steps come from one Apple Health sum since 2000, cached in `lifify.appleHealthTotalSteps` (a cache, not backed up).
+- **Own milestones:** Abstinence as before, and "Other milestone" with name, unit, steps, and a value changed by hand in its detail; steps then fill themselves.
+- **Difficulty everywhere:** Every milestone has easy, medium, or hard. One multiplier per difficulty (×1, ×1.5, ×2, editable under Settings › Achievements › Milestone bonus) scales XP and coins of every step, abstinence included. The per-step abstinence bonus table in the settings is gone; abstinence steps now pay a fixed base (3 to 700 coins) times the multiplier, so a month at medium still pays 300 coins. The milestone form now has the same parts as the abstinence form (name, difficulty, steps).
+- **Manual bookings:** A bank import fills in a booking entered by hand like a notice booking (same account, amount, day, and name or IBAN): its title and own notes stay, the bank's notes, IBAN, date, and fingerprint come in, and every assignment stays (`NoticeBookings.isManual`). Generated bookings such as opening balances are left out.
+- **Storage:** Milestone ladders gain optional fields (hidden, difficulty, name, unit, own value); ladders stored before read as medium and visible. New settings keys `lifify.milestoneMultiplier.easy/medium/hard`, backed up when set; without them the standard applies. The old abstinence multiplier key stays readable but is no longer used.
+- Tests: `builtInsAppearWhenTheirDataExistsAndStayHidden`, `anOwnMilestoneFillsFromItsValueAndDifficultyScalesRewards`, `anImportFillsInABookingEnteredByHandAndKeepsItsTitle`, updated abstinence XP and menu scenarios.
+
 ## Deutsch
 
 ### Überblick
@@ -1077,3 +1089,15 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Tiefenanalyse:** VanEck Quantum Computing (IE0007Y8Y157) wird über die ISIN gefunden, weil Trade Republic ihn ohne Anbieter nennt. Test: erweiterter `DepotLookThroughTests`. WisdomTree Physical AI, Humanoids and Drones (IE000LCKJ888) ist nicht dabei: Die WisdomTree-Seite sperrt automatische Downloads, daher kann die App die Bestände nicht laden.
 - **Veraltete Abstinenz-Mitteilungen:** Geplante Stufen-Mitteilungen gelöschter oder neu gestarteter Abstinenz-Challenges blieben in iOS und kamen mit nie gezahlten Coins an („ein ganzer Monat rauchfrei“). Das Planen entfernt jetzt zuerst jede Abstinenz-Mitteilung, die keine laufende Challenge braucht (`AbstinenceNoticePlan`). Test: `plannedAbstinenceNoticesBelongOnlyToRunningChallenges`.
 - **Level auf Home:** Die Begrüßung zeigt das Level mit dem Rangsymbol in der Stilfarbe, ohne Balken. Jeder Rang hat ein eigenes Symbol. Test: `everyRankHasItsOwnSymbol`.
+
+### Rückmeldung des Eigentümers: Bereich Erfolge, eingebaute und eigene Meilensteine, ein Bonus je Schwierigkeit, manuelle Buchungen und Importe
+
+- **Name:** Tab und Einstellungsbereich für Challenges, Meilensteine, Shop und Coins heißen jetzt „Erfolge“.
+- **Vorschläge:** „Übernehmen“ und „Ablehnen“ stehen einzeilig unter dem Titel des Vorschlags.
+- **Plus-Menü:** Challenge (Sport-Challenge, Sonstige Challenge), Meilenstein (Abstinenz, Sonstiger Meilenstein), Gruppe.
+- **Eingebaute Meilensteine:** Erledigte Challenges, längste Streak, Trainings, Depotwert (mit Depot) und Schritte gesamt (mit Apple Health) entstehen von selbst, sobald ihre Daten da sind; sie lassen sich bearbeiten und ausblenden, nicht löschen. Schritte gesamt kommen aus einer Apple-Health-Summe seit 2000, zwischengespeichert in `lifify.appleHealthTotalSteps` (ein Cache, nicht im Backup).
+- **Eigene Meilensteine:** Abstinenz wie bisher und „Sonstiger Meilenstein“ mit Name, Einheit, Stufen und einem Wert, den du in der Detailansicht von Hand änderst; die Stufen erfüllen sich dann selbst.
+- **Schwierigkeit überall:** Jeder Meilenstein hat leicht, mittel oder schwer. Ein Faktor je Schwierigkeit (×1, ×1,5, ×2, änderbar unter Einstellungen › Erfolge › Meilenstein-Bonus) vervielfacht XP und Coins jeder Stufe, Abstinenz eingeschlossen. Die Abstinenz-Bonus-Tabelle je Stufe in den Einstellungen entfällt; Abstinenzstufen zahlen jetzt eine feste Basis (3 bis 700 Coins) mal Faktor, ein Monat bei mittel bringt also weiter 300 Coins. Das Meilenstein-Formular hat jetzt dieselben Teile wie das Abstinenz-Formular (Name, Schwierigkeit, Stufen).
+- **Manuelle Buchungen:** Ein Bankimport füllt eine von Hand angelegte Buchung wie eine Mitteilungsbuchung (gleiches Konto, Betrag, Tag und Name oder IBAN): Titel und eigene Notizen bleiben, Notizen, IBAN, Datum und Fingerabdruck der Bank kommen dazu, und jede Zuordnung bleibt (`NoticeBookings.isManual`). Erzeugte Buchungen wie Startsalden bleiben außen vor.
+- **Speicher:** Meilenstein-Leitern bekommen optionale Felder (ausgeblendet, Schwierigkeit, Name, Einheit, eigener Wert); früher gespeicherte Leitern lesen sich als mittel und sichtbar. Neue Einstellungsschlüssel `lifify.milestoneMultiplier.easy/medium/hard`, im Backup, sobald gesetzt; ohne sie gilt der Standard. Der alte Abstinenz-Faktor-Schlüssel bleibt lesbar, wird aber nicht mehr genutzt.
+- Tests: `builtInsAppearWhenTheirDataExistsAndStayHidden`, `anOwnMilestoneFillsFromItsValueAndDifficultyScalesRewards`, `anImportFillsInABookingEnteredByHandAndKeepsItsTitle`, angepasste Abstinenz-XP- und Menü-Szenarien.

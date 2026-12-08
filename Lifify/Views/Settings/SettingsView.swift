@@ -567,9 +567,7 @@ private struct ChallengeSettingsView: View {
     @AppStorage(StreakSettings.freezeFactorKey) private var freezeFactor = 10
     @AppStorage(ChallengeCategoryStore.revisionKey) private var categoryRevision = 0
     @State private var factorText = ""
-    @State private var bonusDifficulty: AbstinenceDifficulty = .medium
     @State private var pickedStreak = StreakSettings.thresholds[0]
-    @State private var pickedMilestone: AbstinenceMilestone = .hour1
     @State private var editedCategory: CustomChallengeCategory?
     @State private var showingNewCategory = false
 
@@ -653,33 +651,21 @@ private struct ChallengeSettingsView: View {
             }
             .appGlassRow()
             Section {
-                Picker(L("Schwierigkeit", "Difficulty"), selection: $bonusDifficulty) {
-                    ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
+                ForEach(AbstinenceDifficulty.allCases) { difficulty in
+                    MilestoneMultiplierRow(difficulty: difficulty)
                 }
-                EvenBubbleRow(spacing: 8, lineSpacing: 8) {
-                    ForEach(AbstinenceMilestone.allCases) { milestone in
-                        Button {
-                            pickedMilestone = milestone
-                        } label: {
-                            ChoiceBubble(title: milestone.label, selected: pickedMilestone == milestone)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                AbstinenceMultiplierRow(difficulty: bonusDifficulty, milestone: pickedMilestone)
-                    .id("\(bonusDifficulty.rawValue)-\(pickedMilestone.rawValue)")
             } header: {
-                Text(L("Abstinenz-Bonus", "Abstinence bonus"))
+                Text(L("Meilenstein-Bonus", "Milestone bonus"))
             } footer: {
                 Text(L(
-                    "Der Bonus ist dieser Faktor mal die Coins pro Tag. Jede erreichte Stufe zahlt.",
-                    "The bonus is this factor times the coins per day. Every reached step pays."
+                    "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal diesem Faktor, je nach Schwierigkeit des Meilensteins, auch bei Abstinenz.",
+                    "Each milestone step reached pays XP and coins times this factor, by the milestone's difficulty, abstinence included."
                 ))
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Herausforderung", "Challenges"))
+        .navigationTitle(L("Erfolge", "Achievements"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if factorText.isEmpty {
@@ -730,21 +716,20 @@ private struct MultiplierRow: View {
 }
 
 /// Edits an abstinence multiplier.
-private struct AbstinenceMultiplierRow: View {
+private struct MilestoneMultiplierRow: View {
     let difficulty: AbstinenceDifficulty
-    let milestone: AbstinenceMilestone
     @State private var text: String
 
-    init(difficulty: AbstinenceDifficulty, milestone: AbstinenceMilestone) {
+    init(difficulty: AbstinenceDifficulty) {
         self.difficulty = difficulty
-        self.milestone = milestone
-        _text = State(initialValue: AbstinenceSettings.editString(difficulty: difficulty, milestone: milestone))
+        _text = State(initialValue: MilestoneBonus.multiplier(difficulty).formatted(.number.precision(.fractionLength(0...2))))
     }
 
     var body: some View {
         HStack {
-            Text(milestone.label)
+            Text(difficulty.label)
             Spacer()
+            Text("×").foregroundStyle(.secondary)
             TextField("1", text: $text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
@@ -752,7 +737,7 @@ private struct AbstinenceMultiplierRow: View {
         }
         .onChange(of: text) {
             guard let value = StreakSettings.parseMultiplier(text) else { return }
-            AbstinenceSettings.setMultiplier(value, difficulty: difficulty, milestone: milestone)
+            MilestoneBonus.set(value, for: difficulty)
         }
     }
 }

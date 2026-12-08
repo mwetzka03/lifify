@@ -48,6 +48,7 @@ extension LififyRuleTests {
                 let now = date(2026, 3, 18, 12)
                 let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-2 * 3_600))
                 AbstinenceSettings.recordRelapse(AbstinenceRelapse(id: UUID(), date: now.addingTimeInterval(-3 * 3_600), lasted: 25 * 3_600), for: quit.id)
+                AbstinenceSettings.setDifficulty(.easy, for: quit.id)
                 // The old run reached 1h to 24h (10+15+20+30+50), the running one 1h and 2h (10+15).
                 #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 125 + 25)
             }
@@ -60,12 +61,12 @@ extension LififyRuleTests {
                 let start = MilestoneValues(depotCents: 2_500_000, workouts: 0, checkOffs: 0, streak: 0)
                 #expect(MilestoneStore.settle(values: start, context: store.context).count == 2)
                 try #expect(store.context.fetch(FetchDescriptor<CoinTransaction>()).isEmpty)
-                #expect(MilestoneStore.earnedXP() == 100 + 250)
+                #expect(MilestoneStore.earnedXP() == MilestoneRules.xp(stepIndex: 0, difficulty: .medium) + MilestoneRules.xp(stepIndex: 1, difficulty: .medium))
 
                 let grown = MilestoneValues(depotCents: 5_000_000, workouts: 0, checkOffs: 0, streak: 0)
                 #expect(MilestoneStore.settle(values: grown, context: store.context).map(\.1) == [5_000_000])
                 let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
-                #expect(paid.map(\.amount) == [MilestoneRules.coins(stepIndex: 2)])
+                #expect(paid.map(\.amount) == [MilestoneRules.coins(stepIndex: 2, difficulty: .medium)])
                 // A falling value keeps what was reached.
                 #expect(MilestoneStore.settle(values: start, context: store.context).isEmpty)
                 #expect(MilestoneStore.reached(depot).count == 3)
@@ -100,6 +101,42 @@ extension LififyRuleTests {
                 #expect(!AbstinenceNoticePlan.isAbstinenceNotice("briefing-2026-03-18"))
                 // An old run's notice keeps the shape, so it is found and removed.
                 #expect(AbstinenceNoticePlan.isAbstinenceNotice("\(running.id.uuidString)|30d|12345.0"))
+            }
+        }
+
+        @Test func builtInsAppearWhenTheirDataExistsAndStayHidden() async throws {
+            try await withTestStore { _ in
+                MilestoneStore.ensureBuiltIns(available: [.workouts, .checkOffs, .streak])
+                #expect(Set(MilestoneStore.all().map(\.kind)) == [.workouts, .checkOffs, .streak])
+                MilestoneStore.ensureBuiltIns(available: [.workouts, .checkOffs, .streak, .depotValue, .steps])
+                #expect(MilestoneStore.all().count == 5)
+                let depot = try #require(MilestoneStore.all().first { $0.kind == .depotValue })
+                MilestoneStore.setHidden(true, for: depot.id)
+                MilestoneStore.ensureBuiltIns(available: [.depotValue])
+                #expect(MilestoneStore.all().count == 5)
+                #expect(!MilestoneStore.visible(available: [.depotValue, .workouts]).contains { $0.kind == .depotValue })
+                // Without a depot the depot ladder is not shown, even when not hidden.
+                MilestoneStore.setHidden(false, for: depot.id)
+                #expect(!MilestoneStore.visible(available: [.workouts]).contains { $0.kind == .depotValue })
+            }
+        }
+
+        @Test func anOwnMilestoneFillsFromItsValueAndDifficultyScalesRewards() async throws {
+            try await withTestStore { store in
+                var books = MilestoneLadder(kind: .custom, thresholds: [10, 25], difficulty: .hard, name: "Bücher", unit: "Bücher", ownValue: 0)
+                MilestoneStore.save(books)
+                let none = MilestoneValues(depotCents: 0, workouts: 0, checkOffs: 0, streak: 0)
+                #expect(MilestoneStore.settle(values: none, context: store.context).isEmpty)
+                books.ownValue = 12
+                MilestoneStore.save(books)
+                #expect(MilestoneStore.settle(values: none, context: store.context).map(\.1) == [10])
+                let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
+                #expect(paid.map(\.amount) == [MilestoneRules.coins(stepIndex: 0, difficulty: .hard)])
+                #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 200)
+                #expect(MilestoneFormat.value(25, ladder: books) == "25 Bücher")
+                MilestoneBonus.set(3, for: .hard)
+                #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 300)
+                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 300)
             }
         }
     }

@@ -173,11 +173,15 @@ public protocol HealthDataSource: AnyObject {
     func observeSteps(onChange: @escaping @MainActor @Sendable () async -> Void)
     /// Returns the steps of one day, one value per hour with data.
     func hourlySteps(on day: Date) async -> [HealthDayValue]
+    /// Returns every step Apple Health has counted.
+    func totalSteps() async -> Int?
 }
 
 extension HealthDataSource {
     /// Sources without an hour breakdown show an empty day.
     public func hourlySteps(on day: Date) async -> [HealthDayValue] { [] }
+    /// Sources without a total know none.
+    public func totalSteps() async -> Int? { nil }
 }
 
 /// The real connection to Apple Health.
@@ -254,6 +258,18 @@ public final class AppleHealthSource: HealthDataSource {
         } catch {
             return false
         }
+    }
+
+    /// Returns every step Apple Health has counted, as one sum since 2000.
+    public func totalSteps() async -> Int? {
+        let start = Date(timeIntervalSince1970: 946_684_800)
+        let range = HKQuery.predicateForSamples(withStart: start, end: .now)
+        let descriptor = HKStatisticsQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(.stepCount), predicate: range),
+            options: .cumulativeSum
+        )
+        guard let sum = try? await descriptor.result(for: store)?.sumQuantity() else { return nil }
+        return Int(sum.doubleValue(for: .count()).rounded())
     }
 
     /// Returns the steps of one day, one value per hour with data.
@@ -379,6 +395,20 @@ public enum AppleHealthSync {
     public static func hourlySteps(on day: Date) async -> [HealthDayValue] {
         guard isEnabled else { return [] }
         return await source.hourlySteps(on: day)
+    }
+
+    /// The key of the last read total of all steps, a cache for the steps milestone.
+    public static let totalStepsKey = "lifify.appleHealthTotalSteps"
+
+    /// Reads the total of all steps and keeps it for the milestones.
+    public static func refreshTotalSteps() async {
+        guard isEnabled, let total = await source.totalSteps() else { return }
+        AppDefaults.store.set(total, forKey: totalStepsKey)
+    }
+
+    /// The last read total of all steps.
+    public static var cachedTotalSteps: Int {
+        AppDefaults.store.integer(forKey: totalStepsKey)
     }
 
     /// The key of today's last read step count.

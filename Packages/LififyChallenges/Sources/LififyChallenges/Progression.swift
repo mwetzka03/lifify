@@ -47,7 +47,7 @@ public enum ExperienceRules {
         return Int((base * bonus).rounded())
     }
 
-    /// The XP of reaching a bonus step of an abstinence run.
+    /// The base XP of reaching a bonus step of an abstinence run, before its difficulty.
     public static func abstinenceStepXP(_ milestone: AbstinenceMilestone) -> Int {
         let ladder = [10, 15, 20, 30, 50, 75, 150, 250, 500, 2_000]
         let index = AbstinenceMilestone.allCases.firstIndex(of: milestone) ?? 0
@@ -76,7 +76,8 @@ public enum ExperienceRules {
             AbstinenceRules.reached(start: relapse.date.addingTimeInterval(-relapse.lasted), now: relapse.date)
         }
         let running = AbstinenceRules.reached(start: challenge.startDate ?? challenge.createdAt, now: now)
-        return (finished + [running]).joined().reduce(0) { $0 + abstinenceStepXP($1) }
+        let difficulty = AbstinenceSettings.difficulty(for: challenge.id)
+        return (finished + [running]).joined().reduce(0) { $0 + MilestoneBonus.scaled(abstinenceStepXP($1), difficulty) }
     }
 }
 
