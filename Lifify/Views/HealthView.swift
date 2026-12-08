@@ -49,33 +49,10 @@ struct HealthView: View {
 
     private var healthFilter: some View {
         let titles = HealthScreen.sectionTitles()
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
-        let accent = AppLook.accent(appearance, palette: palette).color()
-        return HStack(spacing: 4) {
-            ForEach(Array(titles.enumerated()), id: \.offset) { index, title in
-                let selected = selectedTile == index
-                Button {
-                    selectedTile = index
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: CardBoard.healthSymbol(matching: title))
-                        Text(title)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .foregroundStyle(selected ? accent : Color.secondary)
-                    .background(selected ? accent.opacity(0.18) : Color.clear, in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(4)
-        .background(AppLook.cardFill(appearance, palette: palette).color(), in: Capsule())
-        .overlay(Capsule().strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+        return CapsuleSwitch(
+            items: titles.map { ($0, CardBoard.healthSymbol(matching: $0)) },
+            selection: $selectedTile
+        )
     }
 
     @ViewBuilder

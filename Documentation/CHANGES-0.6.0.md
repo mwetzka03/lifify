@@ -547,6 +547,16 @@ of the method splitting are still open (see the last section).
 - **Trade Republic rebuild:** A repeated statement already carried assignments, splits, pools, refund links, and icons to the rebuilt bookings. A booking that had become a transfer (such as a PayPal debit paired with a PayPal payment) came back as an expense and would have counted twice; it now stays a transfer with its accounts (`ImportCarryOver.Kept` keeps kind, accounts, and amount). No storage change. Test: `aRebuiltStatementKeepsADebitThatBecameATransfer`.
 - **Abstinence form:** Like every other milestone's form: name, symbol, start, and coins per day on top, then the difficulty with the same note on the milestone bonus, then the steps from 1 hour to 1 year with their XP and coins at the chosen difficulty.
 
+### Owner feedback: Milestone areas, even steps, steps by month and year, modest rewards
+
+- **Areas:** Milestones sit in folding boxes General, Finance, and Health (`MilestoneArea`); abstinence sits under Health.
+- **Even steps:** The depot climbs by 10,000 € and total steps by 5 million without an end (`MilestoneLadder.stepSize`); stored ladders move to this once. New built-ins "Steps in a month" (150,000–500,000) and "Steps in a year" (1–5 million) use the best calendar month and year from Apple Health's monthly sums, cached in `lifify.appleHealthBestMonthSteps` and `…BestYearSteps` (caches, not backed up).
+- **Rewards lowered:** The owner reached level 15 mostly from step milestones. Fixed steps now pay 50–1,500 XP, even steps 150 XP, times the difficulty; built-in ladders pay a twentieth as coins. Abstinence pays XP and coins evenly (3–700 each, times the difficulty). Because XP are counted, not stored, the level follows at once and may drop; levels already paid are not paid again.
+- **Weighting:** An own milestone can lean to more XP, balanced, or more coins (`MilestoneFocus`).
+- **Switch and level:** Achievements uses the same capsule switch with symbols as Health (`CapsuleSwitch`, shared), at the top, with the level card below. Home shows "Lvl".
+- **Storage:** Ladders gain optional `stepSize` and `focusRaw`; older ones read without them. No schema change.
+- Tests: updated `ProgressionTests`, new `stepsGroupByMonthAndYearAndKindsSitInAreas`.
+
 ## Deutsch
 
 ### Überblick
@@ -1111,3 +1121,13 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 
 - **Trade-Republic-Neuaufbau:** Ein erneuter Auszug übertrug schon Zuordnungen, Splits, Pools, Rückerstattungen und Symbole auf die neu aufgebauten Buchungen. Eine Buchung, die zur Umbuchung geworden war (etwa eine PayPal-Lastschrift, gepaart mit einer PayPal-Zahlung), kam als Ausgabe zurück und hätte doppelt gezählt; sie bleibt jetzt eine Umbuchung mit ihren Konten (`ImportCarryOver.Kept` behält Art, Konten und Betrag). Keine Speicheränderung. Test: `aRebuiltStatementKeepsADebitThatBecameATransfer`.
 - **Abstinenz-Formular:** Wie das Formular jedes anderen Meilensteins: oben Name, Symbol, Start und Coins pro Tag, dann die Schwierigkeit mit demselben Hinweis auf den Meilenstein-Bonus, dann die Stufen von 1 Stunde bis 1 Jahr mit ihren XP und Coins bei der gewählten Schwierigkeit.
+
+### Rückmeldung des Eigentümers: Meilenstein-Bereiche, gleichmäßige Stufen, Schritte je Monat und Jahr, maßvolle Belohnungen
+
+- **Bereiche:** Meilensteine stehen in einklappbaren Boxen Allgemein, Finanzen und Gesundheit (`MilestoneArea`); Abstinenz steht unter Gesundheit.
+- **Gleichmäßige Stufen:** Das Depot steigt um 10.000 €, Schritte gesamt um 5 Millionen, ohne Ende (`MilestoneLadder.stepSize`); gespeicherte Leitern wechseln einmalig dorthin. Neue eingebaute „Schritte im Monat“ (150.000–500.000) und „Schritte im Jahr“ (1–5 Millionen) nutzen den besten Kalendermonat und das beste Jahr aus den Monatssummen von Apple Health, zwischengespeichert in `lifify.appleHealthBestMonthSteps` und `…BestYearSteps` (Caches, nicht im Backup).
+- **Belohnungen gesenkt:** Der Eigentümer kam vor allem durch Schritt-Meilensteine auf Level 15. Feste Stufen bringen jetzt 50–1.500 XP, gleichmäßige 150 XP, mal Schwierigkeit; eingebaute Leitern zahlen ein Zwanzigstel als Coins. Abstinenz zahlt XP und Coins gleich (je 3–700, mal Schwierigkeit). Weil XP gezählt und nicht gespeichert werden, folgt das Level sofort und kann sinken; schon bezahlte Level werden nicht erneut bezahlt.
+- **Gewichtung:** Ein eigener Meilenstein kann zu mehr XP, ausgeglichen oder mehr Coins neigen (`MilestoneFocus`).
+- **Umschalter und Level:** Erfolge nutzt denselben Kapsel-Umschalter mit Symbolen wie Gesundheit (`CapsuleSwitch`, gemeinsam), ganz oben, die Level-Karte darunter. Home zeigt „Lvl“.
+- **Speicher:** Leitern bekommen optional `stepSize` und `focusRaw`; ältere lesen sich ohne sie. Keine Schemaänderung.
+- Tests: angepasste `ProgressionTests`, neu `stepsGroupByMonthAndYearAndKindsSitInAreas`.

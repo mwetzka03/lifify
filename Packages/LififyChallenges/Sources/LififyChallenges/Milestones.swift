@@ -14,6 +14,10 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     case streak
     /// All steps Apple Health has counted.
     case steps
+    /// The most steps in one calendar month.
+    case stepsMonth
+    /// The most steps in one calendar year.
+    case stepsYear
     /// A value the person keeps up to date, such as books read.
     case custom
 
@@ -29,6 +33,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .checkOffs: L("Erledigte Challenges", "Checked challenges")
         case .streak: L("Längste Streak", "Longest streak")
         case .steps: L("Schritte gesamt", "Total steps")
+        case .stepsMonth: L("Schritte im Monat", "Steps in a month")
+        case .stepsYear: L("Schritte im Jahr", "Steps in a year")
         case .custom: L("Eigener Meilenstein", "Own milestone")
         }
     }
@@ -40,6 +46,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .checkOffs: "checkmark.seal.fill"
         case .streak: "flame.fill"
         case .steps: "figure.walk"
+        case .stepsMonth: "calendar"
+        case .stepsYear: "calendar.circle"
         case .custom: "flag.checkered"
         }
     }
@@ -47,17 +55,88 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     /// The steps a new ladder starts with; money in cents.
     public var defaultThresholds: [Int] {
         switch self {
-        case .depotValue: [1_000_000, 2_000_000, 5_000_000, 10_000_000, 100_000_000]
+        case .depotValue: []
         case .workouts: [10, 50, 100, 250, 500]
         case .checkOffs: [50, 100, 500, 1_000, 5_000]
         case .streak: [7, 30, 100, 365]
-        case .steps: [1_000_000, 5_000_000, 10_000_000, 25_000_000]
+        case .steps: []
+        case .stepsMonth: [150_000, 200_000, 250_000, 300_000, 400_000, 500_000]
+        case .stepsYear: [1_000_000, 1_500_000, 2_000_000, 2_500_000, 3_000_000, 4_000_000, 5_000_000]
         case .custom: [10, 25, 50, 100]
         }
     }
 
     /// Whether the values are money.
     public var isMoney: Bool { self == .depotValue }
+
+    /// Kinds that climb in even steps without an end: the depot by 10,000 €, all steps by 5 million.
+    public var defaultStepSize: Int? {
+        switch self {
+        case .depotValue: 1_000_000
+        case .steps: 5_000_000
+        default: nil
+        }
+    }
+
+    /// The area a milestone belongs to on the board.
+    public var area: MilestoneArea {
+        switch self {
+        case .checkOffs, .streak, .custom: .general
+        case .depotValue: .finance
+        case .workouts, .steps, .stepsMonth, .stepsYear: .health
+        }
+    }
+}
+
+/// The folding boxes of the milestones board.
+public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
+    case general
+    case finance
+    case health
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .general: L("Allgemein", "General")
+        case .finance: L("Finanzen", "Finance")
+        case .health: L("Gesundheit", "Health")
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .general: "star.fill"
+        case .finance: "eurosign.circle.fill"
+        case .health: "heart.fill"
+        }
+    }
+}
+
+/// What a milestone's reward leans to: mostly XP, both, or mostly coins.
+public enum MilestoneFocus: String, CaseIterable, Identifiable, Codable, Sendable {
+    case xp
+    case balanced
+    case coins
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .xp: L("Mehr XP", "More XP")
+        case .balanced: L("Ausgeglichen", "Balanced")
+        case .coins: L("Mehr Coins", "More coins")
+        }
+    }
+
+    /// The share of the base reward paid as XP and as coins.
+    public var factors: (xp: Double, coins: Double) {
+        switch self {
+        case .xp: (1, 0.05)
+        case .balanced: (0.6, 0.3)
+        case .coins: (0.25, 0.6)
+        }
+    }
 }
 
 /// One ladder of steps the person chose for a measure, such as 10,000 to 1,000,000 euros of depot.
@@ -78,6 +157,10 @@ public struct MilestoneLadder: Codable, Identifiable, Equatable, Sendable {
     public var unit: String?
     /// The value of an own milestone, kept by the person.
     public var ownValue: Int?
+    /// Even steps without an end, such as every 10,000 € of depot; `nil` uses `thresholds`.
+    public var stepSize: Int?
+    /// What the reward leans to; built-in ladders give mostly XP.
+    public var focusRaw: String?
 
     public init(
         id: UUID = UUID(),
@@ -95,6 +178,28 @@ public struct MilestoneLadder: Codable, Identifiable, Equatable, Sendable {
         self.name = name
         self.unit = unit
         self.ownValue = ownValue
+        self.stepSize = kind.defaultStepSize
+    }
+
+    /// What the reward leans to.
+    public var focus: MilestoneFocus {
+        get { focusRaw.flatMap(MilestoneFocus.init(rawValue:)) ?? .xp }
+        set { focusRaw = newValue.rawValue }
+    }
+
+    /// The steps to show and check: the fixed ones, or for even steps every multiple up to three
+    /// past the value and the highest step reached.
+    public func steps(around value: Int, reached: Set<Int> = []) -> [Int] {
+        guard let size = stepSize, size > 0 else { return thresholds }
+        let top = max(value, reached.max() ?? 0)
+        let count = top / size + 3
+        return (1...max(count, 3)).map { $0 * size }
+    }
+
+    /// The position of a step on the ladder, which sets its reward.
+    public func index(of step: Int) -> Int? {
+        if let size = stepSize, size > 0 { return step % size == 0 ? step / size - 1 : nil }
+        return thresholds.firstIndex(of: step)
     }
 
     /// The difficulty of the ladder.
@@ -120,13 +225,17 @@ public struct MilestoneValues: Equatable, Sendable {
     public var checkOffs: Int
     public var streak: Int
     public var steps: Int
+    public var bestMonthSteps: Int
+    public var bestYearSteps: Int
 
-    public init(depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0) {
+    public init(depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0, bestMonthSteps: Int = 0, bestYearSteps: Int = 0) {
         self.depotCents = depotCents
         self.workouts = workouts
         self.checkOffs = checkOffs
         self.streak = streak
         self.steps = steps
+        self.bestMonthSteps = bestMonthSteps
+        self.bestYearSteps = bestYearSteps
     }
 
     /// The value a ladder measures; an own milestone brings its own.
@@ -137,6 +246,8 @@ public struct MilestoneValues: Equatable, Sendable {
         case .checkOffs: checkOffs
         case .streak: streak
         case .steps: steps
+        case .stepsMonth: bestMonthSteps
+        case .stepsYear: bestYearSteps
         case .custom: ladder.ownValue ?? 0
         }
     }
@@ -193,29 +304,47 @@ public enum MilestoneBonus {
     }
 }
 
-/// Rewards of milestone steps: they grow with each step of a ladder and with its difficulty.
+/// Rewards of milestone steps: mostly XP, growing with each fixed step, even for even steps, and
+/// scaled by difficulty and focus. Kept modest so milestones do not outrun the challenges.
 public enum MilestoneRules {
-    /// The base XP of the step at an index: 100, 250, 500, 1,000, 2,500, then 5,000.
+    /// The base reward of the fixed step at an index: 50, 100, 200, 400, 800, then 1,500.
     public static func baseXP(stepIndex: Int) -> Int {
-        let ladder = [100, 250, 500, 1_000, 2_500, 5_000]
+        let ladder = [50, 100, 200, 400, 800, 1_500]
         return ladder[min(max(stepIndex, 0), ladder.count - 1)]
     }
 
-    /// The XP of the step at an index at a difficulty.
+    /// The base reward of one even step, such as another 10,000 € of depot.
+    public static let evenStepXP = 150
+
+    /// The XP of the fixed step at an index at a difficulty, for a ladder leaning to XP.
     @MainActor
     public static func xp(stepIndex: Int, difficulty: AbstinenceDifficulty = .easy) -> Int {
-        MilestoneBonus.scaled(baseXP(stepIndex: stepIndex), difficulty)
+        reward(base: baseXP(stepIndex: stepIndex), difficulty: difficulty, focus: .xp).xp
     }
 
-    /// The coins of the step at an index at a difficulty: a fifth of its XP.
+    /// The coins of the fixed step at an index at a difficulty, for a ladder leaning to XP.
     @MainActor
     public static func coins(stepIndex: Int, difficulty: AbstinenceDifficulty = .easy) -> Int {
-        xp(stepIndex: stepIndex, difficulty: difficulty) / 5
+        reward(base: baseXP(stepIndex: stepIndex), difficulty: difficulty, focus: .xp).coins
+    }
+
+    /// XP and coins of one step of a ladder.
+    @MainActor
+    public static func reward(_ ladder: MilestoneLadder, step: Int) -> (xp: Int, coins: Int) {
+        let base = ladder.stepSize != nil ? evenStepXP : baseXP(stepIndex: ladder.index(of: step) ?? 0)
+        return reward(base: base, difficulty: ladder.difficulty, focus: ladder.kind.isBuiltIn ? .xp : ladder.focus)
+    }
+
+    /// A base reward split by focus and scaled by difficulty.
+    @MainActor
+    public static func reward(base: Int, difficulty: AbstinenceDifficulty, focus: MilestoneFocus) -> (xp: Int, coins: Int) {
+        let scaled = Double(base) * MilestoneBonus.multiplier(difficulty)
+        return (Int((scaled * focus.factors.xp).rounded()), Int((scaled * focus.factors.coins).rounded()))
     }
 
     /// The steps a value reaches that are not marked reached yet.
     public static func newlyReached(_ ladder: MilestoneLadder, value: Int, reached: Set<Int>) -> [Int] {
-        ladder.thresholds.filter { value >= $0 && !reached.contains($0) }
+        ladder.steps(around: value, reached: reached).filter { value >= $0 && !reached.contains($0) }
     }
 }
 
@@ -260,9 +389,8 @@ public enum MilestoneStore {
     /// The XP of all reached steps that still belong to a ladder.
     public static func earnedXP() -> Int {
         all().reduce(0) { sum, ladder in
-            let reached = reached(ladder)
-            return sum + ladder.thresholds.enumerated().reduce(0) { inner, step in
-                inner + (reached[step.element] != nil ? MilestoneRules.xp(stepIndex: step.offset, difficulty: ladder.difficulty) : 0)
+            return sum + reached(ladder).keys.reduce(0) { inner, step in
+                inner + (ladder.index(of: step) != nil ? MilestoneRules.reward(ladder, step: step).xp : 0)
             }
         }
     }
@@ -271,6 +399,11 @@ public enum MilestoneStore {
     ///
     /// - Parameter available: The built-in kinds that make sense now, such as the depot only with a depot.
     public static func ensureBuiltIns(available: Set<MilestoneKind>) {
+        // Ladders stored before even steps existed move to them once, as the owner asked.
+        for var ladder in all() where ladder.stepSize == nil && ladder.kind.defaultStepSize != nil {
+            ladder.stepSize = ladder.kind.defaultStepSize
+            save(ladder)
+        }
         let present = Set(all().map(\.kind))
         for kind in MilestoneKind.allCases where kind.isBuiltIn && available.contains(kind) && !present.contains(kind) {
             save(MilestoneLadder(kind: kind))
@@ -309,11 +442,12 @@ public enum MilestoneStore {
             for threshold in MilestoneRules.newlyReached(ladder, value: values.value(for: ladder), reached: reached) {
                 map["\(ladder.id.uuidString)|\(threshold)"] = String(now.timeIntervalSince1970)
                 newly.append((ladder, threshold))
-                guard !firstCheck, let index = ladder.thresholds.firstIndex(of: threshold) else { continue }
+                let coins = MilestoneRules.reward(ladder, step: threshold).coins
+                guard !firstCheck, coins > 0 else { continue }
                 context.insert(CoinTransaction(
                     date: now,
                     title: "\(L("Meilenstein", "Milestone")): \(ladder.title) · \(MilestoneFormat.value(threshold, ladder: ladder))",
-                    amount: MilestoneRules.coins(stepIndex: index, difficulty: ladder.difficulty)
+                    amount: coins
                 ))
             }
         }

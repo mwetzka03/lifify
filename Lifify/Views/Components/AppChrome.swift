@@ -297,3 +297,43 @@ enum SettingsDirectory {
         ]
     }
 }
+
+/// A row of capsule tabs with a symbol each, the selected one in the style color; used where a screen
+/// switches between two or three boards, such as Health and Achievements.
+struct CapsuleSwitch: View {
+    let items: [(title: String, symbol: String)]
+    @Binding var selection: Int
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+
+    var body: some View {
+        let appearance = AppAppearance(scheme)
+        let palette = AppPalette.resolved(paletteRaw)
+        let accent = AppLook.accent(appearance, palette: palette).color()
+        HStack(spacing: 4) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                let selected = selection == index
+                Button {
+                    selection = index
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: item.symbol)
+                        Text(item.title)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .foregroundStyle(selected ? accent : Color.secondary)
+                    .background(selected ? accent.opacity(0.18) : Color.clear, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(AppLook.cardFill(appearance, palette: palette).color(), in: Capsule())
+        .overlay(Capsule().strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+    }
+}
+

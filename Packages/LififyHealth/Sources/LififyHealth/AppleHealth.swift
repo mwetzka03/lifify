@@ -87,6 +87,17 @@ public struct StepStats: Equatable, Sendable {
         }
     }
 
+    /// The most steps of one month among monthly totals.
+    public static func bestMonth(_ months: [HealthDayValue]) -> Int {
+        Int((months.map(\.value).max() ?? 0).rounded())
+    }
+
+    /// The most steps of one calendar year, summing the monthly totals of each year.
+    public static func bestYear(_ months: [HealthDayValue], calendar: Calendar = .current) -> Int {
+        let years = Dictionary(grouping: months) { calendar.component(.year, from: $0.date) }
+        return Int((years.values.map { $0.reduce(0) { $0 + $1.value } }.max() ?? 0).rounded())
+    }
+
     /// The 24 hours of a day for the hour chart, with zero for hours without steps.
     ///
     /// - Parameters:
@@ -175,6 +186,8 @@ public protocol HealthDataSource: AnyObject {
     func hourlySteps(on day: Date) async -> [HealthDayValue]
     /// Returns every step Apple Health has counted.
     func totalSteps() async -> Int?
+    /// Returns the steps of every calendar month with data, oldest first.
+    func monthlySteps() async -> [HealthDayValue]
 }
 
 extension HealthDataSource {
@@ -182,6 +195,8 @@ extension HealthDataSource {
     public func hourlySteps(on day: Date) async -> [HealthDayValue] { [] }
     /// Sources without a total know none.
     public func totalSteps() async -> Int? { nil }
+    /// Sources without months know none.
+    public func monthlySteps() async -> [HealthDayValue] { [] }
 }
 
 /// The real connection to Apple Health.
@@ -270,6 +285,13 @@ public final class AppleHealthSource: HealthDataSource {
         )
         guard let sum = try? await descriptor.result(for: store)?.sumQuantity() else { return nil }
         return Int(sum.doubleValue(for: .count()).rounded())
+    }
+
+    /// Returns the steps of every calendar month since 2000.
+    public func monthlySteps() async -> [HealthDayValue] {
+        let calendar = Calendar.current
+        guard let start = calendar.date(from: DateComponents(year: 2000, month: 1, day: 1)) else { return [] }
+        return await collect(.stepCount, unit: .count(), options: .cumulativeSum, from: start, to: .now, interval: DateComponents(month: 1))
     }
 
     /// Returns the steps of one day, one value per hour with data.
@@ -400,11 +422,26 @@ public enum AppleHealthSync {
     /// The key of the last read total of all steps, a cache for the steps milestone.
     public static let totalStepsKey = "lifify.appleHealthTotalSteps"
 
-    /// Reads the total of all steps and keeps it for the milestones.
+    /// The keys of the best month and the best year of steps, caches for the step milestones.
+    public static let bestMonthStepsKey = "lifify.appleHealthBestMonthSteps"
+    public static let bestYearStepsKey = "lifify.appleHealthBestYearSteps"
+
+    /// Reads the total of all steps, the best month, and the best year, and keeps them for the milestones.
     public static func refreshTotalSteps() async {
-        guard isEnabled, let total = await source.totalSteps() else { return }
-        AppDefaults.store.set(total, forKey: totalStepsKey)
+        guard isEnabled else { return }
+        if let total = await source.totalSteps() {
+            AppDefaults.store.set(total, forKey: totalStepsKey)
+        }
+        let months = await source.monthlySteps()
+        guard !months.isEmpty else { return }
+        AppDefaults.store.set(StepStats.bestMonth(months), forKey: bestMonthStepsKey)
+        AppDefaults.store.set(StepStats.bestYear(months), forKey: bestYearStepsKey)
     }
+
+    /// The last read best month of steps.
+    public static var cachedBestMonthSteps: Int { AppDefaults.store.integer(forKey: bestMonthStepsKey) }
+    /// The last read best year of steps.
+    public static var cachedBestYearSteps: Int { AppDefaults.store.integer(forKey: bestYearStepsKey) }
 
     /// The last read total of all steps.
     public static var cachedTotalSteps: Int {

@@ -43,13 +43,11 @@ struct ChallengesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                CapsuleSwitch(
+                    items: [(L("Challenges", "Challenges"), "target"), (L("Meilensteine", "Milestones"), "flag.checkered")],
+                    selection: Binding(get: { showsMilestones ? 1 : 0 }, set: { showsMilestones = $0 == 1 })
+                )
                 LevelCard(progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)))
-                Picker(L("Ansicht", "View"), selection: $showsMilestones) {
-                    Text(L("Challenges", "Challenges")).tag(false)
-                    Text(L("Meilensteine", "Milestones")).tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
                 if showsMilestones {
                     MilestoneBoard(
                         values: ProgressionService.values(context: context, sessions: workouts.sessions),

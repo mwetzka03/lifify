@@ -52,25 +52,16 @@ struct MilestoneBoard: View {
     @State private var ladders: [MilestoneLadder] = []
     @State private var hidden: [MilestoneLadder] = []
     @State private var edited: MilestoneLadder?
+    @State private var collapsed: Set<MilestoneArea> = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ForEach(ladders) { ladder in
-                NavigationLink {
-                    MilestoneDetailView(ladder: ladder, values: values)
-                } label: {
-                    ladderCard(ladder)
+            ForEach(MilestoneArea.allCases) { area in
+                let inArea = ladders.filter { $0.kind.area == area }
+                let abstinent = area == .health ? abstinence : []
+                if !inArea.isEmpty || !abstinent.isEmpty {
+                    areaBox(area, ladders: inArea, abstinence: abstinent)
                 }
-                .buttonStyle(.plain)
-                .contextMenu { ladderMenu(ladder) }
-            }
-            ForEach(abstinence) { challenge in
-                NavigationLink {
-                    AbstinenceDetailView(challengeID: challenge.id)
-                } label: {
-                    abstinenceCard(challenge)
-                }
-                .buttonStyle(.plain)
             }
             if !hidden.isEmpty {
                 DisclosureGroup(L("Ausgeblendet (\(hidden.count))", "Hidden (\(hidden.count))")) {
@@ -100,6 +91,42 @@ struct MilestoneBoard: View {
         .onAppear(perform: reload)
     }
 
+    /// One folding box of an area with its milestones; all start open.
+    private func areaBox(_ area: MilestoneArea, ladders: [MilestoneLadder], abstinence: [ChallengeItem]) -> some View {
+        DisclosureGroup(isExpanded: Binding(
+            get: { !collapsed.contains(area) },
+            set: { open in if open { collapsed.remove(area) } else { collapsed.insert(area) } }
+        )) {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(ladders) { ladder in
+                    NavigationLink {
+                        MilestoneDetailView(ladder: ladder, values: values)
+                    } label: {
+                        ladderCard(ladder)
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu { ladderMenu(ladder) }
+                }
+                ForEach(abstinence) { challenge in
+                    NavigationLink {
+                        AbstinenceDetailView(challengeID: challenge.id)
+                    } label: {
+                        abstinenceCard(challenge)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 8)
+        } label: {
+            Label("\(area.title) (\(ladders.count + abstinence.count))", systemImage: area.symbol)
+                .font(.headline)
+                .foregroundStyle(.primary)
+        }
+        .padding(14)
+        .appGlassCard(radius: 18)
+        .appAccentTint()
+    }
+
     /// Reads the visible and hidden ladders again.
     private func reload() {
         ladders = MilestoneStore.visible(available: available)
@@ -127,10 +154,11 @@ struct MilestoneBoard: View {
     private func ladderCard(_ ladder: MilestoneLadder) -> some View {
         let value = values.value(for: ladder)
         let reached = MilestoneStore.reached(ladder)
-        let next = ladder.thresholds.first { reached[$0] == nil }
+        let steps = ladder.steps(around: value, reached: Set(reached.keys))
+        let next = steps.first { reached[$0] == nil }
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label(ladder.title, systemImage: ladder.kind.symbol).font(.headline)
+                Label(ladder.title, systemImage: ladder.kind.symbol).font(.subheadline.weight(.semibold))
                 Spacer()
                 Text(ladder.difficulty.label).font(.caption).foregroundStyle(.secondary)
             }
@@ -141,11 +169,11 @@ struct MilestoneBoard: View {
             } else {
                 Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
             }
-            MilestoneStepChips(steps: ladder.thresholds.map { (MilestoneFormat.value($0, kind: ladder.kind), reached[$0] != nil) })
+            MilestoneStepChips(steps: steps.suffix(6).map { (MilestoneFormat.value($0, kind: ladder.kind), reached[$0] != nil) })
         }
-        .padding(14)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlassCard(radius: 18)
+        .appTintedPlate(radius: 14)
     }
 
     /// The bonus steps of an abstinence challenge in its running streak.
@@ -154,15 +182,15 @@ struct MilestoneBoard: View {
         let reached = Set(AbstinenceRules.reached(start: start, now: AppClock.now))
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label(challenge.title, systemImage: "hourglass").font(.headline)
+                Label(challenge.title, systemImage: "hourglass").font(.subheadline.weight(.semibold))
                 Spacer()
                 Text(AbstinenceSettings.difficulty(for: challenge.id).label).font(.caption).foregroundStyle(.secondary)
             }
             MilestoneStepChips(steps: AbstinenceMilestone.allCases.map { ($0.label, reached.contains($0)) })
         }
-        .padding(14)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlassCard(radius: 18)
+        .appTintedPlate(radius: 14)
     }
 }
 
@@ -203,7 +231,8 @@ struct MilestoneDetailView: View {
     var body: some View {
         let value = values.value(for: ladder)
         let reached = MilestoneStore.reached(ladder)
-        let next = ladder.thresholds.first { reached[$0] == nil }
+        let steps = ladder.steps(around: value, reached: Set(reached.keys))
+        let next = steps.first { reached[$0] == nil }
         AppForm {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
@@ -225,7 +254,8 @@ struct MilestoneDetailView: View {
                 }
             }
             Section(L("Stufen · \(ladder.difficulty.label)", "Steps · \(ladder.difficulty.label)")) {
-                ForEach(Array(ladder.thresholds.enumerated()), id: \.element) { index, threshold in
+                ForEach(steps, id: \.self) { threshold in
+                    let reward = MilestoneRules.reward(ladder, step: threshold)
                     HStack {
                         Image(systemName: reached[threshold] != nil ? "checkmark.seal.fill" : "seal")
                             .appAccentForeground()
@@ -236,7 +266,7 @@ struct MilestoneDetailView: View {
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text("+\(MilestoneRules.xp(stepIndex: index, difficulty: ladder.difficulty)) XP · \(MilestoneRules.coins(stepIndex: index, difficulty: ladder.difficulty)) Coins")
+                        Text("+\(reward.xp) XP · \(reward.coins) Coins")
                             .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                     }
                 }
@@ -287,13 +317,17 @@ struct MilestoneLadderForm: View {
     @State private var name: String
     @State private var unit: String
     @State private var difficulty: AbstinenceDifficulty
+    @State private var focus: MilestoneFocus
     @State private var steps: [String]
+    @State private var stepSizeText: String
 
     init(ladder: MilestoneLadder) {
         _ladder = State(initialValue: ladder)
         _name = State(initialValue: ladder.name ?? "")
         _unit = State(initialValue: ladder.unit ?? "")
         _difficulty = State(initialValue: ladder.difficulty)
+        _focus = State(initialValue: ladder.focus)
+        _stepSizeText = State(initialValue: ladder.stepSize.map { ladder.kind.isMoney ? String($0 / 100) : String($0) } ?? "")
         _steps = State(initialValue: ladder.thresholds.map { ladder.kind.isMoney ? String($0 / 100) : String($0) })
     }
 
@@ -310,12 +344,29 @@ struct MilestoneLadderForm: View {
                     Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
                         ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
                     }
+                    if ladder.kind == .custom {
+                        Picker(L("Gewichtung", "Weighting"), selection: $focus) {
+                            ForEach(MilestoneFocus.allCases) { Text($0.label).tag($0) }
+                        }
+                    }
                 } footer: {
                     Text(L(
                         "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
                         "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
                     ))
                 }
+                if ladder.stepSize != nil {
+                    Section {
+                        HStack {
+                            TextField(L("Abstand", "Step"), text: $stepSizeText).keyboardType(.numberPad)
+                            if ladder.kind.isMoney { Text("€").foregroundStyle(.secondary) }
+                        }
+                    } header: {
+                        Label(L("Stufen alle", "A step every"), systemImage: ladder.kind.symbol)
+                    } footer: {
+                        Text(L("Die Stufen gehen ohne Ende weiter, je eine nach diesem Abstand.", "The steps go on without end, one after each such step."))
+                    }
+                } else {
                 Section {
                     ForEach(steps.indices, id: \.self) { index in
                         HStack {
@@ -327,6 +378,7 @@ struct MilestoneLadderForm: View {
                     Button { steps.append("") } label: { Label(L("Stufe hinzufügen", "Add step"), systemImage: "plus") }
                 } header: {
                     Label(L("Stufen", "Steps"), systemImage: ladder.kind.symbol)
+                }
                 }
             }
             .navigationTitle(ladder.kind == .custom ? ChallengeCreateMenu.ownMilestone : ladder.kind.title)
@@ -346,6 +398,10 @@ struct MilestoneLadderForm: View {
         var updated = ladder
         updated.thresholds = Array(Set(steps.compactMap { Int($0.filter(\.isNumber)) }.map { ladder.kind.isMoney ? $0 * 100 : $0 }.filter { $0 > 0 })).sorted()
         updated.difficulty = difficulty
+        if ladder.kind == .custom { updated.focus = focus }
+        if ladder.stepSize != nil, let size = Int(stepSizeText.filter(\.isNumber)), size > 0 {
+            updated.stepSize = ladder.kind.isMoney ? size * 100 : size
+        }
         if ladder.kind == .custom {
             updated.name = name.trimmingCharacters(in: .whitespacesAndNewlines)
             updated.unit = unit.trimmingCharacters(in: .whitespacesAndNewlines)

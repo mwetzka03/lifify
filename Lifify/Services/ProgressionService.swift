@@ -14,7 +14,7 @@ enum ProgressionService {
         let accounts = (try? context.fetch(FetchDescriptor<Account>())) ?? []
         var kinds: Set<MilestoneKind> = [.workouts, .checkOffs, .streak]
         if accounts.contains(where: { $0.kind == .portfolio }) { kinds.insert(.depotValue) }
-        if AppleHealthSync.isEnabled { kinds.insert(.steps) }
+        if AppleHealthSync.isEnabled { kinds.formUnion([.steps, .stepsMonth, .stepsYear]) }
         return kinds
     }
 
@@ -27,7 +27,9 @@ enum ProgressionService {
             workouts: sessions.count,
             checkOffs: checks,
             streak: WidgetPublisher.longestStreak(context: context, now: now),
-            steps: AppleHealthSync.cachedTotalSteps
+            steps: AppleHealthSync.cachedTotalSteps,
+            bestMonthSteps: AppleHealthSync.cachedBestMonthSteps,
+            bestYearSteps: AppleHealthSync.cachedBestYearSteps
         )
     }
 

@@ -41,7 +41,7 @@ struct HomeView: View {
     /// The level with its rank symbol in the style color, next to the name.
     private var levelBadge: some View {
         let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions))
-        return Label("Lv \(progress.level)", systemImage: progress.rank.symbol)
+        return Label("Lvl \(progress.level)", systemImage: progress.rank.symbol)
             .font(.subheadline.weight(.bold))
             .monospacedDigit()
             .foregroundStyle(paletteAccent)

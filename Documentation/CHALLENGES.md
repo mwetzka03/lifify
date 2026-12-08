@@ -105,21 +105,25 @@
   Reminder suggestions appear as a folded card at the top of a new challenge's
   form; "Accept" fills the form, "Dismiss" hides one for good. The buttons stay
   on one line below the title.
-- **Milestones:** the "Milestones" view next to "Challenges" holds ladders that
-  fill themselves; they are never checked off by hand. Built-in ladders exist
-  whenever their data does: checked challenges, longest running streak,
-  trainings, depot value (only with a depot, only the depot), and total steps
-  (only with Apple Health). They can be edited or hidden (and shown again from
-  "Hidden"). Own milestones are "Abstinence" (its time steps from 1 hour to
-  1 year) and "Other milestone" with a name, unit, and steps, whose value is
-  changed by hand in its detail. Every milestone has a difficulty (easy,
-  medium, hard); its multiplier from Settings › Achievements › Milestone bonus
-  (×1, ×1.5, ×2 by default) scales the XP and coins of each step. Ladder steps
-  pay 100 to 5,000 XP and a fifth as coins, abstinence steps 3 to 700 coins and
-  10 to 2,000 XP, each times the multiplier. A step stays reached when the
-  value falls. A tap opens the detail with every step, its reward, and the day
-  reached; abstinence opens its timer. Steps reached before this feature count
-  for XP but pay no coins.
+- **Milestones:** a capsule switch at the top, like in Health, changes between
+  "Challenges" and "Milestones"; the level card sits below it. Milestones fill
+  themselves and are never checked off by hand. They sit in folding boxes by
+  area: General (checked challenges, longest streak, own milestones), Finance
+  (depot value), and Health (trainings, total steps, steps in a month, steps in
+  a year, abstinence). Built-in ladders exist when their data does (depot only
+  with a depot, steps only with Apple Health) and can be edited or hidden. The
+  depot climbs in even steps of 10,000 € and total steps in steps of 5 million,
+  without an end; the best month of steps has steps from 150,000 to 500,000,
+  the best year from 1 to 5 million. Own milestones are "Abstinence" and "Other
+  milestone" (name, unit, steps, a value changed by hand, and a weighting: more
+  XP, balanced, or more coins).
+- **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
+  400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
+  multiplier (Settings › Achievements › Milestone bonus, ×1, ×1.5, ×2 by
+  default); built-in ladders pay a twentieth of that in coins. Abstinence pays
+  XP and coins evenly: 3 to 700 each, times the multiplier. A step stays reached
+  when the value falls. Steps reached before this feature count for XP but pay
+  no coins. Home shows "Lvl" with the rank symbol next to the name.
 
 ## Deutsch
 
@@ -230,20 +234,24 @@
   Gruppe. Vorschläge aus Erinnerungen erscheinen als einklappbare Karte oben im
   Formular einer neuen Challenge; „Übernehmen“ füllt das Formular, „Ablehnen“
   blendet einen für immer aus. Die Knöpfe stehen einzeilig unter dem Titel.
-- **Meilensteine:** Die Ansicht „Meilensteine“ neben „Challenges“ hält
-  Stufenleitern, die sich selbst erfüllen; abgehakt werden sie nie. Eingebaute
-  Leitern gibt es, sobald ihre Daten da sind: erledigte Challenges, längste
-  laufende Streak, Trainings, Depotwert (nur mit Depot, nur das Depot) und
-  Schritte gesamt (nur mit Apple Health). Sie lassen sich bearbeiten oder
-  ausblenden (und unter „Ausgeblendet“ wieder zeigen). Eigene Meilensteine sind
-  „Abstinenz“ (ihre Zeitstufen von 1 Stunde bis 1 Jahr) und „Sonstiger
-  Meilenstein“ mit Name, Einheit und Stufen, dessen Wert du in der
-  Detailansicht von Hand änderst. Jeder Meilenstein hat eine Schwierigkeit
-  (leicht, mittel, schwer); ihr Faktor aus Einstellungen › Erfolge ›
-  Meilenstein-Bonus (standard ×1, ×1,5, ×2) vervielfacht XP und Coins jeder
-  Stufe. Leiterstufen bringen 100 bis 5.000 XP und ein Fünftel als Coins,
-  Abstinenzstufen 3 bis 700 Coins und 10 bis 2.000 XP, jeweils mal Faktor. Eine
-  Stufe bleibt erreicht, wenn der Wert sinkt. Ein Tipp öffnet die Details mit
-  jeder Stufe, ihrer Belohnung und dem Tag des Erreichens; Abstinenz öffnet
-  ihren Timer. Stufen von vor dieser Funktion zählen für XP, bringen aber keine
-  Coins.
+- **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, wechselt
+  zwischen „Challenges“ und „Meilensteine“; die Level-Karte steht darunter.
+  Meilensteine erfüllen sich selbst und werden nie von Hand abgehakt. Sie
+  stehen in einklappbaren Boxen nach Bereich: Allgemein (erledigte Challenges,
+  längste Streak, eigene Meilensteine), Finanzen (Depotwert) und Gesundheit
+  (Trainings, Schritte gesamt, Schritte im Monat, Schritte im Jahr, Abstinenz).
+  Eingebaute Leitern gibt es, sobald ihre Daten da sind (Depot nur mit Depot,
+  Schritte nur mit Apple Health), und sie lassen sich bearbeiten oder
+  ausblenden. Das Depot steigt ohne Ende in 10.000-€-Stufen, Schritte gesamt in
+  5-Millionen-Stufen; der beste Monat hat Stufen von 150.000 bis 500.000
+  Schritten, das beste Jahr von 1 bis 5 Millionen. Eigene Meilensteine sind
+  „Abstinenz“ und „Sonstiger Meilenstein“ (Name, Einheit, Stufen, ein von Hand
+  geänderter Wert und eine Gewichtung: mehr XP, ausgeglichen oder mehr Coins).
+- **Meilenstein-Belohnungen:** maßvoll und vor allem XP. Eine feste Stufe bringt
+  50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
+  mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Meilenstein-Bonus,
+  standard ×1, ×1,5, ×2); eingebaute Leitern zahlen ein Zwanzigstel davon als
+  Coins. Abstinenz zahlt XP und Coins gleich: je 3 bis 700, mal Faktor. Eine
+  Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
+  zählen für XP, bringen aber keine Coins. Home zeigt „Lvl“ mit dem
+  Rangsymbol neben dem Namen.
