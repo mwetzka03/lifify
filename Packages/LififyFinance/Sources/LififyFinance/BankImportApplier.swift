@@ -570,6 +570,7 @@ public enum BankImportApplier {
         if !assigned.isEmpty { try? context.save() }
         AssignmentInbox.add(assigned.map(\.id), source: .bankImport)
         PayPalAccount.pairDebits(context: context)
+        FixedCostPriceWatch.warn(about: run.insertedEntries, context: context)
         return BankImportResult(
             importedCount: run.imported,
             holdingCount: holdingCount,

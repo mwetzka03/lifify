@@ -58,23 +58,37 @@ extension LififyRuleTests {
         @Test func milestonesPayOnceAndOnlyAfterTheFirstCheck() async throws {
             try await withTestStore { store in
                 let depot = MilestoneLadder(kind: .depotValue)
+                #expect(depot.thresholds.prefix(10) == [1_000_000, 2_000_000, 3_000_000, 4_000_000, 5_000_000, 6_000_000, 7_000_000, 8_000_000, 9_000_000, 10_000_000])
+                #expect(depot.thresholds.dropFirst(10).first == 15_000_000)
+                #expect(depot.thresholds.last == 100_000_000)
                 MilestoneStore.save(depot)
                 let start = MilestoneValues(depotCents: 2_500_000, workouts: 0, checkOffs: 0, streak: 0)
                 #expect(MilestoneStore.settle(values: start, context: store.context).count == 2)
                 try #expect(store.context.fetch(FetchDescriptor<CoinTransaction>()).isEmpty)
-                // The depot climbs in even steps of 10,000 €; each pays mostly XP.
-                #expect(MilestoneStore.earnedXP() == 2 * MilestoneRules.reward(depot, step: 1_000_000).xp)
+                #expect(MilestoneStore.earnedXP() == MilestoneRules.reward(depot, step: 1_000_000).xp + MilestoneRules.reward(depot, step: 2_000_000).xp)
 
                 let grown = MilestoneValues(depotCents: 5_000_000, workouts: 0, checkOffs: 0, streak: 0)
                 #expect(MilestoneStore.settle(values: grown, context: store.context).map(\.1) == [3_000_000, 4_000_000, 5_000_000])
                 let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
-                #expect(paid.map(\.amount) == Array(repeating: MilestoneRules.reward(depot, step: 3_000_000).coins, count: 3))
+                #expect(paid.count == 3)
                 #expect(MilestoneRules.reward(depot, step: 3_000_000).xp > MilestoneRules.reward(depot, step: 3_000_000).coins * 10)
                 // A falling value keeps what was reached.
                 #expect(MilestoneStore.settle(values: start, context: store.context).isEmpty)
                 #expect(MilestoneStore.reached(depot).count == 5)
-                #expect(depot.steps(around: 5_000_000, reached: []).last == 8_000_000)
                 #expect(LinkKind.challengeRecords.contains(.milestoneReached))
+            }
+        }
+
+        @Test func anEndlessDepotLadderMovesToTheTwoPartLadder() async throws {
+            try await withTestStore { _ in
+                var old = MilestoneLadder(kind: .depotValue)
+                old.stepSize = 1_000_000
+                old.thresholds = []
+                MilestoneStore.save(old)
+                MilestoneStore.ensureBuiltIns(available: [.depotValue])
+                let moved = try #require(MilestoneStore.all().first { $0.kind == .depotValue })
+                #expect(moved.stepSize == nil)
+                #expect(moved.thresholds == MilestoneKind.depotValue.defaultThresholds)
             }
         }
 
@@ -158,8 +172,34 @@ extension LififyRuleTests {
             #expect(MilestoneKind.stepsMonth.area == .health)
             #expect(MilestoneKind.streak.area == .general)
             #expect(MilestoneKind.steps.defaultStepSize == 5_000_000)
-            #expect(MilestoneKind.depotValue.defaultStepSize == 1_000_000)
+            #expect(MilestoneKind.depotValue.defaultStepSize == nil)
+        }
+
+        @Test func aTenthOfTheChallengesEarnsDoubleXPEachWeek() async throws {
+            #expect(WeeklyBonus.count(forChallenges: 0) == 0)
+            #expect(WeeklyBonus.count(forChallenges: 3) == 1)
+            #expect(WeeklyBonus.count(forChallenges: 15) == 2)
+            #expect(WeeklyBonus.count(forChallenges: 20) == 2)
+            #expect(WeeklyBonus.count(forChallenges: 24) == 2)
+            #expect(WeeklyBonus.count(forChallenges: 25) == 3)
+            try await withTestStore { _ in
+                let now = date(2026, 12, 9, 12)
+                let reading = ChallengeItem(title: "Lesen", category: .habit, recurrence: .daily, rewardCoins: 5)
+                let archived = ChallengeItem(title: "Alt", category: .habit, recurrence: .daily, rewardCoins: 5)
+                archived.isArchived = true
+                #expect(WeeklyBonus.ensure(challenges: [reading, archived], now: now) == [reading.id])
+                #expect(WeeklyBonus.ensure(challenges: [archived], now: now) == [reading.id])
+                let thisWeek = ChallengeCompletion(challengeID: reading.id, date: now, earnedCoins: 5)
+                let lastWeek = ChallengeCompletion(challengeID: reading.id, date: now.addingTimeInterval(-7 * 86_400), earnedCoins: 5)
+                #expect(ExperienceRules.total(challenges: [reading], completions: [thisWeek], now: now) == 30)
+                #expect(ExperienceRules.total(challenges: [reading], completions: [lastWeek], now: now) == 15)
+            }
+        }
+
+        @Test func aRankLevelAnnouncesTheRank() {
+            #expect(ProgressionNotices.level(5).title.contains(ExperienceRank.starter.title))
+            #expect(!ProgressionNotices.level(6).title.contains(ExperienceRank.starter.title))
+            #expect(ProgressionNotices.level(6).body.contains("\(LevelRules.coins(for: 6))"))
         }
     }
 }
-

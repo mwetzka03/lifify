@@ -55,7 +55,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     /// The steps a new ladder starts with; money in cents.
     public var defaultThresholds: [Int] {
         switch self {
-        case .depotValue: []
+        // 10,000 € steps up to 100,000 €, then 50,000 € steps up to 1,000,000 €, in cents.
+        case .depotValue: Array(stride(from: 1_000_000, through: 10_000_000, by: 1_000_000)) + Array(stride(from: 15_000_000, through: 100_000_000, by: 5_000_000))
         case .workouts: [10, 50, 100, 250, 500]
         case .checkOffs: [50, 100, 500, 1_000, 5_000]
         case .streak: [7, 30, 100, 365]
@@ -69,13 +70,9 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     /// Whether the values are money.
     public var isMoney: Bool { self == .depotValue }
 
-    /// Kinds that climb in even steps without an end: the depot by 10,000 €, all steps by 5 million.
+    /// Kinds that climb in even steps without an end: all steps by 5 million.
     public var defaultStepSize: Int? {
-        switch self {
-        case .depotValue: 1_000_000
-        case .steps: 5_000_000
-        default: nil
-        }
+        self == .steps ? 5_000_000 : nil
     }
 
     /// The area a milestone belongs to on the board.
@@ -399,10 +396,17 @@ public enum MilestoneStore {
     ///
     /// - Parameter available: The built-in kinds that make sense now, such as the depot only with a depot.
     public static func ensureBuiltIns(available: Set<MilestoneKind>) {
-        // Ladders stored before even steps existed move to them once, as the owner asked.
-        for var ladder in all() where ladder.stepSize == nil && ladder.kind.defaultStepSize != nil {
-            ladder.stepSize = ladder.kind.defaultStepSize
-            save(ladder)
+        // Ladders stored before even steps existed move to them once, as the owner asked, and the
+        // depot moves from endless 10,000 € steps to its two-part ladder up to 1,000,000 €.
+        for var ladder in all() {
+            if ladder.stepSize == nil, let size = ladder.kind.defaultStepSize {
+                ladder.stepSize = size
+                save(ladder)
+            } else if ladder.kind == .depotValue, ladder.stepSize != nil {
+                ladder.stepSize = nil
+                ladder.thresholds = MilestoneKind.depotValue.defaultThresholds
+                save(ladder)
+            }
         }
         let present = Set(all().map(\.kind))
         for kind in MilestoneKind.allCases where kind.isBuiltIn && available.contains(kind) && !present.contains(kind) {

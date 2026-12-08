@@ -66,6 +66,10 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case milestoneLadders
     /// When each milestone step was reached, keyed "ladder|threshold".
     case milestoneReached
+    /// The last higher price a fixed cost was warned about, keyed by fixed cost.
+    case priceIncreaseNotice
+    /// The challenges that earn double XP in a week, keyed by week.
+    case weeklyBonus
     /// Bookkeeping of the level system: the highest level paid, and one-time marks.
     case levelRewarded
     /// The payee or IBAN whose new bookings belong to a fixed cost.
@@ -87,10 +91,11 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
         .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
-        .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing
+        .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
+        .priceIncreaseNotice
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
-        .milestoneLadders, .milestoneReached, .levelRewarded]
+        .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus]
     /// Temporary developer data that a backup must never carry.
     public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }

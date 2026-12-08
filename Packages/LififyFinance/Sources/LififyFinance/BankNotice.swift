@@ -583,6 +583,7 @@ public enum BankNoticeIntake {
         AssignmentInbox.add([entry.id], source: .notice)
         NoticeBookings.mark(entry.id)
         PayPalAccount.pairDebits(context: context)
+        FixedCostPriceWatch.warn(about: [entry], context: context)
         onBooked?(entry)
         return BankNoticeCopy.booked
     }

@@ -112,8 +112,8 @@
   (depot value), and Health (trainings, total steps, steps in a month, steps in
   a year, abstinence). Built-in ladders exist when their data does (depot only
   with a depot, steps only with Apple Health) and can be edited or hidden. The
-  depot climbs in even steps of 10,000 € and total steps in steps of 5 million,
-  without an end; the best month of steps has steps from 150,000 to 500,000,
+  depot climbs in steps of 10,000 € up to 100,000 €, then in steps of 50,000 €
+  up to 1 million; total steps climb in steps of 5 million without an end; the best month of steps has steps from 150,000 to 500,000,
   the best year from 1 to 5 million. Own milestones are "Abstinence" and "Other
   milestone" (name, unit, steps, a value changed by hand, and a weighting: more
   XP, balanced, or more coins).
@@ -124,6 +124,14 @@
   XP and coins evenly: 3 to 700 each, times the multiplier. A step stays reached
   when the value falls. Steps reached before this feature count for XP but pay
   no coins. Home shows "Lvl" with the rank symbol next to the name.
+- **Weekly bonus:** each week a tenth of the challenges earns double XP,
+  rounded half up and at least one (3 challenges: 1, 15: 2, 20: 2, 25: 3).
+  Archived, abstinence, and automatic challenges are not picked. The pick is
+  stored when the week is first seen (`WeeklyBonus`), so past weeks keep their
+  XP. A card under the level card shows this week's picks.
+- **Notices:** a new level, a new rank, and a new milestone step each send a
+  notification; a tap opens Achievements. The first count after the feature
+  sends none.
 
 ## Deutsch
 
@@ -242,7 +250,8 @@
   (Trainings, Schritte gesamt, Schritte im Monat, Schritte im Jahr, Abstinenz).
   Eingebaute Leitern gibt es, sobald ihre Daten da sind (Depot nur mit Depot,
   Schritte nur mit Apple Health), und sie lassen sich bearbeiten oder
-  ausblenden. Das Depot steigt ohne Ende in 10.000-€-Stufen, Schritte gesamt in
+  ausblenden. Das Depot steigt in 10.000-€-Stufen bis 100.000 €, danach in
+  50.000-€-Stufen bis 1 Million; Schritte gesamt ohne Ende in
   5-Millionen-Stufen; der beste Monat hat Stufen von 150.000 bis 500.000
   Schritten, das beste Jahr von 1 bis 5 Millionen. Eigene Meilensteine sind
   „Abstinenz“ und „Sonstiger Meilenstein“ (Name, Einheit, Stufen, ein von Hand
@@ -255,3 +264,12 @@
   Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
   zählen für XP, bringen aber keine Coins. Home zeigt „Lvl“ mit dem
   Rangsymbol neben dem Namen.
+- **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges doppelte XP,
+  kaufmännisch gerundet und mindestens eine (3 Challenges: 1, 15: 2, 20: 2,
+  25: 3). Archivierte, Abstinenz- und automatische Challenges werden nicht
+  gewählt. Die Wahl wird gespeichert, sobald die Woche zum ersten Mal gesehen
+  wird (`WeeklyBonus`), vergangene Wochen behalten also ihre XP. Eine Karte
+  unter der Level-Karte zeigt die Auswahl der Woche.
+- **Mitteilungen:** Ein neues Level, ein neuer Rang und eine neue
+  Meilensteinstufe senden je eine Mitteilung; ein Tipp öffnet Erfolge. Die
+  erste Zählung nach Einführung sendet keine.

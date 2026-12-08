@@ -44,6 +44,43 @@ struct LevelCard: View {
     }
 }
 
+/// This week's double-XP challenges, each with a check once it is done this week.
+struct WeeklyBonusCard: View {
+    let challenges: [ChallengeItem]
+    let completions: [ChallengeCompletion]
+
+    var body: some View {
+        let picks = WeeklyBonus.picks()
+        let picked = challenges.filter { picks.contains($0.id) }
+        if !picked.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(L("Wochen-Bonus · doppelte XP", "Weekly bonus · double XP"), systemImage: "bolt.fill")
+                    .font(.headline)
+                    .appAccentForeground()
+                ForEach(picked) { challenge in
+                    HStack {
+                        Image(systemName: doneThisWeek(challenge) ? "checkmark.circle.fill" : "circle")
+                            .appAccentForeground()
+                        Text(challenge.title).lineLimit(1)
+                        Spacer()
+                        Text("2× XP").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .appGlassCard(radius: 18)
+        }
+    }
+
+    /// Whether the challenge has a check this week.
+    private func doneThisWeek(_ challenge: ChallengeItem) -> Bool {
+        let week = WeeklyBonus.weekKey(AppClock.now)
+        return completions.contains { $0.challengeID == challenge.id && WeeklyBonus.weekKey($0.date) == week }
+    }
+}
+
 /// The milestones: built-in and own ladders with their next step, the abstinence steps, and hidden ones.
 struct MilestoneBoard: View {
     let values: MilestoneValues

@@ -211,5 +211,22 @@ extension LififyRuleTests {
                 #expect(AssignmentInbox.waitingSources(context: store.context) == [.bankImport])
             }
         }
+
+        @Test func aPricierFixedCostChargeWarnsOncePerNewPrice() async throws {
+            try await withTestStore { _ in
+                let netflix = FixedCost(name: "Netflix", amountCents: 1_399)
+                let old = LedgerEntry(date: date(2026, 4, 1), title: "Netflix", amountCents: -1_399, kind: .expense, fixedCostID: netflix.id)
+                let pricier = LedgerEntry(date: date(2026, 5, 1), title: "Netflix", amountCents: -1_599, kind: .expense, fixedCostID: netflix.id)
+                #expect(FixedCostPriceWatch.rises(in: [old], costs: [netflix]).isEmpty)
+                let rises = FixedCostPriceWatch.rises(in: [old, pricier], costs: [netflix])
+                #expect(rises.map(\.costID) == [netflix.id])
+                #expect(rises.map(\.plannedCents) == [1_399])
+                #expect(rises.map(\.chargedCents) == [1_599])
+                LinkTable.set(.priceIncreaseNotice, key: netflix.id.uuidString, value: "1599")
+                #expect(FixedCostPriceWatch.rises(in: [pricier], costs: [netflix]).isEmpty)
+                let again = LedgerEntry(date: date(2026, 6, 1), title: "Netflix", amountCents: -1_799, kind: .expense, fixedCostID: netflix.id)
+                #expect(FixedCostPriceWatch.rises(in: [again], costs: [netflix]).map(\.chargedCents) == [1_799])
+            }
+        }
     }
 }

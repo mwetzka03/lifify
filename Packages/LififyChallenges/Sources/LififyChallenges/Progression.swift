@@ -62,8 +62,11 @@ public enum ExperienceRules {
     /// - Returns: The total XP.
     public static func total(challenges: [ChallengeItem], completions: [ChallengeCompletion], now: Date = AppClock.now) -> Int {
         let byID = Dictionary(challenges.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let bonus = WeeklyBonus.allPicks()
         let checks = completions.reduce(0) { sum, completion in
-            sum + (byID[completion.challengeID].map { xp(for: completion, challenge: $0) } ?? 0)
+            guard let challenge = byID[completion.challengeID] else { return sum }
+            let doubled = bonus[WeeklyBonus.weekKey(completion.date)]?.contains(completion.challengeID) == true
+            return sum + xp(for: completion, challenge: challenge) * (doubled ? 2 : 1)
         }
         let abstinence = challenges.filter { $0.category == .abstinence }.reduce(0) { $0 + abstinenceXP(of: $1, now: now) }
         return checks + abstinence + MilestoneStore.earnedXP()
@@ -213,5 +216,84 @@ public enum LevelRewards {
         LinkTable.set(.levelRewarded, key: "level", value: String(progress.level))
         try? context.save()
         return levels
+    }
+}
+
+/// The texts of the notices for a new level, a new rank, and a reached milestone step.
+@MainActor
+public enum ProgressionNotices {
+    /// The route a tap on such a notice opens: the Achievements tab.
+    public static let route = "achievements"
+
+    /// Title and text for reaching a level; a rank level gets its own words.
+    public static func level(_ level: Int) -> (title: String, body: String) {
+        let coins = LevelRules.coins(for: level)
+        if let rank = ExperienceRank.allCases.first(where: { $0.level == level }), rank != .newcomer {
+            return (
+                L("Neuer Rang: \(rank.title)", "New rank: \(rank.title)"),
+                L("Level \(level) erreicht. +\(coins) Coins.", "Reached level \(level). +\(coins) coins.")
+            )
+        }
+        return (L("Level \(level)", "Level \(level)"), L("Weiter so! +\(coins) Coins.", "Keep going! +\(coins) coins."))
+    }
+
+    /// Title and text for a milestone step reached.
+    public static func milestone(_ ladder: MilestoneLadder, step: Int) -> (title: String, body: String) {
+        let reward = MilestoneRules.reward(ladder, step: step)
+        return (
+            L("Meilenstein: \(ladder.title)", "Milestone: \(ladder.title)"),
+            L("\(MilestoneFormat.value(step, ladder: ladder)) erreicht. +\(reward.xp) XP, +\(reward.coins) Coins.",
+              "Reached \(MilestoneFormat.value(step, ladder: ladder)). +\(reward.xp) XP, +\(reward.coins) coins.")
+        )
+    }
+}
+
+/// Each week a tenth of the challenges, rounded and at least one, earns double XP.
+///
+/// The pick is stored per week when the week is first seen, so XP of past weeks never change when
+/// challenges come or go.
+@MainActor
+public enum WeeklyBonus {
+    /// How many challenges a week doubles: a tenth, rounded half up, at least one when there are any.
+    public nonisolated static func count(forChallenges total: Int) -> Int {
+        guard total > 0 else { return 0 }
+        return max(1, Int((Double(total) * 0.1).rounded(.toNearestOrAwayFromZero)))
+    }
+
+    /// The key of a date's week, such as "2026-W50".
+    public nonisolated static func weekKey(_ date: Date, calendar: Calendar = .current) -> String {
+        var iso = Calendar(identifier: .iso8601)
+        iso.timeZone = calendar.timeZone
+        let parts = iso.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
+        return String(format: "%04d-W%02d", parts.yearForWeekOfYear ?? 0, parts.weekOfYear ?? 0)
+    }
+
+    /// The challenges that can be picked: open ones that are checked by hand.
+    public static func candidates(_ challenges: [ChallengeItem]) -> [ChallengeItem] {
+        challenges.filter {
+            !$0.isArchived && $0.category != .abstinence && !ChallengeCheckoff.isAutomatic($0.externalIdentifier)
+        }
+    }
+
+    /// The picks of every week seen so far.
+    public static func allPicks() -> [String: Set<UUID>] {
+        LinkTable.map(.weeklyBonus).mapValues { Set($0.split(separator: ",").compactMap { UUID(uuidString: String($0)) }) }
+    }
+
+    /// The picks of this week, chosen now when the week is new.
+    @discardableResult
+    public static func ensure(challenges: [ChallengeItem], now: Date = AppClock.now) -> Set<UUID> {
+        let key = weekKey(now)
+        if let stored = allPicks()[key] { return stored }
+        let pool = candidates(challenges)
+        let picked = Set(pool.shuffled().prefix(count(forChallenges: pool.count)).map(\.id))
+        guard !picked.isEmpty else { return [] }
+        LinkTable.set(.weeklyBonus, key: key, value: picked.map(\.uuidString).sorted().joined(separator: ","))
+        return picked
+    }
+
+    /// The picks of the week of a date.
+    public static func picks(on date: Date = AppClock.now) -> Set<UUID> {
+        allPicks()[weekKey(date)] ?? []
     }
 }

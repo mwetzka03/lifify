@@ -557,6 +557,15 @@ of the method splitting are still open (see the last section).
 - **Storage:** Ladders gain optional `stepSize` and `focusRaw`; older ones read without them. No schema change.
 - Tests: updated `ProgressionTests`, new `stepsGroupByMonthAndYearAndKindsSitInAreas`.
 
+### Owner feedback: Depot ladder in two parts, weekly bonus, achievement notices, price rise warning
+
+- **Depot ladder:** The depot milestone climbs by 10,000 € up to 100,000 €, then by 50,000 € up to 1 million (fixed steps instead of an endless step size). A stored depot ladder with a step size moves to this once in `MilestoneStore.ensureBuiltIns`; reached steps stay. Test: `anEndlessDepotLadderMovesToTheTwoPartLadder`.
+- **Weekly bonus:** Each week a tenth of the challenges, rounded half up and at least one, earns double XP. The pick is stored per week in the new link kind `weeklyBonus` (challenge backup), so past weeks keep their XP. A card under the level card shows the picks. Test: `aTenthOfTheChallengesEarnsDoubleXPEachWeek`.
+- **Notices:** New levels, ranks, and milestone steps send a notification that opens Achievements (`ProgressionNotices`). The first count sends none. Test: `aRankLevelAnnouncesTheRank`.
+- **Price rise warning:** A fixed-cost booking above the planned amount sends one notification per new price (`FixedCostPriceWatch`, link kind `priceIncreaseNotice` in the finance backup). Runs after bank imports and notices. Test: `aPricierFixedCostChargeWarnsOncePerNewPrice`.
+- **Siri:** The level and depot shortcuts from the suggestion list were not wanted and are not part of the app.
+- **Storage:** Two new link kinds, both optional when reading. No schema change, no migration.
+
 ## Deutsch
 
 ### Überblick
@@ -1131,3 +1140,12 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Umschalter und Level:** Erfolge nutzt denselben Kapsel-Umschalter mit Symbolen wie Gesundheit (`CapsuleSwitch`, gemeinsam), ganz oben, die Level-Karte darunter. Home zeigt „Lvl“.
 - **Speicher:** Leitern bekommen optional `stepSize` und `focusRaw`; ältere lesen sich ohne sie. Keine Schemaänderung.
 - Tests: angepasste `ProgressionTests`, neu `stepsGroupByMonthAndYearAndKindsSitInAreas`.
+
+### Rückmeldung des Eigentümers: Depot-Leiter in zwei Teilen, Wochenbonus, Erfolgsmitteilungen, Preiswarnung
+
+- **Depot-Leiter:** Der Depot-Meilenstein steigt in 10.000-€-Stufen bis 100.000 €, danach in 50.000-€-Stufen bis 1 Million (feste Stufen statt endloser Schrittweite). Eine gespeicherte Depot-Leiter mit Schrittweite wechselt einmal in `MilestoneStore.ensureBuiltIns`; erreichte Stufen bleiben. Test: `anEndlessDepotLadderMovesToTheTwoPartLadder`.
+- **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges, kaufmännisch gerundet und mindestens eine, doppelte XP. Die Wahl wird je Woche in der neuen Verknüpfungsart `weeklyBonus` gespeichert (Challenge-Backup), vergangene Wochen behalten ihre XP. Eine Karte unter der Level-Karte zeigt die Auswahl. Test: `aTenthOfTheChallengesEarnsDoubleXPEachWeek`.
+- **Mitteilungen:** Neue Level, Ränge und Meilensteinstufen senden eine Mitteilung, die Erfolge öffnet (`ProgressionNotices`). Die erste Zählung sendet keine. Test: `aRankLevelAnnouncesTheRank`.
+- **Preiswarnung:** Eine Fixkosten-Buchung über dem geplanten Betrag sendet je neuem Preis eine Mitteilung (`FixedCostPriceWatch`, Verknüpfungsart `priceIncreaseNotice` im Finanz-Backup). Läuft nach Bankimporten und Mitteilungen. Test: `aPricierFixedCostChargeWarnsOncePerNewPrice`.
+- **Siri:** Die Level- und Depot-Kurzbefehle aus der Vorschlagsliste waren nicht gewünscht und sind nicht Teil der App.
+- **Speicher:** Zwei neue Verknüpfungsarten, beim Lesen optional. Keine Schemaänderung, keine Migration.

@@ -188,6 +188,8 @@ struct RootView: View {
         let route = NotificationRoute.take()
         if let plan = WidgetRoute.plan(in: route) {
             openTraining(plan)
+        } else if route == ProgressionNotices.route {
+            selectedTab = 2
         } else if route == PeriodReviewNotifier.route {
             selectedTab = 1
             financePath.append(FinanceRoute.periodReview)

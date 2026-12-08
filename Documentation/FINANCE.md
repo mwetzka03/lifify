@@ -800,6 +800,13 @@ full to be right, the statement has to be imported again after a rule change.
   rhythms old, or when a fixed cost with that payee exists.
 - Suggestions sit folded at the top of the fixed costs.
 
+### Price rise warning
+
+- When an import or a notice books a fixed cost above its planned amount,
+  Lifify sends one notification ("Netflix got pricier: 15.99 € instead of
+  13.99 €"). Each new price warns once (`FixedCostPriceWatch`); the fixed
+  cost itself stays as it is until it is adjusted by hand.
+
 ### Dividends
 
 - Income bookings of type Ertrag count as dividends.
@@ -1705,6 +1712,13 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Ein Muster entfällt, wenn die letzte Zahlung älter als anderthalb Rhythmen ist
   oder Fixkosten mit diesem Empfänger bestehen.
 - Die Vorschläge stehen eingeklappt oben in den Fixkosten.
+
+### Warnung bei Preiserhöhung
+
+- Bucht ein Import oder eine Mitteilung Fixkosten über ihrem geplanten Betrag,
+  sendet Lifify eine Mitteilung („Netflix ist teurer geworden: 15,99 € statt
+  13,99 €“). Jeder neue Preis warnt einmal (`FixedCostPriceWatch`); die
+  Fixkosten selbst bleiben, bis man sie von Hand anpasst.
 
 ### Dividenden
 

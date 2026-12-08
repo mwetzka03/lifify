@@ -34,13 +34,26 @@ enum ProgressionService {
     }
 
     /// Adds missing built-in ladders, marks new steps, and pays new levels.
+    /// New steps and levels are announced, except on the very first check, which only counts the past.
     static func settle(context: ModelContext, sessions: [WorkoutSession]) {
         MilestoneStore.ensureBuiltIns(available: availableKinds(context: context))
-        MilestoneStore.settle(values: values(context: context, sessions: sessions), context: context)
+        let firstMilestoneCheck = LinkTable.map(.levelRewarded)["milestones"] == nil
+        let steps = MilestoneStore.settle(values: values(context: context, sessions: sessions), context: context)
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
+        WeeklyBonus.ensure(challenges: challenges)
         let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
         let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions))
-        LevelRewards.settle(progress, context: context)
+        let levels = LevelRewards.settle(progress, context: context)
+        if !firstMilestoneCheck {
+            for (ladder, step) in steps {
+                let text = ProgressionNotices.milestone(ladder, step: step)
+                LififyNotifications.send(id: "milestone-\(ladder.id.uuidString)-\(step)", title: text.title, body: text.body, route: ProgressionNotices.route)
+            }
+        }
+        for level in levels {
+            let text = ProgressionNotices.level(level)
+            LififyNotifications.send(id: "level-\(level)", title: text.title, body: text.body, route: ProgressionNotices.route)
+        }
     }
 
     /// Reads the step total from Apple Health first, then settles.
