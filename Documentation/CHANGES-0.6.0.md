@@ -542,6 +542,11 @@ of the method splitting are still open (see the last section).
 - **Storage:** Milestone ladders gain optional fields (hidden, difficulty, name, unit, own value); ladders stored before read as medium and visible. New settings keys `lifify.milestoneMultiplier.easy/medium/hard`, backed up when set; without them the standard applies. The old abstinence multiplier key stays readable but is no longer used.
 - Tests: `builtInsAppearWhenTheirDataExistsAndStayHidden`, `anOwnMilestoneFillsFromItsValueAndDifficultyScalesRewards`, `anImportFillsInABookingEnteredByHandAndKeepsItsTitle`, updated abstinence XP and menu scenarios.
 
+### Owner feedback: Rebuilt statements keep transfers, abstinence form like milestones
+
+- **Trade Republic rebuild:** A repeated statement already carried assignments, splits, pools, refund links, and icons to the rebuilt bookings. A booking that had become a transfer (such as a PayPal debit paired with a PayPal payment) came back as an expense and would have counted twice; it now stays a transfer with its accounts (`ImportCarryOver.Kept` keeps kind, accounts, and amount). No storage change. Test: `aRebuiltStatementKeepsADebitThatBecameATransfer`.
+- **Abstinence form:** Like every other milestone's form: name, symbol, start, and coins per day on top, then the difficulty with the same note on the milestone bonus, then the steps from 1 hour to 1 year with their XP and coins at the chosen difficulty.
+
 ## Deutsch
 
 ### Überblick
@@ -1101,3 +1106,8 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Manuelle Buchungen:** Ein Bankimport füllt eine von Hand angelegte Buchung wie eine Mitteilungsbuchung (gleiches Konto, Betrag, Tag und Name oder IBAN): Titel und eigene Notizen bleiben, Notizen, IBAN, Datum und Fingerabdruck der Bank kommen dazu, und jede Zuordnung bleibt (`NoticeBookings.isManual`). Erzeugte Buchungen wie Startsalden bleiben außen vor.
 - **Speicher:** Meilenstein-Leitern bekommen optionale Felder (ausgeblendet, Schwierigkeit, Name, Einheit, eigener Wert); früher gespeicherte Leitern lesen sich als mittel und sichtbar. Neue Einstellungsschlüssel `lifify.milestoneMultiplier.easy/medium/hard`, im Backup, sobald gesetzt; ohne sie gilt der Standard. Der alte Abstinenz-Faktor-Schlüssel bleibt lesbar, wird aber nicht mehr genutzt.
 - Tests: `builtInsAppearWhenTheirDataExistsAndStayHidden`, `anOwnMilestoneFillsFromItsValueAndDifficultyScalesRewards`, `anImportFillsInABookingEnteredByHandAndKeepsItsTitle`, angepasste Abstinenz-XP- und Menü-Szenarien.
+
+### Rückmeldung des Eigentümers: Neu aufgebaute Auszüge behalten Umbuchungen, Abstinenz-Formular wie Meilensteine
+
+- **Trade-Republic-Neuaufbau:** Ein erneuter Auszug übertrug schon Zuordnungen, Splits, Pools, Rückerstattungen und Symbole auf die neu aufgebauten Buchungen. Eine Buchung, die zur Umbuchung geworden war (etwa eine PayPal-Lastschrift, gepaart mit einer PayPal-Zahlung), kam als Ausgabe zurück und hätte doppelt gezählt; sie bleibt jetzt eine Umbuchung mit ihren Konten (`ImportCarryOver.Kept` behält Art, Konten und Betrag). Keine Speicheränderung. Test: `aRebuiltStatementKeepsADebitThatBecameATransfer`.
+- **Abstinenz-Formular:** Wie das Formular jedes anderen Meilensteins: oben Name, Symbol, Start und Coins pro Tag, dann die Schwierigkeit mit demselben Hinweis auf den Meilenstein-Bonus, dann die Stufen von 1 Stunde bis 1 Jahr mit ihren XP und Coins bei der gewählten Schwierigkeit.

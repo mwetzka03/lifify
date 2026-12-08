@@ -546,7 +546,8 @@ buy, portfolio sale, and savings plan use it, and only on the portfolio side.
 - A booking from a bank import keeps everything the person set on it, even
   when the same statement is imported again: refund links, fixed-cost, budget,
   and shopping assignments, splits, and picked icons move to the rebuilt
-  booking through its import fingerprint (`ImportCarryOver`).
+  booking through its import fingerprint (`ImportCarryOver`). A booking that
+  had become a transfer, such as a PayPal debit, stays a transfer.
 - **Fixed cost from a booking:** on an expense without a fixed cost, "Add as
   fixed cost" lists the payments to the same payee on the same account: the
   same recipient IBAN when the notes carry one, otherwise the same payee name.
@@ -1435,7 +1436,8 @@ Depotkauf, Depotverkauf und Sparplan nutzen es, und dort nur auf der Depotseite.
   eingestellt hat, auch wenn derselbe Auszug erneut importiert wird:
   Rückerstattungen, Zuordnungen zu Fixkosten, Budgets und Einkaufszettel,
   Splits und gewählte Symbole wandern über den Import-Fingerabdruck auf die neu
-  angelegte Buchung (`ImportCarryOver`).
+  angelegte Buchung (`ImportCarryOver`). Eine Buchung, die zur Umbuchung
+  geworden war, etwa eine PayPal-Lastschrift, bleibt eine Umbuchung.
 - **Fixkosten aus einer Buchung:** Bei einer Ausgabe ohne Fixkosten listet „Als
   Fixkosten anlegen“ die Zahlungen an denselben Empfänger auf demselben Konto:
   dieselbe Empfänger-IBAN, wenn die Notizen eine tragen, sonst derselbe

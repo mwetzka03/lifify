@@ -1175,6 +1175,37 @@ struct ChallengeForm: View {
         }
     }
 
+    /// Difficulty and steps of an abstinence milestone, laid out like every other milestone's form.
+    @ViewBuilder
+    private var abstinenceMilestoneSections: some View {
+        Section {
+            Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
+                ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
+            }
+        } footer: {
+            Text(L(
+                "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
+                "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
+            ))
+        }
+        .appGlassRow()
+        Section {
+            ForEach(AbstinenceMilestone.allCases) { milestone in
+                HStack {
+                    Text(milestone.label)
+                    Spacer()
+                    Text("+\(MilestoneBonus.scaled(ExperienceRules.abstinenceStepXP(milestone), difficulty)) XP · \(MilestoneBonus.abstinenceCoins(milestone, difficulty)) Coins")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+        } header: {
+            Label(L("Stufen", "Steps"), systemImage: "hourglass")
+        }
+        .appGlassRow()
+    }
+
     var body: some View {
         NavigationStack {
             AppForm {
@@ -1190,17 +1221,14 @@ struct ChallengeForm: View {
                 let _ = categoryRevision
                 if categoryKey == ChallengeCategory.abstinence.rawValue {
                     AppDateField(title: L("Abstinent seit", "Abstinent since"), selection: $startDate, includesTime: true)
-                    Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
-                        ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
-                    }
                     LabeledContent(L("Coins pro Tag", "Coins per day")) {
                         TextField("0", value: $rewardCoins, format: .number)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                     }
                     Text(L(
-                        "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt diese Coins. Boni an den Zeitstufen sind ein Faktor mal diese Coins und hängen an leicht, mittel oder schwer. Die Faktoren stehen unter Einstellungen, Herausforderung.",
-                        "The timer runs from this moment. Each day pays these coins. Bonuses at the time steps are a factor times these coins and depend on easy, medium, or hard. The factors are in Settings, Challenges."
+                        "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt diese Coins; die Zeitstufen sind die Meilensteine.",
+                        "The timer runs from this moment. Each day pays these coins; the time steps are the milestones."
                     ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -1226,6 +1254,9 @@ struct ChallengeForm: View {
                 }
                 }
                 .appGlassRow()
+                if categoryKey == ChallengeCategory.abstinence.rawValue {
+                    abstinenceMilestoneSections
+                }
                 Section {
                     MoreSettingsToggle(isExpanded: $showsMoreSettings)
                     if showsMoreSettings {

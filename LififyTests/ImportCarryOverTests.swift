@@ -63,6 +63,31 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aRebuiltStatementKeepsADebitThatBecameATransfer() async throws {
+            try await withTestStore { store in
+                store.context.insert(Account(name: "Giro", isMain: true))
+                try store.context.save()
+                let rows = [cardRow(date(2026, 3, 2), "PayPal Europe", -1_099)]
+                let account = try importStatement(rows, into: nil, context: store.context)
+                let payPal = Account(name: "PayPal")
+                store.context.insert(payPal)
+                let debit = try #require(try store.context.fetch(FetchDescriptor<LedgerEntry>()).first { $0.amountCents == -1_099 })
+                debit.kind = .transfer
+                debit.fromAccountID = account
+                debit.toAccountID = payPal.id
+                debit.accountID = nil
+                debit.amountCents = 1_099
+                try store.context.save()
+
+                try importStatement(rows, into: account, context: store.context)
+
+                let rebuilt = try #require(try store.context.fetch(FetchDescriptor<LedgerEntry>()).first { $0.importFingerprint == rows[0].fingerprint })
+                #expect(rebuilt.kind == .transfer)
+                #expect(rebuilt.fromAccountID == account && rebuilt.toAccountID == payPal.id)
+                #expect(rebuilt.amountCents == 1_099)
+            }
+        }
+
         @Test func aFixedCostFromABookingTakesTheSamePayeeAndAssignsNewImports() async throws {
             try await withTestStore { store in
                 let account = Account(name: "Giro", isMain: true)

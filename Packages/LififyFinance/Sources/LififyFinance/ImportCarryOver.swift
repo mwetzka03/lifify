@@ -15,6 +15,13 @@ public enum ImportCarryOver {
         public let fixedCostID: UUID?
         public let variableBudgetID: UUID?
         public let shoppingItemID: UUID?
+        /// The booking's kind and accounts, so a booking turned into a transfer (such as a PayPal
+        /// debit) stays one after the rebuild.
+        public let kindRaw: String
+        public let accountID: UUID?
+        public let fromAccountID: UUID?
+        public let toAccountID: UUID?
+        public let amountCents: Int
     }
 
     /// Remembers the assignments of bookings that are about to be rebuilt.
@@ -26,7 +33,12 @@ public enum ImportCarryOver {
                 oldID: entry.id,
                 fixedCostID: entry.fixedCostID,
                 variableBudgetID: entry.variableBudgetID,
-                shoppingItemID: entry.shoppingItemID
+                shoppingItemID: entry.shoppingItemID,
+                kindRaw: entry.kindRaw,
+                accountID: entry.accountID,
+                fromAccountID: entry.fromAccountID,
+                toAccountID: entry.toAccountID,
+                amountCents: entry.amountCents
             )
         }
         return kept
@@ -48,6 +60,15 @@ public enum ImportCarryOver {
             if entry.fixedCostID == nil { entry.fixedCostID = old.fixedCostID }
             if entry.variableBudgetID == nil { entry.variableBudgetID = old.variableBudgetID }
             if entry.shoppingItemID == nil { entry.shoppingItemID = old.shoppingItemID }
+            // A booking Lifify or the person turned into a transfer keeps that shape; the amount stays
+            // the bank's, signed the way the kind needs.
+            if old.kindRaw == LedgerKind.transfer.rawValue, entry.kind == .expense || entry.kind == .income {
+                entry.kind = .transfer
+                entry.accountID = old.accountID
+                entry.fromAccountID = old.fromAccountID
+                entry.toAccountID = old.toAccountID
+                entry.amountCents = abs(entry.amountCents)
+            }
             renamed[old.oldID.uuidString] = entry.id.uuidString
         }
         renameLinks(renamed)
