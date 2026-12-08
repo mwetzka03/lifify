@@ -38,6 +38,19 @@ struct HomeView: View {
         AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
     }
 
+    /// The level with its rank symbol in the style color, next to the name.
+    private var levelBadge: some View {
+        let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions))
+        return Label("Lv \(progress.level)", systemImage: progress.rank.symbol)
+            .font(.subheadline.weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(paletteAccent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(paletteAccent.opacity(0.15), in: Capsule())
+            .accessibilityLabel("\(progress.rank.title), Level \(progress.level)")
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -50,6 +63,7 @@ struct HomeView: View {
                             .foregroundStyle(AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color())
                         Text("\(L("Willkommen zurück", "Welcome back")), \(userName)")
                             .appText(.screenTitle)
+                        levelBadge
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14)

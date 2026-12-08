@@ -78,11 +78,14 @@ enum ChallengeCreateCopy {
 
 /// The plus menu on the challenges page.
 enum ChallengeCreateMenu {
-    static var abstinence: String { L("Abstinenz-Challenge", "Abstinence challenge") }
+    static var other: String { L("Challenge", "Challenge") }
     static var sport: String { L("Sport-Challenge", "Sport challenge") }
-    static var other: String { L("Sonstige Challenge", "Other challenge") }
+    static var milestone: String { L("Meilenstein", "Milestone") }
     static var group: String { L("Gruppe", "Group") }
-    static var labels: [String] { [abstinence, sport, other, group] }
+    /// An abstinence timer, offered as a kind of milestone.
+    static var abstinence: String { L("Abstinenz", "Abstinence") }
+    /// The order of the plus menu.
+    static var labels: [String] { [other, sport, milestone, group] }
 }
 
 /// A category with nothing left unpinned is not shown. A workout-locked card has no check circle.

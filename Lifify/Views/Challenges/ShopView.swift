@@ -15,6 +15,25 @@ enum ShopRows {
     }
 }
 
+/// Lays out tiles two per row, leaving the second place of an odd last row empty.
+struct ShopTileGrid<Item: Identifiable, Tile: View>: View {
+    let items: [Item]
+    @ViewBuilder let tile: (Item) -> Tile
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ForEach(Array(ShopRows.pairs(items).enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(row) { tile($0) }
+                    if row.count == 1 {
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// The shop with rewards and streak freezes.
 struct ShopView: View {
     @Environment(\.modelContext) private var context
@@ -95,20 +114,13 @@ struct ShopView: View {
                         ContentUnavailableView(L("Keine Belohnungen", "No rewards"), systemImage: "gift")
                             .padding(.top, 12)
                     } else {
-                        VStack(spacing: 12) {
-                            ForEach(Array(ShopRows.pairs(activeRewards).enumerated()), id: \.offset) { _, row in
-                                HStack(alignment: .top, spacing: 12) {
-                                    ForEach(row) { reward in
-                                        rewardTile(reward)
-                                    }
-                                    if row.count == 1 {
-                                        Color.clear
-                                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(16)
+                        Text(L("Belohnungen", "Rewards"))
+                            .font(.headline)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 16)
+                        ShopTileGrid(items: activeRewards) { rewardTile($0) }
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 16)
                     }
                 }
             }
@@ -131,7 +143,7 @@ struct ShopView: View {
     private var freezeSection: some View {
         let _ = freezeFactor
         return VStack(alignment: .leading, spacing: 10) {
-            Text(L("Streak-Freezes", "Streak freezes"))
+            Label(L("Streak-Freezes", "Streak freezes"), systemImage: "snowflake")
                 .font(.headline)
             Text(L(
                 "Jede Challenge mit Streaks startet mit zwei Freezes. Eine weitere kostet das \(StreakSettings.freezeFactor)-Fache der Belohnung und gilt nur für diese Challenge.",
@@ -139,65 +151,79 @@ struct ShopView: View {
             ))
             .font(.caption)
             .foregroundStyle(.secondary)
-            ForEach(streakChallenges) { challenge in
-                freezeRow(challenge)
-            }
+            ShopTileGrid(items: streakChallenges) { freezeTile($0) }
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
     }
 
-    /// One streak freeze offer.
-    private func freezeRow(_ challenge: ChallengeItem) -> some View {
+    /// The icy look of a freeze tile, so it reads as protection, not as a reward.
+    private static let freezeGradient = LinearGradient(
+        colors: [Color(red: 0.36, green: 0.74, blue: 0.95), Color(red: 0.22, green: 0.45, blue: 0.85)],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    /// One streak freeze offer as a tile: the challenge with its streak and freezes, and the price.
+    private func freezeTile(_ challenge: ChallengeItem) -> some View {
         let _ = developerMode
         let _ = developerDay
         let _ = freezeFactor
         let today = AppClock.now
-        let balance = ChallengeService.freezeBalance(
-            for: challenge,
-            completions: completions,
-            events: calendarEvents,
-            on: today
-        )
-        let streak = ChallengeService.status(
-            for: challenge,
-            endingOn: today,
-            completions: completions,
-            events: calendarEvents
-        ).count
-        let price = StreakSettings.price(for: challenge)
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        let freezes = ChallengeService.freezeBalance(for: challenge, completions: completions, events: calendarEvents, on: today)
+        let streak = ChallengeService.status(for: challenge, endingOn: today, completions: completions, events: calendarEvents).count
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: "snowflake")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 Text(challenge.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text("\(L("Serie", "Streak")) \(streak) · \(L("Freezes", "Freezes")) \(balance)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .appText(.section)
+                    .foregroundStyle(.white)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 8)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Self.freezeGradient)
+            HStack(spacing: 10) {
+                Label("\(streak)", systemImage: "flame.fill").foregroundStyle(.orange)
+                Label("\(freezes)", systemImage: "snowflake").foregroundStyle(Color(red: 0.22, green: 0.55, blue: 0.9))
+            }
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            Spacer(minLength: 0)
             Button {
                 message = ChallengeService.purchaseFreeze(challenge: challenge, transactions: transactions, context: context)
                     ? L("Streak-Freeze gekauft.", "Streak freeze purchased.")
                     : ShopCopy.notEnough
             } label: {
                 HStack(spacing: 4) {
-                    if isLocked {
-                        Image(systemName: "lock.fill")
-                        Text(ShopCopy.locked)
-                    } else {
-                        Text(L("Kaufen", "Buy"))
-                    }
-                    CoinAmountView(amount: price)
+                    if isLocked { Image(systemName: "lock.fill") }
+                    Text(isLocked ? ShopCopy.locked : L("Freeze kaufen", "Buy freeze"))
+                    CoinAmountView(amount: StreakSettings.price(for: challenge), tint: .white)
                 }
-                .font(.caption.weight(.semibold))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(isLocked ? AnyShapeStyle(Color.gray) : AnyShapeStyle(Self.freezeGradient), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(.plain)
             .disabled(isLocked)
+            .padding(12)
         }
-        .padding(12)
-        .appGlassCard(radius: 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .appGlassCard(radius: 20)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color(red: 0.36, green: 0.74, blue: 0.95).opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
+        )
     }
 
     /// One reward tile.

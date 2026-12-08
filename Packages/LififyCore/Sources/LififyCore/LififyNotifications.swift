@@ -268,6 +268,14 @@ public enum LififyNotifications {
         center.removePendingNotificationRequests(withIdentifiers: matching)
     }
 
+    /// Cancels pending notifications whose identifier passes a test, except the ones to keep.
+    public static func cancel(matching test: (String) -> Bool, keeping keep: Set<String>) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        let matching = pending.map(\.identifier).filter { test($0) && !keep.contains($0) }
+        center.removePendingNotificationRequests(withIdentifiers: matching)
+    }
+
     /// Cancels all pending briefings.
     public static func cancelBriefings() async {
         await cancel(idPrefix: briefingPrefix)

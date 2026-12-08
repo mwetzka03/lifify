@@ -214,6 +214,7 @@ public enum FundSource: Equatable, Sendable {
         "IE00BGV5VN51": .xtrackers(isin: "IE00BGV5VN51"),
         "IE0002PG6CA6": .vanEck(slug: "rare-earth-etf"),
         "IE000YU9K6K2": .vanEck(slug: "space-etf"),
+        "IE0007Y8Y157": .vanEck(slug: "quantum-computing-etf"),
         "IE0006WW1TQ4": .xtrackers(isin: "IE0006WW1TQ4"),
         "IE00BF4RFH31": .iShares(portfolioID: "296576"),
         "IE000A9G9R73": .iShares(portfolioID: "351117")

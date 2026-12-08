@@ -85,12 +85,12 @@ struct PortfolioView: View {
             Section {
                 if !savingsPlans.isEmpty {
                     NavigationLink(value: FinanceRoute.savingsPlans) {
-                        Text(L("Sparpläne", "Savings plans"))
+                        PortfolioLinkLabel.savingsPlans
                     }
                 }
                 if !content.rows.isEmpty {
                     NavigationLink(value: FinanceRoute.portfolioShares) {
-                        Label(L("Anteile", "Shares"), systemImage: "chart.pie")
+                        PortfolioLinkLabel.shares
                     }
                 }
             }
@@ -310,12 +310,12 @@ struct PortfolioElementsView: View {
             }
             if !visiblePlans.isEmpty {
                 PortfolioCardLink(path: path, route: .savingsPlans) {
-                    Text(L("Sparpläne", "Savings plans"))
+                    PortfolioLinkLabel.savingsPlans
                 }
             }
             if !content.rows.isEmpty {
                 PortfolioCardLink(path: path, route: .portfolioShares) {
-                    Label(L("Anteile", "Shares"), systemImage: "chart.pie")
+                    PortfolioLinkLabel.shares
                 }
             }
             optionsCard
@@ -1606,5 +1606,16 @@ private struct HoldingTradeSheet: View {
     private func feeNote(_ cents: Int) -> String {
         guard cents > 0 else { return "" }
         return "\(L("Gebühr", "Fee")): \(Money.string(cents: cents))"
+    }
+}
+
+/// The labels of the depot's links, with a symbol each, shared by the list and the card layout.
+enum PortfolioLinkLabel {
+    static var savingsPlans: some View {
+        Label(L("Sparpläne", "Savings plans"), systemImage: "arrow.triangle.2.circlepath")
+    }
+
+    static var shares: some View {
+        Label(L("Anteile", "Shares"), systemImage: "chart.pie")
     }
 }

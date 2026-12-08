@@ -53,7 +53,12 @@ struct MilestoneBoard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(ladders) { ladder in
-                ladderCard(ladder)
+                NavigationLink {
+                    MilestoneDetailView(ladder: ladder, value: values.value(of: ladder.kind))
+                } label: {
+                    ladderCard(ladder)
+                }
+                .buttonStyle(.plain)
                     .contextMenu {
                         Button { edited = ladder } label: { Label(L("Bearbeiten", "Edit"), systemImage: "pencil") }
                         Button(role: .destructive) {
@@ -62,26 +67,23 @@ struct MilestoneBoard: View {
                         } label: { Label(L("Löschen", "Delete"), systemImage: "trash") }
                     }
             }
-            ForEach(abstinence) { abstinenceCard($0) }
-            Menu {
-                ForEach(MilestoneKind.allCases) { kind in
-                    Button { edited = MilestoneLadder(kind: kind) } label: { Label(kind.title, systemImage: kind.symbol) }
+            ForEach(abstinence) { challenge in
+                NavigationLink {
+                    AbstinenceDetailView(challengeID: challenge.id)
+                } label: {
+                    abstinenceCard(challenge)
                 }
-            } label: {
-                Label(L("Meilenstein hinzufügen", "Add milestone"), systemImage: "plus")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .appGlassCard(radius: 18)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
             Text(L(
-                "Jede erreichte Stufe bringt einmalig XP und Coins und bleibt erreicht, auch wenn der Wert später sinkt.",
-                "Each step reached pays XP and coins once and stays reached, even if the value falls later."
+                "Neue Meilensteine über das Plus oben rechts. Jede erreichte Stufe bringt einmalig XP und Coins und bleibt erreicht, auch wenn der Wert später sinkt.",
+                "Add milestones with the plus at the top right. Each step reached pays XP and coins once and stays reached, even if the value falls later."
             ))
             .font(.caption)
             .foregroundStyle(.secondary)
         }
         .sheet(item: $edited, onDismiss: { ladders = MilestoneStore.all() }) { MilestoneLadderForm(ladder: $0) }
+        .onAppear { ladders = MilestoneStore.all() }
     }
 
     /// One ladder: the current value, the way to the next step, and the steps as chips.
@@ -131,6 +133,71 @@ struct MilestoneBoard: View {
             }
         }
         .appAccentTint()
+    }
+}
+
+/// One ladder in detail: the value, the way to the next step, and every step with its reward and day.
+struct MilestoneDetailView: View {
+    let value: Int
+    @State private var ladder: MilestoneLadder
+    @State private var editing = false
+    @Environment(\.dismiss) private var dismiss
+
+    init(ladder: MilestoneLadder, value: Int) {
+        self.value = value
+        _ladder = State(initialValue: ladder)
+    }
+
+    var body: some View {
+        let reached = MilestoneStore.reached(ladder)
+        let next = ladder.thresholds.first { reached[$0] == nil }
+        AppForm {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(MilestoneFormat.value(value, kind: ladder.kind))
+                        .font(.largeTitle.bold())
+                        .monospacedDigit()
+                    if let next {
+                        ProgressView(value: min(Double(value) / Double(max(next, 1)), 1)).appAccentTint()
+                        Text(L("Noch \(MilestoneFormat.value(max(next - value, 0), kind: ladder.kind)) bis \(MilestoneFormat.value(next, kind: ladder.kind))",
+                               "\(MilestoneFormat.value(max(next - value, 0), kind: ladder.kind)) to go until \(MilestoneFormat.value(next, kind: ladder.kind))"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            Section(L("Stufen", "Steps")) {
+                ForEach(Array(ladder.thresholds.enumerated()), id: \.element) { index, threshold in
+                    HStack {
+                        Image(systemName: reached[threshold] != nil ? "checkmark.seal.fill" : "seal")
+                            .appAccentForeground()
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(MilestoneFormat.value(threshold, kind: ladder.kind)).font(.body.weight(.semibold))
+                            Text(reached[threshold].map { L("Erreicht am \(AppDate.numeric($0))", "Reached on \(AppDate.numeric($0))") }
+                                 ?? L("Offen", "Open"))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text("+\(MilestoneRules.xp(stepIndex: index)) XP · \(MilestoneRules.coins(stepIndex: index)) Coins")
+                            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
+            }
+            Section {
+                Button(L("Meilenstein löschen", "Delete milestone"), role: .destructive) {
+                    MilestoneStore.remove(ladder.id)
+                    dismiss()
+                }
+            }
+        }
+        .navigationTitle(ladder.kind.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { Button(L("Bearbeiten", "Edit")) { editing = true } }
+        .sheet(isPresented: $editing, onDismiss: {
+            ladder = MilestoneStore.all().first { $0.id == ladder.id } ?? ladder
+        }) { MilestoneLadderForm(ladder: ladder) }
     }
 }
 

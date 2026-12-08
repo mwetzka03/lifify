@@ -14,8 +14,9 @@ struct ChallengesView: View {
     @Query private var completions: [ChallengeCompletion]
     @Query private var transactions: [CoinTransaction]
     /// Changes when a suggestion is dismissed, so the list refreshes.
-    @State private var recommendationRevision = 0
     @State private var showsMilestones = false
+    @State private var newLadder: MilestoneLadder?
+    @State private var ladderRevision = 0
     @EnvironmentObject private var workouts: WorkoutStore
     @State private var model = ChallengeBoardModel()
     @State private var completedTab = false
@@ -24,7 +25,6 @@ struct ChallengesView: View {
     @State private var showingNewGroup = false
     @State private var edited: ChallengeItem?
     @State private var editedGroup: ChallengeGroup?
-    @State private var acceptedRecommendation: ChallengeCalendarEvent?
     @State private var showingShop = false
     @State private var showingWallet = false
     @State private var pendingDuration: PendingDuration?
@@ -55,8 +55,8 @@ struct ChallengesView: View {
                         values: ProgressionService.values(context: context, sessions: workouts.sessions),
                         abstinence: challenges.filter { $0.category == .abstinence && !$0.isArchived }
                     )
+                    .id(ladderRevision)
                 } else {
-                recommendationsCard
                 if showsPinnedBoard {
                     pinnedBoard
                 }
@@ -73,11 +73,6 @@ struct ChallengesView: View {
                         groupBoard
                     }
                 }
-                if visibleChallengesEmpty && !recommendations.isEmpty {
-                    Text(L("Keine Challenges", "No challenges"))
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                }
                 }
             }
             .padding(16)
@@ -86,7 +81,7 @@ struct ChallengesView: View {
             ProgressionService.settle(context: context, sessions: workouts.sessions)
         }
         .overlay {
-            if !showsMilestones && visibleChallengesEmpty && recommendations.isEmpty && (completedTab || filter == .groups) {
+            if !showsMilestones && visibleChallengesEmpty {
                 ContentUnavailableView(L("Keine Challenges", "No challenges"), systemImage: "target")
             }
         }
@@ -94,9 +89,16 @@ struct ChallengesView: View {
             leadingChallengeLinks
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button(ChallengeCreateMenu.abstinence) { createCategory = .abstinence }
-                    Button(ChallengeCreateMenu.sport) { createCategory = .sport }
                     Button(ChallengeCreateMenu.other) { createCategory = .other }
+                    Button(ChallengeCreateMenu.sport) { createCategory = .sport }
+                    Menu(ChallengeCreateMenu.milestone) {
+                        Button { createCategory = .abstinence } label: {
+                            Label(ChallengeCreateMenu.abstinence, systemImage: "hourglass")
+                        }
+                        ForEach(MilestoneKind.allCases) { kind in
+                            Button { newLadder = MilestoneLadder(kind: kind) } label: { Label(kind.title, systemImage: kind.symbol) }
+                        }
+                    }
                     Button(ChallengeCreateMenu.group) { showingNewGroup = true }
                 } label: {
                     Image(systemName: "plus")
@@ -107,6 +109,10 @@ struct ChallengesView: View {
             ChallengeForm(challenge: nil, presetCategory: category)
         }
         .sheet(isPresented: $showingNewGroup) { ChallengeGroupForm() }
+        .sheet(item: $newLadder, onDismiss: {
+            ladderRevision += 1
+            showsMilestones = true
+        }) { MilestoneLadderForm(ladder: $0) }
         .sheet(item: $editedGroup) { ChallengeGroupForm(group: $0) }
         .sheet(item: $edited) { ChallengeForm(challenge: $0) }
         .sheet(item: $pendingDuration) { pending in
@@ -124,9 +130,6 @@ struct ChallengesView: View {
             } onCancel: {
                 pendingDuration = nil
             }
-        }
-        .sheet(item: $acceptedRecommendation) {
-            ChallengeForm(challenge: nil, recommendation: $0)
         }
         .navigationDestination(isPresented: $showingShop) { ShopView() }
         .navigationDestination(isPresented: $showingWallet) { WalletView() }
@@ -306,50 +309,6 @@ struct ChallengesView: View {
             return ChallengeCategoryStore.all().first { $0.id.uuidString == section.id }?.name
                 ?? L("Weitere", "More")
         }
-    }
-
-    private var recommendationsCard: some View {
-        DisclosureGroup {
-            if recommendations.isEmpty {
-                Text(RecommendationCopy.empty)
-                    .foregroundStyle(.secondary)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(recommendations) { recommendation in
-                    HStack(alignment: .center, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(recommendation.title)
-                                .font(.subheadline)
-                                .lineLimit(2)
-                            Text(AppDate.numeric(recommendation.startDate))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 12)
-                        Button(L("Übernehmen", "Accept")) {
-                            acceptedRecommendation = recommendation
-                        }
-                        .buttonStyle(.bordered)
-                        Button(L("Ablehnen", "Dismiss"), role: .destructive) {
-                            RecommendationRejection.reject(recommendation)
-                            recommendationRevision += 1
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                    .padding(.vertical, 12)
-                    if recommendation.id != recommendations.last?.id {
-                        Divider()
-                    }
-                }
-            }
-        } label: {
-            Label(
-                "\(RecommendationCopy.heading) (\(recommendations.count))",
-                systemImage: "lightbulb.fill"
-            )
-        }
-        .padding(14)
-        .appGlassCard(radius: 18)
     }
 
     private var pinnedChallenges: [ChallengeItem] {
@@ -722,11 +681,6 @@ struct ChallengesView: View {
         }
     }
 
-    private var recommendations: [ChallengeCalendarEvent] {
-        let _ = recommendationRevision
-        return calendarEvents.filter { $0.isReminderSuggestion && !RecommendationRejection.isRejected($0) }
-    }
-
     /// Says whether a one-time challenge is done.
     private func isFinished(_ challenge: ChallengeItem) -> Bool {
         !ChallengeActivity.staysOnActiveList(
@@ -1092,7 +1046,9 @@ struct ChallengeForm: View {
     @Query(sort: \ChallengeCalendarEvent.startDate) private var formEvents: [ChallengeCalendarEvent]
     @Query(sort: \ChallengeItem.createdAt) private var formChallenges: [ChallengeItem]
     private let existing: ChallengeItem?
-    private let sourceRecommendation: ChallengeCalendarEvent?
+    @State private var sourceRecommendation: ChallengeCalendarEvent?
+    @Query(sort: \ChallengeCalendarEvent.startDate) private var suggestionEvents: [ChallengeCalendarEvent]
+    @State private var rejectionRevision = 0
     @State private var title: String
     @State private var details: String
     @AppStorage(ChallengeCategoryStore.revisionKey) private var categoryRevision = 0
@@ -1123,7 +1079,7 @@ struct ChallengeForm: View {
             for: challenge?.externalIdentifier ?? recommendation?.externalIdentifier
         )
         existing = challenge
-        sourceRecommendation = recommendation
+        _sourceRecommendation = State(initialValue: recommendation)
         _title = State(initialValue: challenge?.title ?? recommendation?.title ?? "")
         _details = State(initialValue: challenge?.details ?? recommendation?.details ?? "")
         _categoryKey = State(initialValue: ChallengeCategoryStore.selectionKey(
@@ -1155,9 +1111,63 @@ struct ChallengeForm: View {
 
     @State private var showsMoreSettings: Bool
 
+    /// Suggestions from Reminders, offered while a new challenge is still empty.
+    private var openRecommendations: [ChallengeCalendarEvent] {
+        let _ = rejectionRevision
+        return suggestionEvents.filter { $0.isReminderSuggestion && !RecommendationRejection.isRejected($0) }
+    }
+
+    /// A folded card with the suggestions; taking one fills the form, dismissing hides it for good.
+    @ViewBuilder
+    private var recommendationsSection: some View {
+        if existing == nil, sourceRecommendation == nil, !openRecommendations.isEmpty {
+            Section {
+                DisclosureGroup {
+                    ForEach(openRecommendations) { recommendation in
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(recommendation.title).font(.subheadline).lineLimit(2)
+                                Text(AppDate.numeric(recommendation.startDate)).font(.caption2).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 12)
+                            Button(L("Übernehmen", "Accept")) { adopt(recommendation) }
+                                .buttonStyle(.bordered)
+                            Button(L("Ablehnen", "Dismiss"), role: .destructive) {
+                                RecommendationRejection.reject(recommendation)
+                                rejectionRevision += 1
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                } label: {
+                    Label("\(RecommendationCopy.heading) (\(openRecommendations.count))", systemImage: "lightbulb.fill")
+                }
+            }
+        }
+    }
+
+    /// Fills the form with a suggestion; saving then replaces the suggestion with the challenge.
+    private func adopt(_ recommendation: ChallengeCalendarEvent) {
+        let metadata = ReminderLinkStore.metadata(for: recommendation.externalIdentifier)
+        sourceRecommendation = recommendation
+        title = recommendation.title
+        details = recommendation.details
+        startDate = recommendation.startDate
+        icon = "lightbulb"
+        if let metadata {
+            recurrence = metadata.recurrence
+            weekdays = metadata.weekdays
+            if let end = metadata.endDate {
+                hasEndDate = true
+                endDate = end
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             AppForm {
+                recommendationsSection
                 Section {
                 if existing?.isReadOnly == true {
                     Text(L("Diese Challenge stammt aus Erinnerungen.", "This challenge comes from Reminders."))

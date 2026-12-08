@@ -96,16 +96,22 @@
 - **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
   level 5 after about 180, level 10 after about 680, level 50 after about
   10,100, level 100 after about 31,500. Each new level pays 5 coins per level.
-- **Ranks:** Neuling (level 1), Einsteiger (5), Fortgeschritten (10), Profi
+- **Ranks** (each with its own symbol, from leaf to sparkles; Home shows the
+  level and symbol next to the name): Neuling (level 1), Einsteiger (5), Fortgeschritten (10), Profi
   (25), Experte (50), Meister (100), and Legende (200); a new rank pays a bonus
   of 100 to 5,000 coins. Levels reached before this feature pay no coins.
+- **Creating:** the plus at the top right offers, in this order, Challenge,
+  Sport challenge, Milestone (abstinence or a ladder kind), and Group. Reminder
+  suggestions appear as a folded card at the top of a new challenge's form;
+  "Accept" fills the form, "Dismiss" hides one for good.
 - **Milestones:** the "Milestones" view next to "Challenges" holds ladders of
   steps the app checks by itself: depot value (only the depot, default 10,000
   to 1,000,000 €), trainings, checked challenges, and the longest running
   streak. Steps can be edited, ladders added or removed. A step reached pays
   XP (100 to 5,000, growing per step) and a fifth of that in coins once, and
-  stays reached when the value falls. Abstinence challenges show their bonus
-  steps of the running streak there too. Steps reached before this feature
+  stays reached when the value falls. A tap opens a ladder's detail with every
+  step, its reward, and the day it was reached. Abstinence challenges show
+  their bonus steps there too and open their timer as before. Steps reached before this feature
   count for XP but pay no coins.
 
 ## Deutsch
@@ -207,16 +213,23 @@
 - **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
   20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
   10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 5 Coins je Level.
-- **Ränge:** Neuling (Level 1), Einsteiger (5), Fortgeschritten (10), Profi
+- **Ränge** (jeder mit eigenem Symbol, vom Blatt bis zu Funken; Home zeigt Level
+  und Symbol neben dem Namen): Neuling (Level 1), Einsteiger (5), Fortgeschritten (10), Profi
   (25), Experte (50), Meister (100) und Legende (200); ein neuer Rang bringt
   einen Bonus von 100 bis 5.000 Coins. Level von vor dieser Funktion bringen
   keine Coins.
+- **Erstellen:** Das Plus oben rechts bietet in dieser Reihenfolge Challenge,
+  Sport-Challenge, Meilenstein (Abstinenz oder eine Leiter) und Gruppe.
+  Vorschläge aus Erinnerungen erscheinen als einklappbare Karte oben im
+  Formular einer neuen Challenge; „Übernehmen“ füllt das Formular, „Ablehnen“
+  blendet einen für immer aus.
 - **Meilensteine:** Die Ansicht „Meilensteine“ neben „Challenges“ hält
   Stufenleitern, die die App selbst prüft: Depotwert (nur das Depot, standard
   10.000 bis 1.000.000 €), Trainings, erledigte Challenges und die längste
   laufende Streak. Stufen lassen sich bearbeiten, Leitern hinzufügen oder
   löschen. Eine erreichte Stufe bringt einmalig XP (100 bis 5.000, je Stufe
   mehr) und ein Fünftel davon als Coins und bleibt erreicht, wenn der Wert
-  sinkt. Abstinenz-Challenges zeigen dort ihre Bonusstufen der laufenden
-  Serie. Stufen von vor dieser Funktion zählen für XP, bringen aber keine
+  sinkt. Ein Tipp öffnet die Detailansicht einer Leiter mit jeder Stufe, ihrer
+  Belohnung und dem Tag, an dem sie erreicht wurde. Abstinenz-Challenges zeigen
+  dort ihre Bonusstufen und öffnen wie bisher ihren Timer. Stufen von vor dieser Funktion zählen für XP, bringen aber keine
   Coins.

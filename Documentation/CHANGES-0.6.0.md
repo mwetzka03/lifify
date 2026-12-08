@@ -520,6 +520,16 @@ of the method splitting are still open (see the last section).
 - **Storage:** New link kinds `milestoneLadders`, `milestoneReached`, and `levelRewarded`, all in the challenge backup; no schema change; old backups have none and start like a first launch.
 - Tests: `ProgressionTests` (curve and ranks, XP rules, abstinence runs, milestone payout and keeping, level coins).
 
+### Owner feedback: Create menu, milestone detail, freeze tiles, level on Home
+
+- **Suggestions in the form:** Reminder suggestions left the Challenges page; they are a folded card at the top of a new challenge's form, where "Accept" fills title, description, start, and repeat, and "Dismiss" hides one.
+- **Plus menu:** Challenge, Sport challenge, Milestone (abstinence or a ladder), Group, in this order; the add button at the bottom of the milestones is gone. Milestone ladders open a detail with each step, its XP and coins, and the day reached, with edit and delete. Abstinence challenges stay where they were and open their timer from the milestones too.
+- **Shop:** Streak freezes are tiles in the same two-column grid as the rewards (`ShopTileGrid`), with an icy blue head, snowflake, and dashed outline, so they read as something different from rewards.
+- **Depot:** "Savings plans" has a symbol like "Shares" (`PortfolioLinkLabel`).
+- **Deep analysis:** VanEck Quantum Computing (IE0007Y8Y157) is found by its ISIN, since Trade Republic names it without the provider. Test: extended `DepotLookThroughTests`. WisdomTree Physical AI, Humanoids and Drones (IE000LCKJ888) is not added: WisdomTree's site blocks automated downloads, so the app cannot load its holdings.
+- **Stale abstinence notices:** Planned step notices of deleted or restarted abstinence challenges stayed in iOS and arrived with coins never paid ("a whole month smoke-free"). Planning now first removes every abstinence notice that no running challenge needs (`AbstinenceNoticePlan`). Test: `plannedAbstinenceNoticesBelongOnlyToRunningChallenges`.
+- **Level on Home:** The greeting shows the level with its rank symbol in the style color, without a bar. Each rank has its own symbol. Test: `everyRankHasItsOwnSymbol`.
+
 ## Deutsch
 
 ### Überblick
@@ -1057,3 +1067,13 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Challenges-Tab:** Oben eine Level-Karte (Rang, Level, XP bis zum nächsten Level und Rang) und eine Umschaltung „Challenges | Meilensteine“.
 - **Speicher:** Neue Verknüpfungsarten `milestoneLadders`, `milestoneReached` und `levelRewarded`, alle im Challenge-Backup; keine Schemaänderung; alte Backups haben keine und starten wie ein erster Start.
 - Tests: `ProgressionTests` (Kurve und Ränge, XP-Regeln, Abstinenz-Läufe, Meilenstein-Auszahlung und -Erhalt, Level-Coins).
+
+### Rückmeldung des Eigentümers: Anlege-Menü, Meilenstein-Details, Freeze-Kacheln, Level auf Home
+
+- **Vorschläge im Formular:** Die Vorschläge aus Erinnerungen sind von der Challenges-Seite verschwunden; sie stehen als einklappbare Karte oben im Formular einer neuen Challenge, wo „Übernehmen“ Titel, Beschreibung, Start und Wiederholung füllt und „Ablehnen“ einen ausblendet.
+- **Plus-Menü:** Challenge, Sport-Challenge, Meilenstein (Abstinenz oder eine Leiter), Gruppe, in dieser Reihenfolge; der Hinzufügen-Knopf unten bei den Meilensteinen entfällt. Meilenstein-Leitern öffnen eine Detailansicht mit jeder Stufe, ihren XP und Coins und dem Tag des Erreichens, mit Bearbeiten und Löschen. Abstinenz-Challenges bleiben, wo sie waren, und öffnen ihren Timer auch aus den Meilensteinen.
+- **Shop:** Streak-Freezes sind Kacheln im selben zweispaltigen Raster wie die Belohnungen (`ShopTileGrid`), mit eisblauem Kopf, Schneeflocke und gestricheltem Rand, damit sie als etwas anderes als Belohnungen erkennbar sind.
+- **Depot:** „Sparpläne“ hat ein Symbol wie „Anteile“ (`PortfolioLinkLabel`).
+- **Tiefenanalyse:** VanEck Quantum Computing (IE0007Y8Y157) wird über die ISIN gefunden, weil Trade Republic ihn ohne Anbieter nennt. Test: erweiterter `DepotLookThroughTests`. WisdomTree Physical AI, Humanoids and Drones (IE000LCKJ888) ist nicht dabei: Die WisdomTree-Seite sperrt automatische Downloads, daher kann die App die Bestände nicht laden.
+- **Veraltete Abstinenz-Mitteilungen:** Geplante Stufen-Mitteilungen gelöschter oder neu gestarteter Abstinenz-Challenges blieben in iOS und kamen mit nie gezahlten Coins an („ein ganzer Monat rauchfrei“). Das Planen entfernt jetzt zuerst jede Abstinenz-Mitteilung, die keine laufende Challenge braucht (`AbstinenceNoticePlan`). Test: `plannedAbstinenceNoticesBelongOnlyToRunningChallenges`.
+- **Level auf Home:** Die Begrüßung zeigt das Level mit dem Rangsymbol in der Stilfarbe, ohne Balken. Jeder Rang hat ein eigenes Symbol. Test: `everyRankHasItsOwnSymbol`.

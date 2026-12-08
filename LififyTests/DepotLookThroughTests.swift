@@ -50,6 +50,8 @@ extension LififyRuleTests {
 
         @Test func picksTheOwnFileOrAFundOnTheSameIndex() {
             #expect(FundSource.resolve(isin: "IE00BGV5VN51", name: "Xtrackers Artificial Intelligence & Big Data") == .xtrackers(isin: "IE00BGV5VN51"))
+            // Trade Republic names it without the provider.
+            #expect(FundSource.resolve(isin: "IE0007Y8Y157", name: "Quantum Computing USD (Acc)") == .vanEck(slug: "quantum-computing-etf"))
             #expect(FundSource.resolve(isin: "IE00B4L5Y983", name: "iShares Core MSCI World") == .xtrackers(isin: "IE00BJ0KDQ92"))
             #expect(FundSource.resolve(isin: "X", name: "Xtrackers MSCI World ex USA") == .xtrackers(isin: "X"))
             #expect(FundSource.resolve(isin: "X", name: "iShares MSCI USA") == .xtrackers(isin: "IE00BJ0KDR00"))

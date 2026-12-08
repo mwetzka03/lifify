@@ -81,5 +81,27 @@ extension LififyRuleTests {
                 try #expect(store.context.fetch(FetchDescriptor<CoinTransaction>()).map(\.amount) == [LevelRules.coins(for: 11)])
             }
         }
+
+        @Test func everyRankHasItsOwnSymbol() {
+            let symbols = ExperienceRank.allCases.map(\.symbol)
+            #expect(Set(symbols).count == symbols.count)
+        }
+
+        @Test func plannedAbstinenceNoticesBelongOnlyToRunningChallenges() async throws {
+            try await withTestStore { _ in
+                let now = date(2026, 3, 18, 12)
+                let running = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-90 * 60))
+                let archived = ChallengeItem(title: "Alt", category: .abstinence, recurrence: .daily, startDate: now, isArchived: true)
+                let ids = AbstinenceNoticePlan.ids(for: [running, archived], now: now)
+                // 1h is past; 2h up to 1 year are still to come.
+                #expect(ids.count == AbstinenceMilestone.allCases.count - 1)
+                #expect(ids.allSatisfy { $0.hasPrefix(running.id.uuidString) })
+                #expect(ids.allSatisfy(AbstinenceNoticePlan.isAbstinenceNotice))
+                #expect(!AbstinenceNoticePlan.isAbstinenceNotice("briefing-2026-03-18"))
+                // An old run's notice keeps the shape, so it is found and removed.
+                #expect(AbstinenceNoticePlan.isAbstinenceNotice("\(running.id.uuidString)|30d|12345.0"))
+            }
+        }
     }
 }
+

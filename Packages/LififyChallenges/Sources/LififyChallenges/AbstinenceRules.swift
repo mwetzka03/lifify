@@ -190,3 +190,28 @@ public enum AbstinenceRules {
         }
     }
 }
+
+/// The identifiers of planned abstinence notices: "challenge|step|run start".
+@MainActor
+public enum AbstinenceNoticePlan {
+    /// Says whether a notification identifier is an abstinence step notice.
+    public nonisolated static func isAbstinenceNotice(_ id: String) -> Bool {
+        let parts = id.split(separator: "|")
+        return parts.count == 3 && UUID(uuidString: String(parts[0])) != nil
+            && AbstinenceMilestone(rawValue: String(parts[1])) != nil
+    }
+
+    /// The notices that belong to the running abstinence challenges: future steps not paid yet.
+    public static func ids(for challenges: [ChallengeItem], now: Date) -> Set<String> {
+        var ids = Set<String>()
+        for challenge in challenges where challenge.category == .abstinence && !challenge.isArchived {
+            let start = challenge.startDate ?? challenge.createdAt
+            let awarded = AbstinenceSettings.awarded(for: challenge.id)
+            for milestone in AbstinenceMilestone.allCases where !awarded.contains(milestone.rawValue) && milestone.due(from: start) > now {
+                ids.insert("\(challenge.id.uuidString)|\(milestone.rawValue)|\(start.timeIntervalSince1970)")
+            }
+        }
+        return ids
+    }
+}
+

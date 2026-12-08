@@ -166,11 +166,17 @@ enum DailyBriefingService {
         return ChallengeNudgeItem(id: challenge.id, title: challenge.title, clocks: [], eveningTitle: note.title, eveningBody: note.body)
     }
 
-    /// Schedules the upcoming abstinence milestones.
+    /// Schedules the upcoming abstinence milestones and drops every planned one that no longer
+    /// belongs to a running abstinence challenge.
+    ///
+    /// A deleted challenge or a restarted run left its planned notices in iOS, which then arrived
+    /// with coins that were never paid.
     static func scheduleAbstinence(context: ModelContext) async {
         guard await LififyNotifications.requestAccess() else { return }
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         let now = Date()
+        let wanted = AbstinenceNoticePlan.ids(for: challenges, now: now)
+        await LififyNotifications.cancel(matching: AbstinenceNoticePlan.isAbstinenceNotice, keeping: wanted)
         for challenge in challenges where challenge.category == .abstinence && !challenge.isArchived {
             let start = challenge.startDate ?? challenge.createdAt
             let awarded = AbstinenceSettings.awarded(for: challenge.id)

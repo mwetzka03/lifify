@@ -367,11 +367,11 @@ enum FeatureScenarios {
             && !MealCapture.keepsInLibrary(false)
             && MealCapture.keepsInLibrary(true)
             && NutritionCopy.calorieChallenge == L("Kaloriendefizit", "Calorie deficit")
-            && ChallengeCreateMenu.abstinence == L("Abstinenz-Challenge", "Abstinence challenge")
-            && ChallengeCreateMenu.sport == L("Sport-Challenge", "Sport challenge")
-            && ChallengeCreateMenu.other == L("Sonstige Challenge", "Other challenge")
-            && ChallengeCreateMenu.group == L("Gruppe", "Group")
-            && ChallengeCreateMenu.labels.count == 4
+            && ChallengeCreateMenu.abstinence == L("Abstinenz", "Abstinence")
+            && ChallengeCreateMenu.labels == [
+                L("Challenge", "Challenge"), L("Sport-Challenge", "Sport challenge"),
+                L("Meilenstein", "Milestone"), L("Gruppe", "Group")
+            ]
         let reading = "Profil, aus, Kaloriendefizit"
         return RuleScenario(
             name: "Profil, Galerie und Kaloriendefizit",

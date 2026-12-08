@@ -110,9 +110,9 @@ public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
         switch self {
         case .newcomer: "leaf.fill"
         case .starter: "star.fill"
-        case .advanced: "star.circle.fill"
+        case .advanced: "bolt.shield.fill"
         case .pro: "medal.fill"
-        case .expert: "rosette"
+        case .expert: "trophy.fill"
         case .master: "crown.fill"
         case .legend: "sparkles"
         }
