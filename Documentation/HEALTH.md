@@ -12,6 +12,13 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   exercises. A session runs a timer with sets and rest. A weight suggestion
   rises by a set step after all target reps were reached. History, records, and
   volume per exercise.
+- **Add a past workout:** a plan's detail has "Add past workout" below
+  "Start workout": start, length (the plan's usual length by default), and
+  "Use the usual values", on by default, which takes the weights and
+  repetitions the plan shows now; turned off, each set is entered by hand.
+  Saving books it like a finished training: the calendar event of that day
+  moves to the real time or a series copy is made, the linked challenge is
+  checked for that day, the streak follows, and Apple Health gets the workout.
 - **Plan list:** plans are sorted by name. A plan can be copied from its
   context menu; the copy gets new IDs, so links and history stay with the
   original. A tile shows when the plan was last trained and every exercise
@@ -187,6 +194,14 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Eine Session läuft mit Timer, Sätzen und Pausen. Ein Gewichtsvorschlag steigt
   um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
   Verlauf, Bestleistungen und Volumen je Übung.
+- **Training nachtragen:** Die Detailansicht eines Plans hat unter „Training
+  starten“ den Knopf „Training nachtragen“: Beginn, Dauer (standardmäßig die
+  übliche Dauer des Plans) und „Standardwerte übernehmen“, standardmäßig an,
+  das Gewichte und Wiederholungen übernimmt, wie der Plan sie gerade zeigt;
+  ausgeschaltet trägst du jeden Satz selbst ein. Speichern bucht es wie ein
+  beendetes Training: Der Termin des Tages rückt auf die echte Zeit oder es
+  entsteht eine Serienkopie, die verknüpfte Challenge wird für den Tag
+  abgehakt, die Streak folgt, und Apple Health bekommt das Training.
 - **Planliste:** Pläne sind nach Namen sortiert. Ein Plan lässt sich über das
   Kontextmenü kopieren; die Kopie bekommt neue IDs, Verknüpfungen und Verlauf
   bleiben am Original. Eine Kachel zeigt, wann der Plan zuletzt trainiert

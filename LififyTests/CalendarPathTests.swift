@@ -231,6 +231,37 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aWorkoutAddedAfterwardsMovesItsEventAndChecksThatDay() async throws {
+            try await withTestStore { store in
+                store.calendar.grantsAccess = true
+                let plan = WorkoutPlan(name: "Push", exercises: [
+                    WorkoutPlanExercise(code: "0025", name: "Bank", sets: [WorkoutPlanSet(weightKg: 60, reps: 8), WorkoutPlanSet(weightKg: 60, reps: 0)])
+                ])
+                let yesterday = days(-1, after: today(17))
+                let session = WorkoutBackfill.session(plan: plan, start: yesterday, minutes: 60)
+                #expect(session.finishedAt == days(-1, after: today(18)))
+                #expect(session.exercises[0].sets.map(\.completed) == [true, false])
+                #expect(WorkoutBackfill.usualMinutes(of: plan, sessions: []) == 60)
+                #expect(WorkoutBackfill.usualMinutes(of: plan, sessions: [session]) == 60)
+
+                let challenge = ChallengeItem(title: "Sport", category: .sport, recurrence: .daily, startDate: days(-7, after: today(9)))
+                let event = ChallengeCalendarEvent(
+                    title: "GYM", startDate: days(-1, after: today(19)), endDate: days(-1, after: today(21)),
+                    linkedChallengeID: challenge.id, externalIdentifier: "ios-gym"
+                )
+                store.context.insert(challenge)
+                store.context.insert(event)
+                WorkoutLinkStore.link(planID: plan.id, challengeID: challenge.id)
+
+                await WorkoutCalendarSync.apply(session: session, context: store.context, sessions: [session])
+
+                #expect(event.startDate == days(-1, after: today(17)))
+                let completion = try #require(try store.all(ChallengeCompletion.self).first)
+                #expect(completion.challengeID == challenge.id)
+                #expect(Calendar.current.isDate(completion.date, inSameDayAs: yesterday))
+            }
+        }
+
         @Test func cleanupDeletesAMissedPastOccurrence() async throws {
             try await withTestStore { store in
                 store.calendar.grantsAccess = true

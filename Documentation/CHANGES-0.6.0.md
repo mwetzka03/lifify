@@ -506,6 +506,11 @@ of the method splitting are still open (see the last section).
 - **Repair:** Once after the update, plain events made by the first version (named after the plan, without a challenge) in the last seven days are replaced by the series copy, also in the iOS calendar (`WorkoutCalendarSync.replacePlainCopies`).
 - Tests: `aComingSeriesCountsAndAPlainCopyIsReplacedOnce`, updated `aTrainingOffItsDayCopiesTheLinkedSeriesAndChecksItsChallenge`.
 
+### Owner feedback: Add a past workout
+
+- **Add past workout:** A plan's detail can add a training afterwards: start, length (default: median of the plan's last five sessions, else 60 minutes), and "Use the usual values", on by default, which takes the plan's current weights and repetitions (they follow the last trainings); turned off, each set is entered by hand, and sets with zero repetitions do not count. Saving runs the same path as a finished session: the day's calendar event moves to the real time or a series copy is made, the linked challenge is checked for that day so the streak is recomputed, and the workout goes to Apple Health when enabled (`WorkoutBackfill`, `WorkoutBackfillView`). No storage change: it is an ordinary session. Test: `aWorkoutAddedAfterwardsMovesItsEventAndChecksThatDay`.
+- **Install job (outside the repository):** The nightly install failed from 2 to 8 December because the iPhone was only "available", not "connected", when the job checked; a wireless iPhone connects only when something asks for it. The script now wakes the connection with `devicectl device info details` and retries six times, runs hourly instead of once at 21:00, and sends a reminder only from day 6 and at most once a day.
+
 ## Deutsch
 
 ### Überblick
@@ -1029,3 +1034,8 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Serie finden:** Die Serie ist der verknüpfte Termin, der dem Training am nächsten liegt, vergangen oder kommend. Bisher zählten nur vergangene, und die entfernt das Aufräumen verpasster Trainingstage oft, daher fand sich keine Serie und es entstand ein einfacher Termin. Termine, die Lifify selbst angelegt hat, zählen nie als Serie. Der Weg über die Challenge legt jetzt dieselbe Kopie an.
 - **Reparatur:** Einmal nach dem Update werden einfache Termine der ersten Version (nach dem Plan benannt, ohne Challenge) der letzten sieben Tage durch die Serienkopie ersetzt, auch im iOS-Kalender (`WorkoutCalendarSync.replacePlainCopies`).
 - Tests: `aComingSeriesCountsAndAPlainCopyIsReplacedOnce`, angepasst `aTrainingOffItsDayCopiesTheLinkedSeriesAndChecksItsChallenge`.
+
+### Rückmeldung des Eigentümers: Training nachtragen
+
+- **Training nachtragen:** In der Detailansicht eines Plans lässt sich ein Training nachträglich eintragen: Beginn, Dauer (standardmäßig der Median der letzten fünf Trainings des Plans, sonst 60 Minuten) und „Standardwerte übernehmen“, standardmäßig an, das die aktuellen Gewichte und Wiederholungen des Plans übernimmt (sie folgen den letzten Trainings); ausgeschaltet trägst du jeden Satz selbst ein, Sätze mit null Wiederholungen zählen nicht. Speichern läuft denselben Weg wie ein beendetes Training: Der Termin des Tages rückt auf die echte Zeit oder es entsteht eine Serienkopie, die verknüpfte Challenge wird für den Tag abgehakt und die Streak damit neu berechnet, und das Training geht an Apple Health, wenn eingeschaltet (`WorkoutBackfill`, `WorkoutBackfillView`). Keine Speicheränderung: Es ist ein gewöhnliches Training. Test: `aWorkoutAddedAfterwardsMovesItsEventAndChecksThatDay`.
+- **Installations-Job (außerhalb des Repositorys):** Die nächtliche Installation scheiterte vom 2. bis 8. Dezember, weil das iPhone beim Prüfen nur „verfügbar“, nicht „verbunden“ war; ein iPhone über WLAN verbindet sich erst, wenn etwas danach fragt. Das Skript weckt die Verbindung jetzt mit `devicectl device info details` und versucht es sechsmal, läuft stündlich statt einmal um 21 Uhr und schickt eine Erinnerung erst ab Tag 6 und höchstens einmal am Tag.

@@ -294,6 +294,7 @@ struct WorkoutPlanDetailView: View {
     @EnvironmentObject private var store: WorkoutStore
     let planID: UUID
     @State private var editorPlan: WorkoutPlan?
+    @State private var backfilledPlan: WorkoutPlan?
 
     var body: some View {
         Group {
@@ -307,6 +308,16 @@ struct WorkoutPlanDetailView: View {
                                 .padding(.vertical, 14)
                         }
                         .buttonStyle(.borderedProminent)
+                        .disabled(plan.exercises.isEmpty)
+                        Button {
+                            backfilledPlan = plan
+                        } label: {
+                            Label(L("Training nachtragen", "Add past workout"), systemImage: "clock.arrow.circlepath")
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.bordered)
+                        .appAccentTint()
                         .disabled(plan.exercises.isEmpty)
 
                         WorkoutLinkSection(planID: plan.id)
@@ -348,6 +359,10 @@ struct WorkoutPlanDetailView: View {
                 }
                 .sheet(item: $editorPlan) { plan in
                     WorkoutEditorView(plan: plan)
+                        .environmentObject(store)
+                }
+                .sheet(item: $backfilledPlan) { plan in
+                    WorkoutBackfillView(plan: plan, sessions: store.sessions)
                         .environmentObject(store)
                 }
             } else {
