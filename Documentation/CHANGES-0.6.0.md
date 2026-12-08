@@ -573,6 +573,13 @@ of the method splitting are still open (see the last section).
 - **Effect:** The widget keeps the kind of the former overview widget, so a placed large overview stays. Other placed widgets disappear and are added again from the gallery.
 - **Storage:** `WidgetSnapshot` gains an optional `level` (level, rank title and symbol, progress). Snapshots without it still read. No database change. Test: `theSnapshotCarriesTheLevelAndOldSnapshotsStillRead`.
 
+### Owner feedback: Weekly automatic backup into a chosen folder
+
+- **What:** Data › Automatic backup picks a folder (for example in iCloud Drive). When the app opens and the last automatic backup is at least seven days old, Lifify writes a full backup `Lifify-Auto-YYYY-MM-DD.json` there (`AutoBackup`), and right away after choosing the folder. The four newest automatic files stay; other files in the folder are never touched. "Back up now" and "Turn off" are on the same screen; the Data screen shows the last run or the last error.
+- **Why:** Protection against data loss without remembering to export. A free developer team has no iCloud entitlement, so the app keeps a bookmark of a folder from the Files picker; iOS uploads the file like any file in iCloud Drive.
+- **Shared code:** `BackupService.exportAll(context:scope:workoutSnapshot:)` reads all models for the manual export and the automatic one; the manual export uses it now instead of its own fetch list.
+- **Storage:** New UserDefaults keys `lifify.autoBackup.folder`, `.lastRun`, `.lastError`. They are device state (a bookmark only works on this device) and are deliberately not in a backup; without them the feature is off, as before. No database or backup format change. Tests: `AutoBackupTests` (due after a week, pruning only own files, a run writes a readable full backup).
+
 ## Deutsch
 
 ### Überblick
@@ -1163,3 +1170,10 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Warum:** Der Eigentümer wollte ein Widget je Größe mit dem Wichtigsten, was hineinpasst, statt eines Widgets je Thema.
 - **Auswirkung:** Das Widget behält die Kennung des bisherigen Überblick-Widgets, ein platzierter großer Überblick bleibt also. Andere platzierte Widgets verschwinden und werden aus der Galerie neu hinzugefügt.
 - **Speicher:** `WidgetSnapshot` bekommt ein optionales `level` (Level, Rangname und -symbol, Fortschritt). Schnappschüsse ohne es werden weiter gelesen. Keine Datenbankänderung. Test: `theSnapshotCarriesTheLevelAndOldSnapshotsStillRead`.
+
+### Rückmeldung des Eigentümers: Wöchentliche automatische Sicherung in einen gewählten Ordner
+
+- **Was:** Daten › Automatische Sicherung wählt einen Ordner (etwa in iCloud Drive). Öffnet man die App und ist die letzte automatische Sicherung mindestens sieben Tage alt, legt Lifify dort eine volle Sicherung `Lifify-Auto-JJJJ-MM-TT.json` ab (`AutoBackup`), außerdem sofort nach der Ordnerwahl. Die vier neuesten automatischen Dateien bleiben; andere Dateien im Ordner bleiben unberührt. „Jetzt sichern“ und „Ausschalten“ stehen auf derselben Seite; die Daten-Seite zeigt den letzten Lauf oder den letzten Fehler.
+- **Warum:** Schutz vor Datenverlust, ohne ans Exportieren denken zu müssen. Ein kostenloses Entwickler-Team hat keine iCloud-Berechtigung, deshalb merkt sich die App ein Lesezeichen eines Ordners aus der Dateien-Auswahl; iOS lädt die Datei wie jede Datei in iCloud Drive hoch.
+- **Gemeinsamer Code:** `BackupService.exportAll(context:scope:workoutSnapshot:)` liest alle Modelle für den manuellen und den automatischen Export; der manuelle Export nutzt ihn jetzt statt seiner eigenen Abrufliste.
+- **Speicher:** Neue UserDefaults-Schlüssel `lifify.autoBackup.folder`, `.lastRun`, `.lastError`. Sie sind Gerätezustand (ein Lesezeichen gilt nur auf diesem Gerät) und gehören bewusst nicht ins Backup; ohne sie ist die Funktion aus, wie bisher. Keine Änderung an Datenbank oder Backup-Format. Tests: `AutoBackupTests` (fällig nach einer Woche, Aufräumen nur eigener Dateien, ein Lauf schreibt eine lesbare volle Sicherung).

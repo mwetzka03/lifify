@@ -52,6 +52,14 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
   portfolio, budget alerts and the period review notice, and the finance lock.
 - Backup as JSON for the whole app or one area (finance, challenges, health).
   Photos, exercise pictures, price caches, and keychain items are not included.
+- Automatic backup (Data › Automatic backup): pick a folder once, such as one
+  in iCloud Drive. When the app opens and the last automatic backup is a week
+  old or older, Lifify writes a full backup "Lifify-Auto-YYYY-MM-DD.json"
+  there. The four newest automatic files stay, older ones are removed; other
+  files in the folder are never touched. The app has no iCloud entitlement, so
+  it remembers the folder as a bookmark from the Files picker; iOS uploads the
+  file like any file in iCloud Drive. Folder and last run stay on the device
+  and are not part of a backup.
 - "Delete all data" keeps accounts and settings; "Reset app" removes them too
   and starts setup again.
 - Setup asks for language, new or restore, name and birthday, period, main
@@ -67,6 +75,8 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
   your key), Trade Republic (your sign-in), and the public ETF holdings files
   of Xtrackers, VanEck, and iShares (fund identifiers only).
 - Calendar, reminders, and Apple Health are used only after you allow them.
+- The automatic backup writes only into the folder you pick. If it is in
+  iCloud Drive, iOS uploads it to your iCloud; Lifify itself sends nothing.
 
 ## Deutsch
 
@@ -121,6 +131,15 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 - Sicherung als JSON für die ganze App oder einen Bereich (Finanzen,
   Challenges, Gesundheit). Fotos, Übungsbilder, Kurs-Caches und Einträge im
   Schlüsselbund sind nicht enthalten.
+- Automatische Sicherung (Daten › Automatische Sicherung): einmal einen Ordner
+  wählen, etwa in iCloud Drive. Öffnet man die App und ist die letzte
+  automatische Sicherung eine Woche oder älter, legt Lifify dort eine volle
+  Sicherung „Lifify-Auto-JJJJ-MM-TT.json“ ab. Die vier neuesten automatischen
+  Dateien bleiben, ältere werden entfernt; andere Dateien im Ordner bleiben
+  unberührt. Die App hat keine iCloud-Berechtigung, sie merkt sich den Ordner
+  deshalb als Lesezeichen aus der Dateien-Auswahl; iOS lädt die Datei wie jede
+  Datei in iCloud Drive hoch. Ordner und letzter Lauf bleiben auf dem Gerät und
+  gehören nicht zur Sicherung.
 - „Alle Daten löschen“ behält Konten und Einstellungen; „App zurücksetzen“
   entfernt auch diese und startet die Einrichtung neu.
 - Die Einrichtung fragt Sprache, neu oder wiederherstellen, Name und Geburtstag,
@@ -138,3 +157,5 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen).
 - Kalender, Erinnerungen und Apple Health werden nur nach deiner Freigabe
   genutzt.
+- Die automatische Sicherung schreibt nur in den gewählten Ordner. Liegt er in
+  iCloud Drive, lädt iOS ihn in deine iCloud; Lifify selbst sendet nichts.

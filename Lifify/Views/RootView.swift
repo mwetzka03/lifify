@@ -238,5 +238,6 @@ struct RootView: View {
         await DailyBriefingService.refresh(context: context)
         await DailyBriefingService.scheduleAbstinence(context: context)
         await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)
+        AutoBackup.runIfDue(context: context, workoutSnapshot: try workouts.exportSnapshotData())
     }
 }

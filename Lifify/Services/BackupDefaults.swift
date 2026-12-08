@@ -9,7 +9,8 @@ import Foundation
 /// Left out on purpose:
 /// - caches: `lifify.historicalPrices`
 /// - UI refresh counters: every `…Revision` key
-/// - device and setup state: developer day, onboarding, store generation
+/// - device and setup state: developer day, onboarding, store generation, the automatic backup's
+///   folder bookmark and last run (`AutoBackup`), which only work on this device
 /// - Trade Republic extract and everything in the Keychain, such as the Gemini key
 /// `market.*`, `icon.*`, and the other stores with their own record types are exported separately.
 @MainActor

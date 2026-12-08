@@ -90,6 +90,40 @@ enum BackupService {
         LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType
     ]
 
+    /// Reads every stored model and writes the chosen scope as a backup file.
+    ///
+    /// - Parameters:
+    ///   - context: The database context.
+    ///   - scope: The part of the app to back up.
+    ///   - workoutSnapshot: The training and meal file, which lives outside the database.
+    /// - Returns: The backup file's data.
+    static func exportAll(context: ModelContext, scope: BackupScope, workoutSnapshot: Data?) throws -> Data {
+        try exportData(
+            accounts: try context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.name)])),
+            entries: try context.fetch(FetchDescriptor<LedgerEntry>()),
+            splits: try context.fetch(FetchDescriptor<TransactionSplit>()),
+            fixedCosts: try context.fetch(FetchDescriptor<FixedCost>()),
+            variableBudgets: try context.fetch(FetchDescriptor<VariableBudget>()),
+            pools: try context.fetch(FetchDescriptor<BudgetPool>()),
+            forecasts: try context.fetch(FetchDescriptor<IncomeForecast>()),
+            shopping: try context.fetch(FetchDescriptor<ShoppingItem>()),
+            debts: try context.fetch(FetchDescriptor<DebtEntry>()),
+            groups: try context.fetch(FetchDescriptor<ExpenseGroup>()),
+            lines: try context.fetch(FetchDescriptor<ExpenseGroupLine>()),
+            holdings: try context.fetch(FetchDescriptor<PortfolioHolding>()),
+            calendarEvents: try context.fetch(FetchDescriptor<ChallengeCalendarEvent>()),
+            challenges: try context.fetch(FetchDescriptor<ChallengeItem>()),
+            completions: try context.fetch(FetchDescriptor<ChallengeCompletion>()),
+            challengeGroups: try context.fetch(FetchDescriptor<ChallengeGroup>()),
+            coinTransactions: try context.fetch(FetchDescriptor<CoinTransaction>()),
+            rewards: try context.fetch(FetchDescriptor<RewardItem>()),
+            purchases: try context.fetch(FetchDescriptor<RewardPurchase>()),
+            bucketItems: try context.fetch(FetchDescriptor<BucketListItem>()),
+            scope: scope,
+            workoutSnapshot: workoutSnapshot
+        )
+    }
+
     /// Writes the chosen scope as a backup file.
     static func exportData(
         accounts: [Account],

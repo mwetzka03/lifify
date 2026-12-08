@@ -65,6 +65,17 @@ struct DataManagementView: View {
             .appGlassRow()
 
             Section {
+                NavigationLink {
+                    AutoBackupSettingsView()
+                } label: {
+                    Label(L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath")
+                }
+            } footer: {
+                Text(AutoBackup.statusText())
+            }
+            .appGlassRow()
+
+            Section {
                 Button(role: .destructive) {
                     destructiveAction = .deleteFinance
                 } label: {
@@ -153,30 +164,10 @@ struct DataManagementView: View {
     /// Reads the data only when a backup is made, so this screen stays light, and opens the exporter.
     private func createBackup(_ scope: BackupScope) {
         do {
-            let snapshot = try workouts.exportSnapshotData()
-            backupDocument = BackupDocument(data: try BackupService.exportData(
-                accounts: try context.fetch(FetchDescriptor<Account>(sortBy: [SortDescriptor(\.name)])),
-                entries: try context.fetch(FetchDescriptor<LedgerEntry>()),
-                splits: try context.fetch(FetchDescriptor<TransactionSplit>()),
-                fixedCosts: try context.fetch(FetchDescriptor<FixedCost>()),
-                variableBudgets: try context.fetch(FetchDescriptor<VariableBudget>()),
-                pools: try context.fetch(FetchDescriptor<BudgetPool>()),
-                forecasts: try context.fetch(FetchDescriptor<IncomeForecast>()),
-                shopping: try context.fetch(FetchDescriptor<ShoppingItem>()),
-                debts: try context.fetch(FetchDescriptor<DebtEntry>()),
-                groups: try context.fetch(FetchDescriptor<ExpenseGroup>()),
-                lines: try context.fetch(FetchDescriptor<ExpenseGroupLine>()),
-                holdings: try context.fetch(FetchDescriptor<PortfolioHolding>()),
-                calendarEvents: try context.fetch(FetchDescriptor<ChallengeCalendarEvent>()),
-                challenges: try context.fetch(FetchDescriptor<ChallengeItem>()),
-                completions: try context.fetch(FetchDescriptor<ChallengeCompletion>()),
-                challengeGroups: try context.fetch(FetchDescriptor<ChallengeGroup>()),
-                coinTransactions: try context.fetch(FetchDescriptor<CoinTransaction>()),
-                rewards: try context.fetch(FetchDescriptor<RewardItem>()),
-                purchases: try context.fetch(FetchDescriptor<RewardPurchase>()),
-                bucketItems: try context.fetch(FetchDescriptor<BucketListItem>()),
+            backupDocument = BackupDocument(data: try BackupService.exportAll(
+                context: context,
                 scope: scope,
-                workoutSnapshot: snapshot
+                workoutSnapshot: try workouts.exportSnapshotData()
             ))
             exportFilename = "\(scope.exportFilenamePrefix)-\(Date.now.dayKey)"
             exportingBackup = true
