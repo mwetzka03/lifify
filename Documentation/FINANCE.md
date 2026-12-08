@@ -858,6 +858,21 @@ full to be right, the statement has to be imported again after a rule change.
   future period the expected plan purchases follow as "Savings plan
   (forecast)".
 
+### Rebalancing
+
+- Depot › Rebalancing sets a target share per position in percent. Targets
+  are stored per ISIN (`Rebalancing`, link kind `rebalanceTarget`, part of the
+  finance backup), so one fund held on two accounts counts once. The total
+  should be 100 %; another total is shown in red.
+- For each ISIN Lifify compares today's share of the whole depot (today's
+  values, without future savings plans) with the target. A gap of five
+  percentage points or more counts as off and shows the trade that evens it
+  out: buy (green) = target share × depot value − position value, sell (red)
+  the other way. Fees and taxes are not part of it.
+- A position without a target counts as 0 % once any target exists. Without
+  targets nothing is off. The link in the depot shows how many positions are
+  off.
+
 ### Deep analysis of the depot
 
 - A fund contributes position value × leverage × weight to each holding.
@@ -1774,6 +1789,20 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Die Details einer Position zeigen nur die Einzelpositionen bis zum gewählten
   Tag. In einem künftigen Zeitraum folgen die erwarteten Sparplan-Käufe als
   „Sparplan (Prognose)“.
+
+### Rebalancing
+
+- Depot › Rebalancing legt je Position einen Zielanteil in Prozent fest. Ziele
+  werden je ISIN gespeichert (`Rebalancing`, Verknüpfungsart
+  `rebalanceTarget`, Teil des Finanz-Backups), ein Fonds auf zwei Konten zählt
+  also einmal. Die Summe sollte 100 % ergeben; eine andere Summe steht in Rot.
+- Je ISIN vergleicht Lifify den heutigen Anteil am gesamten Depot (Werte von
+  heute, ohne künftige Sparpläne) mit dem Ziel. Ab fünf Prozentpunkten
+  Abweichung gilt eine Position als abweichend und zeigt den Ausgleich: Kaufen
+  (grün) = Zielanteil × Depotwert − Positionswert, Verkaufen (rot)
+  umgekehrt. Gebühren und Steuern sind nicht enthalten.
+- Eine Position ohne Ziel zählt als 0 %, sobald es ein Ziel gibt. Ohne Ziele
+  weicht nichts ab. Der Link im Depot zeigt, wie viele Positionen abweichen.
 
 ### Tiefenanalyse des Depots
 

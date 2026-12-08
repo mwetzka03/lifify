@@ -92,6 +92,9 @@ struct PortfolioView: View {
                     NavigationLink(value: FinanceRoute.portfolioShares) {
                         PortfolioLinkLabel.shares
                     }
+                    NavigationLink(value: FinanceRoute.rebalancing) {
+                        RebalancingLinkLabel(holdings: holdings)
+                    }
                 }
             }
             .appGlassRow()
@@ -316,6 +319,10 @@ struct PortfolioElementsView: View {
             if !content.rows.isEmpty {
                 PortfolioCardLink(path: path, route: .portfolioShares) {
                     PortfolioLinkLabel.shares
+                }
+                // Rebalancing looks at the whole depot, not only the shown account.
+                PortfolioCardLink(path: path, route: .rebalancing) {
+                    RebalancingLinkLabel(holdings: holdings)
                 }
             }
             optionsCard

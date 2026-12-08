@@ -70,6 +70,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case priceIncreaseNotice
     /// The challenges that earn double XP in a week, keyed by week.
     case weeklyBonus
+    /// The target share of a depot position in basis points, keyed by ISIN.
+    case rebalanceTarget
     /// Bookkeeping of the level system: the highest level paid, and one-time marks.
     case levelRewarded
     /// The payee or IBAN whose new bookings belong to a fixed cost.
@@ -92,7 +94,7 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
         .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
         .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
-        .priceIncreaseNotice
+        .priceIncreaseNotice, .rebalanceTarget
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus]

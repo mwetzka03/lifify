@@ -21,6 +21,7 @@ enum FinanceRoute: Hashable, Codable {
     case savingsPlans
     case portfolioShares
     case periodReview
+    case rebalancing
 }
 
 /// One link to a finance area.
@@ -106,6 +107,8 @@ struct FinanceRouteScreen: View {
             PortfolioShareChartView()
         case .periodReview:
             PeriodReviewView()
+        case .rebalancing:
+            RebalancingView()
         }
     }
 }

@@ -580,6 +580,13 @@ of the method splitting are still open (see the last section).
 - **Shared code:** `BackupService.exportAll(context:scope:workoutSnapshot:)` reads all models for the manual export and the automatic one; the manual export uses it now instead of its own fetch list.
 - **Storage:** New UserDefaults keys `lifify.autoBackup.folder`, `.lastRun`, `.lastError`. They are device state (a bookmark only works on this device) and are deliberately not in a backup; without them the feature is off, as before. No database or backup format change. Tests: `AutoBackupTests` (due after a week, pruning only own files, a run writes a readable full backup).
 
+### Owner feedback: Rebalancing against a target split
+
+- **What:** Depot › Rebalancing sets a target share per position (per ISIN). Lifify shows today's share, the target, and from a gap of five percentage points the amount to buy or sell to even it out. The depot link shows how many positions are off.
+- **Why:** The owner wanted to fix a target allocation and see deviations.
+- **Effect:** Pure hint; nothing is booked or traded. Values are today's, without fees, taxes, or future savings plans. The logic sits in `LififyFinance` (`Rebalancing`, `RebalanceRow`).
+- **Storage:** New link kind `rebalanceTarget` (basis points by ISIN) in the finance backup, optional when reading. No schema change, no migration. Tests: `RebalancingTests` (gaps, tolerance, equal ISINs added up, backup round trip).
+
 ## Deutsch
 
 ### Überblick
@@ -1177,3 +1184,10 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Warum:** Schutz vor Datenverlust, ohne ans Exportieren denken zu müssen. Ein kostenloses Entwickler-Team hat keine iCloud-Berechtigung, deshalb merkt sich die App ein Lesezeichen eines Ordners aus der Dateien-Auswahl; iOS lädt die Datei wie jede Datei in iCloud Drive hoch.
 - **Gemeinsamer Code:** `BackupService.exportAll(context:scope:workoutSnapshot:)` liest alle Modelle für den manuellen und den automatischen Export; der manuelle Export nutzt ihn jetzt statt seiner eigenen Abrufliste.
 - **Speicher:** Neue UserDefaults-Schlüssel `lifify.autoBackup.folder`, `.lastRun`, `.lastError`. Sie sind Gerätezustand (ein Lesezeichen gilt nur auf diesem Gerät) und gehören bewusst nicht ins Backup; ohne sie ist die Funktion aus, wie bisher. Keine Änderung an Datenbank oder Backup-Format. Tests: `AutoBackupTests` (fällig nach einer Woche, Aufräumen nur eigener Dateien, ein Lauf schreibt eine lesbare volle Sicherung).
+
+### Rückmeldung des Eigentümers: Rebalancing gegen eine Zielaufteilung
+
+- **Was:** Depot › Rebalancing legt je Position (je ISIN) einen Zielanteil fest. Lifify zeigt den heutigen Anteil, das Ziel und ab fünf Prozentpunkten Abweichung den Betrag, der zum Ausgleich gekauft oder verkauft werden müsste. Der Depot-Link zeigt, wie viele Positionen abweichen.
+- **Warum:** Der Eigentümer wollte eine Zielaufteilung festlegen und Abweichungen sehen.
+- **Auswirkung:** Reiner Hinweis; nichts wird gebucht oder gehandelt. Werte von heute, ohne Gebühren, Steuern und künftige Sparpläne. Die Logik liegt in `LififyFinance` (`Rebalancing`, `RebalanceRow`).
+- **Speicher:** Neue Verknüpfungsart `rebalanceTarget` (Basispunkte je ISIN) im Finanz-Backup, beim Lesen optional. Keine Schemaänderung, keine Migration. Tests: `RebalancingTests` (Abweichungen, Toleranz, gleiche ISINs zusammengezählt, Backup hin und zurück).
