@@ -4,9 +4,12 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
-/// The level card on top of Challenges: rank, level, and the way to the next level and rank.
+/// The level card on top of Challenges: rank, level, the way to the next level and rank, and at
+/// the bottom this week's double-XP challenges.
 struct LevelCard: View {
     let progress: LevelProgress
+    var challenges: [ChallengeItem] = []
+    var completions: [ChallengeCompletion] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -37,6 +40,7 @@ struct LevelCard: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
+            WeeklyBonusList(challenges: challenges, completions: completions)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -44,8 +48,8 @@ struct LevelCard: View {
     }
 }
 
-/// This week's double-XP challenges, each with a check once it is done this week.
-struct WeeklyBonusCard: View {
+/// This week's double-XP challenges below a divider, each with a check once it is done this week.
+struct WeeklyBonusList: View {
     let challenges: [ChallengeItem]
     let completions: [ChallengeCompletion]
 
@@ -53,9 +57,10 @@ struct WeeklyBonusCard: View {
         let picks = WeeklyBonus.picks()
         let picked = challenges.filter { picks.contains($0.id) }
         if !picked.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
                 Label(L("Wochen-Bonus · doppelte XP", "Weekly bonus · double XP"), systemImage: "bolt.fill")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
                     .appAccentForeground()
                 ForEach(picked) { challenge in
                     HStack {
@@ -68,9 +73,6 @@ struct WeeklyBonusCard: View {
                     .font(.subheadline)
                 }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .appGlassCard(radius: 18)
         }
     }
 
@@ -206,7 +208,8 @@ struct MilestoneBoard: View {
             } else {
                 Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
             }
-            MilestoneStepChips(steps: steps.suffix(6).map { (MilestoneFormat.value($0, kind: ladder.kind), reached[$0] != nil) })
+            let window = MilestoneWindow.indices(count: steps.count) { reached[steps[$0]] != nil }
+            MilestoneStepChips(steps: steps[window].map { (MilestoneFormat.value($0, kind: ladder.kind), reached[$0] != nil) })
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -223,7 +226,9 @@ struct MilestoneBoard: View {
                 Spacer()
                 Text(AbstinenceSettings.difficulty(for: challenge.id).label).font(.caption).foregroundStyle(.secondary)
             }
-            MilestoneStepChips(steps: AbstinenceMilestone.allCases.map { ($0.label, reached.contains($0)) })
+            let all = AbstinenceMilestone.allCases
+            let window = MilestoneWindow.indices(count: all.count) { reached.contains(all[$0]) }
+            MilestoneStepChips(steps: all[window].map { ($0.label, reached.contains($0)) })
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

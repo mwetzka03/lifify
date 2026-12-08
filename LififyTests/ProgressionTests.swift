@@ -201,5 +201,12 @@ extension LififyRuleTests {
             #expect(!ProgressionNotices.level(6).title.contains(ExperienceRank.starter.title))
             #expect(ProgressionNotices.level(6).body.contains("\(LevelRules.coins(for: 6))"))
         }
+
+        @Test func aTileShowsTheLastReachedStepAndTheNextFive() {
+            #expect(MilestoneWindow.indices(count: 4) { $0 < 2 } == 0..<4)
+            #expect(MilestoneWindow.indices(count: 19) { $0 < 3 } == 2..<8)
+            #expect(MilestoneWindow.indices(count: 19) { _ in false } == 0..<6)
+            #expect(MilestoneWindow.indices(count: 19) { $0 < 17 } == 13..<19)
+        }
     }
 }

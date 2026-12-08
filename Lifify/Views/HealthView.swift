@@ -85,6 +85,7 @@ struct HealthView: View {
         }
     }
 
+    /// One card that folds open to show every past session as a tile inside it.
     private var workoutHistory: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button {
@@ -98,24 +99,25 @@ struct HealthView: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
-                .appGlassCard(radius: 18)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             if historyOpen {
                 if store.sessions.isEmpty {
                     Text(L("Noch kein abgeschlossenes Training.", "No finished workout yet."))
                         .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
                 }
                 ForEach(store.sessions) { session in
                     historyRow(session)
                 }
             }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appGlassCard(radius: 18)
     }
 
-    /// One past session.
+    /// One past session, as a tile inside the history card.
     private func historyRow(_ session: WorkoutSession) -> some View {
         NavigationLink(value: HealthRoute.history(session.id)) {
             HStack(spacing: 12) {
@@ -132,9 +134,9 @@ struct HealthView: View {
                     RecordBadge()
                 }
             }
-            .padding(14)
+            .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .appGlassCard(radius: 18)
+            .appTintedPlate(radius: 14)
         }
         .buttonStyle(.plain)
         .contextMenu {

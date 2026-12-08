@@ -462,6 +462,27 @@ public enum MilestoneStore {
     }
 }
 
+/// Which steps of a ladder a milestone tile shows.
+public enum MilestoneWindow {
+    /// How many steps a tile shows.
+    public static let size = 6
+
+    /// The last reached step first, then the next ones; all steps when there are few.
+    ///
+    /// Near the end of a ladder the window moves back so it stays full.
+    /// - Parameters:
+    ///   - count: The number of steps on the ladder.
+    ///   - reached: Whether the step at an index is reached.
+    ///   - size: How many steps fit.
+    /// - Returns: The indices to show, in ladder order.
+    public static func indices(count: Int, reached: (Int) -> Bool, size: Int = size) -> Range<Int> {
+        guard count > size else { return 0..<count }
+        let last = (0..<count).last(where: reached) ?? 0
+        let start = min(last, count - size)
+        return start..<(start + size)
+    }
+}
+
 /// Writes milestone values for people: euros for money, plain numbers otherwise.
 public enum MilestoneFormat {
     /// A value of a kind, such as "10.000 €" or "250".

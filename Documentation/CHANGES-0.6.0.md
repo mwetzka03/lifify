@@ -587,6 +587,13 @@ of the method splitting are still open (see the last section).
 - **Effect:** Pure hint; nothing is booked or traded. Values are today's, without fees, taxes, or future savings plans. The logic sits in `LififyFinance` (`Rebalancing`, `RebalanceRow`).
 - **Storage:** New link kind `rebalanceTarget` (basis points by ISIN) in the finance backup, optional when reading. No schema change, no migration. Tests: `RebalancingTests` (gaps, tolerance, equal ISINs added up, backup round trip).
 
+### Owner feedback: Weekly bonus in the level card, milestone window, nested workout history
+
+- **Weekly bonus:** The double-XP picks sit at the bottom of the level card instead of their own card (`WeeklyBonusList`).
+- **Milestone tiles:** A tile shows the last reached step first, then the next five; ladders with six steps or fewer show all, and near the end the last six (`MilestoneWindow`). Before, the depot showed its last six steps. Test: `aTileShowsTheLastReachedStepAndTheNextFive`.
+- **Workout history:** The folded history is one card; each session is a tile inside it.
+- No storage change.
+
 ## Deutsch
 
 ### Überblick
@@ -1191,3 +1198,10 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Warum:** Der Eigentümer wollte eine Zielaufteilung festlegen und Abweichungen sehen.
 - **Auswirkung:** Reiner Hinweis; nichts wird gebucht oder gehandelt. Werte von heute, ohne Gebühren, Steuern und künftige Sparpläne. Die Logik liegt in `LififyFinance` (`Rebalancing`, `RebalanceRow`).
 - **Speicher:** Neue Verknüpfungsart `rebalanceTarget` (Basispunkte je ISIN) im Finanz-Backup, beim Lesen optional. Keine Schemaänderung, keine Migration. Tests: `RebalancingTests` (Abweichungen, Toleranz, gleiche ISINs zusammengezählt, Backup hin und zurück).
+
+### Rückmeldung des Eigentümers: Wochenbonus in der Level-Karte, Meilenstein-Ausschnitt, Trainingsverlauf verschachtelt
+
+- **Wochenbonus:** Die Doppel-XP-Auswahl steht unten in der Level-Karte statt in einer eigenen Karte (`WeeklyBonusList`).
+- **Meilenstein-Kacheln:** Eine Kachel zeigt zuerst die zuletzt erreichte Stufe, dann die nächsten fünf; Leitern mit bis zu sechs Stufen zeigen alle, am Ende die letzten sechs (`MilestoneWindow`). Vorher zeigte das Depot seine letzten sechs Stufen. Test: `aTileShowsTheLastReachedStepAndTheNextFive`.
+- **Trainingsverlauf:** Der aufklappbare Verlauf ist eine Karte; jedes Training ist eine Kachel darin.
+- Keine Speicheränderung.

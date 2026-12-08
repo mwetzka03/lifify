@@ -110,7 +110,9 @@
   themselves and are never checked off by hand. They sit in folding boxes by
   area: General (checked challenges, longest streak, own milestones), Finance
   (depot value), and Health (trainings, total steps, steps in a month, steps in
-  a year, abstinence). Built-in ladders exist when their data does (depot only
+  a year, abstinence). A tile shows up to six steps: the last reached step
+  first, then the next ones; near the end of a ladder the last six
+  (`MilestoneWindow`). Built-in ladders exist when their data does (depot only
   with a depot, steps only with Apple Health) and can be edited or hidden. The
   depot climbs in steps of 10,000 € up to 100,000 €, then in steps of 50,000 €
   up to 1 million; total steps climb in steps of 5 million without an end; the best month of steps has steps from 150,000 to 500,000,
@@ -128,7 +130,7 @@
   rounded half up and at least one (3 challenges: 1, 15: 2, 20: 2, 25: 3).
   Archived, abstinence, and automatic challenges are not picked. The pick is
   stored when the week is first seen (`WeeklyBonus`), so past weeks keep their
-  XP. A card under the level card shows this week's picks.
+  XP. The bottom of the level card shows this week's picks.
 - **Notices:** a new level, a new rank, and a new milestone step each send a
   notification; a tap opens Achievements. The first count after the feature
   sends none.
@@ -248,6 +250,8 @@
   stehen in einklappbaren Boxen nach Bereich: Allgemein (erledigte Challenges,
   längste Streak, eigene Meilensteine), Finanzen (Depotwert) und Gesundheit
   (Trainings, Schritte gesamt, Schritte im Monat, Schritte im Jahr, Abstinenz).
+  Eine Kachel zeigt bis zu sechs Stufen: zuerst die zuletzt erreichte, dann die
+  nächsten; am Ende einer Leiter die letzten sechs (`MilestoneWindow`).
   Eingebaute Leitern gibt es, sobald ihre Daten da sind (Depot nur mit Depot,
   Schritte nur mit Apple Health), und sie lassen sich bearbeiten oder
   ausblenden. Das Depot steigt in 10.000-€-Stufen bis 100.000 €, danach in
@@ -268,8 +272,8 @@
   kaufmännisch gerundet und mindestens eine (3 Challenges: 1, 15: 2, 20: 2,
   25: 3). Archivierte, Abstinenz- und automatische Challenges werden nicht
   gewählt. Die Wahl wird gespeichert, sobald die Woche zum ersten Mal gesehen
-  wird (`WeeklyBonus`), vergangene Wochen behalten also ihre XP. Eine Karte
-  unter der Level-Karte zeigt die Auswahl der Woche.
+  wird (`WeeklyBonus`), vergangene Wochen behalten also ihre XP. Unten in der
+  Level-Karte steht die Auswahl der Woche.
 - **Mitteilungen:** Ein neues Level, ein neuer Rang und eine neue
   Meilensteinstufe senden je eine Mitteilung; ein Tipp öffnet Erfolge. Die
   erste Zählung nach Einführung sendet keine.

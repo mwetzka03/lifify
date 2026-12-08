@@ -47,10 +47,11 @@ struct ChallengesView: View {
                     items: [(L("Challenges", "Challenges"), "target"), (L("Meilensteine", "Milestones"), "flag.checkered")],
                     selection: Binding(get: { showsMilestones ? 1 : 0 }, set: { showsMilestones = $0 == 1 })
                 )
-                LevelCard(progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)))
-                if !showsMilestones {
-                    WeeklyBonusCard(challenges: challenges, completions: completions)
-                }
+                LevelCard(
+                    progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)),
+                    challenges: challenges,
+                    completions: completions
+                )
                 if showsMilestones {
                     MilestoneBoard(
                         values: ProgressionService.values(context: context, sessions: workouts.sessions),
