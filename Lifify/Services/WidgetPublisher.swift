@@ -120,7 +120,7 @@ enum WidgetPublisher {
     }
 
     /// The longest streak that is running.
-    private static func longestStreak(context: ModelContext, now: Date) -> Int {
+    static func longestStreak(context: ModelContext, now: Date) -> Int {
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         let completions = ChallengeCompletionIndex((try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? [])
         let events = (try? context.fetch(FetchDescriptor<ChallengeCalendarEvent>())) ?? []

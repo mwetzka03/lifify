@@ -84,6 +84,30 @@
   purchase books even while the shop is locked.
 - The birthday pays 500 coins once a year.
 
+### Levels, ranks, and milestones
+
+- **XP:** every check-off earns experience from the effort the challenge
+  already describes: its planned minutes (10 to 120 XP), or else its category
+  (sport 40, health 25, to-do 20, habit and other 15). The streak bonus of the
+  coins applies on top (up to three times). Steps and calorie days earn 15 XP,
+  each clean abstinence day 10 XP, and each abstinence bonus step of any run
+  between 10 XP (1 hour) and 2,000 XP (1 year). XP never go down; they are
+  counted from all check-offs, so the start includes the past.
+- **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
+  level 5 after about 180, level 10 after about 680, level 50 after about
+  10,100, level 100 after about 31,500. Each new level pays 5 coins per level.
+- **Ranks:** Neuling (level 1), Einsteiger (5), Fortgeschritten (10), Profi
+  (25), Experte (50), Meister (100), and Legende (200); a new rank pays a bonus
+  of 100 to 5,000 coins. Levels reached before this feature pay no coins.
+- **Milestones:** the "Milestones" view next to "Challenges" holds ladders of
+  steps the app checks by itself: depot value (only the depot, default 10,000
+  to 1,000,000 €), trainings, checked challenges, and the longest running
+  streak. Steps can be edited, ladders added or removed. A step reached pays
+  XP (100 to 5,000, growing per step) and a fifth of that in coins once, and
+  stays reached when the value falls. Abstinence challenges show their bonus
+  steps of the running streak there too. Steps reached before this feature
+  count for XP but pay no coins.
+
 ## Deutsch
 
 ### Was möglich ist
@@ -169,3 +193,30 @@
   gesperrt, bis es wieder bei null oder darüber liegt. Der automatische
   Fast-Food-Kauf bucht auch bei gesperrtem Shop.
 - Der Geburtstag zahlt einmal im Jahr 500 Coins.
+
+### Level, Ränge und Meilensteine
+
+- **XP:** Jeder Haken bringt Erfahrung aus dem Aufwand, den die Challenge
+  schon beschreibt: ihre geplanten Minuten (10 bis 120 XP), sonst ihre
+  Kategorie (Sport 40, Gesundheit 25, To-do 20, Gewohnheit und Sonstiges 15).
+  Der Streak-Bonus der Coins kommt dazu (bis dreifach). Schritt- und
+  Kalorientage bringen 15 XP, jeder abstinente Tag 10 XP und jede
+  Abstinenz-Bonusstufe jedes Laufs zwischen 10 XP (1 Stunde) und 2.000 XP
+  (1 Jahr). XP sinken nie; sie werden aus allen Haken gezählt, der Start
+  enthält also die Vergangenheit.
+- **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
+  20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
+  10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 5 Coins je Level.
+- **Ränge:** Neuling (Level 1), Einsteiger (5), Fortgeschritten (10), Profi
+  (25), Experte (50), Meister (100) und Legende (200); ein neuer Rang bringt
+  einen Bonus von 100 bis 5.000 Coins. Level von vor dieser Funktion bringen
+  keine Coins.
+- **Meilensteine:** Die Ansicht „Meilensteine“ neben „Challenges“ hält
+  Stufenleitern, die die App selbst prüft: Depotwert (nur das Depot, standard
+  10.000 bis 1.000.000 €), Trainings, erledigte Challenges und die längste
+  laufende Streak. Stufen lassen sich bearbeiten, Leitern hinzufügen oder
+  löschen. Eine erreichte Stufe bringt einmalig XP (100 bis 5.000, je Stufe
+  mehr) und ein Fünftel davon als Coins und bleibt erreicht, wenn der Wert
+  sinkt. Abstinenz-Challenges zeigen dort ihre Bonusstufen der laufenden
+  Serie. Stufen von vor dieser Funktion zählen für XP, bringen aber keine
+  Coins.

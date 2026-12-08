@@ -15,6 +15,8 @@ struct ChallengesView: View {
     @Query private var transactions: [CoinTransaction]
     /// Changes when a suggestion is dismissed, so the list refreshes.
     @State private var recommendationRevision = 0
+    @State private var showsMilestones = false
+    @EnvironmentObject private var workouts: WorkoutStore
     @State private var model = ChallengeBoardModel()
     @State private var completedTab = false
     @State private var filter = ChallengeFilter.all
@@ -41,6 +43,19 @@ struct ChallengesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                LevelCard(progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)))
+                Picker(L("Ansicht", "View"), selection: $showsMilestones) {
+                    Text(L("Challenges", "Challenges")).tag(false)
+                    Text(L("Meilensteine", "Milestones")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                if showsMilestones {
+                    MilestoneBoard(
+                        values: ProgressionService.values(context: context, sessions: workouts.sessions),
+                        abstinence: challenges.filter { $0.category == .abstinence && !$0.isArchived }
+                    )
+                } else {
                 recommendationsCard
                 if showsPinnedBoard {
                     pinnedBoard
@@ -63,11 +78,15 @@ struct ChallengesView: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
                 }
+                }
             }
             .padding(16)
         }
+        .onChange(of: completions.count) {
+            ProgressionService.settle(context: context, sessions: workouts.sessions)
+        }
         .overlay {
-            if visibleChallengesEmpty && recommendations.isEmpty && (completedTab || filter == .groups) {
+            if !showsMilestones && visibleChallengesEmpty && recommendations.isEmpty && (completedTab || filter == .groups) {
                 ContentUnavailableView(L("Keine Challenges", "No challenges"), systemImage: "target")
             }
         }
