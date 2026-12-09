@@ -594,6 +594,14 @@ of the method splitting are still open (see the last section).
 - **Workout history:** The folded history is one card; each session is a tile inside it.
 - No storage change.
 
+### Owner feedback: Gem ranks, challenge difficulty, XP from coins, new milestones, history view
+
+- **Ranks:** Bronze 1, Silver 5, Gold 10, Platinum 25, Emerald 50, Sapphire 75, Ruby 100, Diamond 125–199, Legend 200, each with tiers IV to I (`ExperienceRank.tier`, `label`) and its own color. Why: the owner wanted ranks like in games.
+- **Difficulty and XP:** challenges get a difficulty (very easy to very hard) that suggests 5/10/25/50/100 coins. XP = base coins × factor (0.4–0.9), so coins stay above XP; each further check-off of a recurring challenge pays 2 % less XP, at least 30 % (`ExperienceRules`). This replaces XP from minutes and category. XP are counted from all check-offs, so the level is recalculated; level coins already paid stay. Tiles show the next check-off's XP; the weekly bonus shows its concrete XP.
+- **Milestones:** emergency fund (today's balance of chosen accounts, all checking accounts by default; 1,000–25,000 €), a check-off ladder per recurring challenge (switch in the form, on by default; 10–500), and refreshing ladders: steps in a month and a year count the running period, start again each period, and pay a fifth. Before, they counted the best period ever, which marked steps the owner had not walked this month; those old marks are removed once (`stepsRefresh.v1`), coins already paid stay. Own milestones can refresh monthly.
+- **Challenges tab:** the Active/Completed and All/Groups/Single filters are gone; all challenges and groups show together. A clock button at the top opens the history, whose tiles look like challenge cards.
+- **Storage:** new link kind `challengeDifficulty` (challenge backup); `MilestoneLadder` gains optional `refreshes`, `challengeID`, `accountIDs`, `ownValuePeriod`; reached keys of refreshing ladders carry their period. New UserDefaults caches `lifify.appleHealthMonthSteps`, `…YearSteps`, `…PeriodStepsDate` (caches, not backed up). No schema change. Tests: `xpFollowCoinsAndDifficultyAndFallForRepeats`, `refreshingStepsStartAgainEachMonthAndPayAFifth`, `anEmergencyFundCountsChosenAccountsAndAChallengeLadderCountsItsChecks`, updated rank tests.
+
 ## Deutsch
 
 ### Überblick
@@ -1205,3 +1213,11 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Meilenstein-Kacheln:** Eine Kachel zeigt zuerst die zuletzt erreichte Stufe, dann die nächsten fünf; Leitern mit bis zu sechs Stufen zeigen alle, am Ende die letzten sechs (`MilestoneWindow`). Vorher zeigte das Depot seine letzten sechs Stufen. Test: `aTileShowsTheLastReachedStepAndTheNextFive`.
 - **Trainingsverlauf:** Der aufklappbare Verlauf ist eine Karte; jedes Training ist eine Kachel darin.
 - Keine Speicheränderung.
+
+### Rückmeldung des Eigentümers: Edelstein-Ränge, Schwierigkeit, XP aus Coins, neue Meilensteine, Verlauf
+
+- **Ränge:** Bronze 1, Silber 5, Gold 10, Platin 25, Smaragd 50, Saphir 75, Rubin 100, Diamant 125–199, Legende 200, jeweils mit Stufen IV bis I (`ExperienceRank.tier`, `label`) und eigener Farbe. Warum: Der Eigentümer wollte Ränge wie in Spielen.
+- **Schwierigkeit und XP:** Challenges bekommen eine Schwierigkeit (sehr leicht bis sehr schwer), die 5/10/25/50/100 Coins vorschlägt. XP = Basis-Coins × Faktor (0,4–0,9), Coins bleiben also über den XP; jeder weitere Haken einer wiederkehrenden Challenge bringt 2 % weniger XP, mindestens 30 % (`ExperienceRules`). Das ersetzt XP aus Minuten und Kategorie. XP werden aus allen Haken gezählt, das Level wird also neu berechnet; schon gezahlte Level-Coins bleiben. Kacheln zeigen die XP des nächsten Hakens; der Wochenbonus zeigt seine konkreten XP.
+- **Meilensteine:** Notgroschen (heutiger Stand gewählter Konten, standardmäßig aller Girokonten; 1.000–25.000 €), eine Haken-Leiter je wiederkehrender Challenge (Schalter im Formular, standardmäßig an; 10–500) und auffrischende Leitern: Schritte im Monat und im Jahr zählen den laufenden Zeitraum, beginnen jeden Zeitraum neu und zahlen ein Fünftel. Vorher zählte der beste Zeitraum aller Zeiten, wodurch Stufen abgehakt waren, die der Eigentümer diesen Monat nicht gelaufen ist; diese alten Haken entfallen einmal (`stepsRefresh.v1`), schon gezahlte Coins bleiben. Eigene Meilensteine können monatlich neu beginnen.
+- **Challenges-Tab:** Die Filter Aktiv/Abgeschlossen und Alle/Gruppen/Einzeln entfallen; alle Challenges und Gruppen stehen zusammen. Eine Uhr oben öffnet den Verlauf, dessen Kacheln wie Challenge-Karten aussehen.
+- **Speicher:** Neue Verknüpfungsart `challengeDifficulty` (Challenge-Backup); `MilestoneLadder` bekommt optionale `refreshes`, `challengeID`, `accountIDs`, `ownValuePeriod`; erreichte Stufen auffrischender Leitern tragen ihren Zeitraum. Neue UserDefaults-Caches `lifify.appleHealthMonthSteps`, `…YearSteps`, `…PeriodStepsDate` (Caches, nicht im Backup). Keine Schemaänderung. Tests: `xpFollowCoinsAndDifficultyAndFallForRepeats`, `refreshingStepsStartAgainEachMonthAndPayAFifth`, `anEmergencyFundCountsChosenAccountsAndAChallengeLadderCountsItsChecks`, angepasste Rang-Tests.

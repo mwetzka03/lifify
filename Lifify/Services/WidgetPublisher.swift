@@ -88,7 +88,7 @@ enum WidgetPublisher {
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
         let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions, now: now))
-        return WidgetLevel(level: progress.level, rankTitle: progress.rank.title, rankSymbol: progress.rank.symbol, fraction: progress.fraction)
+        return WidgetLevel(level: progress.level, rankTitle: progress.rankLabel, rankSymbol: progress.rank.symbol, fraction: progress.fraction)
     }
 
     /// The budget and depot amounts.

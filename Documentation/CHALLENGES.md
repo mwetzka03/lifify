@@ -86,51 +86,68 @@
 
 ### Levels, ranks, and milestones
 
-- **XP:** every check-off earns experience from the effort the challenge
-  already describes: its planned minutes (10 to 120 XP), or else its category
-  (sport 40, health 25, to-do 20, habit and other 15). The streak bonus of the
-  coins applies on top (up to three times). Steps and calorie days earn 15 XP,
-  each clean abstinence day 10 XP, and each abstinence bonus step of any run
-  between 10 XP (1 hour) and 2,000 XP (1 year). XP never go down; they are
-  counted from all check-offs, so the start includes the past.
+- **Difficulty and coins:** every challenge has a difficulty: very easy, easy,
+  medium, hard, or very hard. It suggests 5, 10, 25, 50, or 100 coins; the
+  coins stay editable. Challenges without a difficulty count as medium.
+- **XP:** a check-off pays its base coins times the difficulty's factor (0.4,
+  0.5, 0.6, 0.75, 0.9), so a challenge always pays more coins than XP. Each
+  further check-off of a recurring challenge pays 2 % less XP, down to 30 %,
+  while the coins keep rising with the streak. Each clean abstinence day pays
+  10 XP; abstinence steps pay XP and coins evenly. XP are counted from all
+  check-offs, so a change of coins or difficulty applies to the past and the
+  level may change. The form shows the XP before saving; each tile shows the
+  XP of its next check-off under the coins.
 - **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
   level 5 after about 180, level 10 after about 680, level 50 after about
   10,100, level 100 after about 31,500. Each new level pays 5 coins per level.
-- **Ranks** (each with its own symbol, from leaf to sparkles; Home shows the
-  level and symbol next to the name): Neuling (level 1), Einsteiger (5), Fortgeschritten (10), Profi
-  (25), Experte (50), Meister (100), and Legende (200); a new rank pays a bonus
-  of 100 to 5,000 coins. Levels reached before this feature pay no coins.
+- **Ranks**, ordered by worth, each with its own symbol and color: Bronze
+  (level 1), Silver (5), Gold (10), Platinum (25), Emerald (50), Sapphire (75),
+  Ruby (100), Diamond (125–199), and Legend (200). Every rank but Legend has
+  the tiers IV (lowest) to I over four even parts of its levels, such as
+  Platinum IV 25–31 and Platinum I 44–49. A new rank pays 100 to 5,000 coins.
+  Home shows "Lvl" with the rank symbol in the rank's color.
 - **Creating:** the plus at the top right offers Challenge (Sport challenge or
   Other challenge), Milestone (Abstinence or Other milestone), and Group.
   Reminder suggestions appear as a folded card at the top of a new challenge's
   form; "Accept" fills the form, "Dismiss" hides one for good. The buttons stay
   on one line below the title.
+- **Challenges tab:** all challenges show at once, groups as one card with
+  their members; there is no filter any more. The clock at the top left opens
+  the history of finished challenges by day, as tiles like the challenge
+  cards, with the coins each check-off paid.
 - **Milestones:** a capsule switch at the top, like in Health, changes between
   "Challenges" and "Milestones"; the level card sits below it. Milestones fill
   themselves and are never checked off by hand. They sit in folding boxes by
-  area: General (checked challenges, longest streak, own milestones), Finance
-  (depot value), and Health (trainings, total steps, steps in a month, steps in
-  a year, abstinence). A tile shows up to six steps: the last reached step
-  first, then the next ones; near the end of a ladder the last six
-  (`MilestoneWindow`). Built-in ladders exist when their data does (depot only
-  with a depot, steps only with Apple Health) and can be edited or hidden. The
-  depot climbs in steps of 10,000 € up to 100,000 €, then in steps of 50,000 €
-  up to 1 million; total steps climb in steps of 5 million without an end; the best month of steps has steps from 150,000 to 500,000,
-  the best year from 1 to 5 million. Own milestones are "Abstinence" and "Other
-  milestone" (name, unit, steps, a value changed by hand, and a weighting: more
-  XP, balanced, or more coins).
+  area: General (checked challenges, longest streak, own milestones, recurring
+  challenges), Finance (depot value, emergency fund), and Health (trainings,
+  total steps, steps in a month, steps in a year, abstinence). A tile shows up
+  to six steps: the last reached step first, then the next ones; near the end
+  of a ladder the last six (`MilestoneWindow`). Built-in ladders exist when
+  their data does and can be edited or hidden.
+- **Steps of the ladders:** the depot climbs in steps of 10,000 € up to
+  100,000 €, then in steps of 50,000 € up to 1 million; total steps in steps of
+  5 million without an end. The emergency fund counts today's balance of the
+  chosen accounts (all checking accounts by default) with steps of 1,000,
+  2,000, 5,000, 10,000, 15,000, 20,000, and 25,000 €. A recurring challenge
+  can keep its own ladder of check-offs (10, 25, 50, 100, 200, 365, 500); the
+  switch "Add as milestone" in its form is on by default.
+- **Refreshing ladders:** steps in a month (150,000–500,000) count the running
+  month, steps in a year (1–5 million) the running year. They start again each
+  period and pay a fifth of the normal reward each time. An own milestone can
+  start again each month too; its value then counts from zero each month.
 - **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
   400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
   multiplier (Settings › Achievements › Milestone bonus, ×1, ×1.5, ×2 by
   default); built-in ladders pay a twentieth of that in coins. Abstinence pays
   XP and coins evenly: 3 to 700 each, times the multiplier. A step stays reached
   when the value falls. Steps reached before this feature count for XP but pay
-  no coins. Home shows "Lvl" with the rank symbol next to the name.
+  no coins.
 - **Weekly bonus:** each week a tenth of the challenges earns double XP,
   rounded half up and at least one (3 challenges: 1, 15: 2, 20: 2, 25: 3).
   Archived, abstinence, and automatic challenges are not picked. The pick is
   stored when the week is first seen (`WeeklyBonus`), so past weeks keep their
-  XP. The bottom of the level card shows this week's picks.
+  XP. The bottom of the level card shows this week's picks with their XP,
+  such as "+30 instead of 15 XP".
 - **Notices:** a new level, a new rank, and a new milestone step each send a
   notification; a tap opens Achievements. The first count after the feature
   sends none.
@@ -223,57 +240,72 @@
 
 ### Level, Ränge und Meilensteine
 
-- **XP:** Jeder Haken bringt Erfahrung aus dem Aufwand, den die Challenge
-  schon beschreibt: ihre geplanten Minuten (10 bis 120 XP), sonst ihre
-  Kategorie (Sport 40, Gesundheit 25, To-do 20, Gewohnheit und Sonstiges 15).
-  Der Streak-Bonus der Coins kommt dazu (bis dreifach). Schritt- und
-  Kalorientage bringen 15 XP, jeder abstinente Tag 10 XP und jede
-  Abstinenz-Bonusstufe jedes Laufs zwischen 10 XP (1 Stunde) und 2.000 XP
-  (1 Jahr). XP sinken nie; sie werden aus allen Haken gezählt, der Start
-  enthält also die Vergangenheit.
+- **Schwierigkeit und Coins:** Jede Challenge hat eine Schwierigkeit: sehr
+  leicht, leicht, mittel, schwer oder sehr schwer. Sie schlägt 5, 10, 25, 50
+  oder 100 Coins vor; die Coins bleiben änderbar. Challenges ohne
+  Schwierigkeit zählen als mittel.
+- **XP:** Ein Haken bringt seine Basis-Coins mal dem Faktor der Schwierigkeit
+  (0,4, 0,5, 0,6, 0,75, 0,9), eine Challenge bringt also immer mehr Coins als
+  XP. Jeder weitere Haken einer wiederkehrenden Challenge bringt 2 % weniger
+  XP, bis 30 %, während die Coins mit der Streak weiter steigen. Jeder
+  abstinente Tag bringt 10 XP; Abstinenzstufen zahlen XP und Coins gleich. XP
+  werden aus allen Haken gezählt, eine Änderung von Coins oder Schwierigkeit
+  gilt also auch rückwirkend und das Level kann sich ändern. Das Formular zeigt
+  die XP vor dem Speichern; jede Kachel zeigt unter den Coins die XP des
+  nächsten Hakens.
 - **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
   20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
   10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 5 Coins je Level.
-- **Ränge** (jeder mit eigenem Symbol, vom Blatt bis zu Funken; Home zeigt Level
-  und Symbol neben dem Namen): Neuling (Level 1), Einsteiger (5), Fortgeschritten (10), Profi
-  (25), Experte (50), Meister (100) und Legende (200); ein neuer Rang bringt
-  einen Bonus von 100 bis 5.000 Coins. Level von vor dieser Funktion bringen
-  keine Coins.
+- **Ränge**, nach Wert geordnet, jeder mit eigenem Symbol und eigener Farbe:
+  Bronze (Level 1), Silber (5), Gold (10), Platin (25), Smaragd (50), Saphir
+  (75), Rubin (100), Diamant (125–199) und Legende (200). Jeder Rang außer
+  Legende hat die Stufen IV (niedrigste) bis I über vier gleiche Teile seiner
+  Level, etwa Platin IV 25–31 und Platin I 44–49. Ein neuer Rang bringt 100
+  bis 5.000 Coins. Home zeigt „Lvl“ mit dem Rangsymbol in der Rangfarbe.
 - **Erstellen:** Das Plus oben rechts bietet Challenge (Sport-Challenge oder
   Sonstige Challenge), Meilenstein (Abstinenz oder Sonstiger Meilenstein) und
   Gruppe. Vorschläge aus Erinnerungen erscheinen als einklappbare Karte oben im
   Formular einer neuen Challenge; „Übernehmen“ füllt das Formular, „Ablehnen“
   blendet einen für immer aus. Die Knöpfe stehen einzeilig unter dem Titel.
+- **Challenges-Tab:** Alle Challenges stehen zusammen, Gruppen als eine Karte
+  mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Uhr oben links
+  öffnet den Verlauf erledigter Challenges nach Tag, als Kacheln wie die
+  Challenge-Karten, mit den Coins jedes Hakens.
 - **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, wechselt
   zwischen „Challenges“ und „Meilensteine“; die Level-Karte steht darunter.
   Meilensteine erfüllen sich selbst und werden nie von Hand abgehakt. Sie
   stehen in einklappbaren Boxen nach Bereich: Allgemein (erledigte Challenges,
-  längste Streak, eigene Meilensteine), Finanzen (Depotwert) und Gesundheit
-  (Trainings, Schritte gesamt, Schritte im Monat, Schritte im Jahr, Abstinenz).
-  Eine Kachel zeigt bis zu sechs Stufen: zuerst die zuletzt erreichte, dann die
-  nächsten; am Ende einer Leiter die letzten sechs (`MilestoneWindow`).
-  Eingebaute Leitern gibt es, sobald ihre Daten da sind (Depot nur mit Depot,
-  Schritte nur mit Apple Health), und sie lassen sich bearbeiten oder
-  ausblenden. Das Depot steigt in 10.000-€-Stufen bis 100.000 €, danach in
-  50.000-€-Stufen bis 1 Million; Schritte gesamt ohne Ende in
-  5-Millionen-Stufen; der beste Monat hat Stufen von 150.000 bis 500.000
-  Schritten, das beste Jahr von 1 bis 5 Millionen. Eigene Meilensteine sind
-  „Abstinenz“ und „Sonstiger Meilenstein“ (Name, Einheit, Stufen, ein von Hand
-  geänderter Wert und eine Gewichtung: mehr XP, ausgeglichen oder mehr Coins).
+  längste Streak, eigene Meilensteine, wiederkehrende Challenges), Finanzen
+  (Depotwert, Notgroschen) und Gesundheit (Trainings, Schritte gesamt, Schritte
+  im Monat, Schritte im Jahr, Abstinenz). Eine Kachel zeigt bis zu sechs
+  Stufen: zuerst die zuletzt erreichte, dann die nächsten; am Ende einer Leiter
+  die letzten sechs (`MilestoneWindow`). Eingebaute Leitern gibt es, sobald
+  ihre Daten da sind, und sie lassen sich bearbeiten oder ausblenden.
+- **Stufen der Leitern:** Das Depot steigt in 10.000-€-Stufen bis 100.000 €,
+  danach in 50.000-€-Stufen bis 1 Million; Schritte gesamt ohne Ende in
+  5-Millionen-Stufen. Der Notgroschen zählt den heutigen Stand der gewählten
+  Konten (standardmäßig alle Girokonten) mit Stufen von 1.000, 2.000, 5.000,
+  10.000, 15.000, 20.000 und 25.000 €. Eine wiederkehrende Challenge kann eine
+  eigene Leiter ihrer Haken haben (10, 25, 50, 100, 200, 365, 500); der
+  Schalter „Als Meilenstein anlegen“ im Formular ist standardmäßig an.
+- **Auffrischende Leitern:** Schritte im Monat (150.000–500.000) zählen den
+  laufenden Monat, Schritte im Jahr (1–5 Millionen) das laufende Jahr. Sie
+  beginnen jeden Zeitraum neu und zahlen jedes Mal ein Fünftel der normalen
+  Belohnung. Auch ein eigener Meilenstein kann jeden Monat neu beginnen; sein
+  Wert zählt dann jeden Monat ab null.
 - **Meilenstein-Belohnungen:** maßvoll und vor allem XP. Eine feste Stufe bringt
   50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
   mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Meilenstein-Bonus,
   standard ×1, ×1,5, ×2); eingebaute Leitern zahlen ein Zwanzigstel davon als
   Coins. Abstinenz zahlt XP und Coins gleich: je 3 bis 700, mal Faktor. Eine
   Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
-  zählen für XP, bringen aber keine Coins. Home zeigt „Lvl“ mit dem
-  Rangsymbol neben dem Namen.
+  zählen für XP, bringen aber keine Coins.
 - **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges doppelte XP,
   kaufmännisch gerundet und mindestens eine (3 Challenges: 1, 15: 2, 20: 2,
   25: 3). Archivierte, Abstinenz- und automatische Challenges werden nicht
   gewählt. Die Wahl wird gespeichert, sobald die Woche zum ersten Mal gesehen
   wird (`WeeklyBonus`), vergangene Wochen behalten also ihre XP. Unten in der
-  Level-Karte steht die Auswahl der Woche.
+  Level-Karte steht die Auswahl der Woche mit ihren XP, etwa „+30 statt 15 XP“.
 - **Mitteilungen:** Ein neues Level, ein neuer Rang und eine neue
   Meilensteinstufe senden je eine Mitteilung; ein Tipp öffnet Erfolge. Die
   erste Zählung nach Einführung sendet keine.

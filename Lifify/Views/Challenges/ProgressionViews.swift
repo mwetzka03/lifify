@@ -16,11 +16,11 @@ struct LevelCard: View {
             HStack(spacing: 12) {
                 Image(systemName: progress.rank.symbol)
                     .font(.title2)
-                    .appAccentForeground()
+                    .foregroundStyle(progress.rank.color)
                     .frame(width: 44, height: 44)
                     .appTintedPlate(radius: 12)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(progress.rank.title).font(.headline)
+                    Text(progress.rankLabel).font(.headline)
                     Text("Level \(progress.level) · \(progress.totalXP.formatted()) XP")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -48,6 +48,11 @@ struct LevelCard: View {
     }
 }
 
+/// The rank's own color, so Bronze looks like bronze and Ruby like a ruby.
+extension ExperienceRank {
+    var color: Color { Color(red: rgb.red, green: rgb.green, blue: rgb.blue) }
+}
+
 /// This week's double-XP challenges below a divider, each with a check once it is done this week.
 struct WeeklyBonusList: View {
     let challenges: [ChallengeItem]
@@ -68,12 +73,19 @@ struct WeeklyBonusList: View {
                             .appAccentForeground()
                         Text(challenge.title).lineLimit(1)
                         Spacer()
-                        Text("2× XP").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                        Text(bonusText(challenge)).font(.caption.weight(.bold)).foregroundStyle(.secondary).monospacedDigit()
                     }
                     .font(.subheadline)
                 }
             }
         }
+    }
+
+    /// The concrete XP of the next check-off, such as "+30 statt 15 XP".
+    private func bonusText(_ challenge: ChallengeItem) -> String {
+        let doubled = ExperienceRules.nextXP(of: challenge, completions: completions)
+        let plain = max(doubled / 2, 0)
+        return L("+\(doubled) statt \(plain) XP", "+\(doubled) instead of \(plain) XP")
     }
 
     /// Whether the challenge has a check this week.
@@ -210,6 +222,12 @@ struct MilestoneBoard: View {
             }
             let window = MilestoneWindow.indices(count: steps.count) { reached[steps[$0]] != nil }
             MilestoneStepChips(steps: steps[window].map { (MilestoneFormat.value($0, kind: ladder.kind), reached[$0] != nil) })
+            if ladder.isRefreshing {
+                Text(ladder.kind == .stepsYear
+                     ? L("Startet jedes Jahr neu · ein Fünftel der Belohnung je Stufe", "Starts again each year · a fifth of the reward per step")
+                     : L("Startet jeden Monat neu · ein Fünftel der Belohnung je Stufe", "Starts again each month · a fifth of the reward per step"))
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,9 +354,10 @@ struct MilestoneDetailView: View {
     /// The own value; a change reaches its steps at once.
     private var ownValue: Binding<Int> {
         Binding(
-            get: { ladder.ownValue ?? 0 },
+            get: { values.value(for: ladder) },
             set: { value in
                 ladder.ownValue = max(value, 0)
+                ladder.ownValuePeriod = ladder.periodKey(AppClock.now)
                 MilestoneStore.save(ladder)
                 ProgressionService.settle(context: context, sessions: workouts.sessions)
             }
@@ -362,8 +381,13 @@ struct MilestoneLadderForm: View {
     @State private var focus: MilestoneFocus
     @State private var steps: [String]
     @State private var stepSizeText: String
+    @State private var refreshes: Bool
+    @State private var accountIDs: Set<UUID>
+    @Query(sort: \Account.name) private var accounts: [Account]
 
     init(ladder: MilestoneLadder) {
+        _refreshes = State(initialValue: ladder.isRefreshing)
+        _accountIDs = State(initialValue: Set(ladder.accountIDs ?? []))
         _ladder = State(initialValue: ladder)
         _name = State(initialValue: ladder.name ?? "")
         _unit = State(initialValue: ladder.unit ?? "")
@@ -390,12 +414,16 @@ struct MilestoneLadderForm: View {
                         Picker(L("Gewichtung", "Weighting"), selection: $focus) {
                             ForEach(MilestoneFocus.allCases) { Text($0.label).tag($0) }
                         }
+                        Toggle(L("Jeden Monat neu", "Starts again each month"), isOn: $refreshes)
                     }
                 } footer: {
                     Text(L(
                         "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
                         "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
                     ))
+                }
+                if ladder.kind == .emergencyFund {
+                    accountSection
                 }
                 if ladder.stepSize != nil {
                     Section {
@@ -435,12 +463,39 @@ struct MilestoneLadderForm: View {
         }
     }
 
+    /// The accounts an emergency fund counts; with none ticked, all checking accounts count.
+    private var accountSection: some View {
+        Section {
+            ForEach(accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }) { account in
+                Button {
+                    if accountIDs.contains(account.id) { accountIDs.remove(account.id) } else { accountIDs.insert(account.id) }
+                } label: {
+                    HStack {
+                        Text(account.name).foregroundStyle(.primary)
+                        Spacer()
+                        if accountIDs.contains(account.id) || (accountIDs.isEmpty && account.kind == .checking) {
+                            Image(systemName: "checkmark").appAccentForeground()
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text(L("Konten", "Accounts"))
+        } footer: {
+            Text(L("Zählt den heutigen Stand. Ohne Auswahl zählen alle Girokonten.", "Counts today's balance. Without a choice, all checking accounts count."))
+        }
+    }
+
     /// Stores the ladder with its steps; reached steps stay reached.
     private func save() {
         var updated = ladder
         updated.thresholds = Array(Set(steps.compactMap { Int($0.filter(\.isNumber)) }.map { ladder.kind.isMoney ? $0 * 100 : $0 }.filter { $0 > 0 })).sorted()
         updated.difficulty = difficulty
-        if ladder.kind == .custom { updated.focus = focus }
+        if ladder.kind == .custom {
+            updated.focus = focus
+            updated.refreshes = refreshes
+        }
+        if ladder.kind == .emergencyFund { updated.accountIDs = accountIDs.isEmpty ? nil : Array(accountIDs) }
         if ladder.stepSize != nil, let size = Int(stepSizeText.filter(\.isNumber)), size > 0 {
             updated.stepSize = ladder.kind.isMoney ? size * 100 : size
         }

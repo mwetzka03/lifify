@@ -98,6 +98,13 @@ public struct StepStats: Equatable, Sendable {
         return Int((years.values.map { $0.reduce(0) { $0 + $1.value } }.max() ?? 0).rounded())
     }
 
+    /// The steps of the month and the year a date falls in, summed from monthly totals.
+    public static func current(_ months: [HealthDayValue], now: Date, calendar: Calendar = .current) -> (month: Int, year: Int) {
+        let month = months.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .month) }.reduce(0) { $0 + $1.value }
+        let year = months.filter { calendar.isDate($0.date, equalTo: now, toGranularity: .year) }.reduce(0) { $0 + $1.value }
+        return (Int(month.rounded()), Int(year.rounded()))
+    }
+
     /// The 24 hours of a day for the hour chart, with zero for hours without steps.
     ///
     /// - Parameters:
@@ -436,6 +443,31 @@ public enum AppleHealthSync {
         guard !months.isEmpty else { return }
         AppDefaults.store.set(StepStats.bestMonth(months), forKey: bestMonthStepsKey)
         AppDefaults.store.set(StepStats.bestYear(months), forKey: bestYearStepsKey)
+        let now = Date.now
+        let current = StepStats.current(months, now: now)
+        AppDefaults.store.set(current.month, forKey: monthStepsKey)
+        AppDefaults.store.set(current.year, forKey: yearStepsKey)
+        AppDefaults.store.set(now, forKey: periodStepsDateKey)
+    }
+
+    /// The keys of the running month's and year's steps and of when they were read, caches for the
+    /// refreshing step milestones.
+    public static let monthStepsKey = "lifify.appleHealthMonthSteps"
+    public static let yearStepsKey = "lifify.appleHealthYearSteps"
+    public static let periodStepsDateKey = "lifify.appleHealthPeriodStepsDate"
+
+    /// The last read steps of the running month, or zero once that reading is from an earlier month.
+    public static func cachedMonthSteps(now: Date = .now) -> Int {
+        guard let read = AppDefaults.store.object(forKey: periodStepsDateKey) as? Date,
+              Calendar.current.isDate(read, equalTo: now, toGranularity: .month) else { return 0 }
+        return AppDefaults.store.integer(forKey: monthStepsKey)
+    }
+
+    /// The last read steps of the running year, or zero once that reading is from an earlier year.
+    public static func cachedYearSteps(now: Date = .now) -> Int {
+        guard let read = AppDefaults.store.object(forKey: periodStepsDateKey) as? Date,
+              Calendar.current.isDate(read, equalTo: now, toGranularity: .year) else { return 0 }
+        return AppDefaults.store.integer(forKey: yearStepsKey)
     }
 
     /// The last read best month of steps.

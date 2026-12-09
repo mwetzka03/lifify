@@ -2,49 +2,112 @@ import Foundation
 import LififyCore
 import SwiftData
 
-/// How much experience (XP) a check-off is worth, from the effort the challenge already describes.
+/// How hard a challenge is. It suggests the coins of a check-off and sets the share of those coins
+/// that counts as XP, so a challenge always pays more coins than XP.
+public enum ChallengeDifficulty: String, CaseIterable, Identifiable, Sendable {
+    case veryEasy
+    case easy
+    case medium
+    case hard
+    case veryHard
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .veryEasy: L("Sehr leicht", "Very easy")
+        case .easy: L("Leicht", "Easy")
+        case .medium: L("Mittel", "Medium")
+        case .hard: L("Schwer", "Hard")
+        case .veryHard: L("Sehr schwer", "Very hard")
+        }
+    }
+
+    /// The coins the form suggests for this difficulty; the person may change them.
+    public var suggestedCoins: Int {
+        switch self {
+        case .veryEasy: 5
+        case .easy: 10
+        case .medium: 25
+        case .hard: 50
+        case .veryHard: 100
+        }
+    }
+
+    /// The share of the base coins a check-off pays as XP, always below one.
+    public var xpFactor: Double {
+        switch self {
+        case .veryEasy: 0.4
+        case .easy: 0.5
+        case .medium: 0.6
+        case .hard: 0.75
+        case .veryHard: 0.9
+        }
+    }
+}
+
+/// The difficulty of each challenge, kept in the link table so the challenge model stays unchanged.
+@MainActor
+public enum ChallengeDifficultyStore {
+    /// The difficulty of a challenge; medium when none was set.
+    public static func difficulty(for id: UUID) -> ChallengeDifficulty {
+        LinkTable.map(.challengeDifficulty)[id.uuidString].flatMap(ChallengeDifficulty.init(rawValue:)) ?? .medium
+    }
+
+    /// Stores a difficulty.
+    public static func set(_ difficulty: ChallengeDifficulty, for id: UUID) {
+        LinkTable.set(.challengeDifficulty, key: id.uuidString, value: difficulty.rawValue)
+    }
+}
+
+/// How much experience (XP) a check-off is worth.
 ///
-/// Nothing is entered by hand: the planned minutes decide, or else the category; the streak bonus of
-/// the coins applies on top. XP never go down, unlike coins, which are spent.
+/// A check-off pays its base coins times the difficulty's XP factor. Each further check-off of a
+/// recurring challenge pays 2 % less, down to 30 %, while its coins keep rising with the streak.
+/// XP are counted from all check-offs, so a change of coins or difficulty applies to the past too.
 @MainActor
 public enum ExperienceRules {
-    /// XP of one day of a steps or calorie challenge.
-    public static let automaticXP = 15
     /// XP of one clean day of an abstinence challenge.
     public static let abstinenceDayXP = 10
+    /// How much less each further check-off of a recurring challenge pays.
+    public nonisolated static let decayPerCheck = 0.02
+    /// The lowest share a recurring challenge keeps.
+    public nonisolated static let decayFloor = 0.3
 
-    /// The XP of one check-off before the streak bonus.
-    public static func effort(of challenge: ChallengeItem) -> Int {
-        if ChallengeCheckoff.isAutomatic(challenge.externalIdentifier) { return automaticXP }
-        if challenge.category == .abstinence { return abstinenceDayXP }
-        if let minutes = ChallengeTimeStore.minutes(for: challenge.id), minutes > 0 {
-            return min(max(minutes, 10), 120)
-        }
-        return categoryXP(challenge.category)
+    /// The share of XP the check-off with this index (0 = first) keeps.
+    public nonisolated static func decay(index: Int, recurring: Bool) -> Double {
+        guard recurring else { return 1 }
+        return max(decayFloor, 1 - decayPerCheck * Double(max(index, 0)))
     }
 
-    /// The XP of a category without planned minutes.
-    public static func categoryXP(_ category: ChallengeCategory) -> Int {
-        switch category {
-        case .sport: 40
-        case .health: 25
-        case .todo: 20
-        case .habit, .other: 15
-        case .abstinence: abstinenceDayXP
-        }
-    }
-
-    /// The XP of one check-off: effort times the streak bonus the coins of that day show.
+    /// The XP of the check-off with an index, before a weekly bonus.
     ///
     /// - Parameters:
-    ///   - completion: The check-off.
-    ///   - challenge: Its challenge.
-    /// - Returns: The XP; the bonus is read from paid coins over base coins, between 1 and 3.
-    public static func xp(for completion: ChallengeCompletion, challenge: ChallengeItem) -> Int {
-        let base = Double(effort(of: challenge))
-        guard challenge.rewardCoins > 0, completion.earnedCoins > 0 else { return Int(base) }
-        let bonus = min(max(Double(completion.earnedCoins) / Double(challenge.rewardCoins), 1), 3)
-        return Int((base * bonus).rounded())
+    ///   - challenge: The challenge.
+    ///   - index: How many check-offs of it came before.
+    /// - Returns: The XP, at least one when the challenge pays coins.
+    public static func xp(of challenge: ChallengeItem, index: Int) -> Int {
+        if challenge.category == .abstinence { return abstinenceDayXP }
+        return xp(
+            coins: challenge.rewardCoins,
+            difficulty: ChallengeDifficultyStore.difficulty(for: challenge.id),
+            index: index,
+            recurring: challenge.recurrence != .none
+        )
+    }
+
+    /// The XP of base coins at a difficulty for the check-off with an index.
+    public nonisolated static func xp(coins: Int, difficulty: ChallengeDifficulty, index: Int, recurring: Bool) -> Int {
+        guard coins > 0 else { return 0 }
+        let value = Double(coins) * difficulty.xpFactor * decay(index: index, recurring: recurring)
+        return max(1, Int(value.rounded()))
+    }
+
+    /// The XP the next check-off pays, doubled when the challenge is a weekly pick.
+    public static func nextXP(of challenge: ChallengeItem, completions: [ChallengeCompletion], now: Date = AppClock.now) -> Int {
+        let count = completions.filter { $0.challengeID == challenge.id }.count
+        let doubled = WeeklyBonus.picks(on: now).contains(challenge.id)
+        return xp(of: challenge, index: count) * (doubled ? 2 : 1)
     }
 
     /// The base XP of reaching a bonus step of an abstinence run, before its difficulty: the same as
@@ -63,10 +126,13 @@ public enum ExperienceRules {
     public static func total(challenges: [ChallengeItem], completions: [ChallengeCompletion], now: Date = AppClock.now) -> Int {
         let byID = Dictionary(challenges.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let bonus = WeeklyBonus.allPicks()
-        let checks = completions.reduce(0) { sum, completion in
+        var seen: [UUID: Int] = [:]
+        let checks = completions.sorted { $0.date < $1.date }.reduce(0) { sum, completion in
             guard let challenge = byID[completion.challengeID] else { return sum }
+            let index = seen[challenge.id, default: 0]
+            seen[challenge.id] = index + 1
             let doubled = bonus[WeeklyBonus.weekKey(completion.date)]?.contains(completion.challengeID) == true
-            return sum + xp(for: completion, challenge: challenge) * (doubled ? 2 : 1)
+            return sum + xp(of: challenge, index: index) * (doubled ? 2 : 1)
         }
         let abstinence = challenges.filter { $0.category == .abstinence }.reduce(0) { $0 + abstinenceXP(of: $1, now: now) }
         return checks + abstinence + MilestoneStore.earnedXP()
@@ -83,14 +149,17 @@ public enum ExperienceRules {
     }
 }
 
-/// A rank, reached at a level: Neuling at 1, then 5, 10, 25, 50, 100, and 200.
+/// A rank, reached at a level, ordered by worth from Bronze to Legend. Every rank but Legend has the
+/// tiers IV (lowest) to I across its levels, as in ranked games.
 public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
-    case newcomer = 1
-    case starter = 5
-    case advanced = 10
-    case pro = 25
-    case expert = 50
-    case master = 100
+    case bronze = 1
+    case silver = 5
+    case gold = 10
+    case platinum = 25
+    case emerald = 50
+    case sapphire = 75
+    case ruby = 100
+    case diamond = 125
     case legend = 200
 
     public var id: Int { rawValue }
@@ -99,49 +168,88 @@ public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .newcomer: L("Neuling", "Newcomer")
-        case .starter: L("Einsteiger", "Starter")
-        case .advanced: L("Fortgeschritten", "Advanced")
-        case .pro: L("Profi", "Pro")
-        case .expert: L("Experte", "Expert")
-        case .master: L("Meister", "Master")
+        case .bronze: L("Bronze", "Bronze")
+        case .silver: L("Silber", "Silver")
+        case .gold: L("Gold", "Gold")
+        case .platinum: L("Platin", "Platinum")
+        case .emerald: L("Smaragd", "Emerald")
+        case .sapphire: L("Saphir", "Sapphire")
+        case .ruby: L("Rubin", "Ruby")
+        case .diamond: L("Diamant", "Diamond")
         case .legend: L("Legende", "Legend")
         }
     }
 
     public var symbol: String {
         switch self {
-        case .newcomer: "leaf.fill"
-        case .starter: "star.fill"
-        case .advanced: "bolt.shield.fill"
-        case .pro: "medal.fill"
-        case .expert: "trophy.fill"
-        case .master: "crown.fill"
-        case .legend: "sparkles"
+        case .bronze: "medal.fill"
+        case .silver: "rosette"
+        case .gold: "trophy.fill"
+        case .platinum: "shield.checkered"
+        case .emerald: "hexagon.fill"
+        case .sapphire: "seal.fill"
+        case .ruby: "suit.diamond.fill"
+        case .diamond: "diamond.fill"
+        case .legend: "crown.fill"
+        }
+    }
+
+    /// The rank's own color as red, green, and blue from 0 to 1.
+    public var rgb: (red: Double, green: Double, blue: Double) {
+        switch self {
+        case .bronze: (0.72, 0.45, 0.2)
+        case .silver: (0.6, 0.63, 0.68)
+        case .gold: (0.9, 0.7, 0.1)
+        case .platinum: (0.45, 0.7, 0.75)
+        case .emerald: (0.1, 0.65, 0.4)
+        case .sapphire: (0.15, 0.35, 0.8)
+        case .ruby: (0.8, 0.1, 0.25)
+        case .diamond: (0.35, 0.75, 0.95)
+        case .legend: (0.6, 0.3, 0.85)
         }
     }
 
     /// The coins paid on reaching the rank, on top of the level coins.
     public var bonusCoins: Int {
         switch self {
-        case .newcomer: 0
-        case .starter: 100
-        case .advanced: 250
-        case .pro: 500
-        case .expert: 1_000
-        case .master: 2_500
+        case .bronze: 0
+        case .silver: 100
+        case .gold: 250
+        case .platinum: 500
+        case .emerald: 1_000
+        case .sapphire: 1_500
+        case .ruby: 2_500
+        case .diamond: 3_500
         case .legend: 5_000
         }
     }
 
     /// The rank of a level.
     public static func of(level: Int) -> ExperienceRank {
-        allCases.last { $0.level <= level } ?? .newcomer
+        allCases.last { $0.level <= level } ?? .bronze
     }
 
     /// The next rank after a level, if there is one.
     public static func next(after level: Int) -> ExperienceRank? {
         allCases.first { $0.level > level }
+    }
+
+    /// The tier of a level inside its rank, 4 (IV, lowest) to 1 (I), or `nil` for Legend.
+    ///
+    /// The rank's levels split into four even parts; Platinum (25–49) is IV 25–31, III 32–37,
+    /// II 38–43, and I 44–49.
+    public static func tier(of level: Int) -> Int? {
+        let rank = of(level: level)
+        guard let next = next(after: level) else { return nil }
+        let span = next.level - rank.level
+        return 4 - min((level - rank.level) * 4 / span, 3)
+    }
+
+    /// The rank with its tier, such as "Gold II".
+    public static func label(level: Int) -> String {
+        let rank = of(level: level)
+        guard let tier = tier(of: level) else { return rank.title }
+        return "\(rank.title) \(["I", "II", "III", "IV"][tier - 1])"
     }
 }
 
@@ -155,6 +263,8 @@ public struct LevelProgress: Equatable, Sendable {
     public let xpForLevel: Int
 
     public var rank: ExperienceRank { .of(level: level) }
+    /// The rank with its tier, such as "Gold II".
+    public var rankLabel: String { ExperienceRank.label(level: level) }
     /// The share of the current level done, from 0 to 1.
     public var fraction: Double { xpForLevel > 0 ? Double(xpIntoLevel) / Double(xpForLevel) : 0 }
 }
@@ -228,7 +338,7 @@ public enum ProgressionNotices {
     /// Title and text for reaching a level; a rank level gets its own words.
     public static func level(_ level: Int) -> (title: String, body: String) {
         let coins = LevelRules.coins(for: level)
-        if let rank = ExperienceRank.allCases.first(where: { $0.level == level }), rank != .newcomer {
+        if let rank = ExperienceRank.allCases.first(where: { $0.level == level }), rank != .bronze {
             return (
                 L("Neuer Rang: \(rank.title)", "New rank: \(rank.title)"),
                 L("Level \(level) erreicht. +\(coins) Coins.", "Reached level \(level). +\(coins) coins.")

@@ -14,23 +14,38 @@ enum ProgressionService {
         let accounts = (try? context.fetch(FetchDescriptor<Account>())) ?? []
         var kinds: Set<MilestoneKind> = [.workouts, .checkOffs, .streak]
         if accounts.contains(where: { $0.kind == .portfolio }) { kinds.insert(.depotValue) }
+        if accounts.contains(where: { $0.kind == .checking }) { kinds.insert(.emergencyFund) }
         if AppleHealthSync.isEnabled { kinds.formUnion([.steps, .stepsMonth, .stepsYear]) }
         return kinds
     }
 
-    /// The current values: depot value, trainings, check-offs, longest running streak, all steps.
+    /// The current values: depot value, trainings, check-offs, longest running streak, steps,
+    /// check-offs per challenge, and today's account balances.
     static func values(context: ModelContext, sessions: [WorkoutSession], now: Date = .now) -> MilestoneValues {
         let holdings = (try? context.fetch(FetchDescriptor<PortfolioHolding>())) ?? []
-        let checks = (try? context.fetchCount(FetchDescriptor<ChallengeCompletion>())) ?? 0
+        let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
+        let accounts = (try? context.fetch(FetchDescriptor<Account>())) ?? []
         return MilestoneValues(
             depotCents: HoldingMaintenance.marketValue(of: holdings, through: now),
             workouts: sessions.count,
-            checkOffs: checks,
+            checkOffs: completions.count,
             streak: WidgetPublisher.longestStreak(context: context, now: now),
             steps: AppleHealthSync.cachedTotalSteps,
-            bestMonthSteps: AppleHealthSync.cachedBestMonthSteps,
-            bestYearSteps: AppleHealthSync.cachedBestYearSteps
+            monthSteps: AppleHealthSync.cachedMonthSteps(now: now),
+            yearSteps: AppleHealthSync.cachedYearSteps(now: now),
+            challengeCounts: Dictionary(grouping: completions, by: \.challengeID).mapValues(\.count),
+            accountBalances: balances(accounts: accounts, context: context),
+            checkingAccountIDs: accounts.filter { $0.kind == .checking }.map(\.id),
+            now: now
         )
+    }
+
+    /// Today's balance of each cash account, for the emergency fund.
+    private static func balances(accounts: [Account], context: ModelContext) -> [UUID: Int] {
+        let cash = accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }
+        guard !cash.isEmpty else { return [:] }
+        let entries = (try? context.fetch(FetchDescriptor<LedgerEntry>())) ?? []
+        return Dictionary(uniqueKeysWithValues: cash.map { ($0.id, FinanceService.currentBalance(for: $0, entries: entries)) })
     }
 
     /// Adds missing built-in ladders, marks new steps, and pays new levels.

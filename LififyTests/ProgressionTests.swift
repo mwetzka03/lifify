@@ -20,27 +20,43 @@ extension LififyRuleTests {
             #expect(LevelRules.xpToReach(100) > LevelRules.xpToReach(50) * 3 - 1)
             let progress = LevelRules.progress(totalXP: 100)
             #expect(progress.xpIntoLevel + LevelRules.xpToReach(progress.level) == 100)
-            #expect(ExperienceRank.of(level: 4) == .newcomer)
-            #expect(ExperienceRank.of(level: 5) == .starter)
-            #expect(ExperienceRank.of(level: 99) == .expert)
-            #expect(ExperienceRank.next(after: 10) == .pro)
+            #expect(ExperienceRank.of(level: 4) == .bronze)
+            #expect(ExperienceRank.of(level: 5) == .silver)
+            #expect(ExperienceRank.of(level: 99) == .sapphire)
+            #expect(ExperienceRank.of(level: 199) == .diamond)
+            #expect(ExperienceRank.next(after: 10) == .platinum)
+            #expect(ExperienceRank.tier(of: 1) == 4)
+            #expect(ExperienceRank.tier(of: 4) == 1)
+            #expect(ExperienceRank.tier(of: 25) == 4)
+            #expect(ExperienceRank.tier(of: 32) == 3)
+            #expect(ExperienceRank.tier(of: 44) == 1)
+            #expect(ExperienceRank.tier(of: 49) == 1)
+            #expect(ExperienceRank.tier(of: 200) == nil)
+            #expect(ExperienceRank.label(level: 12) == "\(ExperienceRank.gold.title) IV")
+            #expect(ExperienceRank.label(level: 250) == ExperienceRank.legend.title)
             #expect(LevelRules.coins(for: 5) == 25 + 100)
             #expect(LevelRules.coins(for: 6) == 30)
         }
 
-        @Test func xpFollowPlannedMinutesCategoryAndStreakBonus() async throws {
+        @Test func xpFollowCoinsAndDifficultyAndFallForRepeats() async throws {
             try await withTestStore { _ in
-                let sport = ChallengeItem(title: "Gym", category: .sport, recurrence: .weekly, rewardCoins: 10)
-                let reading = ChallengeItem(title: "Lesen", category: .habit, recurrence: .daily, rewardCoins: 5)
-                let steps = ChallengeItem(title: "Schritte", category: .health, recurrence: .daily, externalIdentifier: "health:steps")
-                ChallengeTimeStore.setMinutes(200, for: reading.id)
-                #expect(ExperienceRules.effort(of: sport) == 40)
-                #expect(ExperienceRules.effort(of: reading) == 120)
-                #expect(ExperienceRules.effort(of: steps) == ExperienceRules.automaticXP)
-                let doubled = ChallengeCompletion(challengeID: sport.id, date: .now, earnedCoins: 20)
-                #expect(ExperienceRules.xp(for: doubled, challenge: sport) == 80)
-                let plain = ChallengeCompletion(challengeID: reading.id, date: .now, earnedCoins: 5)
-                #expect(ExperienceRules.total(challenges: [sport, reading], completions: [doubled, plain]) == 200)
+                let reading = ChallengeItem(title: "Lesen", category: .habit, recurrence: .daily, rewardCoins: 10)
+                let once = ChallengeItem(title: "Steuer", category: .todo, recurrence: .none, rewardCoins: 100)
+                ChallengeDifficultyStore.set(.hard, for: reading.id)
+                ChallengeDifficultyStore.set(.veryHard, for: once.id)
+                #expect(ChallengeDifficultyStore.difficulty(for: UUID()) == .medium)
+                #expect(ChallengeDifficulty.easy.suggestedCoins == 10)
+                #expect(ExperienceRules.xp(of: reading, index: 0) == 8)
+                #expect(ExperienceRules.xp(of: reading, index: 35) == 2)
+                #expect(ExperienceRules.decay(index: 100, recurring: true) == ExperienceRules.decayFloor)
+                #expect(ExperienceRules.xp(of: once, index: 0) == 90)
+                for difficulty in ChallengeDifficulty.allCases {
+                    #expect(ExperienceRules.xp(coins: difficulty.suggestedCoins, difficulty: difficulty, index: 0, recurring: false) < difficulty.suggestedCoins)
+                }
+                let first = ChallengeCompletion(challengeID: reading.id, date: date(2026, 3, 1), earnedCoins: 10)
+                let second = ChallengeCompletion(challengeID: reading.id, date: date(2026, 3, 2), earnedCoins: 20)
+                // The streak doubles the coins of the second day, not its XP: 8 + 10 × 0.75 × 0.98.
+                #expect(ExperienceRules.total(challenges: [reading], completions: [second, first]) == 8 + 7)
             }
         }
 
@@ -191,14 +207,14 @@ extension LififyRuleTests {
                 #expect(WeeklyBonus.ensure(challenges: [archived], now: now) == [reading.id])
                 let thisWeek = ChallengeCompletion(challengeID: reading.id, date: now, earnedCoins: 5)
                 let lastWeek = ChallengeCompletion(challengeID: reading.id, date: now.addingTimeInterval(-7 * 86_400), earnedCoins: 5)
-                #expect(ExperienceRules.total(challenges: [reading], completions: [thisWeek], now: now) == 30)
-                #expect(ExperienceRules.total(challenges: [reading], completions: [lastWeek], now: now) == 15)
+                #expect(ExperienceRules.total(challenges: [reading], completions: [thisWeek], now: now) == 6)
+                #expect(ExperienceRules.total(challenges: [reading], completions: [lastWeek], now: now) == 3)
             }
         }
 
         @Test func aRankLevelAnnouncesTheRank() {
-            #expect(ProgressionNotices.level(5).title.contains(ExperienceRank.starter.title))
-            #expect(!ProgressionNotices.level(6).title.contains(ExperienceRank.starter.title))
+            #expect(ProgressionNotices.level(5).title.contains(ExperienceRank.silver.title))
+            #expect(!ProgressionNotices.level(6).title.contains(ExperienceRank.silver.title))
             #expect(ProgressionNotices.level(6).body.contains("\(LevelRules.coins(for: 6))"))
         }
 
@@ -207,6 +223,52 @@ extension LififyRuleTests {
             #expect(MilestoneWindow.indices(count: 19) { $0 < 3 } == 2..<8)
             #expect(MilestoneWindow.indices(count: 19) { _ in false } == 0..<6)
             #expect(MilestoneWindow.indices(count: 19) { $0 < 17 } == 13..<19)
+        }
+
+        @Test func refreshingStepsStartAgainEachMonthAndPayAFifth() async throws {
+            try await withTestStore { store in
+                LinkTable.set(.levelRewarded, key: "milestones", value: "1")
+                let month = MilestoneLadder(kind: .stepsMonth)
+                MilestoneStore.save(month)
+                #expect(month.isRefreshing)
+                let december = date(2026, 12, 20)
+                let values = MilestoneValues(depotCents: 0, workouts: 0, checkOffs: 0, streak: 0, monthSteps: 160_000, now: december)
+                #expect(MilestoneStore.settle(values: values, context: store.context, now: december).map(\.1) == [150_000])
+                #expect(MilestoneStore.settle(values: values, context: store.context, now: december).isEmpty)
+                let january = date(2027, 1, 25)
+                #expect(MilestoneStore.reached(month, now: january).isEmpty)
+                var next = values
+                next.now = january
+                #expect(MilestoneStore.settle(values: next, context: store.context, now: january).map(\.1) == [150_000])
+                let full = MilestoneRules.reward(base: MilestoneRules.baseXP(stepIndex: 0), difficulty: .medium, focus: .xp).xp
+                #expect(MilestoneStore.earnedXP() == 2 * MilestoneRules.reward(month, step: 150_000).xp)
+                #expect(MilestoneRules.reward(month, step: 150_000).xp < full)
+            }
+        }
+
+        @Test func anEmergencyFundCountsChosenAccountsAndAChallengeLadderCountsItsChecks() async throws {
+            try await withTestStore { _ in
+                let giro = UUID(), second = UUID(), pot = UUID(), gym = UUID()
+                let values = MilestoneValues(
+                    depotCents: 0, workouts: 0, checkOffs: 0, streak: 0,
+                    challengeCounts: [gym: 12],
+                    accountBalances: [giro: 150_000, second: 50_000, pot: 300_000],
+                    checkingAccountIDs: [giro, second]
+                )
+                var fund = MilestoneLadder(kind: .emergencyFund)
+                #expect(values.value(for: fund) == 200_000)
+                fund.accountIDs = [giro, pot]
+                #expect(values.value(for: fund) == 450_000)
+                #expect(MilestoneKind.emergencyFund.defaultThresholds.first == 100_000)
+                #expect(MilestoneKind.emergencyFund.isMoney)
+                MilestoneStore.syncChallengeLadder(challengeID: gym, title: "GYM", enabled: true)
+                let ladder = try #require(MilestoneStore.all().first { $0.kind == .challengeCount })
+                #expect(ladder.title == "GYM")
+                #expect(values.value(for: ladder) == 12)
+                #expect(!MilestoneKind.challengeCount.isBuiltIn)
+                MilestoneStore.syncChallengeLadder(challengeID: gym, title: "GYM", enabled: false)
+                #expect(!MilestoneStore.hasChallengeLadder(gym))
+            }
         }
     }
 }

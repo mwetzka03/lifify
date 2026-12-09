@@ -14,17 +14,25 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     case streak
     /// All steps Apple Health has counted.
     case steps
-    /// The most steps in one calendar month.
+    /// The steps of the running calendar month; the ladder starts again each month.
     case stepsMonth
-    /// The most steps in one calendar year.
+    /// The steps of the running calendar year; the ladder starts again each year.
     case stepsYear
     /// A value the person keeps up to date, such as books read.
     case custom
+    /// Today's balance of the chosen accounts, all checking accounts by default, in cents.
+    case emergencyFund
+    /// The check-offs of one recurring challenge.
+    case challengeCount
 
     public var id: String { rawValue }
 
-    /// Built-in ladders exist on their own when their data exists; only `custom` is made by hand.
-    public var isBuiltIn: Bool { self != .custom }
+    /// Built-in ladders exist on their own when their data exists; own milestones and the ladders of
+    /// single challenges are made by hand or by the challenge form.
+    public var isBuiltIn: Bool { self != .custom && self != .challengeCount }
+
+    /// Whether a new ladder of this kind starts again each period.
+    public var refreshesByDefault: Bool { self == .stepsMonth || self == .stepsYear }
 
     public var title: String {
         switch self {
@@ -36,6 +44,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .stepsMonth: L("Schritte im Monat", "Steps in a month")
         case .stepsYear: L("Schritte im Jahr", "Steps in a year")
         case .custom: L("Eigener Meilenstein", "Own milestone")
+        case .emergencyFund: L("Notgroschen", "Emergency fund")
+        case .challengeCount: L("Challenge", "Challenge")
         }
     }
 
@@ -49,6 +59,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .stepsMonth: "calendar"
         case .stepsYear: "calendar.circle"
         case .custom: "flag.checkered"
+        case .emergencyFund: "banknote.fill"
+        case .challengeCount: "repeat.circle.fill"
         }
     }
 
@@ -64,11 +76,14 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .stepsMonth: [150_000, 200_000, 250_000, 300_000, 400_000, 500_000]
         case .stepsYear: [1_000_000, 1_500_000, 2_000_000, 2_500_000, 3_000_000, 4_000_000, 5_000_000]
         case .custom: [10, 25, 50, 100]
+        // 1,000 € to 25,000 €, in cents.
+        case .emergencyFund: [100_000, 200_000, 500_000, 1_000_000, 1_500_000, 2_000_000, 2_500_000]
+        case .challengeCount: [10, 25, 50, 100, 200, 365, 500]
         }
     }
 
     /// Whether the values are money.
-    public var isMoney: Bool { self == .depotValue }
+    public var isMoney: Bool { self == .depotValue || self == .emergencyFund }
 
     /// Kinds that climb in even steps without an end: all steps by 5 million.
     public var defaultStepSize: Int? {
@@ -78,8 +93,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     /// The area a milestone belongs to on the board.
     public var area: MilestoneArea {
         switch self {
-        case .checkOffs, .streak, .custom: .general
-        case .depotValue: .finance
+        case .checkOffs, .streak, .custom, .challengeCount: .general
+        case .depotValue, .emergencyFund: .finance
         case .workouts, .steps, .stepsMonth, .stepsYear: .health
         }
     }
@@ -158,6 +173,14 @@ public struct MilestoneLadder: Codable, Identifiable, Equatable, Sendable {
     public var stepSize: Int?
     /// What the reward leans to; built-in ladders give mostly XP.
     public var focusRaw: String?
+    /// Whether the ladder starts again each period; `nil` follows the kind.
+    public var refreshes: Bool?
+    /// The challenge whose check-offs a `challengeCount` ladder counts.
+    public var challengeID: UUID?
+    /// The accounts of an emergency fund; `nil` means all checking accounts.
+    public var accountIDs: [UUID]?
+    /// The period the own value of a refreshing own milestone belongs to.
+    public var ownValuePeriod: String?
 
     public init(
         id: UUID = UUID(),
@@ -176,6 +199,16 @@ public struct MilestoneLadder: Codable, Identifiable, Equatable, Sendable {
         self.unit = unit
         self.ownValue = ownValue
         self.stepSize = kind.defaultStepSize
+    }
+
+    /// Whether the ladder starts again each period and pays a fifth each time.
+    public var isRefreshing: Bool { refreshes ?? kind.refreshesByDefault }
+
+    /// The period a date belongs to: the year for steps in a year, else the month, such as "2026-12".
+    public func periodKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month], from: date)
+        if kind == .stepsYear { return String(format: "%04d", parts.year ?? 0) }
+        return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
     }
 
     /// What the reward leans to.
@@ -222,20 +255,38 @@ public struct MilestoneValues: Equatable, Sendable {
     public var checkOffs: Int
     public var streak: Int
     public var steps: Int
-    public var bestMonthSteps: Int
-    public var bestYearSteps: Int
+    /// The steps of the running month and year.
+    public var monthSteps: Int
+    public var yearSteps: Int
+    /// Check-offs per challenge.
+    public var challengeCounts: [UUID: Int]
+    /// Today's balance per account, in cents.
+    public var accountBalances: [UUID: Int]
+    /// The checking accounts, which an emergency fund counts by default.
+    public var checkingAccountIDs: [UUID]
+    /// The moment the values belong to, which sets the period of refreshing ladders.
+    public var now: Date
 
-    public init(depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0, bestMonthSteps: Int = 0, bestYearSteps: Int = 0) {
+    public init(
+        depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0,
+        monthSteps: Int = 0, yearSteps: Int = 0, challengeCounts: [UUID: Int] = [:],
+        accountBalances: [UUID: Int] = [:], checkingAccountIDs: [UUID] = [], now: Date = AppClock.now
+    ) {
         self.depotCents = depotCents
         self.workouts = workouts
         self.checkOffs = checkOffs
         self.streak = streak
         self.steps = steps
-        self.bestMonthSteps = bestMonthSteps
-        self.bestYearSteps = bestYearSteps
+        self.monthSteps = monthSteps
+        self.yearSteps = yearSteps
+        self.challengeCounts = challengeCounts
+        self.accountBalances = accountBalances
+        self.checkingAccountIDs = checkingAccountIDs
+        self.now = now
     }
 
-    /// The value a ladder measures; an own milestone brings its own.
+    /// The value a ladder measures; an own milestone brings its own, which a refreshing one only
+    /// keeps within its period.
     public func value(for ladder: MilestoneLadder) -> Int {
         switch ladder.kind {
         case .depotValue: depotCents
@@ -243,9 +294,12 @@ public struct MilestoneValues: Equatable, Sendable {
         case .checkOffs: checkOffs
         case .streak: streak
         case .steps: steps
-        case .stepsMonth: bestMonthSteps
-        case .stepsYear: bestYearSteps
-        case .custom: ladder.ownValue ?? 0
+        case .stepsMonth: monthSteps
+        case .stepsYear: yearSteps
+        case .custom:
+            ladder.isRefreshing && ladder.ownValuePeriod != ladder.periodKey(now) ? 0 : ladder.ownValue ?? 0
+        case .emergencyFund: (ladder.accountIDs ?? checkingAccountIDs).reduce(0) { $0 + (accountBalances[$1] ?? 0) }
+        case .challengeCount: ladder.challengeID.flatMap { challengeCounts[$0] } ?? 0
         }
     }
 }
@@ -325,11 +379,15 @@ public enum MilestoneRules {
         reward(base: baseXP(stepIndex: stepIndex), difficulty: difficulty, focus: .xp).coins
     }
 
-    /// XP and coins of one step of a ladder.
+    /// The share a refreshing ladder pays each time a step is reached again.
+    public static let refreshShare = 0.2
+
+    /// XP and coins of one step of a ladder; a refreshing ladder pays a fifth, as it pays again each period.
     @MainActor
     public static func reward(_ ladder: MilestoneLadder, step: Int) -> (xp: Int, coins: Int) {
         let base = ladder.stepSize != nil ? evenStepXP : baseXP(stepIndex: ladder.index(of: step) ?? 0)
-        return reward(base: base, difficulty: ladder.difficulty, focus: ladder.kind.isBuiltIn ? .xp : ladder.focus)
+        let share = ladder.isRefreshing ? refreshShare : 1
+        return reward(base: Int((Double(base) * share).rounded()), difficulty: ladder.difficulty, focus: ladder.kind.isBuiltIn ? .xp : ladder.focus)
     }
 
     /// A base reward split by focus and scaled by difficulty.
@@ -372,24 +430,63 @@ public enum MilestoneStore {
         LinkTable.replace(.milestoneReached, with: reached)
     }
 
-    /// The reached steps of a ladder with their day.
-    public static func reached(_ ladder: MilestoneLadder) -> [Int: Date] {
+    /// The stored key of a reached step: "ladder|step", with "|period" for a refreshing ladder.
+    public static func reachedKey(_ ladder: MilestoneLadder, step: Int, now: Date) -> String {
+        let base = "\(ladder.id.uuidString)|\(step)"
+        return ladder.isRefreshing ? "\(base)|\(ladder.periodKey(now))" : base
+    }
+
+    /// Every reached step of a ladder over all periods, with its period for a refreshing one.
+    static func reachedEntries(_ ladder: MilestoneLadder) -> [(step: Int, period: String?, date: Date)] {
+        LinkTable.map(.milestoneReached).compactMap { key, value in
+            let parts = key.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count >= 2, parts[0] == ladder.id.uuidString, let step = Int(parts[1]),
+                  let seconds = Double(value) else { return nil }
+            return (step, parts.count > 2 ? parts[2] : nil, Date(timeIntervalSince1970: seconds))
+        }
+    }
+
+    /// The reached steps of a ladder with their day; for a refreshing ladder only those of the
+    /// running period.
+    public static func reached(_ ladder: MilestoneLadder, now: Date = AppClock.now) -> [Int: Date] {
+        let period = ladder.isRefreshing ? ladder.periodKey(now) : nil
         var result: [Int: Date] = [:]
-        for (key, value) in LinkTable.map(.milestoneReached) where key.hasPrefix(ladder.id.uuidString + "|") {
-            guard let threshold = Int(key.dropFirst(ladder.id.uuidString.count + 1)),
-                  let seconds = Double(value) else { continue }
-            result[threshold] = Date(timeIntervalSince1970: seconds)
+        for entry in reachedEntries(ladder) where entry.period == period {
+            result[entry.step] = entry.date
         }
         return result
     }
 
-    /// The XP of all reached steps that still belong to a ladder.
+    /// The XP of all reached steps that still belong to a ladder, every period of refreshing ones.
     public static func earnedXP() -> Int {
         all().reduce(0) { sum, ladder in
-            return sum + reached(ladder).keys.reduce(0) { inner, step in
-                inner + (ladder.index(of: step) != nil ? MilestoneRules.reward(ladder, step: step).xp : 0)
+            sum + reachedEntries(ladder).reduce(0) { inner, entry in
+                inner + (ladder.index(of: entry.step) != nil ? MilestoneRules.reward(ladder, step: entry.step).xp : 0)
             }
         }
+    }
+
+    /// Adds, renames, or removes the count ladder of a recurring challenge.
+    ///
+    /// - Parameters:
+    ///   - challengeID: The challenge.
+    ///   - title: Its title, used as the ladder's name.
+    ///   - enabled: Whether the challenge keeps a milestone.
+    public static func syncChallengeLadder(challengeID: UUID, title: String, enabled: Bool) {
+        let existing = all().first { $0.kind == .challengeCount && $0.challengeID == challengeID }
+        guard enabled else {
+            if let existing { remove(existing.id) }
+            return
+        }
+        var ladder = existing ?? MilestoneLadder(kind: .challengeCount)
+        ladder.challengeID = challengeID
+        ladder.name = title
+        save(ladder)
+    }
+
+    /// Whether a challenge keeps a count ladder.
+    public static func hasChallengeLadder(_ challengeID: UUID) -> Bool {
+        all().contains { $0.kind == .challengeCount && $0.challengeID == challengeID }
     }
 
     /// Makes sure every built-in ladder whose data exists is there, once each; a hidden one stays hidden.
@@ -407,6 +504,17 @@ public enum MilestoneStore {
                 ladder.thresholds = MilestoneKind.depotValue.defaultThresholds
                 save(ladder)
             }
+        }
+        // Steps in a month and a year counted the best period ever; they now start again each period,
+        // so their old one-time marks go once. Coins already paid stay.
+        if LinkTable.map(.levelRewarded)["stepsRefresh.v1"] == nil {
+            let refreshing = Set(all().filter { $0.kind.refreshesByDefault }.map(\.id.uuidString))
+            let kept = LinkTable.map(.milestoneReached).filter { key, _ in
+                let parts = key.split(separator: "|")
+                return !(parts.count == 2 && refreshing.contains(String(parts[0])))
+            }
+            LinkTable.replace(.milestoneReached, with: kept)
+            LinkTable.set(.levelRewarded, key: "stepsRefresh.v1", value: "1")
         }
         let present = Set(all().map(\.kind))
         for kind in MilestoneKind.allCases where kind.isBuiltIn && available.contains(kind) && !present.contains(kind) {
@@ -442,9 +550,9 @@ public enum MilestoneStore {
         var newly: [(MilestoneLadder, Int)] = []
         var map = LinkTable.map(.milestoneReached)
         for ladder in all() {
-            let reached = Set(reached(ladder).keys)
+            let reached = Set(reached(ladder, now: values.now).keys)
             for threshold in MilestoneRules.newlyReached(ladder, value: values.value(for: ladder), reached: reached) {
-                map["\(ladder.id.uuidString)|\(threshold)"] = String(now.timeIntervalSince1970)
+                map[reachedKey(ladder, step: threshold, now: values.now)] = String(now.timeIntervalSince1970)
                 newly.append((ladder, threshold))
                 let coins = MilestoneRules.reward(ladder, step: threshold).coins
                 guard !firstCheck, coins > 0 else { continue }
