@@ -8,6 +8,15 @@ extension LififyRuleTests {
     @Suite("Rebalancing")
     @MainActor
     struct RebalancingTests {
+        @Test func todaysSplitAddsUpToExactlyOneHundredPercent() {
+            let positions: [(isin: String, name: String, valueCents: Int)] = [
+                ("A", "Eins", 100_000), ("B", "Zwei", 100_000), ("C", "Drei", 100_000)
+            ]
+            let split = Rebalancing.currentSplit(Rebalancing.rows(positions: positions, targets: [:]))
+            #expect(split.values.reduce(0, +) == 10_000)
+            #expect(split.values.allSatisfy { (3_333...3_334).contains($0) })
+        }
+
         @Test func gapsBecomeBuyAndSellAmountsBeyondTheTolerance() {
             let positions: [(isin: String, name: String, valueCents: Int)] = [
                 ("IE00B4L5Y983", "MSCI World", 600_000),

@@ -38,17 +38,18 @@ struct HomeActivityCard: View {
     /// The steps of the range: the count of a day, or the sum and daily average of a week or month.
     private var stepsRow: some View {
         let figures = StepStats.range(steps.steps, from: start, to: end, now: .now)
-        return VStack(alignment: .leading, spacing: 6) {
-            ActivityHeading(title: L("Schritte", "Steps"), symbol: "figure.walk")
-            HStack {
-                if !isSingleDay, let average = figures.average {
-                    Text("Ø \(average.formatted()) \(L("pro Tag", "per day"))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+        return VStack(alignment: .trailing, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                ActivityHeading(title: L("Schritte", "Steps"), symbol: "figure.walk")
                 Spacer()
                 Text(figures.total.formatted())
+                    .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
+            }
+            if !isSingleDay, let average = figures.average {
+                Text("Ø \(average.formatted()) \(L("pro Tag", "per day"))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }

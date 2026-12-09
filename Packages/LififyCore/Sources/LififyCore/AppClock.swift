@@ -71,6 +71,11 @@ public enum AppClock {
         calendar.isDate(date, inSameDayAs: now)
     }
 
+    /// Says whether the date falls before the app's current day, which may be simulated.
+    public static func isPast(_ date: Date, calendar: Calendar = .current) -> Bool {
+        calendar.startOfDay(for: date) < calendar.startOfDay(for: now)
+    }
+
     public static var simulatedDay: Date {
         let zone = Calendar.autoupdatingCurrent
         if let stamp = storedStamp(),

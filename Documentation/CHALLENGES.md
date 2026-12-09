@@ -112,9 +112,15 @@
   form; "Accept" fills the form, "Dismiss" hides one for good. The buttons stay
   on one line below the title.
 - **Challenges tab:** all challenges show at once, groups as one card with
-  their members; there is no filter any more. The clock at the top left opens
-  the history of finished challenges by day, as tiles like the challenge
-  cards, with the coins each check-off paid.
+  their members; there is no filter any more. The "History" link tile below
+  the level bar opens the finished challenges by day, as tiles like the
+  challenge cards, with the coins each check-off paid. A tile shows XP, then
+  coins, then the streak; they stack when the text on the left has as many
+  lines and sit side by side otherwise, so no empty lines remain.
+- **Form:** the top holds title, icon, recurrence (with weekdays), difficulty,
+  coins, and for a repeating challenge the streak switch. "More settings"
+  holds description, start and end, "Add as milestone", category, duration and
+  event, Reminders, group, and "Suggest for events".
 - **Milestones:** a capsule switch at the top, like in Health, changes between
   "Challenges" and "Milestones"; the level card sits below it. Milestones fill
   themselves and are never checked off by hand. They sit in folding boxes by
@@ -268,9 +274,17 @@
   Formular einer neuen Challenge; „Übernehmen“ füllt das Formular, „Ablehnen“
   blendet einen für immer aus. Die Knöpfe stehen einzeilig unter dem Titel.
 - **Challenges-Tab:** Alle Challenges stehen zusammen, Gruppen als eine Karte
-  mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Uhr oben links
-  öffnet den Verlauf erledigter Challenges nach Tag, als Kacheln wie die
-  Challenge-Karten, mit den Coins jedes Hakens.
+  mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Link-Kachel
+  „Verlauf“ unter dem Level-Balken öffnet die erledigten Challenges nach Tag,
+  als Kacheln wie die Challenge-Karten, mit den Coins jedes Hakens. Eine Kachel
+  zeigt XP, dann Coins, dann die Streak; sie stehen untereinander, wenn der
+  Text links genauso viele Zeilen hat, sonst nebeneinander, damit keine
+  Leerzeilen bleiben.
+- **Formular:** Oben stehen Titel, Symbol, Wiederholung (mit Wochentagen),
+  Schwierigkeit, Coins und bei einer wiederkehrenden Challenge der
+  Streak-Schalter. „Weitere Einstellungen“ enthält Beschreibung, Start und
+  Ende, „Als Meilenstein anlegen“, Kategorie, Dauer und Termin, Erinnerungen,
+  Gruppe und „Für Termine vorschlagen“.
 - **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, wechselt
   zwischen „Challenges“ und „Meilensteine“; die Level-Karte steht darunter.
   Meilensteine erfüllen sich selbst und werden nie von Hand abgehakt. Sie

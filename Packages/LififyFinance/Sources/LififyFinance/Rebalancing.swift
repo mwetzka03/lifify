@@ -84,6 +84,24 @@ public enum Rebalancing {
         return rows(positions: positions, targets: targets())
     }
 
+    /// Takes today's shares as the target split, as a starting point to adjust from.
+    ///
+    /// Rounding is evened out on the largest position, so the targets add up to exactly 100 %.
+    public static func adoptCurrentSplit(_ rows: [RebalanceRow]) {
+        let shares = currentSplit(rows)
+        for row in rows { setTarget(shares[row.id] ?? 0, for: row.id) }
+    }
+
+    /// Today's shares by ISIN, adding up to exactly 10,000 basis points when the depot has value.
+    public nonisolated static func currentSplit(_ rows: [RebalanceRow]) -> [String: Int] {
+        var shares = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0.currentBasisPoints) })
+        let sum = shares.values.reduce(0, +)
+        if sum > 0, let largest = rows.max(by: { $0.valueCents < $1.valueCents }) {
+            shares[largest.id, default: 0] += 10_000 - sum
+        }
+        return shares
+    }
+
     /// The rows that are off target, or none while no target split exists.
     public static func offTarget(_ rows: [RebalanceRow]) -> [RebalanceRow] {
         guard rows.contains(where: { $0.targetBasisPoints > 0 }) else { return [] }

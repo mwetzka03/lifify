@@ -612,6 +612,14 @@ of the method splitting are still open (see the last section).
 - **Profile:** the user settings are a profile with a large photo, the name, rank with tier and level, a statistics grid, and the groups Personal and Body (`UserSettingsView.swift`).
 - **Storage:** no new fields or keys. Tests: `pastDaysOnlyShowDoneChallengesWhileTodayShowsAllDue`, `aLateCheckOffBooksItsCoinsOnItsOwnDay`, `clearingTheWalletRemovesBookingsButKeepsCheckOffs`.
 
+### Owner feedback: Training on a free day, daily quests, faded done rows, rebalancing help, simpler form
+
+- **Bug, training on a free day:** a training on a day its challenge was not planned for (Saturday for a GYM challenge on weekdays) was checked off and counted toward the week, but the day agenda only listed planned challenges, so it looked missing. `ChallengeService.agenda` now also lists challenges done that day. Streaks were not affected: weekly quotas count every check-off in the week.
+- **Home:** each row names its repetition (`RecurrenceText`); daily challenges sit in a "Daily quests" tile below the others (day and week); done rows of today and later are faded; the step count sits on its heading line.
+- **Rebalancing:** the 0 everywhere was the empty target fields, not a bug. Rows now show today's share and value, a note explains the screen, and "Use today's split as target" fills the fields, adding up to exactly 100 % (`Rebalancing.currentSplit`).
+- **Challenges:** history moves from the toolbar to a link tile below the level bar (`LinkTileLabel`, shared with the depot links). Tiles show XP, coins, streak in that order, stacked or side by side by the height of the text. The form keeps only the essentials on top; the rest is under "More settings".
+- **Storage:** no new fields or keys. Tests: `aCheckOffOnAnUnplannedDayStillShowsOnThatDay`, `recurrenceTextsNameTheDaysAndDailyChallengesBecomeQuests`, `todaysSplitAddsUpToExactlyOneHundredPercent`.
+
 ## Deutsch
 
 ### Überblick
@@ -1241,3 +1249,11 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Entwicklermodus:** „Wallet leeren“ löscht nach Rückfrage alle Coin-Buchungen (`WalletReset`). Haken, Käufe, Level und Meilensteine bleiben und werden nicht erneut ausgezahlt.
 - **Profil:** Die Nutzereinstellungen sind ein Profil mit großem Foto, Name, Rang mit Stufe und Level, Statistik-Raster und den Gruppen Persönlich und Körper (`UserSettingsView.swift`).
 - **Speicher:** keine neuen Felder oder Schlüssel. Tests: `pastDaysOnlyShowDoneChallengesWhileTodayShowsAllDue`, `aLateCheckOffBooksItsCoinsOnItsOwnDay`, `clearingTheWalletRemovesBookingsButKeepsCheckOffs`.
+
+### Rückmeldung des Eigentümers: Training an einem freien Tag, Daily Quests, verblasste erledigte Zeilen, Rebalancing-Hilfe, einfacheres Formular
+
+- **Fehler, Training an einem freien Tag:** Ein Training an einem Tag, für den seine Challenge nicht geplant war (Samstag bei einer GYM-Challenge an Wochentagen), wurde abgehakt und für die Woche gezählt, aber die Tagesliste zeigte nur geplante Challenges, es wirkte also fehlend. `ChallengeService.agenda` zeigt jetzt auch an dem Tag erledigte Challenges. Streaks waren nicht betroffen: Wochenquoten zählen jeden Haken der Woche.
+- **Home:** Jede Zeile nennt ihre Wiederholung (`RecurrenceText`); tägliche Challenges stehen in einer Kachel „Daily Quests“ unter den übrigen (Tag und Woche); erledigte Zeilen von heute und später sind verblasst; die Schrittzahl steht in der Zeile ihrer Überschrift.
+- **Rebalancing:** Die 0 überall waren die leeren Zielfelder, kein Fehler. Zeilen zeigen jetzt heutigen Anteil und Wert, ein Hinweis erklärt die Seite, und „Heutige Aufteilung als Ziel übernehmen“ füllt die Felder mit genau 100 % (`Rebalancing.currentSplit`).
+- **Challenges:** Der Verlauf wandert aus der Werkzeugleiste in eine Link-Kachel unter dem Level-Balken (`LinkTileLabel`, gemeinsam mit den Depot-Links). Kacheln zeigen XP, Coins, Streak in dieser Reihenfolge, untereinander oder nebeneinander je nach Höhe des Texts. Das Formular zeigt oben nur das Wichtigste; der Rest liegt unter „Weitere Einstellungen“.
+- **Speicher:** keine neuen Felder oder Schlüssel. Tests: `aCheckOffOnAnUnplannedDayStillShowsOnThatDay`, `recurrenceTextsNameTheDaysAndDailyChallengesBecomeQuests`, `todaysSplitAddsUpToExactlyOneHundredPercent`.

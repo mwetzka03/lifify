@@ -26,6 +26,20 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aCheckOffOnAnUnplannedDayStillShowsOnThatDay() async throws {
+            try await withTestStore { store in
+                let monday = date(2026, 11, 30)
+                let gym = ChallengeItem(title: "Gym", recurrence: .weekly, startDate: monday, rewardCoins: 10)
+                gym.weekdaySet = [2]
+                store.context.insert(gym)
+                let saturday = date(2026, 12, 5)
+                #expect(!ChallengeService.isDue(gym, on: saturday))
+                store.context.insert(ChallengeCompletion(challengeID: gym.id, date: saturday, earnedCoins: 10))
+                let completions: [ChallengeCompletion] = try store.all()
+                #expect(ChallengeService.agenda([gym], on: saturday, completions: completions, now: date(2026, 12, 9)).count == 1)
+            }
+        }
+
         @Test func aLateCheckOffBooksItsCoinsOnItsOwnDay() async throws {
             try await withTestStore { store in
                 let day = date(2026, 3, 2)
@@ -48,6 +62,21 @@ extension LififyRuleTests {
                 #expect(WalletReset.clear(context: store.context) == 2)
                 try #expect(store.wallet() == 0)
                 try #expect(store.all(ChallengeCompletion.self).count == 1)
+            }
+        }
+
+        @Test func recurrenceTextsNameTheDaysAndDailyChallengesBecomeQuests() async throws {
+            try await withTestStore { _ in
+                let weekly = RecurrenceText.describe(recurrence: .weekly, interval: 1, weekdays: [6, 2, 4], start: nil)
+                #expect(weekly?.hasSuffix(RecurrenceText.weekdayList([2, 4, 6])) == true)
+                #expect(RecurrenceText.weekdayList([1, 2]).components(separatedBy: ", ").count == 2)
+                #expect(RecurrenceText.describe(recurrence: .none, interval: 1, weekdays: [], start: nil) == nil)
+                #expect(RecurrenceText.describe(recurrence: .daily, interval: 3, weekdays: [], start: nil)?.contains("3") == true)
+                let daily = ChallengeItem(title: "Wasser", recurrence: .daily)
+                let weeklyItem = ChallengeItem(title: "Gym", recurrence: .weekly)
+                let split = RecurrenceText.splitDailyQuests([daily, weeklyItem])
+                #expect(split.daily.map(\.title) == ["Wasser"])
+                #expect(split.others.map(\.title) == ["Gym"])
             }
         }
     }

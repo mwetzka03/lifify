@@ -13,6 +13,20 @@ struct RebalancingView: View {
         let rows = Rebalancing.rows(holdings: holdings)
         let sum = Rebalancing.targetSum(Rebalancing.targets())
         return AppForm {
+            if sum == 0 {
+                Section {
+                    Text(L(
+                        "Trag je Position ein, wie viel Prozent des Depots sie ausmachen soll. Lifify vergleicht das mit dem heutigen Wert und zeigt, was du kaufen oder verkaufen müsstest. Solange kein Ziel gesetzt ist, steht überall 0.",
+                        "Enter for each position which percent of the depot it should make up. Lifify compares that with today's value and shows what to buy or sell. While no target is set, every field shows 0."
+                    ))
+                    .font(.subheadline)
+                    Button(L("Heutige Aufteilung als Ziel übernehmen", "Use today's split as target")) {
+                        Rebalancing.adoptCurrentSplit(rows)
+                        revision += 1
+                    }
+                    .disabled(rows.allSatisfy { $0.valueCents == 0 })
+                }
+            }
             Section {
                 ForEach(rows) { targetRow($0) }
             } header: {
@@ -43,7 +57,13 @@ struct RebalancingView: View {
     /// One position with a percent field for its target.
     private func targetRow(_ row: RebalanceRow) -> some View {
         HStack {
-            Text(row.name).lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.name).lineLimit(1)
+                Text(L("Heute \(RebalanceFormat.percent(row.currentBasisPoints)) · \(Money.string(cents: row.valueCents))",
+                       "Today \(RebalanceFormat.percent(row.currentBasisPoints)) · \(Money.string(cents: row.valueCents))"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
             TextField("0", value: Binding(
                 get: { Double(row.targetBasisPoints) / 100 },

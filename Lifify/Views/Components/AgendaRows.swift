@@ -19,9 +19,13 @@ struct AgendaChallengeRow: View {
     let icon: String
     let title: String
     var caption: String?
+    /// How the challenge repeats, such as "Weekly · Mon, Wed"; `nil` for a one-time challenge.
+    var recurrence: String?
     let coins: Int
     /// The running streak, or `nil` when streaks are off for the challenge.
     var streak: Int?
+    /// Whether the challenge is done that day; a done row is faded, so open ones stand out.
+    var isDone = false
 
     var body: some View {
         HStack(alignment: .center, spacing: AgendaRowMetrics.spacing) {
@@ -29,6 +33,12 @@ struct AgendaChallengeRow: View {
                 .frame(width: AgendaRowMetrics.icon, height: AgendaRowMetrics.icon)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
+                if let recurrence {
+                    Label(recurrence, systemImage: "repeat")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .labelStyle(.titleAndIcon)
+                }
                 if let caption {
                     Text(caption)
                         .font(.caption2)
@@ -55,5 +65,51 @@ struct AgendaChallengeRow: View {
             .frame(width: AgendaRowMetrics.streak, alignment: .trailing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .opacity(isDone ? 0.45 : 1)
+        .accessibilityValue(isDone ? L("Erledigt", "Done") : "")
+    }
+}
+
+/// The daily quests of a day: one tile with a small tile per challenge that repeats every day,
+/// shown below the other challenges.
+struct DailyQuestTile<Row: View>: View {
+    let quests: [ChallengeItem]
+    @ViewBuilder let row: (ChallengeItem) -> Row
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(L("Daily Quests", "Daily quests"), systemImage: "sun.max.fill")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+            ForEach(quests) { quest in
+                row(quest)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .appTintedPlate(radius: 12)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appTintedPlate(radius: 16)
+    }
+}
+
+/// The inside of a link tile: a title, then a chevron at the right edge. The depot links and the
+/// challenge history share it, so every link tile looks the same.
+struct LinkTileLabel<Title: View>: View {
+    @ViewBuilder let title: Title
+
+    var body: some View {
+        HStack {
+            title
+                .font(.headline)
+                .foregroundStyle(.primary)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+        .padding(12)
+        .contentShape(Rectangle())
     }
 }

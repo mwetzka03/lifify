@@ -253,17 +253,7 @@ struct HomeView: View {
                         }
                     }
                     agendaSection(L("Challenges", "Challenges"), systemImage: "target", isEmpty: dayChallenges.isEmpty) {
-                        ForEach(dayChallenges.prefix(5)) { challenge in
-                            AgendaChallengeRow(
-                                icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
-                                title: challenge.title,
-                                caption: homeCalendarCaption(challenge),
-                                coins: challenge.rewardCoins,
-                                streak: StreakSettings.isEnabled(for: challenge.id)
-                                    ? ChallengeService.status(for: challenge, endingOn: selectedDate, completions: completions, events: calendarEvents).count
-                                    : nil
-                            )
-                        }
+                        challengeList(dayChallenges, on: selectedDate)
                     }
                 }
                 Spacer(minLength: 0)
@@ -290,6 +280,34 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    /// A day's challenges: the ordinary ones with how they repeat, then the daily quests in their
+    /// own tile below.
+    @ViewBuilder
+    private func challengeList(_ challenges: [ChallengeItem], on day: Date) -> some View {
+        let split = RecurrenceText.splitDailyQuests(challenges)
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(split.others) { challengeRow($0, on: day) }
+            if !split.daily.isEmpty {
+                DailyQuestTile(quests: split.daily) { challengeRow($0, on: day) }
+            }
+        }
+    }
+
+    /// One challenge of a day with its repetition, link caption, coins, and streak.
+    private func challengeRow(_ challenge: ChallengeItem, on day: Date) -> some View {
+        AgendaChallengeRow(
+            icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
+            title: challenge.title,
+            caption: homeCalendarCaption(challenge),
+            recurrence: challenge.recurrence == .daily ? nil : RecurrenceText.describe(challenge),
+            coins: challenge.rewardCoins,
+            streak: StreakSettings.isEnabled(for: challenge.id)
+                ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: calendarEvents).count
+                : nil,
+            isDone: !AppClock.isPast(day) && ChallengeService.isCompleted(challenge, on: day, completions: completions)
+        )
     }
 
     /// Expands or collapses a weekday.
@@ -338,15 +356,8 @@ struct HomeView: View {
                 Text(L("Challenges", "Challenges"))
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
-                ForEach(dayChallenges) { challenge in
-                    HStack {
-                        Text(challenge.title)
-                        Spacer()
-                        CoinAmountView(amount: challenge.rewardCoins, showsPlus: true)
-                            .font(.caption)
-                    }
+                challengeList(dayChallenges, on: day)
                     .font(.subheadline)
-                }
             }
         }
     }

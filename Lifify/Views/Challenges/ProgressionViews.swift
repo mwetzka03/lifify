@@ -4,12 +4,14 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
-/// The level card on top of Challenges: rank, level, the way to the next level and rank, and at
-/// the bottom this week's double-XP challenges.
+/// The level card on top of Challenges: rank, level, the way to the next level and rank, a link
+/// tile to the history, and at the bottom this week's double-XP challenges.
 struct LevelCard: View {
     let progress: LevelProgress
     var challenges: [ChallengeItem] = []
     var completions: [ChallengeCompletion] = []
+    /// Opens the history of done challenges; without it the link tile is left out.
+    var onHistory: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -40,6 +42,13 @@ struct LevelCard: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
+            if let onHistory {
+                Button(action: onHistory) {
+                    LinkTileLabel { Label(L("Verlauf", "History"), systemImage: "clock.arrow.circlepath") }
+                }
+                .buttonStyle(.plain)
+                .appTintedPlate(radius: 14)
+            }
             WeeklyBonusList(challenges: challenges, completions: completions)
         }
         .padding(14)

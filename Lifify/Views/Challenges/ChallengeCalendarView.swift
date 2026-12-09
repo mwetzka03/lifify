@@ -231,6 +231,7 @@ private struct DayAgendaCard: View {
                         icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
                         title: challenge.title,
                         caption: challengeCalendarCaption(challenge),
+                        recurrence: RecurrenceText.describe(challenge),
                         coins: ChallengeService.projectedCoins(
                             challenge: challenge,
                             on: day,
@@ -239,7 +240,8 @@ private struct DayAgendaCard: View {
                         ),
                         streak: StreakSettings.isEnabled(for: challenge.id)
                             ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: scheduleEvents).count
-                            : nil
+                            : nil,
+                        isDone: !AppClock.isPast(day) && ChallengeService.isCompleted(challenge, on: day, completions: completions)
                     )
                 }
                 .buttonStyle(.plain)

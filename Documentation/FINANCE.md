@@ -872,6 +872,11 @@ full to be right, the statement has to be imported again after a rule change.
 - A position without a target counts as 0 % once any target exists. Without
   targets nothing is off. The link in the depot shows how many positions are
   off.
+- Each row shows today's share and value under the name, so the 0 in an empty
+  field reads as "no target yet". While no target exists, a note explains the
+  screen and "Use today's split as target" fills every field with today's
+  share; rounding is evened out on the largest position, so the total is
+  exactly 100 % (`Rebalancing.currentSplit`).
 
 ### Deep analysis of the depot
 
@@ -1803,6 +1808,11 @@ Auszug nach einer Regeländerung neu importiert werden.
   umgekehrt. Gebühren und Steuern sind nicht enthalten.
 - Eine Position ohne Ziel zählt als 0 %, sobald es ein Ziel gibt. Ohne Ziele
   weicht nichts ab. Der Link im Depot zeigt, wie viele Positionen abweichen.
+- Jede Zeile zeigt unter dem Namen den heutigen Anteil und Wert, die 0 in einem
+  leeren Feld heißt also „noch kein Ziel“. Solange es kein Ziel gibt, erklärt
+  ein Hinweis die Seite, und „Heutige Aufteilung als Ziel übernehmen“ füllt
+  jedes Feld mit dem heutigen Anteil; Rundung wird bei der größten Position
+  ausgeglichen, die Summe ist also genau 100 % (`Rebalancing.currentSplit`).
 
 ### Tiefenanalyse des Depots
 

@@ -247,17 +247,7 @@ private struct PortfolioCardLink<Title: View>: View {
 
     /// The title with its chevron.
     private var label: some View {
-        HStack {
-            title
-                .font(.headline)
-                .foregroundStyle(.primary)
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-        }
-        .padding(12)
-        .contentShape(Rectangle())
+        LinkTileLabel { title }
     }
 }
 

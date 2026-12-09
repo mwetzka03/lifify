@@ -55,7 +55,12 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
   is 0. Check-offs, purchases, levels, and milestones stay.
 - Home and calendar: past days show only the challenges that were done, so a
   missed training does not stay in the history; today and later days show all
-  due ones. Challenge rows have no check circle and share one layout of icon,
+  due ones. A check-off on a day the challenge was not planned for, such as a
+  training on a free Saturday, shows on that day too. Done challenges of today
+  and later days are faded. Each row names how it repeats, such as "Weekly ·
+  Mon, Wed". In the day and week views, challenges that repeat every day sit
+  below the others in their own "Daily quests" tile, one small tile each. The
+  step count stands on the line of its heading. Challenge rows have no check circle and share one layout of icon,
   title, coins, and streak. Steps and trainings share one heading style; the
   month view leaves out the training list. Coins of a check-off made later,
   such as an entered training, are booked on the check-off's day.
@@ -145,7 +150,13 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   sodass der Stand 0 ist. Haken, Käufe, Level und Meilensteine bleiben.
 - Home und Kalender: Vergangene Tage zeigen nur erledigte Challenges, ein
   verpasstes Training bleibt also nicht im Verlauf stehen; heute und künftige
-  Tage zeigen alle fälligen. Challenge-Zeilen haben keinen Abhakkreis und
+  Tage zeigen alle fälligen. Ein Haken an einem Tag, für den die Challenge
+  nicht geplant war, etwa ein Training an einem freien Samstag, steht auch an
+  diesem Tag. Erledigte Challenges von heute und künftigen Tagen sind
+  verblasst. Jede Zeile nennt ihre Wiederholung, etwa „Wöchentlich · Mo, Mi“.
+  In Tag und Woche stehen täglich wiederkehrende Challenges unter den übrigen
+  in einer eigenen Kachel „Daily Quests“, jede als kleine Kachel. Die
+  Schrittzahl steht in der Zeile ihrer Überschrift. Challenge-Zeilen haben keinen Abhakkreis und
   teilen ein Layout aus Symbol, Titel, Coins und Streak. Schritte und Trainings
   haben dieselbe Überschrift; die Monatsansicht lässt die Trainingsliste weg.
   Coins eines später gesetzten Hakens, etwa eines nachgetragenen Trainings,
