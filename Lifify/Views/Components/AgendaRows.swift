@@ -70,22 +70,40 @@ struct AgendaChallengeRow: View {
     }
 }
 
-/// The daily quests of a day: one tile with a small tile per challenge that repeats every day,
-/// shown below the other challenges.
-struct DailyQuestTile<Row: View>: View {
-    let quests: [ChallengeItem]
+/// The challenges of a day that repeat every day: one tile, folded by default, that opens to a small
+/// tile per challenge below the other challenges.
+struct DailyChallengeTile<Row: View>: View {
+    let challenges: [ChallengeItem]
+    /// How many of them are done that day, shown next to the title.
+    let doneCount: Int
     @ViewBuilder let row: (ChallengeItem) -> Row
+    @State private var expanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(L("Daily Quests", "Daily quests"), systemImage: "sun.max.fill")
-                .font(.caption.bold())
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+            } label: {
+                HStack {
+                    Label(L("Täglich", "Daily"), systemImage: "sun.max.fill")
+                        .font(.caption.bold())
+                    Text("\(doneCount)/\(challenges.count)")
+                        .font(.caption.monospacedDigit())
+                    Spacer()
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.semibold))
+                }
                 .foregroundStyle(.secondary)
-            ForEach(quests) { quest in
-                row(quest)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .appTintedPlate(radius: 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if expanded {
+                ForEach(challenges) { challenge in
+                    row(challenge)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .appTintedPlate(radius: 12)
+                }
             }
         }
         .padding(10)

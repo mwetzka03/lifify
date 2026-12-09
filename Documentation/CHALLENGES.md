@@ -114,9 +114,11 @@
 - **Challenges tab:** all challenges show at once, groups as one card with
   their members; there is no filter any more. The "History" link tile below
   the level bar opens the finished challenges by day, as tiles like the
-  challenge cards, with the coins each check-off paid. A tile shows XP, then
-  coins, then the streak; they stack when the text on the left has as many
-  lines and sit side by side otherwise, so no empty lines remain.
+  challenge cards with the same lines: repetition, calendar link, and the XP,
+  coins, and streak of that check-off (`ExperienceRules.paidXP`). A tile
+  shows XP, then coins, then the streak; they sit side by side only when the
+  whole line fits at its natural width, otherwise they stack on the right and
+  the text wraps, so nothing is cut off in a half-width tile.
 - **Form:** the top holds title, icon, recurrence (with weekdays), difficulty,
   coins, and for a repeating challenge the streak switch. "More settings"
   holds description, start and end, "Add as milestone", category, duration and
@@ -276,10 +278,12 @@
 - **Challenges-Tab:** Alle Challenges stehen zusammen, Gruppen als eine Karte
   mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Link-Kachel
   „Verlauf“ unter dem Level-Balken öffnet die erledigten Challenges nach Tag,
-  als Kacheln wie die Challenge-Karten, mit den Coins jedes Hakens. Eine Kachel
-  zeigt XP, dann Coins, dann die Streak; sie stehen untereinander, wenn der
-  Text links genauso viele Zeilen hat, sonst nebeneinander, damit keine
-  Leerzeilen bleiben.
+  als Kacheln wie die Challenge-Karten mit denselben Zeilen: Wiederholung,
+  Terminverknüpfung sowie XP, Coins und Streak dieses Hakens
+  (`ExperienceRules.paidXP`). Eine Kachel zeigt XP, dann Coins, dann die
+  Streak; nebeneinander nur, wenn die ganze Zeile in natürlicher Breite passt,
+  sonst untereinander rechts, und der Text bricht um, damit in einer
+  halbbreiten Kachel nichts abgeschnitten wird.
 - **Formular:** Oben stehen Titel, Symbol, Wiederholung (mit Wochentagen),
   Schwierigkeit, Coins und bei einer wiederkehrenden Challenge der
   Streak-Schalter. „Weitere Einstellungen“ enthält Beschreibung, Start und

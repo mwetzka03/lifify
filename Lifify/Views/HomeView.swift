@@ -282,15 +282,18 @@ struct HomeView: View {
         }
     }
 
-    /// A day's challenges: the ordinary ones with how they repeat, then the daily quests in their
-    /// own tile below.
+    /// A day's challenges: the ordinary ones with how they repeat, then those that repeat every day
+    /// in their own folded tile below.
     @ViewBuilder
     private func challengeList(_ challenges: [ChallengeItem], on day: Date) -> some View {
         let split = RecurrenceText.splitDailyQuests(challenges)
         VStack(alignment: .leading, spacing: 8) {
             ForEach(split.others) { challengeRow($0, on: day) }
             if !split.daily.isEmpty {
-                DailyQuestTile(quests: split.daily) { challengeRow($0, on: day) }
+                DailyChallengeTile(
+                    challenges: split.daily,
+                    doneCount: split.daily.filter { ChallengeService.isCompleted($0, on: day, completions: completions) }.count
+                ) { challengeRow($0, on: day) }
             }
         }
     }

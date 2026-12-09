@@ -55,7 +55,7 @@ public enum RecurrenceText {
         return order.filter(weekdays.contains).map { L(german[$0] ?? "", english[$0] ?? "") }.joined(separator: ", ")
     }
 
-    /// Splits a day's challenges into the ordinary ones and the daily quests, which repeat every day.
+    /// Splits a day's challenges into the ordinary ones and those that repeat every day.
     public static func splitDailyQuests(_ challenges: [ChallengeItem]) -> (others: [ChallengeItem], daily: [ChallengeItem]) {
         (challenges.filter { $0.recurrence != .daily }, challenges.filter { $0.recurrence == .daily })
     }

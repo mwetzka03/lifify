@@ -103,6 +103,21 @@ public enum ExperienceRules {
         return max(1, Int(value.rounded()))
     }
 
+    /// The XP one past check-off paid: its place among the challenge's check-offs sets the fall
+    /// for repeats, and its week's pick doubles it, the same as the total counts it.
+    ///
+    /// - Parameters:
+    ///   - challenge: The challenge that was checked off.
+    ///   - date: The day of the check-off.
+    ///   - completions: The challenge's check-offs; others are ignored.
+    /// - Returns: The XP of that check-off, or 0 when there is none that day.
+    public static func paidXP(of challenge: ChallengeItem, on date: Date, completions: [ChallengeCompletion]) -> Int {
+        let own = completions.filter { $0.challengeID == challenge.id }.sorted { $0.date < $1.date }
+        guard let index = own.firstIndex(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }) else { return 0 }
+        let doubled = WeeklyBonus.picks(on: own[index].date).contains(challenge.id)
+        return xp(of: challenge, index: index) * (doubled ? 2 : 1)
+    }
+
     /// The XP the next check-off pays, doubled when the challenge is a weekly pick.
     public static func nextXP(of challenge: ChallengeItem, completions: [ChallengeCompletion], now: Date = AppClock.now) -> Int {
         let count = completions.filter { $0.challengeID == challenge.id }.count

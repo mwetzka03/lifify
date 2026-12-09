@@ -620,6 +620,13 @@ of the method splitting are still open (see the last section).
 - **Challenges:** history moves from the toolbar to a link tile below the level bar (`LinkTileLabel`, shared with the depot links). Tiles show XP, coins, streak in that order, stacked or side by side by the height of the text. The form keeps only the essentials on top; the rest is under "More settings".
 - **Storage:** no new fields or keys. Tests: `aCheckOffOnAnUnplannedDayStillShowsOnThatDay`, `recurrenceTextsNameTheDaysAndDailyChallengesBecomeQuests`, `todaysSplitAddsUpToExactlyOneHundredPercent`.
 
+### Owner feedback: Folded daily tile, full history tiles, reward layout fix
+
+- **Daily tile:** "Daily quests" is now "Daily" with a done count, folded by default (`DailyChallengeTile`).
+- **History:** tiles show the same lines as challenge tiles: repetition, calendar link, and the XP, coins, and streak of that check-off. New `ExperienceRules.paidXP` gives the XP one past check-off paid, with the fall for repeats and the weekly double.
+- **Bug, rewards cut off:** since the last change, XP, coins, and streak sat side by side whenever the text had fewer lines, and in half-width tiles they were squeezed and cut off. They now sit side by side only when the whole line fits at its natural width (`ViewThatFits`); otherwise they stack and keep their width while the text wraps. Tile schedules also name their repetition, such as "Weekly · Mon, Wed".
+- **Storage:** none. Test: `aPastCheckOffShowsTheXPItPaidWithTheFallForRepeats`.
+
 ## Deutsch
 
 ### Überblick
@@ -1257,3 +1264,10 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Rebalancing:** Die 0 überall waren die leeren Zielfelder, kein Fehler. Zeilen zeigen jetzt heutigen Anteil und Wert, ein Hinweis erklärt die Seite, und „Heutige Aufteilung als Ziel übernehmen“ füllt die Felder mit genau 100 % (`Rebalancing.currentSplit`).
 - **Challenges:** Der Verlauf wandert aus der Werkzeugleiste in eine Link-Kachel unter dem Level-Balken (`LinkTileLabel`, gemeinsam mit den Depot-Links). Kacheln zeigen XP, Coins, Streak in dieser Reihenfolge, untereinander oder nebeneinander je nach Höhe des Texts. Das Formular zeigt oben nur das Wichtigste; der Rest liegt unter „Weitere Einstellungen“.
 - **Speicher:** keine neuen Felder oder Schlüssel. Tests: `aCheckOffOnAnUnplannedDayStillShowsOnThatDay`, `recurrenceTextsNameTheDaysAndDailyChallengesBecomeQuests`, `todaysSplitAddsUpToExactlyOneHundredPercent`.
+
+### Rückmeldung des Eigentümers: Eingeklappte Tageskachel, vollständige Verlaufskacheln, Belohnungs-Layout repariert
+
+- **Tageskachel:** Aus „Daily Quests“ wird „Täglich“ mit Erledigt-Zähler, standardmäßig eingeklappt (`DailyChallengeTile`).
+- **Verlauf:** Kacheln zeigen dieselben Zeilen wie Challenge-Kacheln: Wiederholung, Terminverknüpfung sowie XP, Coins und Streak dieses Hakens. Neu `ExperienceRules.paidXP` liefert die XP eines vergangenen Hakens, mit Abfall bei Wiederholung und Wochen-Doppel.
+- **Fehler, abgeschnittene Belohnungen:** Seit der letzten Änderung standen XP, Coins und Streak nebeneinander, sobald der Text weniger Zeilen hatte, und in halbbreiten Kacheln wurden sie gequetscht und abgeschnitten. Jetzt stehen sie nur nebeneinander, wenn die ganze Zeile in natürlicher Breite passt (`ViewThatFits`); sonst untereinander mit fester Breite, und der Text bricht um. Die Zeitplanzeile nennt außerdem die Wiederholung, etwa „Wöchentlich · Mo, Mi“.
+- **Speicher:** keine Änderung. Test: `aPastCheckOffShowsTheXPItPaidWithTheFallForRepeats`.

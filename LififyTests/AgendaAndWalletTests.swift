@@ -79,5 +79,21 @@ extension LififyRuleTests {
                 #expect(split.others.map(\.title) == ["Gym"])
             }
         }
+
+        @Test func aPastCheckOffShowsTheXPItPaidWithTheFallForRepeats() async throws {
+            try await withTestStore { store in
+                let start = date(2026, 3, 2)
+                let challenge = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: start, rewardCoins: 25)
+                store.context.insert(challenge)
+                let first = ChallengeCompletion(challengeID: challenge.id, date: start, earnedCoins: 25)
+                let second = ChallengeCompletion(challengeID: challenge.id, date: date(2026, 3, 3), earnedCoins: 25)
+                store.context.insert(first)
+                store.context.insert(second)
+                let completions: [ChallengeCompletion] = try store.all()
+                #expect(ExperienceRules.paidXP(of: challenge, on: start, completions: completions) == ExperienceRules.xp(of: challenge, index: 0))
+                #expect(ExperienceRules.paidXP(of: challenge, on: date(2026, 3, 3), completions: completions) == ExperienceRules.xp(of: challenge, index: 1))
+                #expect(ExperienceRules.paidXP(of: challenge, on: date(2026, 3, 9), completions: completions) == 0)
+            }
+        }
     }
 }

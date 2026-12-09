@@ -59,7 +59,8 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
   training on a free Saturday, shows on that day too. Done challenges of today
   and later days are faded. Each row names how it repeats, such as "Weekly ·
   Mon, Wed". In the day and week views, challenges that repeat every day sit
-  below the others in their own "Daily quests" tile, one small tile each. The
+  below the others in their own "Daily" tile with a done count, folded by
+  default; open, it shows one small tile each. The
   step count stands on the line of its heading. Challenge rows have no check circle and share one layout of icon,
   title, coins, and streak. Steps and trainings share one heading style; the
   month view leaves out the training list. Coins of a check-off made later,
@@ -155,7 +156,8 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   diesem Tag. Erledigte Challenges von heute und künftigen Tagen sind
   verblasst. Jede Zeile nennt ihre Wiederholung, etwa „Wöchentlich · Mo, Mi“.
   In Tag und Woche stehen täglich wiederkehrende Challenges unter den übrigen
-  in einer eigenen Kachel „Daily Quests“, jede als kleine Kachel. Die
+  in einer eigenen Kachel „Täglich“ mit Erledigt-Zähler, standardmäßig
+  eingeklappt; aufgeklappt zeigt sie jede als kleine Kachel. Die
   Schrittzahl steht in der Zeile ihrer Überschrift. Challenge-Zeilen haben keinen Abhakkreis und
   teilen ein Layout aus Symbol, Titel, Coins und Streak. Schritte und Trainings
   haben dieselbe Überschrift; die Monatsansicht lässt die Trainingsliste weg.

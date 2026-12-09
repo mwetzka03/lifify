@@ -633,7 +633,8 @@ struct ChallengesView: View {
         }
     }
 
-    /// One finished challenge in the history.
+    /// One finished challenge in the history, with the same lines as its tile: repetition, calendar
+    /// link, and the XP, coins, and streak of that check-off.
     private func historyRow(_ entry: ChallengeHistoryEntry) -> some View {
         let challenge = challenges.first { $0.id == entry.challengeID }
         return Button {
@@ -650,15 +651,17 @@ struct ChallengesView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(themeAccent)
                 }
-                HStack {
+                if let challenge {
+                    challengeMeta(
+                        challenge,
+                        doneNote: L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"),
+                        historyDate: entry.date
+                    )
+                } else {
                     Text(L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"))
-                    Spacer(minLength: 8)
-                    if let challenge, let earned = earnedCoins(challenge.id, on: entry.date) {
-                        CoinAmountView(amount: earned, showsPlus: true)
-                    }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -938,79 +941,80 @@ struct ChallengesView: View {
         try? context.save()
     }
 
-    /// Schedule, calendar link, coins, the XP of the next check-off, and streak of a card.
-    private func challengeMeta(_ challenge: ChallengeItem, note: String? = nil, doneNote: String? = nil) -> some View {
+    /// The lower part of a challenge tile: schedule, calendar link, and notes on the left, XP,
+    /// coins, and streak on the right.
+    ///
+    /// - Parameters:
+    ///   - challenge: The challenge of the tile.
+    ///   - note: Why the challenge cannot be checked by hand, if so.
+    ///   - doneNote: A note such as "Done today".
+    ///   - historyDate: For a tile in the history, the day of the check-off; the rewards are then
+    ///     what that check-off paid and the streak as it stood that day.
+    private func challengeMeta(_ challenge: ChallengeItem, note: String? = nil, doneNote: String? = nil, historyDate: Date? = nil) -> some View {
         let _ = streakRevision
         let _ = developerMode
         let _ = developerDay
-        let enabled = StreakSettings.isEnabled(for: challenge.id)
         let own = completionIndex.completions(for: challenge.id)
-        let streak = ChallengeService.status(
-            for: challenge,
-            endingOn: AppClock.now,
-            completions: own,
-            events: calendarEvents
-        ).count
         let linked = ChallengeTimeStore.linkedEvents(for: challenge.id, in: calendarEvents).filter { event in
             !GroupCalendarLine.belongsOnGroup(eventGroupID: event.linkedChallengeGroupID, membership: challenge.groupIDs)
         }
         let minutes = ChallengeTimeStore.minutes(for: challenge.id)
-        let schedule = ChallengeCardCopy.scheduleLine(recurrence: challenge.recurrence.label, minutes: minutes)
-        let hasCalendarCaption = LinkCaption.calendar(titles: linked.map(\.title), count: linked.count, singleDate: nil) != nil
-        let leftLines = 1 + (hasCalendarCaption ? 1 : 0) + (note == nil ? 0 : 1) + (doneNote == nil ? 0 : 1)
-        return HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                scheduleText(schedule, minutes: minutes)
-                if let caption = LinkCaption.calendar(
-                    titles: linked.map(\.title),
-                    count: linked.count,
-                    singleDate: linked.count == 1 ? linked.first?.startDate : nil
-                ) {
-                    Text(caption)
-                        .foregroundStyle(themeAccent)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let note {
-                    Text(note)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let doneNote {
-                    Text(doneNote)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+        let schedule = ChallengeCardCopy.scheduleLine(recurrence: RecurrenceText.describe(challenge) ?? challenge.recurrence.label, minutes: minutes)
+        let left = VStack(alignment: .leading, spacing: 2) {
+            scheduleText(schedule, minutes: minutes)
+            if let caption = LinkCaption.calendar(
+                titles: linked.map(\.title),
+                count: linked.count,
+                singleDate: linked.count == 1 ? linked.first?.startDate : nil
+            ) {
+                Text(caption)
+                    .foregroundStyle(themeAccent)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
-            rewardStack(challenge, own: own, streak: enabled ? streak : nil, leftLines: leftLines)
+            if let note {
+                Text(note)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let doneNote {
+                Text(doneNote)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        let parts = rewardParts(challenge, own: own, historyDate: historyDate)
+        // Side by side only when everything fits on one line at its natural width; otherwise the
+        // rewards stack on the right and the text wraps, so nothing is cut off in a half-width tile.
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                left.fixedSize()
+                Spacer(minLength: 8)
+                HStack(spacing: 8) { parts }.fixedSize()
+            }
+            HStack(alignment: .top, spacing: 8) {
+                left
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 2) { parts }.fixedSize()
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
     }
 
-    /// XP, coins, and streak in that order. They stack on the right when the left side has as many
-    /// lines; otherwise they sit side by side, so the tile has no empty lines under its text.
-    ///
-    /// - Parameters:
-    ///   - challenge: The challenge of the tile.
-    ///   - own: Its check-offs, which set the coins and the XP of the next one.
-    ///   - streak: The running streak, or `nil` when streaks are off.
-    ///   - leftLines: How many lines the text on the left has.
-    @ViewBuilder
-    private func rewardStack(_ challenge: ChallengeItem, own: [ChallengeCompletion], streak: Int?, leftLines: Int) -> some View {
-        let parts = ChallengeRewardParts(
-            xp: challenge.category == .abstinence ? nil
-                : ExperienceRules.xp(of: challenge, index: own.count) * (WeeklyBonus.picks().contains(challenge.id) ? 2 : 1),
-            coins: ChallengeService.projectedCoins(challenge: challenge, on: AppClock.now, completions: own, events: calendarEvents),
-            streak: streak,
-            accent: themeAccent
-        )
-        if leftLines >= parts.count {
-            VStack(alignment: .trailing, spacing: 2) { parts }
-        } else {
-            HStack(spacing: 8) { parts }
-        }
+    /// XP, coins, and streak of a tile: what the next check-off pays, or for the history what one
+    /// check-off paid and the streak on its day.
+    private func rewardParts(_ challenge: ChallengeItem, own: [ChallengeCompletion], historyDate: Date?) -> ChallengeRewardParts {
+        let day = historyDate ?? AppClock.now
+        let streak = StreakSettings.isEnabled(for: challenge.id)
+            ? ChallengeService.status(for: challenge, endingOn: day, completions: own, events: calendarEvents).count
+            : nil
+        let xp: Int? = challenge.category == .abstinence ? nil : historyDate.map {
+            ExperienceRules.paidXP(of: challenge, on: $0, completions: own)
+        } ?? ExperienceRules.nextXP(of: challenge, completions: own)
+        let coins = historyDate.map { earnedCoins(challenge.id, on: $0) ?? 0 }
+            ?? ChallengeService.projectedCoins(challenge: challenge, on: AppClock.now, completions: own, events: calendarEvents)
+        return ChallengeRewardParts(xp: xp, coins: coins, streak: streak, accent: themeAccent)
     }
 
     private var themeAccent: Color {
