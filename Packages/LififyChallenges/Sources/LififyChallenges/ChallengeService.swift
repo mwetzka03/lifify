@@ -76,6 +76,21 @@ public enum ChallengeService {
         completions.contains { $0.challengeID == challenge.id && Calendar.current.isDate($0.date, inSameDayAs: date) }
     }
 
+    /// The challenges a day's agenda shows: those due, and on a past day only those that were done,
+    /// so a missed training does not linger in the history.
+    ///
+    /// - Parameters:
+    ///   - challenges: The challenges to look at.
+    ///   - day: The shown day.
+    ///   - completions: All check-offs.
+    ///   - now: Today, which is still open.
+    /// - Returns: The challenges in their given order.
+    public static func agenda(_ challenges: [ChallengeItem], on day: Date, completions: [ChallengeCompletion], now: Date = AppClock.now) -> [ChallengeItem] {
+        let due = challenges.filter { isDue($0, on: day) }
+        guard Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: now) else { return due }
+        return due.filter { isCompleted($0, on: day, completions: completions) }
+    }
+
     /// A streak with the current period's progress.
     public struct StreakStatus: Equatable {
         public var count: Int
@@ -294,7 +309,8 @@ public enum ChallengeService {
             let earned = projectedCoins(challenge: challenge, on: date, completions: completions, events: events)
             let completion = ChallengeCompletion(challengeID: challenge.id, date: date, earnedCoins: earned)
             SimulatedDayLedger.insert(completion, in: context)
-            SimulatedDayLedger.book(CoinTransaction(title: challenge.title, amount: earned, referenceID: completion.id), in: context)
+            // The coins carry the day of the check-off, so a training entered later shows on its own day.
+            SimulatedDayLedger.book(CoinTransaction(date: date, title: challenge.title, amount: earned, referenceID: completion.id), in: context)
             tracked = completions + [completion]
             isNowCompleted = true
         }
@@ -334,7 +350,8 @@ public enum ChallengeService {
         )
         let completion = ChallengeCompletion(challengeID: challenge.id, date: date, earnedCoins: earned)
         SimulatedDayLedger.insert(completion, in: context)
-        SimulatedDayLedger.book(CoinTransaction(title: challenge.title, amount: earned, referenceID: completion.id), in: context)
+        // The coins carry the day of the check-off, so a training entered later shows on its own day.
+        SimulatedDayLedger.book(CoinTransaction(date: date, title: challenge.title, amount: earned, referenceID: completion.id), in: context)
         try? context.save()
         commitFreezes(for: [challenge], completions: completions + [completion], events: events, on: date)
         if ChallengeTimeRules.allowsTime(challenge.category) {
@@ -665,5 +682,21 @@ public enum EventGroupSync {
         challenge.startDate = placed.start
         challenge.weekdaySet = placed.weekdays
         challenge.endDate = placed.end
+    }
+}
+
+/// Empties the wallet for testing in the developer mode.
+@MainActor
+public enum WalletReset {
+    /// Deletes every coin booking, so the history is empty and the balance is zero.
+    ///
+    /// Check-offs, purchases, levels, and milestones stay; their coins are not booked again.
+    /// - Returns: How many bookings were removed.
+    @discardableResult
+    public static func clear(context: ModelContext) -> Int {
+        let all = (try? context.fetch(FetchDescriptor<CoinTransaction>())) ?? []
+        all.forEach(context.delete)
+        try? context.save()
+        return all.count
     }
 }

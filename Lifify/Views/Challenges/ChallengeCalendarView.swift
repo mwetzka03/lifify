@@ -147,9 +147,9 @@ struct ChallengeCalendarView: View {
         }
     }
 
-    /// Lists a day's challenges.
+    /// Lists a day's challenges; a past day only shows those that were done.
     private func challengesForDay(_ day: Date) -> [ChallengeItem] {
-        challenges.filter { ChallengeService.isDue($0, on: day) }
+        ChallengeService.agenda(challenges, on: day, completions: completions)
     }
 }
 
@@ -195,9 +195,10 @@ private struct DayAgendaCard: View {
             }
             ForEach(events) { event in
                 Button { onEvent(event) } label: {
-                    HStack {
+                    HStack(spacing: AgendaRowMetrics.spacing) {
                         AppSymbolImage(name: event.icon)
-                        VStack(alignment: .leading) {
+                            .frame(width: AgendaRowMetrics.icon, height: AgendaRowMetrics.icon)
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(event.title)
                             if !event.isAllDay {
                                 Text(AppDate.time(event.startDate))
@@ -225,55 +226,21 @@ private struct DayAgendaCard: View {
                 Text(L("Keine Challenges", "No challenges")).font(.caption2).foregroundStyle(.tertiary)
             }
             ForEach(challenges) { challenge in
-                let completed = ChallengeService.isCompleted(challenge, on: day, completions: completions)
                 Button { onChallenge(challenge) } label: {
-                    HStack {
-                        AppSymbolImage(name: IconPreferenceStore.icon(for: challenge.id, fallback: "target"))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(challenge.title)
-                            if let caption = challengeCalendarCaption(challenge) {
-                                Text(caption)
-                                    .font(.caption2)
-                                    .appAccentForeground()
-                            }
-                        }
-                        Spacer()
-                        CoinAmountView(
-                            amount: ChallengeService.projectedCoins(
-                                challenge: challenge,
-                                on: day,
-                                completions: completions,
-                                events: scheduleEvents
-                            ),
-                            showsPlus: true
-                        )
-                        .font(.caption)
-                        if StreakSettings.isEnabled(for: challenge.id) {
-                            let streak = ChallengeService.status(
-                                for: challenge,
-                                endingOn: day,
-                                completions: completions,
-                                events: scheduleEvents
-                            ).count
-                            HStack(spacing: 2) {
-                                Image(systemName: "flame.fill")
-                                Text("\(streak)")
-                                    .monospacedDigit()
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                        }
-                        let followsNutrition = ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
-                        let allowsHand = ChallengeCheckoff.allowsHand(
-                            category: challenge.category,
-                            linkedWorkouts: WorkoutLinkStore.planIDs(forChallenge: challenge.id).count,
-                            followsNutrition: followsNutrition
-                        )
-                        if ChallengeBoard.showsCheckCircle(allowsHand: allowsHand) {
-                            Image(systemName: completed ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(completed ? styleAccent : Color.secondary)
-                        }
-                    }
+                    AgendaChallengeRow(
+                        icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
+                        title: challenge.title,
+                        caption: challengeCalendarCaption(challenge),
+                        coins: ChallengeService.projectedCoins(
+                            challenge: challenge,
+                            on: day,
+                            completions: completions,
+                            events: scheduleEvents
+                        ),
+                        streak: StreakSettings.isEnabled(for: challenge.id)
+                            ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: scheduleEvents).count
+                            : nil
+                    )
                 }
                 .buttonStyle(.plain)
                 .disabled(challenge.isReadOnly)

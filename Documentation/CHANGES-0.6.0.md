@@ -602,6 +602,16 @@ of the method splitting are still open (see the last section).
 - **Challenges tab:** the Active/Completed and All/Groups/Single filters are gone; all challenges and groups show together. A clock button at the top opens the history, whose tiles look like challenge cards.
 - **Storage:** new link kind `challengeDifficulty` (challenge backup); `MilestoneLadder` gains optional `refreshes`, `challengeID`, `accountIDs`, `ownValuePeriod`; reached keys of refreshing ladders carry their period. New UserDefaults caches `lifify.appleHealthMonthSteps`, `…YearSteps`, `…PeriodStepsDate` (caches, not backed up). No schema change. Tests: `xpFollowCoinsAndDifficultyAndFallForRepeats`, `refreshingStepsStartAgainEachMonthAndPayAFifth`, `anEmergencyFundCountsChosenAccountsAndAChallengeLadderCountsItsChecks`, updated rank tests.
 
+### Owner feedback: Calendar, Home, late coins, wallet reset, profile
+
+- **Past days:** the calendar and Home show only challenges that were done on a past day (`ChallengeService.agenda`). Why: a missed GYM day stayed listed as if open. Today and later days are unchanged.
+- **Day cards:** challenge rows share one view (`AgendaChallengeRow`) with fixed columns for icon, coins, and streak, and no check circle. Events use the same icon width and spacing. Effect: Home and calendar line up the same way; checking off still works by tapping a row in the calendar.
+- **Home activity:** steps and trainings share one heading; the month view hides the training list.
+- **Late coins:** check-offs book their coins with the check-off's date instead of now, so an entered training shows its coins on its own day. Coins booked before keep their date.
+- **Developer mode:** "Clear wallet" deletes all coin bookings after a confirmation (`WalletReset`). Check-offs, purchases, levels, and milestones stay and are not paid again.
+- **Profile:** the user settings are a profile with a large photo, the name, rank with tier and level, a statistics grid, and the groups Personal and Body (`UserSettingsView.swift`).
+- **Storage:** no new fields or keys. Tests: `pastDaysOnlyShowDoneChallengesWhileTodayShowsAllDue`, `aLateCheckOffBooksItsCoinsOnItsOwnDay`, `clearingTheWalletRemovesBookingsButKeepsCheckOffs`.
+
 ## Deutsch
 
 ### Überblick
@@ -1221,3 +1231,13 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Meilensteine:** Notgroschen (heutiger Stand gewählter Konten, standardmäßig aller Girokonten; 1.000–25.000 €), eine Haken-Leiter je wiederkehrender Challenge (Schalter im Formular, standardmäßig an; 10–500) und auffrischende Leitern: Schritte im Monat und im Jahr zählen den laufenden Zeitraum, beginnen jeden Zeitraum neu und zahlen ein Fünftel. Vorher zählte der beste Zeitraum aller Zeiten, wodurch Stufen abgehakt waren, die der Eigentümer diesen Monat nicht gelaufen ist; diese alten Haken entfallen einmal (`stepsRefresh.v1`), schon gezahlte Coins bleiben. Eigene Meilensteine können monatlich neu beginnen.
 - **Challenges-Tab:** Die Filter Aktiv/Abgeschlossen und Alle/Gruppen/Einzeln entfallen; alle Challenges und Gruppen stehen zusammen. Eine Uhr oben öffnet den Verlauf, dessen Kacheln wie Challenge-Karten aussehen.
 - **Speicher:** Neue Verknüpfungsart `challengeDifficulty` (Challenge-Backup); `MilestoneLadder` bekommt optionale `refreshes`, `challengeID`, `accountIDs`, `ownValuePeriod`; erreichte Stufen auffrischender Leitern tragen ihren Zeitraum. Neue UserDefaults-Caches `lifify.appleHealthMonthSteps`, `…YearSteps`, `…PeriodStepsDate` (Caches, nicht im Backup). Keine Schemaänderung. Tests: `xpFollowCoinsAndDifficultyAndFallForRepeats`, `refreshingStepsStartAgainEachMonthAndPayAFifth`, `anEmergencyFundCountsChosenAccountsAndAChallengeLadderCountsItsChecks`, angepasste Rang-Tests.
+
+### Rückmeldung des Eigentümers: Kalender, Home, spätere Coins, Wallet leeren, Profil
+
+- **Vergangene Tage:** Kalender und Home zeigen an einem vergangenen Tag nur erledigte Challenges (`ChallengeService.agenda`). Warum: Ein verpasster GYM-Tag stand weiter da, als wäre er offen. Heute und künftige Tage bleiben wie bisher.
+- **Tageskarten:** Challenge-Zeilen nutzen eine gemeinsame Ansicht (`AgendaChallengeRow`) mit festen Spalten für Symbol, Coins und Streak, ohne Abhakkreis. Termine nutzen dieselbe Symbolbreite und dieselben Abstände. Auswirkung: Home und Kalender sind gleich ausgerichtet; abgehakt wird im Kalender weiter per Tipp auf die Zeile.
+- **Home-Aktivität:** Schritte und Trainings haben dieselbe Überschrift; die Monatsansicht blendet die Trainingsliste aus.
+- **Spätere Coins:** Haken buchen ihre Coins mit dem Datum des Hakens statt mit jetzt, ein nachgetragenes Training zeigt seine Coins also an seinem Tag. Schon gebuchte Coins behalten ihr Datum.
+- **Entwicklermodus:** „Wallet leeren“ löscht nach Rückfrage alle Coin-Buchungen (`WalletReset`). Haken, Käufe, Level und Meilensteine bleiben und werden nicht erneut ausgezahlt.
+- **Profil:** Die Nutzereinstellungen sind ein Profil mit großem Foto, Name, Rang mit Stufe und Level, Statistik-Raster und den Gruppen Persönlich und Körper (`UserSettingsView.swift`).
+- **Speicher:** keine neuen Felder oder Schlüssel. Tests: `pastDaysOnlyShowDoneChallengesWhileTodayShowsAllDue`, `aLateCheckOffBooksItsCoinsOnItsOwnDay`, `clearingTheWalletRemovesBookingsButKeepsCheckOffs`.

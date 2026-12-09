@@ -6,18 +6,22 @@ import SwiftUI
 /// Steps and planned trainings of the day, week, or month chosen in the home calendar.
 ///
 /// Both follow the calendar: the trainings come from its events and their linked plans, so a
-/// moved or deleted event changes this card too.
+/// moved or deleted event changes this card too. The month leaves the trainings out, as a month
+/// of them is too long a list. Both parts share one heading style and spacing.
 struct HomeActivityCard: View {
     let start: Date
     let end: Date
     let isSingleDay: Bool
+    var showsTrainings = true
     @EnvironmentObject private var workouts: WorkoutStore
     @Query private var events: [ChallengeCalendarEvent]
     @AppStorage(AppleHealthSync.enabledKey) private var healthEnabled = false
     @State private var steps = HealthSummary()
 
     var body: some View {
-        let trainings = TrainingAgenda.items(events: events, plans: workouts.plans, sessions: workouts.sessions, from: start, to: end)
+        let trainings = showsTrainings
+            ? TrainingAgenda.items(events: events, plans: workouts.plans, sessions: workouts.sessions, from: start, to: end)
+            : []
         if healthEnabled || !trainings.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 if healthEnabled { stepsRow }
@@ -34,18 +38,17 @@ struct HomeActivityCard: View {
     /// The steps of the range: the count of a day, or the sum and daily average of a week or month.
     private var stepsRow: some View {
         let figures = StepStats.range(steps.steps, from: start, to: end, now: .now)
-        return HStack {
-            Label(L("Schritte", "Steps"), systemImage: "figure.walk")
-            Spacer()
-            VStack(alignment: .trailing, spacing: 1) {
-                Text(figures.total.formatted())
-                    .font(.headline)
-                    .monospacedDigit()
+        return VStack(alignment: .leading, spacing: 6) {
+            ActivityHeading(title: L("Schritte", "Steps"), symbol: "figure.walk")
+            HStack {
                 if !isSingleDay, let average = figures.average {
                     Text("Ø \(average.formatted()) \(L("pro Tag", "per day"))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                Spacer()
+                Text(figures.total.formatted())
+                    .monospacedDigit()
             }
         }
     }
@@ -53,8 +56,7 @@ struct HomeActivityCard: View {
     /// The trainings the calendar plans in the range.
     private func trainingRows(_ items: [TrainingAgendaItem]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(L("Trainings", "Workouts"), systemImage: "figure.strengthtraining.traditional")
-                .font(.subheadline.weight(.semibold))
+            ActivityHeading(title: L("Trainings", "Workouts"), symbol: "figure.strengthtraining.traditional")
             ForEach(items.prefix(8)) { item in
                 HStack {
                     Text(isSingleDay ? AppDate.time(item.date) : AppDate.weekdayShort(item.date) + " " + AppDate.time(item.date))
@@ -68,6 +70,17 @@ struct HomeActivityCard: View {
                 }
             }
         }
+    }
+}
+
+/// The heading of a part of the activity card, the same for steps and trainings.
+private struct ActivityHeading: View {
+    let title: String
+    let symbol: String
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.subheadline.weight(.semibold))
     }
 }
 

@@ -143,7 +143,7 @@ struct HomeView: View {
                     }
                 }
 
-                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode == .day)
+                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode == .day, showsTrainings: mode != .month)
 
                 periodBookings
             }
@@ -254,31 +254,15 @@ struct HomeView: View {
                     }
                     agendaSection(L("Challenges", "Challenges"), systemImage: "target", isEmpty: dayChallenges.isEmpty) {
                         ForEach(dayChallenges.prefix(5)) { challenge in
-                            HStack {
-                                AppSymbolImage(name: IconPreferenceStore.icon(for: challenge.id, fallback: "target"))
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(challenge.title)
-                                    if let caption = homeCalendarCaption(challenge) {
-                                        Text(caption)
-                                            .font(.caption2)
-                                            .appAccentForeground()
-                                    }
-                                }
-                                Spacer()
-                                CoinAmountView(amount: challenge.rewardCoins, showsPlus: true)
-                                    .font(.caption)
-                                let followsNutrition = ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
-                                let allowsHand = ChallengeCheckoff.allowsHand(
-                                    category: challenge.category,
-                                    linkedWorkouts: WorkoutLinkStore.planIDs(forChallenge: challenge.id).count,
-                                    followsNutrition: followsNutrition
-                                )
-                                if ChallengeBoard.showsCheckCircle(allowsHand: allowsHand) {
-                                    let done = ChallengeService.isCompleted(challenge, on: selectedDate, completions: completions)
-                                    Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(done ? paletteAccent : Color.secondary)
-                                }
-                            }
+                            AgendaChallengeRow(
+                                icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
+                                title: challenge.title,
+                                caption: homeCalendarCaption(challenge),
+                                coins: challenge.rewardCoins,
+                                streak: StreakSettings.isEnabled(for: challenge.id)
+                                    ? ChallengeService.status(for: challenge, endingOn: selectedDate, completions: completions, events: calendarEvents).count
+                                    : nil
+                            )
                         }
                     }
                 }
@@ -820,8 +804,9 @@ struct HomeView: View {
     }
 
     /// Lists a day's due challenges.
+    /// The challenges of a day without abstinence; a past day only shows those that were done.
     private func dueChallenges(on day: Date) -> [ChallengeItem] {
-        challenges.filter { $0.category != .abstinence && ChallengeService.isDue($0, on: day) }
+        ChallengeService.agenda(challenges.filter { $0.category != .abstinence }, on: day, completions: completions)
     }
 
     /// Moves the shown week.

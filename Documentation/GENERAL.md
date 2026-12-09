@@ -45,8 +45,20 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet).
-- User settings: name, photo, birthday (500 coins once a year), height,
-  weight, sex, goal, and step goal.
+- Profile (Settings › User settings): a large photo (tap for camera, library,
+  or remove), the name edited in place, rank with tier and level, and a level
+  bar. Below it a statistics grid (XP, coins, longest streak, trainings,
+  check-offs, member since the first account), then Personal (birthday, 500
+  coins once a year) and Body (height, weight, sex, goal).
+- Developer mode: a chosen current day, the Trade Republic sample, and "Clear
+  wallet", which after a confirmation deletes all coin bookings so the balance
+  is 0. Check-offs, purchases, levels, and milestones stay.
+- Home and calendar: past days show only the challenges that were done, so a
+  missed training does not stay in the history; today and later days show all
+  due ones. Challenge rows have no check circle and share one layout of icon,
+  title, coins, and streak. Steps and trainings share one heading style; the
+  month view leaves out the training list. Coins of a check-off made later,
+  such as an entered training, are booked on the check-off's day.
 - Finance settings, top to bottom: accounts (tap to edit, swipe to delete,
   "Add account"), bank import, Trade Republic, shortcuts and notices, the
   portfolio, budget alerts and the period review notice, and the finance lock.
@@ -122,8 +134,22 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett).
-- Nutzereinstellungen: Name, Foto, Geburtstag (500 Coins einmal im Jahr),
-  Größe, Gewicht, Geschlecht, Ziel und Schrittziel.
+- Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für
+  Kamera, Galerie oder Entfernen), der Name direkt änderbar, Rang mit Stufe und
+  Level sowie ein Level-Balken. Darunter ein Statistik-Raster (XP, Coins,
+  längste Streak, Trainings, Haken, dabei seit dem ersten Konto), dann
+  Persönlich (Geburtstag, 500 Coins einmal im Jahr) und Körper (Größe,
+  Gewicht, Geschlecht, Ziel).
+- Entwicklermodus: ein gewählter aktueller Tag, das Trade-Republic-Beispiel
+  und „Wallet leeren“, das nach einer Rückfrage alle Coin-Buchungen löscht,
+  sodass der Stand 0 ist. Haken, Käufe, Level und Meilensteine bleiben.
+- Home und Kalender: Vergangene Tage zeigen nur erledigte Challenges, ein
+  verpasstes Training bleibt also nicht im Verlauf stehen; heute und künftige
+  Tage zeigen alle fälligen. Challenge-Zeilen haben keinen Abhakkreis und
+  teilen ein Layout aus Symbol, Titel, Coins und Streak. Schritte und Trainings
+  haben dieselbe Überschrift; die Monatsansicht lässt die Trainingsliste weg.
+  Coins eines später gesetzten Hakens, etwa eines nachgetragenen Trainings,
+  werden auf den Tag des Hakens gebucht.
 - Finanz-Einstellungen von oben nach unten: Konten (Tippen bearbeitet,
   Wischen löscht, „Konto anlegen“), Bankimport, Trade Republic, Kurzbefehle und
   Mitteilungen, Depot, Budget-Warnungen und Mitteilung zum Zeitraumsrückblick,

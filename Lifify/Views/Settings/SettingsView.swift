@@ -122,6 +122,7 @@ private struct GeneralSettingsView: View {
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @AppStorage(LififyNotifications.briefingEnabledKey) private var briefingEnabled = true
     @AppStorage(LififyNotifications.briefingRevisionKey) private var briefingRevision = 0
+    @State private var confirmsWalletReset = false
 
     private var developerModeBinding: Binding<Bool> {
         Binding(
@@ -214,6 +215,11 @@ private struct GeneralSettingsView: View {
                     } label: {
                         Label(TradeRepublicCopy.extract, systemImage: "doc.on.doc")
                     }
+                    Button(role: .destructive) {
+                        confirmsWalletReset = true
+                    } label: {
+                        Label(L("Wallet leeren", "Clear wallet"), systemImage: "trash")
+                    }
                 }
             } footer: {
                 Text(L(
@@ -227,127 +233,25 @@ private struct GeneralSettingsView: View {
             }
             .appGlassRow()
         }
+        .confirmationDialog(
+            L("Wallet leeren?", "Clear the wallet?"),
+            isPresented: $confirmsWalletReset,
+            titleVisibility: .visible
+        ) {
+            Button(L("Verlauf löschen und auf 0 setzen", "Delete history and set to 0"), role: .destructive) {
+                WalletReset.clear(context: context)
+            }
+        } message: {
+            Text(L(
+                "Alle Coin-Buchungen werden endgültig gelöscht. Haken, Käufe, Level und Meilensteine bleiben.",
+                "All coin bookings are deleted for good. Check-offs, purchases, levels, and milestones stay."
+            ))
+        }
         .onChange(of: briefingEnabled) { Task { await DailyBriefingService.refresh(context: context) } }
         .onChange(of: briefingRevision) { Task { await DailyBriefingService.refresh(context: context) } }
         .appGlassList()
         .navigationTitle(L("Allgemein", "General"))
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// Profile settings.
-private struct UserSettingsView: View {
-    @Environment(\.modelContext) private var context
-    @EnvironmentObject private var workouts: WorkoutStore
-    @AppStorage("userName") private var userName = ""
-    @AppStorage(UserProfile.birthKey) private var birthRaw = ""
-    @AppStorage(ProfilePhotoStore.revisionKey) private var photoRevision = 0
-    @State private var heightText = UserBody.heightText()
-    @State private var weightText = UserBody.weightText()
-    @State private var sex = UserBody.current().sex
-    @State private var goal = UserBody.current().goal
-    @State private var showsCamera = false
-    @State private var showsLibrary = false
-    @State private var libraryItem: PhotosPickerItem?
-
-    private var birthSelection: Binding<Date> {
-        Binding(
-            get: { UserProfile.birthDate() ?? UserProfile.suggestedDate() },
-            set: { newValue in
-                UserProfile.setBirthDate(newValue)
-                birthRaw = UserProfile.birthRaw()
-                BirthdayBonusService.settle(context: context)
-            }
-        )
-    }
-
-    var body: some View {
-        let _ = photoRevision
-        AppForm {
-            Section {
-                VStack(spacing: 10) {
-                    ProfileAvatar(side: 88)
-                    Menu {
-                        if CameraCapture.isAvailable {
-                            Button(L("Foto aufnehmen", "Take photo"), systemImage: "camera") {
-                                showsCamera = true
-                            }
-                        }
-                        Button(L("Galerie", "Library"), systemImage: "photo") {
-                            showsLibrary = true
-                        }
-                        if ProfilePhotoStore.load() != nil {
-                            Button(role: .destructive) {
-                                ProfilePhotoStore.remove()
-                            } label: {
-                                Label(L("Bild entfernen", "Remove photo"), systemImage: "trash")
-                            }
-                        }
-                    } label: {
-                        Text(L("Profilbild", "Profile photo"))
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                TextField(L("Name", "Name"), text: $userName)
-                DatePicker(
-                    L("Geburtsdatum", "Date of birth"),
-                    selection: birthSelection,
-                    in: ...Date(),
-                    displayedComponents: .date
-                )
-                MeasureField(title: L("Zentimeter", "Centimetres"), text: $heightText)
-                MeasureField(title: L("Kilogramm", "Kilograms"), text: $weightText)
-                Picker(L("Geschlecht", "Sex"), selection: $sex) {
-                    ForEach(BodySex.allCases) { Text($0.label).tag($0) }
-                }
-                Picker(L("Ziel", "Goal"), selection: $goal) {
-                    ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
-                }
-            } footer: {
-                Text(birthRaw.isEmpty
-                    ? L(
-                        "Das Datum gilt, sobald du es änderst. Am Geburtstag gibt es 500 Coins. Größe, Gewicht und Ziel setzen das Kalorienziel.",
-                        "The date is saved once you change it. Your birthday pays 500 coins. Height, weight, and the goal set the calorie target."
-                    )
-                    : L(
-                        "Am Geburtstag gibt es 500 Coins. Größe, Gewicht und Ziel setzen das Kalorienziel.",
-                        "Your birthday pays 500 coins. Height, weight, and the goal set the calorie target."
-                    ))
-            }
-            .appGlassRow()
-        }
-        .appGlassList()
-        .navigationTitle(L("Nutzereinstellungen", "User settings"))
-        .navigationBarTitleDisplayMode(.inline)
-        .photosPicker(isPresented: $showsLibrary, selection: $libraryItem, matching: .images)
-        .onChange(of: libraryItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self) {
-                    ProfilePhotoStore.save(data)
-                }
-                libraryItem = nil
-            }
-        }
-        .sheet(isPresented: $showsCamera) {
-            CameraCapture { data in
-                ProfilePhotoStore.save(data)
-                showsCamera = false
-            } onCancel: {
-                showsCamera = false
-            }
-        }
-        .onChange(of: heightText) { storeBody() }
-        .onChange(of: weightText) { storeBody() }
-        .onChange(of: sex) { storeBody() }
-        .onChange(of: goal) { storeBody() }
-    }
-
-    /// Stores the body data.
-    private func storeBody() {
-        UserBody.save(heightText: heightText, weightText: weightText, sex: sex, goal: goal)
-        NutritionLedger.settle(context: context, sessions: workouts.sessions)
     }
 }
 
@@ -743,7 +647,7 @@ private struct MilestoneMultiplierRow: View {
 }
 
 /// One body measurement.
-private struct MeasureField: View {
+struct MeasureField: View {
     let title: String
     @Binding var text: String
 
@@ -758,7 +662,7 @@ private struct MeasureField: View {
 }
 
 /// The profile photo.
-private struct ProfileAvatar: View {
+struct ProfileAvatar: View {
     var side: CGFloat
     @AppStorage(ProfilePhotoStore.revisionKey) private var revision = 0
 
