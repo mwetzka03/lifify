@@ -162,3 +162,62 @@ struct BadgeLink: View {
         }
     }
 }
+
+/// Shows a newly earned badge over the app: a large medal, its name, and what it compares to.
+/// Several badges come one after the other.
+struct BadgeCelebrationOverlay: View {
+    @State private var celebration = BadgeCelebration.shared
+    @State private var appeared = false
+
+    var body: some View {
+        ZStack {
+            if let badge = celebration.current {
+                Rectangle()
+                    .fill(.black.opacity(0.35))
+                    .ignoresSafeArea()
+                    .onTapGesture(perform: close)
+                card(badge)
+                    .id(badge.id)
+                    .scaleEffect(appeared ? 1 : 0.6)
+                    .opacity(appeared ? 1 : 0)
+                    .onAppear {
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) { appeared = true }
+                    }
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: celebration.current?.id)
+    }
+
+    /// The card of one badge.
+    private func card(_ badge: any AchievementBadge) -> some View {
+        VStack(spacing: 14) {
+            Text(badge is DepotBadge ? L("Neues Depotabzeichen", "New depot badge") : L("Neues Laufabzeichen", "New walking badge"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            BadgeMedal(symbol: badge.symbol, earned: true, side: 110)
+            Text(badge.name)
+                .font(.title2.bold())
+                .multilineTextAlignment(.center)
+            Text(badge.detail)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: close) {
+                Text(L("Weiter", "Continue")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .appAccentTint()
+        }
+        .padding(24)
+        .frame(maxWidth: 320)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(32)
+    }
+
+    /// Closes the badge on screen; the next one springs in anew.
+    private func close() {
+        appeared = false
+        celebration.dismiss()
+    }
+}

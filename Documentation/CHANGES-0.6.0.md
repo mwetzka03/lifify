@@ -646,6 +646,12 @@ of the method splitting are still open (see the last section).
 - **Texts:** the birthday no longer advertises coins but says that age goes into the calorie target; Body explains how the target is made. Finance settings put short hints at their switches instead of long footers.
 - **Storage:** migration `depotBadges.v1` moves a stored depot ladder once to the badge steps and keeps every step already reached, so XP and level stay. Depot badges need no new storage: they read the reached depot steps. Test: `theDepotLadderFollowsItsBadgesAndKeepsReachedSteps`, plus `healthLaddersReadTrainingsThenAllStepsThenMonthAndYear`.
 
+### Owner feedback: Finance only while open, badge celebration
+
+- **Finance only while open:** the Finance screen is now built only while its tab is selected. Before, it stayed alive behind the other tabs and redrew its queries over every booking on each save anywhere in the app. Effect: no background work from Finance; the open page and the filters stay, the figures load again briefly on return. Side effect: coming back to Finance shows the short loading state again.
+- **Badge celebration:** a badge earned while the app is open now appears over the app as a large medal with its name and comparison; several come one after the other (`BadgeCelebration`). Only first-time walking badges and newly reached depot steps count, so a month ladder reaching a step again shows nothing. The system notice stays. Test: `newDepotAndWalkingBadgesQueueOneAfterTheOther`.
+- **Storage:** none; the queue lives only in memory.
+
 ## Deutsch
 
 ### Überblick
@@ -1309,3 +1315,9 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Aussehen:** Der Tab Gesundheit zeigt einen Läufer, Training eine Hantel. Im Verlauf füllt ein einzelner Haken eines Tages die Reihe; eine gemeinsame Ansicht `PairedCards` ersetzt vier Kopien des Zweier-Rasters. Auf Home beginnen die Überschriften von Schritten und Trainings an derselben Kante.
 - **Texte:** Der Geburtstag wirbt nicht mehr mit Coins, sondern sagt, dass das Alter ins Kalorienziel einfließt; Körper erklärt, wie das Ziel entsteht. Die Finanz-Einstellungen zeigen kurze Hinweise direkt an ihren Schaltern statt langer Fußtexte.
 - **Speicher:** Die Migration `depotBadges.v1` stellt eine gespeicherte Depot-Leiter einmal auf die Abzeichen-Stufen um und behält jede schon erreichte Stufe, damit XP und Level bleiben. Depotabzeichen brauchen keinen neuen Speicher: Sie lesen die erreichten Depotstufen. Test: `theDepotLadderFollowsItsBadgesAndKeepsReachedSteps`, dazu `healthLaddersReadTrainingsThenAllStepsThenMonthAndYear`.
+
+### Rückmeldung des Eigentümers: Finanzen nur wenn offen, Abzeichen-Einblendung
+
+- **Finanzen nur wenn offen:** Die Finanzansicht entsteht jetzt nur, solange ihr Tab gewählt ist. Vorher lebte sie hinter den anderen Tabs weiter und zeichnete ihre Abfragen über alle Buchungen bei jedem Speichern irgendwo in der App neu. Auswirkung: keine Hintergrundarbeit mehr durch Finanzen; offene Seite und Filter bleiben, die Zahlen laden beim Zurückkommen kurz neu. Nebenwirkung: Beim Zurückkehren erscheint wieder kurz der Ladezustand.
+- **Abzeichen-Einblendung:** Ein Abzeichen, das bei offener App verdient wird, erscheint jetzt groß als Medaille mit Namen und Vergleich über der App; mehrere kommen nacheinander (`BadgeCelebration`). Es zählen nur erstmals verdiente Laufabzeichen und neu erreichte Depotstufen; eine Monatsleiter, die eine Stufe erneut erreicht, zeigt nichts. Die Systemmitteilung bleibt. Test: `newDepotAndWalkingBadgesQueueOneAfterTheOther`.
+- **Speicher:** keiner; die Warteschlange lebt nur im Arbeitsspeicher.

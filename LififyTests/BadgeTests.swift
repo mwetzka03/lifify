@@ -89,6 +89,31 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func newDepotAndWalkingBadgesQueueOneAfterTheOther() async throws {
+            try await withTestStore { _ in
+                let depot = MilestoneLadder(kind: .depotValue)
+                let month = MilestoneLadder(kind: .stepsMonth)
+                let walked = MilestoneValues(depotCents: 0, workouts: 0, checkOffs: 0, streak: 0, monthSteps: 35_000)
+                let fresh = StepBadgeStore.record(values: walked)
+                // The month ladder's 30,000 comes again next month, but only the first time is a badge.
+                let earned = BadgeCelebration.earned(
+                    reachedSteps: [(depot, 2_000_000), (depot, 1_000_000), (depot, 1_500_000), (month, 30_000)],
+                    freshStepBadges: fresh
+                )
+                #expect(earned.map { $0.id } == ["depot-1000000", "depot-2000000", "month-30000"])
+                #expect(BadgeCelebration.earned(reachedSteps: [(month, 30_000)], freshStepBadges: []).isEmpty)
+                let queue = BadgeCelebration()
+                queue.announce(earned)
+                #expect(queue.current?.id == "depot-1000000")
+                queue.dismiss()
+                queue.dismiss()
+                #expect(queue.current?.id == "month-30000")
+                queue.dismiss()
+                queue.dismiss()
+                #expect(queue.current == nil)
+            }
+        }
+
         @Test func aSavingsPlanSyncWithoutChangesLeavesTheStoreClean() async throws {
             try await withTestStore { store in
                 SavingsPlanStore.upsert(SavingsPlanRecord(

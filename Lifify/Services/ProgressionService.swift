@@ -56,13 +56,15 @@ enum ProgressionService {
         let current = values(context: context, sessions: sessions)
         let steps = MilestoneStore.settle(values: current, context: context)
         // Badges stay once earned, so a month or year that starts again keeps them.
-        StepBadgeStore.record(values: current)
+        let freshBadges = StepBadgeStore.record(values: current)
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         WeeklyBonus.ensure(challenges: challenges)
         let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
         let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions))
         let levels = LevelRewards.settle(progress, context: context)
         if !firstMilestoneCheck {
+            // New badges also show in the app with their medal, not only as a system notice.
+            BadgeCelebration.shared.announce(BadgeCelebration.earned(reachedSteps: steps, freshStepBadges: freshBadges))
             for (ladder, step) in steps {
                 let text = ProgressionNotices.milestone(ladder, step: step)
                 LififyNotifications.send(id: "milestone-\(ladder.id.uuidString)-\(step)", title: text.title, body: text.body, route: ProgressionNotices.route)

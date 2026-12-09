@@ -150,7 +150,9 @@
   with its day once reached (link kind `stepBadges`, challenge backup) and
   stays when the month or year starts again. Ladders stored before move once
   to these steps (`stepBadges.v1`); reached steps stay. Health › Steps and
-  the profile show the highest one and open all.
+  the profile show the highest one and open all. A badge earned while the app
+  is open also appears over the app as a large medal with its name; several
+  come one after the other.
 - **Depot badges:** each depot step is something that costs about as much
   (rough guide prices, `DepotBadges`): used small car 10,000 €, new small car
   20,000, a year around the world 30,000, compact car 40,000, a year's salary
@@ -343,7 +345,9 @@
   (Verknüpfungsart `stepBadges`, Challenge-Backup) und bleibt, wenn Monat oder
   Jahr neu beginnen. Gespeicherte Leitern wechseln einmal auf diese Stufen
   (`stepBadges.v1`); erreichte Stufen bleiben. Gesundheit › Schritte und das
-  Profil zeigen das höchste und öffnen alle.
+  Profil zeigen das höchste und öffnen alle. Ein Abzeichen, das bei offener
+  App verdient wird, erscheint zusätzlich groß als Medaille mit Namen über der
+  App; mehrere kommen nacheinander.
 - **Depotabzeichen:** Jede Depotstufe ist etwas, das ungefähr so viel kostet
   (grobe Richtpreise, `DepotBadges`): gebrauchter Kleinwagen 10.000 €, neuer
   Kleinwagen 20.000, ein Jahr Weltreise 30.000, Kompaktwagen 40.000, ein

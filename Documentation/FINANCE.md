@@ -46,6 +46,10 @@
   unless changed), compounded monthly.
 - **Face ID:** the Finance tab can be locked; it unlocks until the app goes to
   the background.
+- **Only while open:** the Finance screen is built only while its tab is
+  selected, so it does not recalculate in the background when something else
+  is saved. The open page and the filters stay when you come back; the figures
+  load again briefly.
 
 ### How Lifify calculates
 
@@ -944,6 +948,10 @@ full to be right, the statement has to be imported again after a rule change.
   Jahr, solange nicht geändert), monatlich mit Zinseszins.
 - **Face ID:** Der Finanzen-Tab lässt sich sperren; er bleibt entsperrt, bis
   die App in den Hintergrund geht.
+- **Nur wenn offen:** Die Finanzansicht entsteht nur, solange ihr Tab gewählt
+  ist, und rechnet nicht im Hintergrund mit, wenn anderswo gespeichert wird.
+  Die offene Seite und die Filter bleiben beim Zurückkommen; die Zahlen laden
+  kurz neu.
 
 ### Wie Lifify rechnet
 

@@ -33,9 +33,16 @@ struct RootView: View {
         switch tab.tag {
         case 1:
             FinanceLockGate(isSelected: selectedTab == tab.tag) {
-                NavigationStack(path: $financePath) {
-                    DashboardView(isMainTab: true, path: $financePath)
-                        .navigationDestination(for: FinanceRoute.self) { FinanceRouteScreen(route: $0) }
+                // Finance only lives while its tab is open: its queries over every booking would
+                // otherwise redraw it in the background on each save elsewhere. The path and the
+                // filters live up here, so the screen comes back where it was.
+                if selectedTab == tab.tag {
+                    NavigationStack(path: $financePath) {
+                        DashboardView(isMainTab: true, path: $financePath)
+                            .navigationDestination(for: FinanceRoute.self) { FinanceRouteScreen(route: $0) }
+                    }
+                } else {
+                    Color.clear
                 }
             }
         case 2:
@@ -110,6 +117,7 @@ struct RootView: View {
                 await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)
             }
         }
+        .overlay { BadgeCelebrationOverlay() }
         .overlay {
             if resumeLocked {
                 ZStack {
