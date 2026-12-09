@@ -132,9 +132,8 @@
   to six steps: the last reached step first, then the next ones; near the end
   of a ladder the last six (`MilestoneWindow`). Built-in ladders exist when
   their data does and can be edited or hidden.
-- **Steps of the ladders:** the depot climbs in steps of 10,000 € up to
-  100,000 €, then in steps of 50,000 € up to 1 million. The three step
-  ladders follow the walking badges below. The emergency fund counts today's balance of the
+- **Steps of the ladders:** the depot and the three step ladders follow
+  their badges below. The emergency fund counts today's balance of the
   chosen accounts (all checking accounts by default) with steps of 1,000,
   2,000, 5,000, 10,000, 15,000, 20,000, and 25,000 €. A recurring challenge
   can keep its own ladder of check-offs (10, 25, 50, 100, 200, 365, 500); the
@@ -150,8 +149,21 @@
   25, around the Earth 53.4, and to the Moon 512 million. A badge is stored
   with its day once reached (link kind `stepBadges`, challenge backup) and
   stays when the month or year starts again. Ladders stored before move once
-  to these steps (`stepBadges.v1`); reached steps stay. The tiles name the
-  badges; Health › Steps and the profile show the highest one and open all.
+  to these steps (`stepBadges.v1`); reached steps stay. Health › Steps and
+  the profile show the highest one and open all.
+- **Depot badges:** each depot step is something that costs about as much
+  (rough guide prices, `DepotBadges`): used small car 10,000 €, new small car
+  20,000, a year around the world 30,000, compact car 40,000, a year's salary
+  50,000, motorhome 75,000, Porsche 911 100,000, sailing yacht 150,000,
+  two-room flat 200,000, Lamborghini Huracán 250,000, light aircraft 300,000,
+  family house 400,000, Ferrari 500,000, private island 750,000, millionaire
+  1,000,000. The depot ladder has exactly these 15 steps. A depot badge counts
+  as earned with its reached step, which stays when the value falls; no extra
+  storage. Ladders stored before move once (`depotBadges.v1`) and keep every
+  step already reached, so no XP is lost. The profile shows the highest one.
+- **Names only in detail:** the tiles on the board show the step values; the
+  detail of a ladder shows each badge as a medal with its name over the
+  value. Health lists trainings, then all steps, the month, and the year.
 - **Refreshing ladders:** steps in a month count the running
   month, steps in a year the running year. They start again each
   period and pay a fifth of the normal reward each time. An own milestone can
@@ -312,9 +324,8 @@
   Stufen: zuerst die zuletzt erreichte, dann die nächsten; am Ende einer Leiter
   die letzten sechs (`MilestoneWindow`). Eingebaute Leitern gibt es, sobald
   ihre Daten da sind, und sie lassen sich bearbeiten oder ausblenden.
-- **Stufen der Leitern:** Das Depot steigt in 10.000-€-Stufen bis 100.000 €,
-  danach in 50.000-€-Stufen bis 1 Million. Die drei Schritt-Leitern folgen den
-  Laufabzeichen unten. Der Notgroschen zählt den heutigen Stand der gewählten
+- **Stufen der Leitern:** Das Depot und die drei Schritt-Leitern folgen ihren
+  Abzeichen unten. Der Notgroschen zählt den heutigen Stand der gewählten
   Konten (standardmäßig alle Girokonten) mit Stufen von 1.000, 2.000, 5.000,
   10.000, 15.000, 20.000 und 25.000 €. Eine wiederkehrende Challenge kann eine
   eigene Leiter ihrer Haken haben (10, 25, 50, 100, 200, 365, 500); der
@@ -331,9 +342,22 @@
   bis zum Mond 512 Millionen. Ein Abzeichen wird mit seinem Tag gespeichert
   (Verknüpfungsart `stepBadges`, Challenge-Backup) und bleibt, wenn Monat oder
   Jahr neu beginnen. Gespeicherte Leitern wechseln einmal auf diese Stufen
-  (`stepBadges.v1`); erreichte Stufen bleiben. Die Kacheln nennen die
-  Abzeichen; Gesundheit › Schritte und das Profil zeigen das höchste und öffnen
-  alle.
+  (`stepBadges.v1`); erreichte Stufen bleiben. Gesundheit › Schritte und das
+  Profil zeigen das höchste und öffnen alle.
+- **Depotabzeichen:** Jede Depotstufe ist etwas, das ungefähr so viel kostet
+  (grobe Richtpreise, `DepotBadges`): gebrauchter Kleinwagen 10.000 €, neuer
+  Kleinwagen 20.000, ein Jahr Weltreise 30.000, Kompaktwagen 40.000, ein
+  Jahresgehalt 50.000, Wohnmobil 75.000, Porsche 911 100.000, Segelyacht
+  150.000, Zwei-Zimmer-Wohnung 200.000, Lamborghini Huracán 250.000,
+  Sportflugzeug 300.000, Einfamilienhaus 400.000, Ferrari 500.000, Privatinsel
+  750.000, Millionär 1.000.000. Die Depot-Leiter hat genau diese 15 Stufen.
+  Ein Depotabzeichen gilt mit seiner erreichten Stufe als verdient, die auch bei
+  fallendem Wert bleibt; kein eigener Speicher. Gespeicherte Leitern wechseln
+  einmal (`depotBadges.v1`) und behalten jede schon erreichte Stufe, damit
+  keine XP verloren gehen. Das Profil zeigt das höchste.
+- **Namen nur im Detail:** Die Kacheln der Übersicht zeigen die Stufenwerte;
+  das Detail einer Leiter zeigt jedes Abzeichen als Medaille mit Namen über dem
+  Wert. Gesundheit listet Trainings, dann Schritte gesamt, Monat und Jahr.
 - **Auffrischende Leitern:** Schritte im Monat zählen den
   laufenden Monat, Schritte im Jahr das laufende Jahr. Sie
   beginnen jeden Zeitraum neu und zahlen jedes Mal ein Fünftel der normalen

@@ -74,14 +74,19 @@ struct HomeActivityCard: View {
     }
 }
 
-/// The heading of a part of the activity card, the same for steps and trainings.
+/// The heading of a part of the activity card, the same for steps and trainings. The symbol
+/// sits in a fixed-width slot, so both titles start at the same edge however wide their symbols are.
 private struct ActivityHeading: View {
     let title: String
     let symbol: String
 
     var body: some View {
-        Label(title, systemImage: symbol)
-            .font(.subheadline.weight(.semibold))
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .frame(width: 22, alignment: .center)
+            Text(title)
+        }
+        .font(.subheadline.weight(.semibold))
     }
 }
 

@@ -18,8 +18,8 @@ struct FinanceLockSection: View {
             Text(L("Sperre", "Lock"))
         } footer: {
             Text(L(
-                "Der Tab Finanzen wird mit Face ID oder dem Gerätecode entsperrt und bleibt offen, bis die App in den Hintergrund geht.",
-                "The Finance tab unlocks with Face ID or the device passcode and stays open until the app goes to the background."
+                "Face ID oder Gerätecode öffnet Finanzen, bis die App in den Hintergrund geht.",
+                "Face ID or the passcode opens Finance until the app goes to the background."
             ))
         }
         .appGlassRow()

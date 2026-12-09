@@ -635,6 +635,17 @@ of the method splitting are still open (see the last section).
 - **Calendar:** the folded "Daily" tile now also sits on every day card of the calendar.
 - **Storage:** new link kind `stepBadges` in the challenge backup. Migration `stepBadges.v1` moves stored step ladders once to the badge steps; reached steps and their XP stay. Tests: `aBadgeStaysWhenTheMonthStartsAgain`, `oldStepLaddersMoveOnceToTheBadgeSteps`, `badgesClimbInOrderAndNameTheStepLadders`, `earnedWalkingBadgesSurviveAChallengeBackup`, `aTrainingOnAnUnplannedDayStillChecksItsChallenge`.
 
+### Owner feedback: Depot badges, medals, lag after Finance, clearer settings texts
+
+- **Lag after Finance:** `SavingsPlanFixedCosts.sync` rewrote every savings-plan fixed cost with the same values and saved each time Finance or the depot opened. The save woke the widget, budget-alert, and notification refresh two seconds later and redrew every open list, which felt like a freeze when switching tabs. It now writes only changed values and saves only when something changed. Test: `aSavingsPlanSyncWithoutChangesLeavesTheStoreClean` counts the saves.
+- **Depot badges:** 15 steps from 10,000 € to 1 million, each something that costs about as much (used small car, new small car, a year around the world, compact car, a year's salary, motorhome, Porsche 911, sailing yacht, two-room flat, Lamborghini Huracán, light aircraft, family house, Ferrari, private island, millionaire). Why: the owner picked favourites and asked for sensible gaps instead of 28 even steps. The depot ladder now has exactly these steps.
+- **Medals:** every badge is a round medal with its symbol, filled in the style color once earned. The profile shows the highest walking badge and the highest depot badge; each opens all badges.
+- **Names only in detail:** milestone tiles show step values again, the ladder detail shows medal and name over the value. The six-step window on the tiles was never off; the long names wrapped into several lines and looked like more.
+- **Order:** Health milestones read trainings, all steps, month, year.
+- **Look:** the Health tab shows a runner, training a dumbbell. In the history a lone check-off of a day fills the row; one shared `PairedCards` view replaces four copies of the two-per-row layout. On Home the step and training headings start at the same edge.
+- **Texts:** the birthday no longer advertises coins but says that age goes into the calorie target; Body explains how the target is made. Finance settings put short hints at their switches instead of long footers.
+- **Storage:** migration `depotBadges.v1` moves a stored depot ladder once to the badge steps and keeps every step already reached, so XP and level stay. Depot badges need no new storage: they read the reached depot steps. Test: `theDepotLadderFollowsItsBadgesAndKeepsReachedSteps`, plus `healthLaddersReadTrainingsThenAllStepsThenMonthAndYear`.
+
 ## Deutsch
 
 ### Überblick
@@ -1287,3 +1298,14 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Trainings:** Ein beendetes Training hakt seine verknüpfte Challenge immer ab, auch an einem Tag, für den sie nicht geplant ist, und ohne Termin (`WorkoutCalendarSync.apply`). Vorher nur an einem geplanten Tag oder mit verknüpftem Termin. Ein Haken über dem Wochensoll brachte schon volle Coins; das bleibt.
 - **Kalender:** Die eingeklappte Kachel „Täglich“ steht jetzt auch auf jeder Tageskarte im Kalender.
 - **Speicher:** neue Verknüpfungsart `stepBadges` im Challenge-Backup. Die Migration `stepBadges.v1` stellt gespeicherte Schritt-Leitern einmal auf die Abzeichen-Stufen um; erreichte Stufen und ihre XP bleiben. Tests: `aBadgeStaysWhenTheMonthStartsAgain`, `oldStepLaddersMoveOnceToTheBadgeSteps`, `badgesClimbInOrderAndNameTheStepLadders`, `earnedWalkingBadgesSurviveAChallengeBackup`, `aTrainingOnAnUnplannedDayStillChecksItsChallenge`.
+
+### Rückmeldung des Eigentümers: Depotabzeichen, Medaillen, Lag nach Finanzen, klarere Einstellungstexte
+
+- **Lag nach Finanzen:** `SavingsPlanFixedCosts.sync` hat jede Sparplan-Fixkost mit denselben Werten neu geschrieben und bei jedem Öffnen von Finanzen oder Depot gespeichert. Das Speichern hat zwei Sekunden später Widget-, Budgetwarnungs- und Mitteilungs-Aktualisierung geweckt und jede offene Liste neu gezeichnet; beim Tab-Wechsel wirkte das wie ein Hänger. Jetzt werden nur geänderte Werte geschrieben, gespeichert wird nur bei echter Änderung. Test: `aSavingsPlanSyncWithoutChangesLeavesTheStoreClean` zählt die Speichervorgänge.
+- **Depotabzeichen:** 15 Stufen von 10.000 € bis 1 Million, jede etwas, das ungefähr so viel kostet (gebrauchter Kleinwagen, neuer Kleinwagen, ein Jahr Weltreise, Kompaktwagen, ein Jahresgehalt, Wohnmobil, Porsche 911, Segelyacht, Zwei-Zimmer-Wohnung, Lamborghini Huracán, Sportflugzeug, Einfamilienhaus, Ferrari, Privatinsel, Millionär). Warum: Der Eigentümer hat Favoriten gewählt und sinnvollere Abstände statt 28 gleicher Stufen gewünscht. Die Depot-Leiter hat jetzt genau diese Stufen.
+- **Medaillen:** Jedes Abzeichen ist eine runde Medaille mit Symbol, nach dem Verdienen in der Stilfarbe gefüllt. Das Profil zeigt das höchste Lauf- und das höchste Depotabzeichen; beide öffnen alle Abzeichen.
+- **Namen nur im Detail:** Meilenstein-Kacheln zeigen wieder Stufenwerte, das Detail einer Leiter zeigt Medaille und Namen über dem Wert. Das Sechser-Fenster der Kacheln war nie aus; die langen Namen brachen in mehrere Zeilen um und wirkten wie mehr.
+- **Reihenfolge:** Gesundheit listet Trainings, Schritte gesamt, Monat, Jahr.
+- **Aussehen:** Der Tab Gesundheit zeigt einen Läufer, Training eine Hantel. Im Verlauf füllt ein einzelner Haken eines Tages die Reihe; eine gemeinsame Ansicht `PairedCards` ersetzt vier Kopien des Zweier-Rasters. Auf Home beginnen die Überschriften von Schritten und Trainings an derselben Kante.
+- **Texte:** Der Geburtstag wirbt nicht mehr mit Coins, sondern sagt, dass das Alter ins Kalorienziel einfließt; Körper erklärt, wie das Ziel entsteht. Die Finanz-Einstellungen zeigen kurze Hinweise direkt an ihren Schaltern statt langer Fußtexte.
+- **Speicher:** Die Migration `depotBadges.v1` stellt eine gespeicherte Depot-Leiter einmal auf die Abzeichen-Stufen um und behält jede schon erreichte Stufe, damit XP und Level bleiben. Depotabzeichen brauchen keinen neuen Speicher: Sie lesen die erreichten Depotstufen. Test: `theDepotLadderFollowsItsBadgesAndKeepsReachedSteps`, dazu `healthLaddersReadTrainingsThenAllStepsThenMonthAndYear`.

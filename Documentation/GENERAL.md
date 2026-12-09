@@ -48,9 +48,11 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 - Profile (Settings › User settings): a large photo (tap for camera, library,
   or remove), the name edited in place, rank with tier and level, and a level
   bar. Below it a statistics grid (XP, coins, longest streak, trainings,
-  check-offs, member since the first account) with the highest walking badge,
-  which opens all badges, then Personal (birthday, 500
-  coins once a year) and Body (height, weight, sex, goal).
+  check-offs, member since the first account) with the highest walking badge
+  and the highest depot badge, each opening all its badges, then Personal
+  (birthday; age goes into the calorie target, the birthday still pays 500
+  coins) and Body (height, weight, sex, goal, with a short note on how they
+  make the calorie target).
 - Developer mode: a chosen current day, the Trade Republic sample, and "Clear
   wallet", which after a confirmation deletes all coin bookings so the balance
   is 0. Check-offs, purchases, levels, and milestones stay.
@@ -145,9 +147,11 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Kamera, Galerie oder Entfernen), der Name direkt änderbar, Rang mit Stufe und
   Level sowie ein Level-Balken. Darunter ein Statistik-Raster (XP, Coins,
   längste Streak, Trainings, Haken, dabei seit dem ersten Konto) mit dem
-  höchsten Laufabzeichen, das alle Abzeichen öffnet, dann
-  Persönlich (Geburtstag, 500 Coins einmal im Jahr) und Körper (Größe,
-  Gewicht, Geschlecht, Ziel).
+  höchsten Laufabzeichen und dem höchsten Depotabzeichen, die jeweils alle
+  Abzeichen öffnen, dann Persönlich (Geburtstag; das Alter fließt ins
+  Kalorienziel, der Geburtstag bringt weiter 500 Coins) und Körper (Größe,
+  Gewicht, Geschlecht, Ziel, mit einem kurzen Hinweis, wie sie das
+  Kalorienziel ergeben).
 - Entwicklermodus: ein gewählter aktueller Tag, das Trade-Republic-Beispiel
   und „Wallet leeren“, das nach einer Rückfrage alle Coin-Buchungen löscht,
   sodass der Stand 0 ist. Haken, Käufe, Level und Meilensteine bleiben.

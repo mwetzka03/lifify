@@ -46,7 +46,7 @@ enum AppTabs {
             AppTab(title: L("Home", "Home"), symbol: "house", tag: 0),
             AppTab(title: L("Finanzen", "Finance"), symbol: "eurosign.circle", tag: 1),
             AppTab(title: L("Erfolge", "Achievements"), symbol: "target", tag: 2),
-            AppTab(title: L("Gesundheit", "Health"), symbol: "leaf.fill", tag: 3),
+            AppTab(title: L("Gesundheit", "Health"), symbol: "figure.run", tag: 3),
             AppTab(title: L("Einstellungen", "Settings"), symbol: "gear", tag: 4)
         ]
     }
@@ -125,7 +125,7 @@ enum CardBoard {
     static func healthSymbol(matching title: String) -> String {
         let titles = HealthScreen.sectionTitles()
         if titles.count > 1, title == titles[1] { return "fork.knife" }
-        return "figure.run"
+        return "dumbbell.fill"
     }
 }
 

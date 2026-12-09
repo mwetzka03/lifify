@@ -321,22 +321,11 @@ struct ChallengesView: View {
 
     private var pinnedBoard: some View {
         let cards = pinnedChallenges
-        let pairCount = cards.count - cards.count % 2
         return VStack(alignment: .leading, spacing: 8) {
             Text(L("Angepinnt", "Pinned"))
                 .appText(.section)
             if !cards.isEmpty {
-                VStack(spacing: 10) {
-                    ForEach(Array(stride(from: 0, to: pairCount, by: 2)), id: \.self) { start in
-                        EqualHeightPair {
-                            challengeCard(cards[start])
-                            challengeCard(cards[start + 1])
-                        }
-                    }
-                    if cards.count % 2 == 1, let last = cards.last {
-                        challengeCard(last)
-                    }
-                }
+                PairedCards(items: cards) { challengeCard($0) }
             }
             if !pinnedGroups.isEmpty {
                 VStack(spacing: 10) {
@@ -393,11 +382,8 @@ struct ChallengesView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(AppDate.weekdayAndNumeric(day.day))
                     .appText(.section)
-                LazyVGrid(columns: CardBoard.challengeColumns(), spacing: 10) {
-                    ForEach(day.entries) { entry in
-                        historyRow(entry)
-                    }
-                }
+                // Two per row like the board; a lone check-off of a day fills the row.
+                PairedCards(items: day.entries) { historyRow($0) }
             }
         }
     }
@@ -553,17 +539,8 @@ struct ChallengesView: View {
                 Text(sectionTitle(section))
                     .appText(.section)
             }
-            let pairCount = cards.count - cards.count % 2
             VStack(spacing: 10) {
-                ForEach(Array(stride(from: 0, to: pairCount, by: 2)), id: \.self) { start in
-                    EqualHeightPair {
-                        challengeCard(cards[start])
-                        challengeCard(cards[start + 1])
-                    }
-                }
-                if cards.count % 2 == 1, CardBoard.singleCardUsesFullWidth, let last = cards.last {
-                    challengeCard(last)
-                }
+                PairedCards(items: cards) { challengeCard($0) }
                 if section.id == "abstinence" {
                     createChallengeButton(.abstinence)
                 }
@@ -664,8 +641,7 @@ struct ChallengesView: View {
                 }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .appGlassCard(radius: 18)
+            .equalPairCard(radius: 18)
         }
         .buttonStyle(.plain)
         .disabled(challenge?.isReadOnly == true)

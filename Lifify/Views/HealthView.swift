@@ -150,18 +150,8 @@ struct HealthView: View {
 
     private var trainingPlans: some View {
         let plans = store.plans
-        let columns = CardBoard.challengeColumnCount
-        let pairCount = plans.count - plans.count % columns
-        return VStack(spacing: 10) {
-            ForEach(Array(stride(from: 0, to: pairCount, by: columns)), id: \.self) { start in
-                EqualHeightPair {
-                    planCard(plans[start], sharesRow: true)
-                    planCard(plans[start + 1], sharesRow: true)
-                }
-            }
-            if let last = plans.last, CardBoard.spansFullWidth(index: plans.count - 1, count: plans.count) {
-                planCard(last, sharesRow: false)
-            }
+        return PairedCards(items: plans) { plan in
+            planCard(plan, sharesRow: plans.count % 2 == 0 || plan.id != plans.last?.id)
         }
     }
 

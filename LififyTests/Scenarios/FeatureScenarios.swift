@@ -157,7 +157,7 @@ enum FeatureScenarios {
             && CardBoard.singleCardUsesFullWidth
             && CardBoard.healthFiltersShareOneRow
             && titles.count == 2
-            && symbols == ["figure.run", "fork.knife"]
+            && symbols == ["dumbbell.fill", "fork.knife"]
             && CardBoard.toolbarMinHeight == 36
             && CardBoard.toolbarVerticalPadding == 3
             && (ChallengeCreateCopy.abstinence == "Abstinenz anlegen" || ChallengeCreateCopy.abstinence == "Create abstinence")

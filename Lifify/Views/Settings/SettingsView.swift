@@ -366,9 +366,12 @@ private struct FinanceSettingsView: View {
             portfolioSection
             BudgetAlertSection()
             Section {
-                Toggle(L("Mitteilung zum Zeitraumsrückblick", "Notify about the period review"), isOn: $reviewNotice)
-            } footer: {
-                Text(L("Meldet sich einmal, wenn ein Zeitraum abgeschlossen ist.", "Notifies you once when a period has ended."))
+                Toggle(isOn: $reviewNotice) {
+                    SettingLabel(
+                        title: L("Zeitraumsrückblick", "Period review"),
+                        detail: L("Eine Mitteilung, wenn ein Zeitraum endet.", "One notice when a period ends.")
+                    )
+                }
             }
             .appGlassRow()
             FinanceLockSection()
@@ -424,7 +427,10 @@ private struct FinanceSettingsView: View {
     private var portfolioSection: some View {
         Section {
             HStack {
-                Text(L("Gebühr pro Buchung", "Fee per booking"))
+                SettingLabel(
+                    title: L("Gebühr pro Buchung", "Fee per booking"),
+                    detail: L("Einmal pro Kauf oder Verkauf, nicht pro Stück.", "Once per buy or sale, not per share.")
+                )
                 Spacer()
                 TextField("1,00", text: $feeText)
                     .keyboardType(.decimalPad)
@@ -441,8 +447,18 @@ private struct FinanceSettingsView: View {
                     value: scenarioEnabled ? L("An", "On") : L("Aus", "Off")
                 )
             }
-            Toggle(L("Dividenden in Einnahmeprognose", "Dividends in income forecast"), isOn: $dividendsAsIncome)
-            Toggle(L("Zinsprognose Verrechnungskonto", "Interest forecast on cash account"), isOn: $interestEnabled)
+            Toggle(isOn: $dividendsAsIncome) {
+                SettingLabel(
+                    title: L("Dividenden einplanen", "Plan dividends"),
+                    detail: L("Erwartete Dividenden zählen als Einnahme.", "Expected dividends count as income.")
+                )
+            }
+            Toggle(isOn: $interestEnabled) {
+                SettingLabel(
+                    title: L("Zinsen einplanen", "Plan interest"),
+                    detail: L("Auf den erwarteten Monatsend-Stand des Depot-Girokontos, mit Zinseszins.", "On the expected month-end balance of the portfolio's checking account, compounded.")
+                )
+            }
             if interestEnabled {
                 HStack {
                     Text(L("Zinssatz pro Jahr", "Yearly rate"))
@@ -457,10 +473,7 @@ private struct FinanceSettingsView: View {
         } header: {
             Text(L("Depot", "Portfolio"))
         } footer: {
-            Text(L(
-                "Jedes Depot hängt an einem Girokonto. Die Gebühr gilt einmal pro Buchung, nicht pro Stück. Erwartete Dividenden zählen nur mit dem Schalter als geplante Einnahme, auf dem Konto der letzten Zahlung. Die Zinsprognose verzinst den prognostizierten Monatsend-Stand des Girokontos für Käufe monatlich, mit Zinseszins.",
-                "Each portfolio is linked to one checking account. The fee applies once per booking, not per share. Expected dividends count as planned income only with the switch, on the account of the last payment. The interest forecast pays monthly interest on the projected month-end balance of the trade checking account, compounded."
-            ))
+            Text(L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
         }
         .appGlassRow()
     }
@@ -647,6 +660,23 @@ private struct MilestoneMultiplierRow: View {
 }
 
 /// One body measurement.
+/// A settings row label with a short explanation right under its title, so the hint sits at the
+/// control it explains instead of in a long footer under the whole section.
+struct SettingLabel: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 struct MeasureField: View {
     let title: String
     @Binding var text: String

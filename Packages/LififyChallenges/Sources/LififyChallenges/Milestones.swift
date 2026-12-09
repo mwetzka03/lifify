@@ -67,8 +67,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     /// The steps a new ladder starts with; money in cents.
     public var defaultThresholds: [Int] {
         switch self {
-        // 10,000 € steps up to 100,000 €, then 50,000 € steps up to 1,000,000 €, in cents.
-        case .depotValue: Array(stride(from: 1_000_000, through: 10_000_000, by: 1_000_000)) + Array(stride(from: 15_000_000, through: 100_000_000, by: 5_000_000))
+        // One step per depot badge, from 10,000 € to 1,000,000 €, in cents.
+        case .depotValue: DepotBadges.thresholds
         case .workouts: [10, 50, 100, 250, 500]
         case .checkOffs: [50, 100, 500, 1_000, 5_000]
         case .streak: [7, 30, 100, 365]
@@ -506,6 +506,16 @@ public enum MilestoneStore {
         }
         // The three step ladders move once to the steps of their walking badges; total steps no
         // longer climb in endless 5-million steps. Reached steps stay, so no XP is lost.
+        // The depot moves once from 28 even steps to the 15 steps of its badges. Steps already
+        // reached stay on the ladder, so their XP and level stay.
+        if LinkTable.map(.levelRewarded)["depotBadges.v1"] == nil {
+            for var ladder in all() where ladder.kind == .depotValue {
+                ladder.stepSize = nil
+                ladder.thresholds = Array(Set(DepotBadges.thresholds).union(reached(ladder).keys)).sorted()
+                save(ladder)
+            }
+            LinkTable.set(.levelRewarded, key: "depotBadges.v1", value: "1")
+        }
         if LinkTable.map(.levelRewarded)["stepBadges.v1"] == nil {
             for var ladder in all() where StepBadges.scope(of: ladder.kind) != nil {
                 ladder.stepSize = nil
@@ -532,8 +542,16 @@ public enum MilestoneStore {
     }
 
     /// The ladders to show: own ones, and built-in ones whose data exists, without hidden ones.
+    ///
+    /// Ladders follow the order of their kinds, so Health reads trainings, then all steps, the
+    /// month, and the year; ladders of one kind keep the order they were made in.
     public static func visible(available: Set<MilestoneKind>) -> [MilestoneLadder] {
-        all().filter { !$0.hidden && (!$0.kind.isBuiltIn || available.contains($0.kind)) }
+        let shown = all().filter { !$0.hidden && (!$0.kind.isBuiltIn || available.contains($0.kind)) }
+        let order = Dictionary(uniqueKeysWithValues: MilestoneKind.allCases.enumerated().map { ($1, $0) })
+        return shown.enumerated().sorted { lhs, rhs in
+            let left = order[lhs.element.kind] ?? 0, right = order[rhs.element.kind] ?? 0
+            return left == right ? lhs.offset < rhs.offset : left < right
+        }.map(\.element)
     }
 
     /// Hides or shows a ladder again.
@@ -608,14 +626,6 @@ public enum MilestoneFormat {
             return (Double(value) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "de_DE")))
         }
         return value.formatted()
-    }
-
-    /// The label of a ladder step: the walking badge's name for step ladders, else the value.
-    public static func stepLabel(_ value: Int, kind: MilestoneKind) -> String {
-        if let scope = StepBadges.scope(of: kind), let badge = StepBadges.badge(scope, steps: value) {
-            return badge.name
-        }
-        return Self.value(value, kind: kind)
     }
 
     /// A value of a ladder, with the unit of an own milestone, such as "25 Bücher".

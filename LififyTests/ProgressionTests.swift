@@ -74,8 +74,8 @@ extension LififyRuleTests {
         @Test func milestonesPayOnceAndOnlyAfterTheFirstCheck() async throws {
             try await withTestStore { store in
                 let depot = MilestoneLadder(kind: .depotValue)
-                #expect(depot.thresholds.prefix(10) == [1_000_000, 2_000_000, 3_000_000, 4_000_000, 5_000_000, 6_000_000, 7_000_000, 8_000_000, 9_000_000, 10_000_000])
-                #expect(depot.thresholds.dropFirst(10).first == 15_000_000)
+                #expect(depot.thresholds.prefix(6) == [1_000_000, 2_000_000, 3_000_000, 4_000_000, 5_000_000, 7_500_000])
+                #expect(depot.thresholds.count == 15)
                 #expect(depot.thresholds.last == 100_000_000)
                 MilestoneStore.save(depot)
                 let start = MilestoneValues(depotCents: 2_500_000, workouts: 0, checkOffs: 0, streak: 0)
@@ -95,7 +95,7 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func anEndlessDepotLadderMovesToTheTwoPartLadder() async throws {
+        @Test func anEndlessDepotLadderMovesToTheBadgeSteps() async throws {
             try await withTestStore { _ in
                 var old = MilestoneLadder(kind: .depotValue)
                 old.stepSize = 1_000_000

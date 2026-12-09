@@ -28,11 +28,23 @@ public enum StepBadgeScope: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// What every badge shows: a name, what it compares to, a symbol, and the ladder step it stands for.
+public protocol AchievementBadge: Identifiable, Sendable where ID == String {
+    /// The badge's name, such as "Manhattan" or "Porsche 911".
+    var name: String { get }
+    /// What the step compares to.
+    var detail: String { get }
+    /// The SF Symbol drawn on the badge.
+    var symbol: String { get }
+    /// The ladder step: steps for a walking badge, cents for a depot badge.
+    var threshold: Int { get }
+}
+
 /// A walking badge: a place or a route about as long as the steps it stands for.
 ///
 /// Distances assume about 0.75 m per step; the text names the walked distance and what it
 /// compares to, so the comparison stays honest where it is only close.
-public struct StepBadge: Identifiable, Equatable, Sendable {
+public struct StepBadge: AchievementBadge, Equatable {
     public let scope: StepBadgeScope
     public let steps: Int
     let nameDE: String
@@ -47,6 +59,8 @@ public struct StepBadge: Identifiable, Equatable, Sendable {
     public var name: String { L(nameDE, nameEN) }
     /// What the walked distance compares to.
     public var detail: String { L(detailDE, detailEN) }
+    /// The steps of the badge.
+    public var threshold: Int { steps }
     /// The distance of the steps in whole kilometres.
     public var kilometres: Int { Int((Double(steps) * StepBadges.metresPerStep / 1_000).rounded()) }
 }

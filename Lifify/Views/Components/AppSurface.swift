@@ -515,6 +515,28 @@ extension EnvironmentValues {
     }
 }
 
+/// Cards two per row with equal height; an odd last card takes the whole row.
+struct PairedCards<Item, Card: View>: View {
+    let items: [Item]
+    var spacing: CGFloat = 10
+    @ViewBuilder let card: (Item) -> Card
+
+    var body: some View {
+        let pairCount = items.count - items.count % 2
+        VStack(spacing: spacing) {
+            ForEach(Array(stride(from: 0, to: pairCount, by: 2)), id: \.self) { start in
+                EqualHeightPair(spacing: spacing) {
+                    card(items[start])
+                    card(items[start + 1])
+                }
+            }
+            if let last = items.last, CardBoard.spansFullWidth(index: items.count - 1, count: items.count) {
+                card(last)
+            }
+        }
+    }
+}
+
 /// Two cards in one row grow to the taller card. The measurement is the content, before that stretch.
 struct EqualHeightPair<Content: View>: View {
     var spacing: CGFloat = 10

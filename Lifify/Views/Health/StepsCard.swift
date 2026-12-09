@@ -38,7 +38,7 @@ struct StepsCard: View {
                     Text(L("Wischen zeigt frühere Zeiträume. Durchschnitte ohne heute und ohne Tage ohne Daten.", "Swipe for earlier ranges. Averages leave out today and days without data."))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    StepBadgeLink()
+                    BadgeLink(family: .walking)
                         .buttonStyle(.plain)
                         .padding(10)
                         .appTintedPlate(radius: 12)

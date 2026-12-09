@@ -40,7 +40,8 @@ struct UserSettingsView: View {
             .appGlassRow()
             Section {
                 ProfileStatsGrid(sessions: workouts.sessions.count)
-                StepBadgeLink()
+                BadgeLink(family: .walking)
+                BadgeLink(family: .depot)
             } header: {
                 Text(L("Statistik", "Statistics"))
             }
@@ -50,9 +51,7 @@ struct UserSettingsView: View {
             } header: {
                 Text(L("Persönlich", "Personal"))
             } footer: {
-                Text(birthRaw.isEmpty
-                     ? L("Das Datum gilt, sobald du es änderst. Am Geburtstag gibt es 500 Coins.", "The date is saved once you change it. Your birthday pays 500 coins.")
-                     : L("Am Geburtstag gibt es 500 Coins.", "Your birthday pays 500 coins."))
+                Text(L("Dein Alter fließt ins Kalorienziel ein.", "Your age goes into the calorie target."))
             }
             .appGlassRow()
             Section {
@@ -67,7 +66,8 @@ struct UserSettingsView: View {
             } header: {
                 Text(L("Körper", "Body"))
             } footer: {
-                Text(L("Größe, Gewicht und Ziel setzen das Kalorienziel.", "Height, weight, and the goal set the calorie target."))
+                Text(L("Aus Größe, Gewicht, Alter und Geschlecht schätzt Lifify deinen Tagesbedarf. Das Ziel zieht davon 15 % ab oder legt 10 % drauf; an Trainingstagen gibt es etwas mehr.",
+                       "From height, weight, age, and sex, Lifify estimates what you need a day. The goal takes 15 % off or adds 10 %; training days get a little more."))
             }
             .appGlassRow()
         }

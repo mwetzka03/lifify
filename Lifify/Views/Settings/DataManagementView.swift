@@ -252,8 +252,8 @@ struct FinanceImportSettings: View {
                 }
             }
             Text(L(
-                "CSV oder CAMT aufs gewählte Konto. Tage, deren Anzahl schon stimmt, werden übersprungen. Am letzten Buchungstag und bei fehlenden Zeilen kannst du übernehmen. Du gibst den aktuellen Kontostand an.",
-                "CSV or CAMT onto the chosen account. Days whose count already matches are skipped. On the last booking day and for missing rows you can import. You enter the current balance."
+                "CSV oder CAMT. Schon importierte Tage werden übersprungen; zum Schluss gibst du den Kontostand an.",
+                "CSV or CAMT. Days already imported are skipped; at the end you enter the balance."
             ))
             .font(.caption)
             .foregroundStyle(.secondary)

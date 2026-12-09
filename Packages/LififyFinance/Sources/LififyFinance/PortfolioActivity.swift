@@ -1026,15 +1026,18 @@ public enum SavingsPlanFixedCosts {
                 context.insert(cost)
                 costs.append(cost)
             }
-            cost.name = name
-            cost.amountCents = plan.amountCents
-            cost.accountID = plan.checkingAccountID
-            cost.cadence = plan.cadence
-            cost.firstChargeDate = anchor
-            cost.dayOfMonth = 2
-            cost.dueRule = .calendarDay
-            cost.isActive = plan.active
-            cost.endChargeDate = plan.active ? nil : plan.lastExecution
+            // Only changed values are written: an unchanged write still marks the cost dirty, and
+            // the save that follows refreshed widgets, alerts, and every list after each visit.
+            if cost.name != name { cost.name = name }
+            if cost.amountCents != plan.amountCents { cost.amountCents = plan.amountCents }
+            if cost.accountID != plan.checkingAccountID { cost.accountID = plan.checkingAccountID }
+            if cost.cadence != plan.cadence { cost.cadence = plan.cadence }
+            if cost.firstChargeDate != anchor { cost.firstChargeDate = anchor }
+            if cost.dayOfMonth != 2 { cost.dayOfMonth = 2 }
+            if cost.dueRule != .calendarDay { cost.dueRule = .calendarDay }
+            if cost.isActive != plan.active { cost.isActive = plan.active }
+            let end = plan.active ? nil : plan.lastExecution
+            if cost.endChargeDate != end { cost.endChargeDate = end }
             plan.fixedCostID = cost.id
             plans[index] = plan
             kept.insert(cost.id)
@@ -1043,7 +1046,7 @@ public enum SavingsPlanFixedCosts {
             context.delete(cost)
         }
         SavingsPlanStore.save(plans)
-        try? context.save()
+        if context.hasChanges { try? context.save() }
     }
 
     /// Returns the plan name inside a fixed cost name.
