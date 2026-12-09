@@ -8,7 +8,12 @@
 
 Version 0.6.0 first improves the code base (part A) and then adds new features
 (part B). Part B is complete. From part A, the rebuild of two screens and part
-of the method splitting are still open (see the last section).
+of the method splitting are still open (see "A8: Data screen, naming, and what
+is still open"). After that come the owner's feedback rounds, newest last:
+achievements with levels, gem ranks, milestones, walking and depot badges;
+Home, calendar, and history polish; and finance fixes such as the Trade
+Republic knock-outs, the IPO allocation, and the depot value of the running
+period.
 
 ### 0.6.0: Testable calendar access (A1)
 
@@ -652,13 +657,27 @@ of the method splitting are still open (see the last section).
 - **Badge celebration:** a badge earned while the app is open now appears over the app as a large medal with its name and comparison; several come one after the other (`BadgeCelebration`). Only first-time walking badges and newly reached depot steps count, so a month ladder reaching a step again shows nothing. The system notice stays. Test: `newDepotAndWalkingBadgesQueueOneAfterTheOther`.
 - **Storage:** none; the queue lives only in memory.
 
+### Owner feedback: Trade Republic knock-outs, IPO allocation, depot value of the running period
+
+- **Knock-outs are no longer stock trades:** a knock-out whose title is only direction and strike ("Short 116,4816 $", "Long 25.408,5729 Pt.") carries the logo ISIN of its underlying and was booked as a buy and sale of that stock. Anthropic showed a buy and sale on 19 Nov that were really a short knock-out. Now such titles count as derivatives like factor warrants and move cash only. Effect: the next Trade Republic sign-in rebuilds the bookings without the false Anthropic trades.
+- **IPO allocation is the buy:** `IPO_SUBSCRIPTION_ALLOCATION` is now a trade at the IPO price with its share count, so the Anthropic share has its cost basis (76.66 €) and the sale on 4 Dec (104.38 €) its gain. Before, it was only a cash booking without a lot.
+- **Knock-outs are valued:** Yahoo Finance has no prices for knock-outs, so they showed 0 €. The session's terms (direction, strike, ratio, underlying) are stored per ISIN and the product is valued at its inner value from the underlying's price (index symbols such as ^NDX for the Nasdaq 100). Side effect: the issuer's small premium is missing; factor certificates keep their stored price. Storage: new link kind `derivativeTerms`, a link table row, no schema change, part of the finance backup; test `knockOutTermsSurviveAFinanceBackup`.
+- **Running period without future plan buys:** in the running period the depot, net worth, and share chart are valued today. Planned savings plan buys still ahead stay listed in a position's details as forecasts but no longer count. Future periods still count every forecast.
+- **Docs:** the 0.6.0 overview names the feedback rounds; FINANCE, GENERAL, and README cover the new rules and the tab bar.
+- **Tests:** `DerivativeAndIPOTests` (title detection, allocation, valuation math, portfolio parsing, valuation day) and the backup round trip; 456 tests pass.
+
 ## Deutsch
 
 ### Überblick
 
 Version 0.6.0 verbessert zuerst die Codebasis (Teil A) und ergänzt danach neue
 Funktionen (Teil B). Teil B ist fertig. Aus Teil A sind der Umbau von zwei
-Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt).
+Screens und ein Teil der Methoden-Zerlegung noch offen (siehe „A8:
+Daten-Screen, Benennung und was noch offen ist“). Danach folgen die
+Rückmeldungsrunden des Eigentümers, die neueste zuletzt: Erfolge mit Level,
+Edelstein-Rängen, Meilensteinen, Lauf- und Depotabzeichen; Feinschliff an
+Home, Kalender und Verlauf; und Finanz-Korrekturen wie die Trade-Republic-
+Knock-outs, die IPO-Zuteilung und der Depotwert im laufenden Zeitraum.
 
 ### 0.6.0: Testbarer Kalenderzugriff (A1)
 
@@ -1321,3 +1340,12 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Finanzen nur wenn offen:** Die Finanzansicht entsteht jetzt nur, solange ihr Tab gewählt ist. Vorher lebte sie hinter den anderen Tabs weiter und zeichnete ihre Abfragen über alle Buchungen bei jedem Speichern irgendwo in der App neu. Auswirkung: keine Hintergrundarbeit mehr durch Finanzen; offene Seite und Filter bleiben, die Zahlen laden beim Zurückkommen kurz neu. Nebenwirkung: Beim Zurückkehren erscheint wieder kurz der Ladezustand.
 - **Abzeichen-Einblendung:** Ein Abzeichen, das bei offener App verdient wird, erscheint jetzt groß als Medaille mit Namen und Vergleich über der App; mehrere kommen nacheinander (`BadgeCelebration`). Es zählen nur erstmals verdiente Laufabzeichen und neu erreichte Depotstufen; eine Monatsleiter, die eine Stufe erneut erreicht, zeigt nichts. Die Systemmitteilung bleibt. Test: `newDepotAndWalkingBadgesQueueOneAfterTheOther`.
 - **Speicher:** keiner; die Warteschlange lebt nur im Arbeitsspeicher.
+
+### Rückmeldung des Eigentümers: Trade-Republic-Knock-outs, IPO-Zuteilung, Depotwert im laufenden Zeitraum
+
+- **Knock-outs sind keine Aktienkäufe mehr:** Ein Knock-out, dessen Titel nur Richtung und Basispreis nennt („Short 116,4816 $“, „Long 25.408,5729 Pt.“), trägt die Logo-ISIN seines Basiswerts und wurde als Kauf und Verkauf dieser Aktie gebucht. Bei Anthropic standen so am 19.11. Kauf und Verkauf, die in Wahrheit ein Short-Knock-out waren. Jetzt gelten solche Titel wie Faktor-Optionsscheine als Derivat und bewegen nur Geld. Auswirkung: Die nächste Trade-Republic-Anmeldung baut die Buchungen ohne die falschen Anthropic-Trades neu auf.
+- **IPO-Zuteilung ist der Kauf:** `IPO_SUBSCRIPTION_ALLOCATION` ist jetzt ein Handel zum Ausgabepreis mit Stückzahl. Die Anthropic-Aktie hat damit ihren Einstand (76,66 €) und der Verkauf am 4.12. (104,38 €) seinen Gewinn. Vorher war es nur eine Geldbuchung ohne Kaufposten.
+- **Knock-outs werden bewertet:** Yahoo Finance hat keine Kurse für Knock-outs, daher standen sie bei 0 €. Die Kenndaten aus der Sitzung (Richtung, Basispreis, Bezugsverhältnis, Basiswert) werden je ISIN gespeichert, und das Produkt wird mit seinem inneren Wert aus dem Kurs des Basiswerts bewertet (Indexsymbole wie ^NDX für den Nasdaq 100). Nebenwirkung: Das kleine Aufgeld des Emittenten fehlt; Faktor-Zertifikate behalten ihren gespeicherten Kurs. Speicher: neue Verknüpfungsart `derivativeTerms`, eine Zeile der Verknüpfungstabelle, keine Schemaänderung, Teil des Finanz-Backups; Test `knockOutTermsSurviveAFinanceBackup`.
+- **Laufender Zeitraum ohne künftige Sparplankäufe:** Im laufenden Zeitraum werden Depot, Gesamtvermögen und Anteilsdiagramm zum heutigen Tag bewertet. Geplante Sparplankäufe, die noch kommen, stehen weiter als Prognose in den Details einer Position, zählen aber nicht mehr mit. Künftige Zeiträume zählen weiter alle Prognosen.
+- **Doku:** Der Überblick von 0.6.0 nennt die Rückmeldungsrunden; FINANCE, GENERAL und README beschreiben die neuen Regeln und die Tableiste.
+- **Tests:** `DerivativeAndIPOTests` (Titelerkennung, Zuteilung, Bewertungsrechnung, Depot-Einlesen, Bewertungstag) und der Backup-Kreislauf; 456 Tests laufen grün.

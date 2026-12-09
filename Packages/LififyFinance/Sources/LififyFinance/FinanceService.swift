@@ -1336,6 +1336,13 @@ public struct ForecastPeriod: Equatable, Identifiable {
     public var end: Date
     public var id: String { "\(start.dayKey)|\(end.dayKey)" }
 
+    /// The day the depot is valued on for this period: today in the running period, so planned
+    /// savings-plan buys still ahead are listed but not counted; the last day otherwise, so a
+    /// future period counts every forecast and a past one its closing state.
+    public func depotValuationDay(now: Date = FinanceClock.now) -> Date {
+        contains(now) ? now : end
+    }
+
     /// Says whether the date lies in the period.
     public func contains(_ date: Date) -> Bool {
         let day = Calendar.current.startOfDay(for: date)

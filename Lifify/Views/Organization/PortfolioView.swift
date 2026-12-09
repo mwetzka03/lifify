@@ -23,9 +23,14 @@ struct PortfolioView: View {
     @State private var isRefreshing = false
     @State private var savingsPlans: [SavingsPlanRecord] = []
 
-    /// The last day of the selected period.
+    /// The day the depot is valued on: today in the running period, else the period's last day.
     private var day: Date {
         filters.projectionDay(entries: entries, forecasts: forecasts, accounts: accounts)
+    }
+
+    /// The last day of the selected period, up to which planned savings-plan buys are listed.
+    private var listDay: Date {
+        filters.forecastListDay(entries: entries, forecasts: forecasts, accounts: accounts)
     }
 
     /// The calculated depot for the selected period.
@@ -65,7 +70,7 @@ struct PortfolioView: View {
         }
         .sheet(isPresented: $showingNew) { HoldingForm(holding: nil) }
         .sheet(item: $edited) { HoldingForm(holding: $0) }
-        .sheet(item: $selected) { HoldingDetailView(holding: $0, day: day, holdings: holdings) }
+        .sheet(item: $selected) { HoldingDetailView(holding: $0, day: day, listDay: listDay, holdings: holdings) }
     }
 
     /// The depot value with its selected gain.
@@ -277,9 +282,14 @@ struct PortfolioElementsView: View {
         holdings.filter { accountID == nil || $0.accountID == accountID }
     }
 
-    /// The last day of the selected period.
+    /// The day the depot is valued on: today in the running period, else the period's last day.
     private var day: Date {
         filters.projectionDay(entries: entries, forecasts: forecasts, accounts: accounts)
+    }
+
+    /// The last day of the selected period, up to which planned savings-plan buys are listed.
+    private var listDay: Date {
+        filters.forecastListDay(entries: entries, forecasts: forecasts, accounts: accounts)
     }
 
     /// The calculated depot for the selected period and account.
@@ -325,7 +335,7 @@ struct PortfolioElementsView: View {
         }
         .sheet(isPresented: $showingNew) { HoldingForm(holding: nil, preferredAccountID: accountID) }
         .sheet(item: $edited) { HoldingForm(holding: $0, preferredAccountID: accountID) }
-        .sheet(item: $selected) { HoldingDetailView(holding: $0, day: day, holdings: scopedHoldings) }
+        .sheet(item: $selected) { HoldingDetailView(holding: $0, day: day, listDay: listDay, holdings: scopedHoldings) }
     }
 
     /// The period, unit, and sort controls.
@@ -761,8 +771,11 @@ private enum LotKind: String, CaseIterable, Identifiable {
 /// Details of a position.
 private struct HoldingDetailView: View {
     let holding: PortfolioHolding
-    /// The last day of the selected period. Lots after it stay out; a future day adds the planned purchases.
+    /// The day the depot is valued on. Lots after it stay out; a future day adds the planned purchases.
     let day: Date
+    /// The last day of the selected period. In the running period, planned buys up to it are
+    /// listed as forecasts but not counted in the value.
+    let listDay: Date
     let holdings: [PortfolioHolding]
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -788,9 +801,11 @@ private struct HoldingDetailView: View {
         return lots.filter { $0.date < end }
     }
 
-    /// The forecast savings plan purchases until a future day.
+    /// The forecast savings plan purchases until the end of the selected period.
     private var plannedPurchases: [PlannedPurchase] {
-        timing.isFuture ? HoldingMaintenance.plannedPurchases(of: holding, through: day, holdings: holdings) : []
+        let through = timing.isFuture ? day : listDay
+        guard Calendar.current.startOfDay(for: through) > Calendar.current.startOfDay(for: FinanceClock.now) else { return [] }
+        return HoldingMaintenance.plannedPurchases(of: holding, through: through, holdings: holdings)
     }
 
     var body: some View {

@@ -17,6 +17,7 @@ public enum TradeRepublicDepotApplier {
     @discardableResult
     public static func apply(snapshot: TradeRepublicSnapshot, context: ModelContext) async throws -> Int {
         if snapshot.positions.isEmpty && snapshot.activities.isEmpty { return 0 }
+        if !snapshot.positions.isEmpty { DerivativeTermsStore.replace(with: snapshot.positions) }
         let accounts = try context.fetch(FetchDescriptor<Account>())
         let (checking, portfolio) = try targetAccounts(snapshot, accounts: accounts, context: context)
         replacePreviousImport(checking: checking, portfolio: portfolio, context: context)

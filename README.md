@@ -33,6 +33,9 @@ categories can be added, and a category can have its own heading. An abstinence
 runs a timer, pays coins each day, and pays a bonus when a time step falls on
 the current day. A challenge can carry a duration and share an event. Events
 and reminders from the iPhone can be imported after you explicitly allow access.
+Check-offs earn XP for levels and gem ranks; milestones fill themselves from
+depot, trainings, steps, and more, and their steps are walking and depot
+badges ([CHALLENGES.md](Documentation/CHALLENGES.md)).
 
 **Health** holds workout plans. Starting a workout runs a timer. Exercises come
 from a local database, including exercises you add yourself when they are not
@@ -160,7 +163,9 @@ read.
 
 Portfolio prices come from Yahoo Finance, at launch and through **Update
 prices**. A German listing is preferred. If the request fails, the manual
-price stays. For this, the ISIN is sent to those public endpoints. A meal photo
+price stays. For this, the ISIN is sent to those public endpoints. A knock-out
+is valued from its underlying, so the underlying's ISIN or index symbol is
+sent instead. A meal photo
 is sent to Gemini only when a key is saved under Health. The key stays in the
 keychain and is not part of a backup. Without a key, no photo leaves the device.
 With a key, the photo is sent together with height, weight, age, sex, training
@@ -235,7 +240,10 @@ Weitere Kategorien lassen sich anlegen, auch mit eigener Überschrift. Eine
 Abstinenz läuft über einen Timer, zahlt jeden Tag Coins und einen Bonus, wenn
 eine Zeitstufe auf den aktuellen Tag fällt. Eine Challenge kann eine Dauer
 haben und sich einen Termin teilen. Termine und Erinnerungen vom iPhone lassen
-sich nach ausdrücklicher Freigabe übernehmen.
+sich nach ausdrücklicher Freigabe übernehmen. Haken bringen XP für Level und
+Edelstein-Ränge; Meilensteine füllen sich selbst aus Depot, Trainings,
+Schritten und mehr, und ihre Stufen sind Lauf- und Depotabzeichen
+([CHALLENGES.md](Documentation/CHALLENGES.md)).
 
 **Gesundheit** enthält Trainingspläne. Ein Training startet einen Timer.
 Übungen kommen aus einer lokalen Datenbank, inklusive eigener Übungen, die
@@ -371,6 +379,8 @@ und MT940 werden nicht gelesen.
 Depotkurse kommen von Yahoo Finance, beim Start und über **Kurse aktualisieren**.
 Eine deutsche Notierung wird bevorzugt. Schlägt der Abruf fehl, bleibt der
 manuelle Kurs. Dafür wird die ISIN an diese öffentlichen Endpunkte geschickt.
+Ein Knock-out wird über seinen Basiswert bewertet; dafür geht die ISIN oder das
+Indexsymbol des Basiswerts dorthin.
 Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel
 steht. Der Schlüssel bleibt im Schlüsselbund und gehört nicht zur Sicherung.
 Ohne Schlüssel verlässt kein Foto das Gerät. Mit Schlüssel gehen zusammen mit

@@ -8,6 +8,9 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ### Home
 
+- The tab bar holds Home, Finance, Achievements, Health (a runner), and
+  Settings. Finance is built only while its tab is open, so it does no work in
+  the background.
 - A budget ring with the remaining budget of the period, the next payday, and
   the daily budget. A negative remaining budget is shown as negative. Tapping
   it opens the breakdown.
@@ -105,6 +108,9 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 ### Home
 
+- Die Tableiste enthält Home, Finanzen, Erfolge, Gesundheit (ein Läufer)
+  und Einstellungen. Finanzen entsteht nur, solange sein Tab offen ist, und
+  arbeitet daher nicht im Hintergrund.
 - Ein Budgetring mit dem Restbudget des Zeitraums, dem nächsten Gehalt und dem
   Tagesbudget. Ein negatives Restbudget wird negativ gezeigt. Ein Tipp öffnet
   die Aufschlüsselung.

@@ -355,6 +355,8 @@ public enum TradeRepublicTimeline {
             .replacingOccurrences(of: "_", with: "")
         if compact.contains("SAVEBACK") || compact.contains("CASHBACK") { return "Cashback" }
         if compact.contains("PERK"), amountCents != 0 { return "Cashback" }
+        // The allocation is the actual buy at the IPO price; the subscription before it only reserves cash.
+        if compact.contains("IPOSUBSCRIPTIONALLOCATION") { return trade ? "Handel" : "IPO" }
         if compact.contains("IPOSUBSCRIPTION") { return "IPO" }
         if compact.contains("IPOTRADE") { return "Handel" }
         if compact.contains("IPO") { return "IPO" }
@@ -403,7 +405,7 @@ public enum TradeRepublicTimeline {
         if isDerivative(title) { return false }
         guard !isin.isEmpty else { return false }
         let folded = eventType.uppercased().replacingOccurrences(of: "_", with: "")
-        if folded.contains("IPOTRADE") || folded.contains("SAVEBACK") || folded.contains("SPARECHANGE") {
+        if folded.contains("IPOTRADE") || folded.contains("IPOSUBSCRIPTIONALLOCATION") || folded.contains("SAVEBACK") || folded.contains("SPARECHANGE") {
             return true
         }
         if folded.contains("DIVIDEND") || folded.contains("INTEREST") || folded.contains("ZINS") || folded.contains("IPO")
@@ -414,17 +416,26 @@ public enum TradeRepublicTimeline {
         return folded.contains("TRADINGTRADE") || folded.contains("TRADINGSAVING") || folded.contains("ORDEREXECUTED")
     }
 
-    /// Factor warrants reuse the underlying ISIN. They move cash, not the stock lots.
-    private static func isDerivative(_ title: String) -> Bool {
-        let compact = title
+    /// Factor warrants and knock-outs reuse the underlying's ISIN. They move cash, not the stock lots.
+    ///
+    /// Knock-outs carry only direction and strike as their title, such as "Long 126,3992 $" or
+    /// "Short 27.342,4319 Pt."; without this check they were booked as shares of the underlying.
+    static func isDerivative(_ title: String) -> Bool {
+        let upper = title
             .uppercased()
             .folding(options: .diacriticInsensitive, locale: Locale(identifier: "de_DE"))
+        let compact = upper
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: "-", with: "")
-        return compact.contains("OPTIONSSCHEIN")
+        if compact.contains("OPTIONSSCHEIN")
             || compact.contains("KNOCKOUT")
             || compact.contains("HEBELPRODUKT")
             || compact.contains("WARRANT")
+            || compact.contains("TURBO")
+            || compact.contains("MINIFUTURE") {
+            return true
+        }
+        return upper.range(of: #"^(LONG|SHORT)\s+[0-9][0-9.,]*\s*(\$|€|£|PT\.?|PKT\.?|PUNKTE|USD|EUR|CHF|GBP|JPY)?\s*$"#, options: .regularExpression) != nil
     }
 
     /// Reads the ISIN from an icon path.

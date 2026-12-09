@@ -319,8 +319,14 @@ public final class PortfolioScreenModel {
 
 /// Depot helpers of the finance filter.
 public extension FinanceFilterStore {
-    /// The end of the selected finance period, or now when none is selected.
+    /// The day the depot is valued on: today in the running period, else the end of the selected
+    /// period; now when none is selected.
     func projectionDay(entries: [LedgerEntry], forecasts: [IncomeForecast], accounts: [Account]) -> Date {
+        period(in: FinancePeriods.all(entries: entries, forecasts: forecasts, accounts: accounts))?.depotValuationDay() ?? FinanceClock.now
+    }
+
+    /// The last day of the selected period, up to which planned savings-plan buys are listed.
+    func forecastListDay(entries: [LedgerEntry], forecasts: [IncomeForecast], accounts: [Account]) -> Date {
         period(in: FinancePeriods.all(entries: entries, forecasts: forecasts, accounts: accounts))?.end ?? FinanceClock.now
     }
 }

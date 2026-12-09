@@ -405,12 +405,15 @@ public struct TradeRepublicPosition: Equatable, Sendable {
     public var name: String
     public var quantity: Double
     public var averageBuyInCents: Int?
+    /// The terms of a knock-out, so it can be valued from its underlying; `nil` for anything else.
+    public var derivative: DerivativeTerms?
 
-    public init(isin: String, name: String, quantity: Double, averageBuyInCents: Int? = nil) {
+    public init(isin: String, name: String, quantity: Double, averageBuyInCents: Int? = nil, derivative: DerivativeTerms? = nil) {
         self.isin = isin
         self.name = name
         self.quantity = quantity
         self.averageBuyInCents = averageBuyInCents
+        self.derivative = derivative
     }
 }
 
@@ -759,7 +762,8 @@ public enum TradeRepublicPortfolio {
                 isin: isin,
                 name: name,
                 quantity: quantity,
-                averageBuyInCents: cents(row["averageBuyIn"])
+                averageBuyInCents: cents(row["averageBuyIn"]),
+                derivative: (row["derivativeInfo"] as? [String: Any]).flatMap { DerivativeTerms.read($0, name: name) }
             )
         }
     }

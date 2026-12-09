@@ -58,6 +58,18 @@ extension LififyRuleTests {
             })
         }
 
+        @Test func knockOutTermsSurviveAFinanceBackup() async throws {
+            try await withTestStore { store in
+                let terms = DerivativeTerms(direction: .short, strike: 116.4816, ratio: 1, underlyingCurrency: "USD", underlyingISIN: "US03703U1079", underlyingName: "Anthropic")
+                DerivativeTermsStore.replace(with: [TradeRepublicPosition(isin: "DE000AB12345", name: "Short 116,4816 $", quantity: 60, derivative: terms)])
+                let data = try export(store, scope: .finance)
+                LinkTable.replace(.derivativeTerms, with: [:])
+                #expect(DerivativeTermsStore.terms(for: "DE000AB12345") == nil)
+                try BackupService.restore(data: data, into: store.context)
+                #expect(DerivativeTermsStore.terms(for: "DE000AB12345") == terms)
+            }
+        }
+
         @Test func earnedWalkingBadgesSurviveAChallengeBackup() async throws {
             try await withTestStore { store in
                 let day = date(2026, 12, 5)

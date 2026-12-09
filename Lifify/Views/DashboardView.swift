@@ -317,7 +317,7 @@ struct DashboardView: View {
                 Text(L("Gesamtvermögen", "Net worth"))
                     .font(.headline)
                     .foregroundStyle(.secondary)
-                Text(Money.string(cents: HoldingMaintenance.marketValue(of: holdings, through: period.end)))
+                Text(Money.string(cents: HoldingMaintenance.marketValue(of: holdings, through: period.depotValuationDay())))
                     .font(.largeTitle.bold())
                     .lineLimit(1)
                 let change = portfolioChange
@@ -1015,7 +1015,7 @@ struct DashboardView: View {
     private func presented(_ snapshot: PeriodForecast, period: ForecastPeriod) -> PeriodForecast {
         guard filters.showsDepot else { return snapshot }
         var copy = snapshot
-        copy.netWorth = HoldingMaintenance.marketValue(of: holdings, through: period.end)
+        copy.netWorth = HoldingMaintenance.marketValue(of: holdings, through: period.depotValuationDay())
         return copy
     }
 

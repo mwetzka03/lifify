@@ -74,6 +74,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case challengeDifficulty
     /// Earned walking badges by id, with the time each was first reached.
     case stepBadges
+    /// The terms of each knock-out in the depot, by the product's ISIN, to value it from its underlying.
+    case derivativeTerms
     /// The target share of a depot position in basis points, keyed by ISIN.
     case rebalanceTarget
     /// Bookkeeping of the level system: the highest level paid, and one-time marks.
@@ -98,7 +100,7 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
         .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
         .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
-        .priceIncreaseNotice, .rebalanceTarget
+        .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges]

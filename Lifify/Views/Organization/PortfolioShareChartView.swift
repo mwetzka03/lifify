@@ -362,7 +362,7 @@ struct PortfolioShareChartView: View {
     /// The open positions with their value on the shown day, largest first.
     private func valuedHoldings() -> [(PortfolioHolding, Int)] {
         let periods = FinancePeriods.all(entries: entries, forecasts: forecasts, accounts: accounts)
-        let projectionDay = filters.period(in: periods)?.end ?? .now
+        let projectionDay = filters.period(in: periods)?.depotValuationDay() ?? .now
         return holdings.compactMap { holding -> (PortfolioHolding, Int)? in
             let cents = HoldingMaintenance.marketValue(of: holding, through: projectionDay, holdings: holdings)
             let quantity = HoldingMaintenance.quantity(of: holding, through: projectionDay, holdings: holdings)

@@ -263,6 +263,15 @@ public enum MarketDataService {
         var changed = false
         var fxRates: [String: [String: Double]] = [:]
         for holding in holdings where isQuoteable(holding.symbol) {
+            // A knock-out has no quote of its own; it is valued from its underlying instead.
+            if let terms = DerivativeTermsStore.terms(for: holding.symbol) {
+                if let cents = try? await derivativeCents(terms) {
+                    holding.currentPriceCents = cents
+                    holding.updatedAt = .now
+                    changed = true
+                }
+                continue
+            }
             let loaded: (history: [String: Int], priceCents: Int, previousCloseCents: Int?, fxRates: [String: [String: Double]])?
             if let history = try? await history(for: holding, fxRates: fxRates) {
                 loaded = history
@@ -434,6 +443,33 @@ public enum MarketDataService {
     /// Returns the current euro price of a found security.
     public static func currentPriceCents(for suggestion: StockSuggestion) async throws -> Int {
         try await quote(for: suggestion).priceCents
+    }
+
+    /// The euro value of one piece of a knock-out from its underlying's current price.
+    ///
+    /// - Parameter terms: The product's direction, strike, ratio, and underlying.
+    /// - Returns: The inner value of one piece in euro cents.
+    /// - Throws: When neither the index symbol nor the ISIN search finds the underlying's price.
+    static func derivativeCents(_ terms: DerivativeTerms) async throws -> Int {
+        let symbol: String
+        if let index = terms.indexSymbol {
+            symbol = index
+        } else {
+            guard let match = preferred(try await suggestions(for: terms.underlyingISIN)) else { throw MarketDataError.instrumentNotFound }
+            symbol = match.symbol
+        }
+        let quote = try await chart(symbol: symbol)
+        guard var price = quote.price, price > 0 else { throw MarketDataError.priceUnavailable }
+        let quoted = (quote.currency ?? "EUR").uppercased()
+        // Points carry the index's own currency. A strike in dollars needs the price in dollars,
+        // also when the search found a euro listing of the underlying.
+        let strikeCurrency = terms.underlyingCurrency == "PKT" ? quoted : terms.underlyingCurrency
+        if strikeCurrency != quoted {
+            let conversion = try await chart(symbol: "\(quoted)\(strikeCurrency)=X")
+            guard let rate = conversion.price, rate > 0 else { throw MarketDataError.currencyConversionUnavailable }
+            price *= rate
+        }
+        return try await euroCents(for: terms.value(underlying: price), sourceCurrency: strikeCurrency)
     }
 
     /// Loads and converts a quote.

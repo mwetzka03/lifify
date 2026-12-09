@@ -270,6 +270,22 @@ another checking account do not appear.
 - On a future day each forecast savings plan purchase shows its gain too:
   shares × the day's forecast price minus the plan amount. Without the return
   scenario the price does not move, so it shows ±0.
+- **Running period:** the depot is valued today (`ForecastPeriod.depotValuationDay`).
+  Savings plan executions still ahead in the period are listed in a
+  position's details as forecasts but do not count in the depot value, the
+  net worth, or the share chart. A future period counts every forecast up to
+  its last day; a past one shows its closing state. The forecast closing
+  balance of the period still includes the planned buys, since their cash
+  leaves the checking account in the same forecast.
+- **Knock-outs:** Yahoo Finance has no quotes for knock-out certificates. The
+  Trade Republic session lists their terms (direction, strike, ratio, and
+  underlying); they are stored by the product's ISIN (link kind
+  `derivativeTerms`, finance backup) and the product is valued from its
+  underlying: (underlying − strike) × ratio for long, (strike − underlying) ×
+  ratio for short, never below zero, converted to euros. Index underlyings use
+  their Yahoo index symbol (Nasdaq 100 ^NDX, S&P 500 ^GSPC, DAX ^GDAXI, and a
+  few more). This is the inner value; the issuer's small premium is left out.
+  Factor certificates cannot be valued this way and keep their stored price.
 - The cost basis is the sum of the payments divided by the remaining shares,
   rounded once.
 - The unit price of an imported buy is the payment amount divided by the
@@ -780,6 +796,15 @@ full to be right, the statement has to be imported again after a rule change.
 
 - A manual sign-in can place positions from the private web session into the
   depot.
+- Knock-outs whose title is only direction and strike, such as "Long 126,3992 $"
+  or "Short 27.342,4319 Pt.", are derivatives like factor warrants: they move
+  cash and are not booked as shares of the underlying whose logo they carry.
+  Before, such a trade could appear as a buy and sale of the stock.
+- An IPO allocation (`IPO_SUBSCRIPTION_ALLOCATION`) is the buy at the IPO
+  price with its share count, so a later sale has its cost basis. A
+  subscription that only reserves cash stays a cash booking.
+- A sign-in rebuilds the bookings of the previous session, so earlier wrong
+  bookings are replaced by the next sign-in.
 - It sets the quantity, and the cost basis when the session returns one.
 - It does not change the calculations above.
 - PDF import stays.
@@ -1187,6 +1212,24 @@ anderen Girokontos erscheinen nicht.
 - An einem künftigen Tag zeigt auch jeder prognostizierte Sparplankauf seinen
   Gewinn: Stücke × Prognosekurs des Tages minus Sparrate. Ohne Renditeszenario
   bewegt sich der Kurs nicht, daher steht dort ±0.
+- **Laufender Zeitraum:** Das Depot wird zum heutigen Tag bewertet
+  (`ForecastPeriod.depotValuationDay`). Sparplan-Ausführungen, die im Zeitraum
+  noch kommen, stehen in den Details einer Position als Prognose, zählen aber
+  nicht in Depotwert, Gesamtvermögen und Anteilsdiagramm. Ein künftiger
+  Zeitraum zählt alle Prognosen bis zu seinem letzten Tag; ein vergangener zeigt
+  seinen Schlussstand. Der prognostizierte Endsaldo des Zeitraums enthält die
+  geplanten Käufe weiter, weil ihr Geld in derselben Prognose vom Girokonto
+  abgeht.
+- **Knock-outs:** Yahoo Finance hat keine Kurse für Knock-out-Zertifikate. Die
+  Trade-Republic-Sitzung nennt ihre Kenndaten (Richtung, Basispreis,
+  Bezugsverhältnis, Basiswert); sie werden je ISIN des Produkts gespeichert
+  (Verknüpfungsart `derivativeTerms`, Finanz-Backup), und das Produkt wird
+  über seinen Basiswert bewertet: (Basiswert − Basispreis) × Bezugsverhältnis
+  bei Long, (Basispreis − Basiswert) × Bezugsverhältnis bei Short, nie unter
+  null, in Euro umgerechnet. Indizes als Basiswert nutzen ihr Yahoo-Indexsymbol
+  (Nasdaq 100 ^NDX, S&P 500 ^GSPC, DAX ^GDAXI und einige mehr). Das ist der
+  innere Wert; das kleine Aufgeld des Emittenten fehlt. Faktor-Zertifikate
+  lassen sich so nicht bewerten und behalten ihren gespeicherten Kurs.
 - Der Einstand ist die Summe der Zahlungen geteilt durch die verbleibenden
   Stücke, einmal gerundet.
 - Der Stückpreis eines importierten Kaufs ist der Zahlungsbetrag geteilt durch
@@ -1716,6 +1759,16 @@ Auszug nach einer Regeländerung neu importiert werden.
 
 - Eine manuelle Anmeldung kann Positionen aus der privaten Web-Sitzung ins Depot
   legen.
+- Knock-outs, deren Titel nur Richtung und Basispreis nennt, etwa „Long
+  126,3992 $“ oder „Short 27.342,4319 Pt.“, sind Derivate wie
+  Faktor-Optionsscheine: Sie bewegen Geld und werden nicht als Aktien des
+  Basiswerts gebucht, dessen Logo sie tragen. Vorher konnte so ein Handel als
+  Kauf und Verkauf der Aktie erscheinen.
+- Eine IPO-Zuteilung (`IPO_SUBSCRIPTION_ALLOCATION`) ist der Kauf zum
+  Ausgabepreis mit Stückzahl, damit ein späterer Verkauf seinen Einstand hat.
+  Eine Zeichnung, die nur Geld reserviert, bleibt eine Geldbuchung.
+- Eine Anmeldung baut die Buchungen der vorigen Sitzung neu auf; falsche
+  frühere Buchungen ersetzt also die nächste Anmeldung.
 - Sie setzt die Menge und den Einstand, wenn die Sitzung ihn liefert.
 - Die Rechnung oben ändert sich nicht.
 - Der PDF-Import bleibt.
