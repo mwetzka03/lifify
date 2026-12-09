@@ -187,7 +187,8 @@ extension LififyRuleTests {
             #expect(MilestoneKind.depotValue.area == .finance)
             #expect(MilestoneKind.stepsMonth.area == .health)
             #expect(MilestoneKind.streak.area == .general)
-            #expect(MilestoneKind.steps.defaultStepSize == 5_000_000)
+            #expect(MilestoneKind.steps.defaultStepSize == nil)
+            #expect(MilestoneKind.steps.defaultThresholds == StepBadges.thresholds(.total))
             #expect(MilestoneKind.depotValue.defaultStepSize == nil)
         }
 
@@ -233,16 +234,17 @@ extension LififyRuleTests {
                 #expect(month.isRefreshing)
                 let december = date(2026, 12, 20)
                 let values = MilestoneValues(depotCents: 0, workouts: 0, checkOffs: 0, streak: 0, monthSteps: 160_000, now: december)
-                #expect(MilestoneStore.settle(values: values, context: store.context, now: december).map(\.1) == [150_000])
+                #expect(MilestoneStore.settle(values: values, context: store.context, now: december).map(\.1) == [30_000, 60_000, 150_000])
                 #expect(MilestoneStore.settle(values: values, context: store.context, now: december).isEmpty)
                 let january = date(2027, 1, 25)
                 #expect(MilestoneStore.reached(month, now: january).isEmpty)
                 var next = values
                 next.now = january
-                #expect(MilestoneStore.settle(values: next, context: store.context, now: january).map(\.1) == [150_000])
+                #expect(MilestoneStore.settle(values: next, context: store.context, now: january).map(\.1) == [30_000, 60_000, 150_000])
                 let full = MilestoneRules.reward(base: MilestoneRules.baseXP(stepIndex: 0), difficulty: .medium, focus: .xp).xp
-                #expect(MilestoneStore.earnedXP() == 2 * MilestoneRules.reward(month, step: 150_000).xp)
-                #expect(MilestoneRules.reward(month, step: 150_000).xp < full)
+                let perMonth = [30_000, 60_000, 150_000].reduce(0) { $0 + MilestoneRules.reward(month, step: $1).xp }
+                #expect(MilestoneStore.earnedXP() == 2 * perMonth)
+                #expect(MilestoneRules.reward(month, step: 30_000).xp < full)
             }
         }
 

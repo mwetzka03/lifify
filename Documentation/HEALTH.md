@@ -27,7 +27,10 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   copy of the plan's linked recurring event at the real time: same calendar,
   place, color, symbol, and challenge, titled "Series: Plan" such as
   "GYM: Unterkörper". The series is the linked event nearest to the training,
-  past or coming. The challenge is checked as on its normal day.
+  past or coming. The challenge is checked as on its normal day. A training
+  always checks its linked challenge, also on a day the challenge is not
+  planned for and without any event; the check counts toward the week's quota,
+  and one beyond the quota pays its coins like any other.
   Without a linked event it is a plain event named after the plan. Trainings of
   the last seven days that ended without an event get theirs once after the
   update.
@@ -42,7 +45,8 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   picture of the current exercise on the right.
 - **Steps:** a chart of one day by hour, or of 7 or 30 days, that pages back
   by swipe, with today, averages, and the best day. The day view reads the
-  hours from Apple Health only while it is shown. A daily step goal becomes a challenge with coins, streak,
+  hours from Apple Health only while it is shown. Below the chart, the highest
+  walking badge opens all badges (CHALLENGES.md). A daily step goal becomes a challenge with coins, streak,
   freezes, and an evening note.
 - **Nutrition:** a day board of meals with calories and nutrients, favorites,
   and "recently eaten". A photo can be read by Gemini with your own key. The
@@ -211,7 +215,9 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Kalender, Ort, Farbe, Symbol und Challenge, mit dem Titel „Serie: Plan“, etwa
   „GYM: Unterkörper“. Die Serie ist der verknüpfte Termin, der dem Training am
   nächsten liegt, vergangen oder kommend. Die Challenge wird wie am normalen
-  Tag abgehakt. Ohne verknüpften Termin ist es ein einfacher Termin mit dem
+  Tag abgehakt. Ein Training hakt seine verknüpfte Challenge immer ab, auch an
+  einem Tag, für den sie nicht geplant ist, und ohne Termin; der Haken zählt
+  fürs Wochensoll, und einer über dem Soll bringt seine Coins wie jeder andere. Ohne verknüpften Termin ist es ein einfacher Termin mit dem
   Plannamen. Trainings der letzten sieben Tage ohne Termin bekommen ihren nach
   dem Update einmalig nachträglich.
 - **Kein Ladebildschirm im Training:** Die Rückkehr vom Sperrbildschirm oder
@@ -226,7 +232,8 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 - **Schritte:** ein Diagramm eines Tages nach Stunden oder über 7 oder 30
   Tage, per Wisch zurückblätterbar, mit heute, Durchschnitten und bestem Tag.
   Die Tagesansicht liest die Stunden nur aus Apple Health, solange sie offen
-  ist. Ein tägliches Schrittziel wird zur
+  ist. Unter dem Diagramm öffnet das höchste Laufabzeichen alle Abzeichen
+  (CHALLENGES.md). Ein tägliches Schrittziel wird zur
   Challenge mit Coins, Streak, Freezes und Abendmitteilung.
 - **Ernährung:** eine Tagesansicht der Mahlzeiten mit Kalorien und Nährwerten,
   Favoriten und „zuletzt gegessen“. Ein Foto kann mit eigenem Schlüssel von

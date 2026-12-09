@@ -69,15 +69,15 @@ public enum WorkoutCalendarSync {
                 }
                 placed = true
             }
-            if ChallengeService.isDue(challenge, on: session.finishedAt) || !occurrences.isEmpty {
-                ChallengeService.markCompletedIfNeeded(
-                    challenge: challenge,
-                    date: session.finishedAt,
-                    completions: completions,
-                    events: events,
-                    context: context
-                )
-            }
+            // A finished training always checks its challenge, also on a day it was not planned for;
+            // the check counts toward the week's quota and pays its coins like any other.
+            ChallengeService.markCompletedIfNeeded(
+                challenge: challenge,
+                date: session.finishedAt,
+                completions: completions,
+                events: events,
+                context: context
+            )
         }
         if !placed {
             // A training on a day without its slot still lands in the calendar, at its real time.

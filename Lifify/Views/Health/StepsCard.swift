@@ -1,4 +1,5 @@
 import Charts
+import LififyChallenges
 import LififyCore
 import LififyHealth
 import SwiftUI
@@ -37,6 +38,10 @@ struct StepsCard: View {
                     Text(L("Wischen zeigt frühere Zeiträume. Durchschnitte ohne heute und ohne Tage ohne Daten.", "Swipe for earlier ranges. Averages leave out today and days without data."))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
+                    StepBadgeLink()
+                        .buttonStyle(.plain)
+                        .padding(10)
+                        .appTintedPlate(radius: 12)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)

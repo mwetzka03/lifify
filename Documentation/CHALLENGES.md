@@ -133,14 +133,27 @@
   of a ladder the last six (`MilestoneWindow`). Built-in ladders exist when
   their data does and can be edited or hidden.
 - **Steps of the ladders:** the depot climbs in steps of 10,000 € up to
-  100,000 €, then in steps of 50,000 € up to 1 million; total steps in steps of
-  5 million without an end. The emergency fund counts today's balance of the
+  100,000 €, then in steps of 50,000 € up to 1 million. The three step
+  ladders follow the walking badges below. The emergency fund counts today's balance of the
   chosen accounts (all checking accounts by default) with steps of 1,000,
   2,000, 5,000, 10,000, 15,000, 20,000, and 25,000 €. A recurring challenge
   can keep its own ladder of check-offs (10, 25, 50, 100, 200, 365, 500); the
   switch "Add as milestone" in its form is on by default.
-- **Refreshing ladders:** steps in a month (150,000–500,000) count the running
-  month, steps in a year (1–5 million) the running year. They start again each
+- **Walking badges:** every step of the step ladders is a badge named after a
+  place or route about as long (0.75 m per step, `StepBadges`). In a month:
+  Manhattan 30,000, Marathon 60,000, Mallorca 150,000, Berlin Wall Trail
+  200,000, Tour du Mont Blanc 250,000, Crete 300,000, Sicily 400,000, Scotland
+  500,000. In a year: Grand Canyon 500,000, Camino de Santiago 1 million,
+  Alpine arc 1.5, Iceland's Ring Road 2, Norway 2.5, Great Barrier Reef 3,
+  Danube 4, Route 66 5 million. In total: USA coast to coast 5, Mekong 7.5,
+  Amazon 10, Great Wall 12.5, Andes 15, Australia's Highway 1 20, pole to pole
+  25, around the Earth 53.4, and to the Moon 512 million. A badge is stored
+  with its day once reached (link kind `stepBadges`, challenge backup) and
+  stays when the month or year starts again. Ladders stored before move once
+  to these steps (`stepBadges.v1`); reached steps stay. The tiles name the
+  badges; Health › Steps and the profile show the highest one and open all.
+- **Refreshing ladders:** steps in a month count the running
+  month, steps in a year the running year. They start again each
   period and pay a fifth of the normal reward each time. An own milestone can
   start again each month too; its value then counts from zero each month.
 - **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
@@ -300,14 +313,29 @@
   die letzten sechs (`MilestoneWindow`). Eingebaute Leitern gibt es, sobald
   ihre Daten da sind, und sie lassen sich bearbeiten oder ausblenden.
 - **Stufen der Leitern:** Das Depot steigt in 10.000-€-Stufen bis 100.000 €,
-  danach in 50.000-€-Stufen bis 1 Million; Schritte gesamt ohne Ende in
-  5-Millionen-Stufen. Der Notgroschen zählt den heutigen Stand der gewählten
+  danach in 50.000-€-Stufen bis 1 Million. Die drei Schritt-Leitern folgen den
+  Laufabzeichen unten. Der Notgroschen zählt den heutigen Stand der gewählten
   Konten (standardmäßig alle Girokonten) mit Stufen von 1.000, 2.000, 5.000,
   10.000, 15.000, 20.000 und 25.000 €. Eine wiederkehrende Challenge kann eine
   eigene Leiter ihrer Haken haben (10, 25, 50, 100, 200, 365, 500); der
   Schalter „Als Meilenstein anlegen“ im Formular ist standardmäßig an.
-- **Auffrischende Leitern:** Schritte im Monat (150.000–500.000) zählen den
-  laufenden Monat, Schritte im Jahr (1–5 Millionen) das laufende Jahr. Sie
+- **Laufabzeichen:** Jede Stufe der Schritt-Leitern ist ein Abzeichen, benannt
+  nach einem etwa gleich langen Ort oder Weg (0,75 m je Schritt,
+  `StepBadges`). Im Monat: Manhattan 30.000, Marathon 60.000, Mallorca
+  150.000, Berliner Mauerweg 200.000, Tour du Mont Blanc 250.000, Kreta
+  300.000, Sizilien 400.000, Schottland 500.000. Im Jahr: Grand Canyon
+  500.000, Jakobsweg 1 Million, Alpenbogen 1,5, Island-Ringstraße 2, Norwegen
+  2,5, Great Barrier Reef 3, Donau 4, Route 66 5 Millionen. Gesamt: USA von
+  Küste zu Küste 5, Mekong 7,5, Amazonas 10, Chinesische Mauer 12,5, Anden 15,
+  Australiens Highway 1 20, Nordpol – Südpol 25, einmal um die Erde 53,4 und
+  bis zum Mond 512 Millionen. Ein Abzeichen wird mit seinem Tag gespeichert
+  (Verknüpfungsart `stepBadges`, Challenge-Backup) und bleibt, wenn Monat oder
+  Jahr neu beginnen. Gespeicherte Leitern wechseln einmal auf diese Stufen
+  (`stepBadges.v1`); erreichte Stufen bleiben. Die Kacheln nennen die
+  Abzeichen; Gesundheit › Schritte und das Profil zeigen das höchste und öffnen
+  alle.
+- **Auffrischende Leitern:** Schritte im Monat zählen den
+  laufenden Monat, Schritte im Jahr das laufende Jahr. Sie
   beginnen jeden Zeitraum neu und zahlen jedes Mal ein Fünftel der normalen
   Belohnung. Auch ein eigener Meilenstein kann jeden Monat neu beginnen; sein
   Wert zählt dann jeden Monat ab null.

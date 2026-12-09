@@ -627,6 +627,14 @@ of the method splitting are still open (see the last section).
 - **Bug, rewards cut off:** since the last change, XP, coins, and streak sat side by side whenever the text had fewer lines, and in half-width tiles they were squeezed and cut off. They now sit side by side only when the whole line fits at its natural width (`ViewThatFits`); otherwise they stack and keep their width while the text wraps. Tile schedules also name their repetition, such as "Weekly · Mon, Wed".
 - **Storage:** none. Test: `aPastCheckOffShowsTheXPItPaidWithTheFallForRepeats`.
 
+### Owner feedback: Walking badges, trainings always check, daily tile in the calendar
+
+- **Walking badges:** 25 badges named after places and routes about as long as their steps (0.75 m per step, `StepBadges`): 8 in a month (Manhattan 30,000 to Scotland 500,000), 8 in a year (Grand Canyon 500,000 to Route 66 5 million), 9 in total (USA coast to coast 5 million to the Moon 512 million). The three step ladders now use exactly these steps; total steps no longer climb in endless 5-million steps. Why: the owner wanted badges instead of bare numbers and chose them from a list.
+- **Badges stay:** a badge is stored with its first day (`StepBadgeStore`) and stays when its month or year starts again. Health › Steps and the profile statistics show the highest one; a tap opens all badges by month, year, and total, earned ones with their day. Milestone tiles and their notices name the badge.
+- **Trainings:** a finished training always checks its linked challenge, also on a day the challenge is not planned for and without an event (`WorkoutCalendarSync.apply`). Before, it only did so on a planned day or with a linked event. A check beyond the week's quota already paid full coins; that stays.
+- **Calendar:** the folded "Daily" tile now also sits on every day card of the calendar.
+- **Storage:** new link kind `stepBadges` in the challenge backup. Migration `stepBadges.v1` moves stored step ladders once to the badge steps; reached steps and their XP stay. Tests: `aBadgeStaysWhenTheMonthStartsAgain`, `oldStepLaddersMoveOnceToTheBadgeSteps`, `badgesClimbInOrderAndNameTheStepLadders`, `earnedWalkingBadgesSurviveAChallengeBackup`, `aTrainingOnAnUnplannedDayStillChecksItsChallenge`.
+
 ## Deutsch
 
 ### Überblick
@@ -1271,3 +1279,11 @@ Screens und ein Teil der Methoden-Zerlegung noch offen (siehe letzter Abschnitt)
 - **Verlauf:** Kacheln zeigen dieselben Zeilen wie Challenge-Kacheln: Wiederholung, Terminverknüpfung sowie XP, Coins und Streak dieses Hakens. Neu `ExperienceRules.paidXP` liefert die XP eines vergangenen Hakens, mit Abfall bei Wiederholung und Wochen-Doppel.
 - **Fehler, abgeschnittene Belohnungen:** Seit der letzten Änderung standen XP, Coins und Streak nebeneinander, sobald der Text weniger Zeilen hatte, und in halbbreiten Kacheln wurden sie gequetscht und abgeschnitten. Jetzt stehen sie nur nebeneinander, wenn die ganze Zeile in natürlicher Breite passt (`ViewThatFits`); sonst untereinander mit fester Breite, und der Text bricht um. Die Zeitplanzeile nennt außerdem die Wiederholung, etwa „Wöchentlich · Mo, Mi“.
 - **Speicher:** keine Änderung. Test: `aPastCheckOffShowsTheXPItPaidWithTheFallForRepeats`.
+
+### Rückmeldung des Eigentümers: Laufabzeichen, Trainings haken immer ab, Tageskachel im Kalender
+
+- **Laufabzeichen:** 25 Abzeichen, benannt nach Orten und Wegen, die etwa so lang sind wie ihre Schritte (0,75 m je Schritt, `StepBadges`): 8 im Monat (Manhattan 30.000 bis Schottland 500.000), 8 im Jahr (Grand Canyon 500.000 bis Route 66 5 Millionen), 9 gesamt (USA von Küste zu Küste 5 Millionen bis zum Mond 512 Millionen). Die drei Schritt-Leitern nutzen genau diese Stufen; Schritte gesamt steigen nicht mehr endlos in 5-Millionen-Stufen. Warum: Der Eigentümer wollte Abzeichen statt nackter Zahlen und hat sie aus einer Liste gewählt.
+- **Abzeichen bleiben:** Ein Abzeichen wird mit seinem ersten Tag gespeichert (`StepBadgeStore`) und bleibt, wenn Monat oder Jahr neu beginnen. Gesundheit › Schritte und die Profil-Statistik zeigen das höchste; ein Tipp öffnet alle nach Monat, Jahr und Gesamt, erreichte mit ihrem Tag. Meilenstein-Kacheln und ihre Mitteilungen nennen das Abzeichen.
+- **Trainings:** Ein beendetes Training hakt seine verknüpfte Challenge immer ab, auch an einem Tag, für den sie nicht geplant ist, und ohne Termin (`WorkoutCalendarSync.apply`). Vorher nur an einem geplanten Tag oder mit verknüpftem Termin. Ein Haken über dem Wochensoll brachte schon volle Coins; das bleibt.
+- **Kalender:** Die eingeklappte Kachel „Täglich“ steht jetzt auch auf jeder Tageskarte im Kalender.
+- **Speicher:** neue Verknüpfungsart `stepBadges` im Challenge-Backup. Die Migration `stepBadges.v1` stellt gespeicherte Schritt-Leitern einmal auf die Abzeichen-Stufen um; erreichte Stufen und ihre XP bleiben. Tests: `aBadgeStaysWhenTheMonthStartsAgain`, `oldStepLaddersMoveOnceToTheBadgeSteps`, `badgesClimbInOrderAndNameTheStepLadders`, `earnedWalkingBadgesSurviveAChallengeBackup`, `aTrainingOnAnUnplannedDayStillChecksItsChallenge`.

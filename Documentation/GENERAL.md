@@ -48,7 +48,8 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 - Profile (Settings › User settings): a large photo (tap for camera, library,
   or remove), the name edited in place, rank with tier and level, and a level
   bar. Below it a statistics grid (XP, coins, longest streak, trainings,
-  check-offs, member since the first account), then Personal (birthday, 500
+  check-offs, member since the first account) with the highest walking badge,
+  which opens all badges, then Personal (birthday, 500
   coins once a year) and Body (height, weight, sex, goal).
 - Developer mode: a chosen current day, the Trade Republic sample, and "Clear
   wallet", which after a confirmation deletes all coin bookings so the balance
@@ -58,8 +59,8 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
   due ones. A check-off on a day the challenge was not planned for, such as a
   training on a free Saturday, shows on that day too. Done challenges of today
   and later days are faded. Each row names how it repeats, such as "Weekly ·
-  Mon, Wed". In the day and week views, challenges that repeat every day sit
-  below the others in their own "Daily" tile with a done count, folded by
+  Mon, Wed". In the day and week views and on every day of the calendar,
+  challenges that repeat every day sit below the others in their own "Daily" tile with a done count, folded by
   default; open, it shows one small tile each. The
   step count stands on the line of its heading. Challenge rows have no check circle and share one layout of icon,
   title, coins, and streak. Steps and trainings share one heading style; the
@@ -143,7 +144,8 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für
   Kamera, Galerie oder Entfernen), der Name direkt änderbar, Rang mit Stufe und
   Level sowie ein Level-Balken. Darunter ein Statistik-Raster (XP, Coins,
-  längste Streak, Trainings, Haken, dabei seit dem ersten Konto), dann
+  längste Streak, Trainings, Haken, dabei seit dem ersten Konto) mit dem
+  höchsten Laufabzeichen, das alle Abzeichen öffnet, dann
   Persönlich (Geburtstag, 500 Coins einmal im Jahr) und Körper (Größe,
   Gewicht, Geschlecht, Ziel).
 - Entwicklermodus: ein gewählter aktueller Tag, das Trade-Republic-Beispiel
@@ -155,7 +157,7 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   nicht geplant war, etwa ein Training an einem freien Samstag, steht auch an
   diesem Tag. Erledigte Challenges von heute und künftigen Tagen sind
   verblasst. Jede Zeile nennt ihre Wiederholung, etwa „Wöchentlich · Mo, Mi“.
-  In Tag und Woche stehen täglich wiederkehrende Challenges unter den übrigen
+  In Tag und Woche und an jedem Tag im Kalender stehen täglich wiederkehrende Challenges unter den übrigen
   in einer eigenen Kachel „Täglich“ mit Erledigt-Zähler, standardmäßig
   eingeklappt; aufgeklappt zeigt sie jede als kleine Kachel. Die
   Schrittzahl steht in der Zeile ihrer Überschrift. Challenge-Zeilen haben keinen Abhakkreis und

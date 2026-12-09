@@ -40,6 +40,7 @@ struct UserSettingsView: View {
             .appGlassRow()
             Section {
                 ProfileStatsGrid(sessions: workouts.sessions.count)
+                StepBadgeLink()
             } header: {
                 Text(L("Statistik", "Statistics"))
             }

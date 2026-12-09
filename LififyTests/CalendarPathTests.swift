@@ -111,6 +111,25 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aTrainingOnAnUnplannedDayStillChecksItsChallenge() async throws {
+            try await withTestStore { store in
+                store.calendar.grantsAccess = true
+                let session = finishedSession()
+                let todayWeekday = Calendar.current.component(.weekday, from: .now)
+                let challenge = ChallengeItem(
+                    title: "Gym", category: .sport, recurrence: .weekly, startDate: days(-14, after: today(9))
+                )
+                challenge.weekdaySet = [todayWeekday % 7 + 1]
+                store.context.insert(challenge)
+                #expect(!ChallengeService.isDue(challenge, on: session.finishedAt))
+                WorkoutLinkStore.link(planID: session.planID, challengeID: challenge.id)
+
+                await WorkoutCalendarSync.apply(session: session, context: store.context, sessions: [session])
+
+                try #expect(store.all(ChallengeCompletion.self).map(\.challengeID) == [challenge.id])
+            }
+        }
+
         @Test func workoutKeepsTheLocalTimeWhenCalendarRefuses() async throws {
             try await withTestStore { store in
                 let session = finishedSession()

@@ -58,6 +58,20 @@ extension LififyRuleTests {
             })
         }
 
+        @Test func earnedWalkingBadgesSurviveAChallengeBackup() async throws {
+            try await withTestStore { store in
+                let day = date(2026, 12, 5)
+                StepBadgeStore.record(values: MilestoneValues(depotCents: 0, workouts: 0, checkOffs: 0, streak: 0, monthSteps: 65_000, now: day), now: day)
+                let before = StepBadgeStore.earned()
+                #expect(before.count == 2)
+                let data = try export(store, scope: .challenges)
+                LinkTable.replace(.stepBadges, with: [:])
+                #expect(StepBadgeStore.earned().isEmpty)
+                try BackupService.restore(data: data, into: store.context)
+                #expect(StepBadgeStore.earned() == before)
+            }
+        }
+
         @Test func entireAppSurvivesResetAndRestore() async throws {
             try await withTestStore { store in
                 let keys = financeValues + challengeValues + Array(BackupDefaults.appKeys)

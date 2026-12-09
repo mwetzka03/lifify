@@ -225,31 +225,41 @@ private struct DayAgendaCard: View {
             if challenges.isEmpty && !events.isEmpty {
                 Text(L("Keine Challenges", "No challenges")).font(.caption2).foregroundStyle(.tertiary)
             }
-            ForEach(challenges) { challenge in
-                Button { onChallenge(challenge) } label: {
-                    AgendaChallengeRow(
-                        icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
-                        title: challenge.title,
-                        caption: challengeCalendarCaption(challenge),
-                        recurrence: RecurrenceText.describe(challenge),
-                        coins: ChallengeService.projectedCoins(
-                            challenge: challenge,
-                            on: day,
-                            completions: completions,
-                            events: scheduleEvents
-                        ),
-                        streak: StreakSettings.isEnabled(for: challenge.id)
-                            ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: scheduleEvents).count
-                            : nil,
-                        isDone: !AppClock.isPast(day) && ChallengeService.isCompleted(challenge, on: day, completions: completions)
-                    )
-                }
-                .buttonStyle(.plain)
-                .disabled(challenge.isReadOnly)
+            let split = RecurrenceText.splitDailyQuests(challenges)
+            ForEach(split.others) { challengeButton($0) }
+            if !split.daily.isEmpty {
+                DailyChallengeTile(
+                    challenges: split.daily,
+                    doneCount: split.daily.filter { ChallengeService.isCompleted($0, on: day, completions: completions) }.count
+                ) { challengeButton($0) }
             }
         }
         .padding()
         .appGlassCard(radius: 16)
+    }
+
+    /// One challenge of the day as a button that checks it off.
+    private func challengeButton(_ challenge: ChallengeItem) -> some View {
+        Button { onChallenge(challenge) } label: {
+            AgendaChallengeRow(
+                icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
+                title: challenge.title,
+                caption: challengeCalendarCaption(challenge),
+                recurrence: challenge.recurrence == .daily ? nil : RecurrenceText.describe(challenge),
+                coins: ChallengeService.projectedCoins(
+                    challenge: challenge,
+                    on: day,
+                    completions: completions,
+                    events: scheduleEvents
+                ),
+                streak: StreakSettings.isEnabled(for: challenge.id)
+                    ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: scheduleEvents).count
+                    : nil,
+                isDone: !AppClock.isPast(day) && ChallengeService.isCompleted(challenge, on: day, completions: completions)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(challenge.isReadOnly)
     }
 
     /// Describes what an event is linked to.

@@ -230,7 +230,7 @@ struct MilestoneBoard: View {
                 Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
             }
             let window = MilestoneWindow.indices(count: steps.count) { reached[steps[$0]] != nil }
-            MilestoneStepChips(steps: steps[window].map { (MilestoneFormat.value($0, kind: ladder.kind), reached[$0] != nil) })
+            MilestoneStepChips(steps: steps[window].map { (MilestoneFormat.stepLabel($0, kind: ladder.kind), reached[$0] != nil) })
             if ladder.isRefreshing {
                 Text(ladder.kind == .stepsYear
                      ? L("Startet jedes Jahr neu · ein Fünftel der Belohnung je Stufe", "Starts again each year · a fifth of the reward per step")
@@ -329,7 +329,11 @@ struct MilestoneDetailView: View {
                         Image(systemName: reached[threshold] != nil ? "checkmark.seal.fill" : "seal")
                             .appAccentForeground()
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(MilestoneFormat.value(threshold, ladder: ladder)).font(.body.weight(.semibold))
+                            Text(MilestoneFormat.stepLabel(threshold, kind: ladder.kind)).font(.body.weight(.semibold))
+                            if StepBadges.scope(of: ladder.kind) != nil {
+                                Text(MilestoneFormat.value(threshold, ladder: ladder) + L(" Schritte", " steps"))
+                                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                            }
                             Text(reached[threshold].map { L("Erreicht am \(AppDate.numeric($0))", "Reached on \(AppDate.numeric($0))") }
                                  ?? L("Offen", "Open"))
                                 .font(.caption).foregroundStyle(.secondary)

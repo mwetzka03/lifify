@@ -53,7 +53,10 @@ enum ProgressionService {
     static func settle(context: ModelContext, sessions: [WorkoutSession]) {
         MilestoneStore.ensureBuiltIns(available: availableKinds(context: context))
         let firstMilestoneCheck = LinkTable.map(.levelRewarded)["milestones"] == nil
-        let steps = MilestoneStore.settle(values: values(context: context, sessions: sessions), context: context)
+        let current = values(context: context, sessions: sessions)
+        let steps = MilestoneStore.settle(values: current, context: context)
+        // Badges stay once earned, so a month or year that starts again keeps them.
+        StepBadgeStore.record(values: current)
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         WeeklyBonus.ensure(challenges: challenges)
         let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []

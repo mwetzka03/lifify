@@ -72,9 +72,10 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
         case .workouts: [10, 50, 100, 250, 500]
         case .checkOffs: [50, 100, 500, 1_000, 5_000]
         case .streak: [7, 30, 100, 365]
-        case .steps: []
-        case .stepsMonth: [150_000, 200_000, 250_000, 300_000, 400_000, 500_000]
-        case .stepsYear: [1_000_000, 1_500_000, 2_000_000, 2_500_000, 3_000_000, 4_000_000, 5_000_000]
+        // Step ladders follow their walking badges (`StepBadges`).
+        case .steps: StepBadges.thresholds(.total)
+        case .stepsMonth: StepBadges.thresholds(.month)
+        case .stepsYear: StepBadges.thresholds(.year)
         case .custom: [10, 25, 50, 100]
         // 1,000 € to 25,000 €, in cents.
         case .emergencyFund: [100_000, 200_000, 500_000, 1_000_000, 1_500_000, 2_000_000, 2_500_000]
@@ -85,10 +86,8 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     /// Whether the values are money.
     public var isMoney: Bool { self == .depotValue || self == .emergencyFund }
 
-    /// Kinds that climb in even steps without an end: all steps by 5 million.
-    public var defaultStepSize: Int? {
-        self == .steps ? 5_000_000 : nil
-    }
+    /// Kinds that climb in even steps without an end; none do since the step ladders follow their badges.
+    public var defaultStepSize: Int? { nil }
 
     /// The area a milestone belongs to on the board.
     public var area: MilestoneArea {
@@ -505,6 +504,16 @@ public enum MilestoneStore {
                 save(ladder)
             }
         }
+        // The three step ladders move once to the steps of their walking badges; total steps no
+        // longer climb in endless 5-million steps. Reached steps stay, so no XP is lost.
+        if LinkTable.map(.levelRewarded)["stepBadges.v1"] == nil {
+            for var ladder in all() where StepBadges.scope(of: ladder.kind) != nil {
+                ladder.stepSize = nil
+                ladder.thresholds = ladder.kind.defaultThresholds
+                save(ladder)
+            }
+            LinkTable.set(.levelRewarded, key: "stepBadges.v1", value: "1")
+        }
         // Steps in a month and a year counted the best period ever; they now start again each period,
         // so their old one-time marks go once. Coins already paid stay.
         if LinkTable.map(.levelRewarded)["stepsRefresh.v1"] == nil {
@@ -599,6 +608,14 @@ public enum MilestoneFormat {
             return (Double(value) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "de_DE")))
         }
         return value.formatted()
+    }
+
+    /// The label of a ladder step: the walking badge's name for step ladders, else the value.
+    public static func stepLabel(_ value: Int, kind: MilestoneKind) -> String {
+        if let scope = StepBadges.scope(of: kind), let badge = StepBadges.badge(scope, steps: value) {
+            return badge.name
+        }
+        return Self.value(value, kind: kind)
     }
 
     /// A value of a ladder, with the unit of an own milestone, such as "25 Bücher".

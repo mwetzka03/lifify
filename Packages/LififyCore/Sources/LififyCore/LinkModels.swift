@@ -72,6 +72,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case weeklyBonus
     /// The difficulty of a challenge, keyed by challenge.
     case challengeDifficulty
+    /// Earned walking badges by id, with the time each was first reached.
+    case stepBadges
     /// The target share of a depot position in basis points, keyed by ISIN.
     case rebalanceTarget
     /// Bookkeeping of the level system: the highest level paid, and one-time marks.
@@ -99,7 +101,7 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
         .priceIncreaseNotice, .rebalanceTarget
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
-        .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty]
+        .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges]
     /// Temporary developer data that a backup must never carry.
     public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }

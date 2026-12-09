@@ -362,9 +362,15 @@ public enum ProgressionNotices {
         return (L("Level \(level)", "Level \(level)"), L("Weiter so! +\(coins) Coins.", "Keep going! +\(coins) coins."))
     }
 
-    /// Title and text for a milestone step reached.
+    /// Title and text for a milestone step reached; a step ladder names its walking badge.
     public static func milestone(_ ladder: MilestoneLadder, step: Int) -> (title: String, body: String) {
         let reward = MilestoneRules.reward(ladder, step: step)
+        if let scope = StepBadges.scope(of: ladder.kind), let badge = StepBadges.badge(scope, steps: step) {
+            return (
+                L("Laufabzeichen: \(badge.name)", "Walking badge: \(badge.name)"),
+                "\(badge.detail) +\(reward.xp) XP, +\(reward.coins) Coins."
+            )
+        }
         return (
             L("Meilenstein: \(ladder.title)", "Milestone: \(ladder.title)"),
             L("\(MilestoneFormat.value(step, ladder: ladder)) erreicht. +\(reward.xp) XP, +\(reward.coins) Coins.",
