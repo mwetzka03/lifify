@@ -98,7 +98,11 @@ their migration and test.
   complete, save or undo, follow up). `ChallengeForm` and
   `ChallengeGroupForm` moved out of `ChallengesView` into their own files;
   the board, the group cards, the tiles, and both forms are built from named
-  parts, and tiles share one header and one edit menu. *Why:* the
+  parts, and tiles share one header and one edit menu. `PortfolioView` is now
+  one file per screen (depot, elements, savings plans, position details,
+  position form, trade sheet); their bodies and save methods are split into
+  sections and checked steps, and lots and planned purchases share one line.
+  *Why:* the
   code rules ask for small methods and files that read like a list of steps.
   *Effect:* behavior and results stay the same; all tests pass unchanged.
 - **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
@@ -221,7 +225,11 @@ Backup nennen ihre Migration und ihren Test.
   `ChallengeGroupForm` liegen nicht mehr in `ChallengesView`, sondern in
   eigenen Dateien; Übersicht, Gruppenkarten, Kacheln und beide Formulare
   bestehen aus benannten Teilen, und die Kacheln teilen sich eine Kopfzeile
-  und ein Bearbeiten-Menü. *Warum:* Die Code-Regeln verlangen kleine
+  und ein Bearbeiten-Menü. `PortfolioView` ist jetzt eine Datei je Ansicht
+  (Depot, Elemente, Sparpläne, Positionsdetails, Positionsformular,
+  Kauf/Verkauf); deren Bodies und Speichermethoden sind in Abschnitte und
+  geprüfte Schritte zerlegt, und Einzelpositionen und geplante Käufe teilen
+  sich eine Zeile. *Warum:* Die Code-Regeln verlangen kleine
   Methoden und Dateien, die sich wie eine Liste von Schritten lesen.
   *Auswirkung:* Verhalten und Ergebnisse bleiben gleich; alle Tests laufen
   unverändert durch.
