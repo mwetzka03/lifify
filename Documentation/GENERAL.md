@@ -28,7 +28,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   what fits, most important first. Small: level with rank symbol, coins, and
   the day's budget ring with the amount per day. Medium: the budget ring beside
   the level with its progress bar, up to three of today's challenges (check off
-  right in the widget), coins, and streak. Large: adds the next workout (a tap
+  right in the widget; the check-off counts at once, with coins and streak),
+  coins, and streak. Large: adds the next workout (a tap
   opens it), today's steps, up to six challenges, and the portfolio value with
   its change. Three Lock Screen widgets stay. Finance amounts stay hidden while
   the Finance lock is on, unless you allow them. The widgets carry a soft wash
@@ -139,7 +140,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   was hineinpasst, das Wichtigste zuerst. Klein: Level mit Rangsymbol, Coins
   und der Budgetring des Tages mit dem Betrag pro Tag. Mittel: der Budgetring
   neben dem Level mit Fortschrittsbalken, bis zu drei Challenges von heute
-  (direkt im Widget abhakbar), Coins und Streak. Groß: dazu das nächste
+  (direkt im Widget abhakbar; der Haken zählt sofort, mit Coins und Streak),
+  Coins und Streak. Groß: dazu das nächste
   Training (ein Tipp öffnet es), die Schritte von heute, bis zu sechs
   Challenges und der Depotwert mit Veränderung. Die drei Widgets für den
   Sperrbildschirm bleiben. Finanzbeträge bleiben bei aktiver Finanzsperre

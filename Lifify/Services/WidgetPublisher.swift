@@ -37,6 +37,30 @@ enum WidgetPublisher {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Books the widget's queue at once in the app's process, for a check-off from the widget,
+    /// and updates the challenges, coins, and streak the widgets show.
+    ///
+    /// - Parameter folder: The shared folder of the queue.
+    static func bookWidgetQueue(folder: URL?) {
+        guard let context = try? IntentStore.context() else { return }
+        applyPending(context: context, folder: folder)
+        refreshChallenges(context: context, folder: folder)
+    }
+
+    /// Rewrites the challenge part of the snapshot; the rest stays as the app last wrote it.
+    static func refreshChallenges(context: ModelContext, folder: URL?, now: Date = .now) {
+        guard let folder, var snapshot = WidgetStore.read(in: folder) else { return }
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) ?? now
+        snapshot.challengesByDay = [
+            now.dayKey: challenges(context: context, on: now),
+            tomorrow.dayKey: challenges(context: context, on: tomorrow)
+        ]
+        snapshot.coins = ChallengeService.walletBalance(transactions: (try? context.fetch(FetchDescriptor<CoinTransaction>())) ?? [])
+        snapshot.longestStreak = longestStreak(context: context, now: now)
+        snapshot.generatedAt = now
+        WidgetStore.write(snapshot, in: folder)
+    }
+
     /// Books the widget's check-offs with the app's rules.
     ///
     /// - Parameters:

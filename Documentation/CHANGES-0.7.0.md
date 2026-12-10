@@ -83,6 +83,17 @@ their migration and test.
   `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
   `cleanupDropsReachedStepsOfRemovedLadders`,
   `aSavedDeletionTriggersTheNextCleanup`.
+- **Widget check-offs count at once.** The check button in the widget now
+  runs in the app's process (`WidgetCheckOffIntent` as a `LiveActivityIntent`,
+  compiled into the app and the widget from the new folder `LififyShared`). The
+  check-off is queued first and then booked right away with the app's rules
+  (`WidgetCheckOffBooking`), and the widget shows the new coins, streak, and
+  open challenges. The widget extension still never opens the database; where
+  the app cannot run the intent, the check-off waits in the queue as before.
+  *Why:* a check-off used to count only after the app was opened. *Effect:*
+  coins, streaks, and the widget's list update right after the tap. *Tests:*
+  `aCheckOffInTheAppProcessIsBookedAtOnceAndShownInTheWidget`,
+  `withoutTheAppsBookingACheckOffWaitsInTheQueue`.
 - **Large files split by topic.** `FinanceService` moved from one file of
   1,960 lines into topic files: balances and spending (`FinanceService`),
   period forecast, projected cash and forecast lines, fixed costs, planned
@@ -214,6 +225,18 @@ Backup nennen ihre Migration und ihren Test.
   `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
   `cleanupDropsReachedStepsOfRemovedLadders`,
   `aSavedDeletionTriggersTheNextCleanup`.
+- **Haken im Widget zählen sofort.** Der Haken im Widget läuft jetzt im
+  Prozess der App (`WidgetCheckOffIntent` als `LiveActivityIntent`, aus dem
+  neuen Ordner `LififyShared` in App und Widget kompiliert). Der Haken kommt
+  zuerst in die Warteschlange und wird dann sofort mit den Regeln der App
+  gebucht (`WidgetCheckOffBooking`); das Widget zeigt die neuen Coins, den
+  Streak und die offenen Challenges. Die Widget-Erweiterung öffnet weiterhin
+  nie die Datenbank; wo die App den Intent nicht ausführen kann, wartet der
+  Haken wie bisher. *Warum:* Ein Haken zählte bisher erst, wenn die App
+  geöffnet wurde. *Auswirkung:* Coins, Streaks und die Liste im Widget sind
+  direkt nach dem Tippen aktuell. *Tests:*
+  `aCheckOffInTheAppProcessIsBookedAtOnceAndShownInTheWidget`,
+  `withoutTheAppsBookingACheckOffWaitsInTheQueue`.
 - **Große Dateien nach Themen zerlegt.** `FinanceService` liegt nicht mehr
   in einer Datei mit 1.960 Zeilen, sondern in Themendateien: Salden und
   Ausgaben (`FinanceService`), Zeitraum-Prognose, erwarteter Kontostand und

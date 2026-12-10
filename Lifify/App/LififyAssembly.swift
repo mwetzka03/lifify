@@ -13,6 +13,8 @@ enum LififyAssembly {
     static func install() {
         guard !installed else { return }
         installed = true
+        // A widget check-off runs in the app's process and books at once (WidgetCheckOffIntent).
+        WidgetCheckOffBooking.bookQueue = { WidgetPublisher.bookWidgetQueue(folder: $0) }
         AppDefaults.registerCaches {
             HistoricalPriceStore.clearCache()
             HoldingLotStore.clearCache()

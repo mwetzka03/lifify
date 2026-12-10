@@ -72,6 +72,7 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000001 /* Lifify */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A100000000000000000000F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Lifify; sourceTree = "<group>"; };
 		A20000000000000000000001 /* LififyTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LififyTests; sourceTree = "<group>"; };
+		A70000000000000000000001 /* LififyShared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LififyShared; sourceTree = "<group>"; };
 		A6000000000000000000000A /* LififyWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A60000000000000000000009 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = LififyWidgets; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -111,6 +112,7 @@
 				A10000000000000000000001 /* Lifify */,
 				A20000000000000000000001 /* LififyTests */,
 				A6000000000000000000000A /* LififyWidgets */,
+				A70000000000000000000001 /* LififyShared */,
 				A10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -144,6 +146,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000001 /* Lifify */,
+				A70000000000000000000001 /* LififyShared */,
 			);
 			name = Lifify;
 			packageProductDependencies = (
@@ -193,6 +196,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				A6000000000000000000000A /* LififyWidgets */,
+				A70000000000000000000001 /* LififyShared */,
 			);
 			name = LififyWidgets;
 			packageProductDependencies = (

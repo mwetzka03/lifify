@@ -132,8 +132,10 @@ capabilities that signing must know:
    does not include it. Without the App Group the app runs, and widgets stay
    empty.
 
-Widgets show the state of the last app update. A check-off in a widget is
-booked the next time the app runs.
+Widgets show the state of the last app update. A check-off in a widget runs
+in the app's process and counts at once; if that is not possible, it waits and
+is booked the next time the app runs. The intent lives in `LififyShared`, a
+folder compiled into both targets.
 
 ### Code structure
 
@@ -348,7 +350,9 @@ Capabilities, die die Signatur kennen muss:
    Kontotyp sie nicht. Ohne App Group läuft die App, die Widgets bleiben leer.
 
 Widgets zeigen den Stand der letzten App-Aktualisierung. Ein Haken im Widget
-wird gebucht, sobald die App das nächste Mal läuft.
+läuft im Prozess der App und zählt sofort; geht das nicht, wartet er und wird
+gebucht, sobald die App das nächste Mal läuft. Der Intent liegt in
+`LififyShared`, einem Ordner, der in beide Targets kompiliert wird.
 
 ### Code-Struktur
 

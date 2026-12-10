@@ -45,32 +45,6 @@ struct LififyProvider: TimelineProvider {
     }
 }
 
-/// Books a challenge from the widget. The app applies it with all its rules when it next runs.
-struct WidgetCheckOffIntent: AppIntent {
-    static var title: LocalizedStringResource { "Challenge abhaken" }
-    static var isDiscoverable: Bool { false }
-
-    @Parameter(title: "Challenge")
-    var challengeID: String
-
-    /// Creates an empty intent for the system.
-    init() {}
-
-    /// Creates the intent of one challenge.
-    init(challengeID: UUID) {
-        self.challengeID = challengeID.uuidString
-    }
-
-    /// Queues the check-off and updates the widgets.
-    func perform() async throws -> some IntentResult {
-        if let id = UUID(uuidString: challengeID) {
-            WidgetStore.enqueue(WidgetCheckOff(challengeID: id, date: .now))
-        }
-        WidgetCenter.shared.reloadAllTimelines()
-        return .result()
-    }
-}
-
 /// Picks the text in the app's language.
 private func text(_ snapshot: WidgetSnapshot?, _ german: String, _ english: String) -> String {
     snapshot?.isGerman == false ? english : german
