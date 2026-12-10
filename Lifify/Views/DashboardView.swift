@@ -254,8 +254,9 @@ struct DashboardView: View {
                     amount: snapshot.startBalance,
                     liquid: liquidStart
                 )
+                // A finished period's closing balance is what was booked, not a forecast.
                 let closingBalance = balanceTile(
-                    L("Endsaldo (Prognose)", "Closing balance (forecast)"),
+                    period.isPast() ? L("Endsaldo", "Closing balance") : L("Endsaldo (Prognose)", "Closing balance (forecast)"),
                     amount: snapshot.startBalance + prognose,
                     liquid: liquidEnd
                 )
@@ -305,7 +306,7 @@ struct DashboardView: View {
                         )
                     }
                 }
-                linked(.shopping) { biasCard(snapshot) }
+                linked(.shopping) { biasCard(snapshot, showsPlanned: !period.isPast()) }
             }
             if isMainTab && !filters.showsDepot { FinanceMoreSection(path: path) }
         }
@@ -731,8 +732,9 @@ struct DashboardView: View {
         .financeCard()
     }
 
-    /// The shopping bias card.
-    private func biasCard(_ forecast: PeriodForecast) -> some View {
+    /// The shopping list tile: what was applied, and what is still planned. A finished period
+    /// shows only the applied amount, since nothing can still be planned in it.
+    private func biasCard(_ forecast: PeriodForecast, showsPlanned: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(FinanceTileCopy.shopping)
                 .font(.headline)
@@ -747,13 +749,15 @@ struct DashboardView: View {
                         .foregroundStyle(.red)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(FinanceTileCopy.planned)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(Money.string(cents: forecast.biasPlanned))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.primary)
+                if showsPlanned {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(FinanceTileCopy.planned)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(Money.string(cents: forecast.biasPlanned))
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                    }
                 }
             }
         }

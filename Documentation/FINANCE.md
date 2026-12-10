@@ -163,6 +163,9 @@ account’s own opening balance plus the portfolio value on the day before.
   There is no further difference number under the closing balance. The
   forecast difference is booked plus open income, minus booked plus open
   expenses.
+- Its title is "Closing balance (forecast)" while the period is running or
+  ahead, and "Closing balance" once it has ended, since then nothing is
+  forecast any more.
 - In the current period, the word **Forecast** sits under the difference on its
   own line, and the amount sits under that, also alone.
   - **Open** works the same way for income, expenses, fixed costs, and variable
@@ -735,6 +738,8 @@ buy, portfolio sale, and savings plan use it, and only on the portfolio side.
 - In the finance view, **Planned** has no plus sign and uses the text color.
   **Applied** is red. The same two values sit at the top of the shopping list
   for the selected finance period.
+- A period that has ended shows only **Applied**: nothing can still be planned
+  in it.
 - When a transaction is assigned to the forecast, Applied uses the transaction’s
   amount, not the planned item amount.
   - Several transactions are added.
@@ -1116,6 +1121,9 @@ einzelnen Konten plus den Depotwert am Tag davor.
 - Das Endsaldo ist der Startsaldo plus die Prognose-Differenz. Unter dem
   Endsaldo steht keine weitere Differenzzahl. Die Prognose-Differenz ist
   gebuchte plus offene Einnahmen abzüglich gebuchter plus offener Ausgaben.
+- Er heißt „Endsaldo (Prognose)“, solange der Zeitraum läuft oder noch kommt,
+  und „Endsaldo“, sobald er vorbei ist, weil dann nichts mehr prognostiziert
+  wird.
 - Im laufenden Zeitraum steht unter der Differenz das Wort **Prognose** in einer
   eigenen Zeile und der Betrag darunter, ebenfalls allein.
   - **Offen** steht bei Einnahmen, Ausgaben, Fixkosten und variablen Kosten
@@ -1712,6 +1720,8 @@ Depotkauf, Depotverkauf und Sparplan nutzen es, und dort nur auf der Depotseite.
 - In der Finanzansicht steht **Geplant** ohne Plus und in der Textfarbe.
   **Angewendet** ist rot. Dieselben zwei Werte stehen oben in der
   Einkaufsliste für den gewählten Finanzzeitraum.
+- Ein abgelaufener Zeitraum zeigt nur **Angewendet**: In ihm lässt sich nichts
+  mehr planen.
 - Wird der Prognose eine Buchung zugewiesen, zählt bei Angewendet der Betrag der
   Buchung, nicht der geplante Artikelbetrag.
   - Mehrere Buchungen werden addiert.

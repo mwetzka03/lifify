@@ -27,8 +27,10 @@ These rules apply to every change in Lifify. Claude Code reads this file at the 
 - Push and delete files outside the agreed work only after asking.
 - A new version sets the version everywhere: `MARKETING_VERSION` of both
   targets, `AppVersion.current`, README, and GENERAL.md.
-- Each version has its changelog in Documentation: an overview, then
-  one section per area, short bullets with what, why, and effect.
+- Each version has its changelog in Documentation: a short overview, then
+  one list of all changes, largest first, each with what, why, and effect.
+  It names only what changed: no work-plan labels, feedback rounds, or open
+  items. A later change to the same topic updates its entry.
 - Update README, this file, and the area documents (FINANCE, CHALLENGES,
   HEALTH, GENERAL) with every change that affects them. New calculation rules
   belong in FINANCE.md.
@@ -265,8 +267,11 @@ own colors.
   Rückfrage.
 - Eine neue Version setzt die Version überall: `MARKETING_VERSION` beider
   Targets, `AppVersion.current`, README und GENERAL.md.
-- Jede Version hat ihren Changelog in Documentation: Überblick, dann
-  ein Abschnitt pro Bereich, kurze Aufzählungen mit was, warum und Auswirkung.
+- Jede Version hat ihren Changelog in Documentation: kurzer Überblick, dann
+  eine Liste aller Änderungen, die größte zuerst, je mit was, warum und
+  Auswirkung. Er nennt nur, was geändert wurde: keine Arbeitsplan-Kürzel,
+  keine Rückmeldungsrunden, nichts Offenes. Eine spätere Änderung am selben
+  Thema ergänzt dessen Eintrag.
 - README, diese Datei und die Bereichsdokumente (FINANCE, CHALLENGES, HEALTH,
   GENERAL) bei jeder betroffenen Änderung anpassen. Neue Rechenregeln gehören
   nach FINANCE.md.
