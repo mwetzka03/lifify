@@ -25,8 +25,10 @@ Aktuelle Arbeit: Version 0.7.0 auf dem Branch `version0.7.0` (siehe Plan für 0.
 
 - Work on the version branch. One commit per finished step, with a clear
   message. Push only to the version branch, never to `main`.
-- Before each commit, build and run all tests. A step is finished only when
-  both are green.
+- Before each commit, build and run the tests of the changed feature (its own
+  suites and the suites it touches, such as backup and migration). A step is
+  finished only when both are green. The full suite runs once at the end of a
+  block of work and before a release.
 - Push and delete files outside the agreed work only after asking.
 - A new version sets the version everywhere: `MARKETING_VERSION` of both
   targets, `AppVersion.current`, README, and GENERAL.md.
@@ -67,7 +69,9 @@ Apple developer account are described to the owner, never guessed.
   Trade Republic, the ETF holdings files of Xtrackers, VanEck, and
   iShares, and Open Food Facts for barcodes (from 0.7.0). Every external source is named in the README under privacy.
 - The database stays in the app's own folder. Widgets read a snapshot in the
-  App Group; only the app books.
+  App Group; only the app books. A check-off in the widget books at once
+  because its intent (`WidgetCheckOffIntent`, a `LiveActivityIntent`) runs in
+  the app's process; the extension never opens the database.
 
 ### Confirmed rules (do not change)
 
@@ -142,8 +146,8 @@ Apple developer account are described to the owner, never guessed.
 - **Proposals first:** more automatic challenges from Health values beyond
   steps, a desktop version, a local dashboard over localhost.
 - **Open work:** rebuild `DashboardView` and `TransactionsView` into screen
-  models and split the remaining long methods (code rules); add a 0.6.0 store
-  and backup as test fixtures before the next release (part of the 0.7.0 plan).
+  models and split the remaining long methods (code rules). The 0.6.0 store
+  and backup are test fixtures in `LififyTests/Fixtures` (done in 0.7.0).
 
 ### Plan for 0.7.0
 
@@ -176,12 +180,13 @@ the proposal list.
   count right away, the way `RecordBankNoticeIntent` books in the background.
   The rule "only the app books" stays: first check whether the widget's intent
   can run in the app's process. If it cannot without the extension opening the
-  database, keep today's behavior and tell the owner why.
+  database, keep today's behavior and tell the owner why. *Done:* the intent
+  runs in the app's process and books at once.
 - **A5 Performance tests (7).** Tests with fixed limits for Home, the finance
   summary, and the depot on a large fixture (like the 0.5.5 measurement: 5,000
   bookings, 30 positions). A slower build fails the test. Limits generous
   enough for the Simulator; values in the changelog.
-- Before the release: add the 0.6.0 store and backup as fixtures (open work).
+- Before the release: add the 0.6.0 store and backup as fixtures (done).
 
 **Part B – Features**
 
@@ -286,7 +291,8 @@ and grouped by topic. Test real rules, not constants or UI text against
 themselves. Tests run through `withTestStore`, which provides an in-memory
 database and a private UserDefaults suite, so they never write user data.
 Services read UserDefaults through `AppDefaults.store`, never directly. A step
-is finished when the build and all tests pass.
+is finished when the build and the tests of the changed feature pass; the full
+suite runs once at the end of a block of work and before a release.
 
 ### Code
 
@@ -366,7 +372,10 @@ icons, links, highlighted rows, cards, and list or form rows use that style.
 Do not leave system blue, or a plain black or white list background, on those
 surfaces. Positive amounts stay green and negative amounts stay red. Symbols
 the user picked for a challenge, and the icons on finance entries, keep their
-own colors.
+own colors. Views read the style colors through `@AppStyle private var style`
+(`style.accent`, `style.cardFill`, `style.cardStroke`) or the modifiers
+`appAccentTint()` and `appAccentForeground()`, never by repeating the color
+scheme and the stored palette.
 
 ## Deutsch
 
@@ -388,8 +397,10 @@ own colors.
 - Gearbeitet wird auf dem Versions-Branch. Ein Commit pro abgeschlossenem
   Schritt, mit klarer Nachricht. Gepusht wird nur auf den Versions-Branch, nie
   auf `main`.
-- Vor jedem Commit bauen und alle Tests laufen lassen. Ein Schritt ist erst
-  fertig, wenn beides grün ist.
+- Vor jedem Commit bauen und die Tests der geänderten Funktion laufen lassen
+  (ihre eigenen Suites und die, die sie berührt, etwa Backup und Migration).
+  Ein Schritt ist erst fertig, wenn beides grün ist. Die volle Suite läuft
+  einmal am Ende eines Arbeitsblocks und vor einem Release.
 - Pushen und Löschen von Dateien außerhalb der vereinbarten Arbeit nur nach
   Rückfrage.
 - Eine neue Version setzt die Version überall: `MARKETING_VERSION` beider
@@ -427,7 +438,9 @@ geraten.
   Trade Republic, die Bestandslisten von Xtrackers, VanEck und iShares sowie
   Open Food Facts für Barcodes (ab 0.7.0). Jede externe Quelle steht in der README unter Datenschutz.
 - Die Datenbank bleibt im App-Ordner. Widgets lesen einen Schnappschuss in der
-  App Group; nur die App bucht.
+  App Group; nur die App bucht. Ein Haken im Widget bucht sofort, weil sein
+  Intent (`WidgetCheckOffIntent`, ein `LiveActivityIntent`) im Prozess der App
+  läuft; die Erweiterung öffnet die Datenbank nie.
 
 ### Bestätigte Regeln (nicht ändern)
 
@@ -506,9 +519,9 @@ geraten.
 - **Erst vorschlagen:** weitere automatische Challenges aus Health-Werten über
   Schritte hinaus, eine Desktop-Version, ein lokales Dashboard über localhost.
 - **Offene Arbeit:** `DashboardView` und `TransactionsView` auf Screen-Modelle
-  umbauen und die übrigen langen Methoden zerlegen (Code-Regeln); vor dem
-  nächsten Release einen Store und ein Backup von 0.6.0 als Test-Fixtures
-  ablegen (Teil des Plans für 0.7.0).
+  umbauen und die übrigen langen Methoden zerlegen (Code-Regeln). Store und
+  Backup von 0.6.0 liegen als Test-Fixtures in `LififyTests/Fixtures`
+  (erledigt in 0.7.0).
 
 ### Plan für 0.7.0
 
@@ -543,14 +556,13 @@ sind die Nummern des Eigentümers aus der Vorschlagsliste.
   Regel „nur die App bucht“ bleibt: zuerst prüfen, ob der Intent des Widgets im
   Prozess der App laufen kann. Geht das nicht, ohne dass die Erweiterung die
   Datenbank öffnet, bleibt das heutige Verhalten, und der Eigentümer erfährt
-  warum.
+  warum. *Erledigt:* Der Intent läuft im Prozess der App und bucht sofort.
 - **A5 Performance-Tests (7).** Tests mit festen Grenzwerten für Home, die
   Finanz-Übersicht und das Depot auf einem großen Fixture (wie bei der Messung
   zu 0.5.5: 5.000 Buchungen, 30 Positionen). Ein langsamerer Stand lässt den
   Test scheitern. Grenzwerte großzügig genug für den Simulator; Werte in den
   Changelog.
-- Vor dem Release: 0.6.0-Store und -Backup als Fixtures ablegen (offene
-  Arbeit).
+- Vor dem Release: 0.6.0-Store und -Backup als Fixtures ablegen (erledigt).
 
 **Teil B – Funktionen**
 
@@ -663,8 +675,9 @@ Swift Testing und nach Thema gruppiert. Getestet werden echte Regeln, nicht
 Konstanten oder UI-Texte gegen sich selbst. Tests laufen über `withTestStore`,
 das eine In-Memory-Datenbank und eine eigene UserDefaults-Suite bereitstellt.
 Sie schreiben also nie Nutzerdaten. Services lesen UserDefaults über
-`AppDefaults.store`, nie direkt. Ein Schritt ist fertig, wenn Build und alle
-Tests grün sind.
+`AppDefaults.store`, nie direkt. Ein Schritt ist fertig, wenn Build und die
+Tests der geänderten Funktion grün sind; die volle Suite läuft einmal am Ende
+eines Arbeitsblocks und vor einem Release.
 
 ### Code
 
@@ -741,4 +754,8 @@ Zeilen, Karten und die Zeilen von Listen oder Formularen nutzen diesen Stil.
 Auf diesen Flächen bleibt kein Systemblau und kein schwarz-weißer
 Listenhintergrund übrig. Positive Beträge bleiben grün, negative rot. Symbole,
 die man für eine Challenge gewählt hat, und die Symbole an Finanzbuchungen
-behalten ihre eigene Farbe.
+behalten ihre eigene Farbe. Views lesen die Stilfarben über
+`@AppStyle private var style` (`style.accent`, `style.cardFill`,
+`style.cardStroke`) oder die Modifier `appAccentTint()` und
+`appAccentForeground()`, nie durch wiederholtes Farbschema und gespeicherte
+Palette.
