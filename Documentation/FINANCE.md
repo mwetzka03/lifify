@@ -993,6 +993,20 @@ full to be right, the statement has to be imported again after a rule change.
   - Today's prices without price changes; nothing is stored, the plans stay as
     they are.
 
+### What if for a savings plan
+
+- Savings plans › a plan › What if (`SavingsPlanWhatIf`) compares the plan as
+  it is with a test amount and, optionally, a limited run time, after 1, 5,
+  10, 20, or 30 years: money paid in, value, and the difference.
+- Executions in the horizon = whole executions in the run months (cadence ×
+  months ÷ 12). Without the return scenario each execution buys at today's
+  price, so value = today's value + money paid in (the depot forecast rule).
+  With the scenario switched on and the position counted as an ETF, today's
+  value and each execution grow monthly compounded from their month to the
+  horizon.
+- Nothing is stored. "Apply amount" writes only the test amount to the plan;
+  the run time stays a test, because plans have no end date.
+
 ### Cost ratio
 
 - Depot › Cost ratio lists the funds (found like in the deep analysis) with a
@@ -2088,6 +2102,21 @@ Auszug nach einer Regeländerung neu importiert werden.
     größten Resten gerundet. Danach folgt M der Zielaufteilung.
   - Heutige Kurse ohne Kursentwicklung; gespeichert wird nichts, die Pläne
     bleiben, wie sie sind.
+
+### Was wäre wenn beim Sparplan
+
+- Sparpläne › ein Plan › Was wäre wenn (`SavingsPlanWhatIf`) vergleicht den
+  Plan, wie er ist, mit einem Testbetrag und auf Wunsch einer begrenzten
+  Laufzeit, nach 1, 5, 10, 20 oder 30 Jahren: Eingezahlt, Wert und
+  Unterschied.
+- Ausführungen bis zum Prognosetag = ganze Ausführungen in den Laufzeitmonaten
+  (Rhythmus × Monate ÷ 12). Ohne Renditeszenario kauft jede Ausführung zum
+  heutigen Kurs, also Wert = heutiger Wert + Eingezahltes (Regel der
+  Depot-Prognose). Mit eingeschaltetem Szenario und einer Position, die als
+  ETF zählt, wachsen der heutige Wert und jede Ausführung ab ihrem Monat
+  monatlich verzinst bis zum Prognosetag.
+- Gespeichert wird nichts. „Betrag übernehmen“ schreibt nur den Testbetrag in
+  den Plan; die Laufzeit bleibt ein Test, weil Pläne kein Enddatum haben.
 
 ### Kostenquote
 

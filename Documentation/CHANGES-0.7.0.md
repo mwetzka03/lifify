@@ -204,6 +204,14 @@ their migration and test.
   screen. *Storage:* new link kind `fundCostRatio` (per ISIN) in the finance
   backup; no migration, because link rows need no new table. *Tests:*
   `FundCostTests` (weighting, storage, backup round trip).
+- **What if for savings plans.** A savings plan's row offers "What if": a test
+  amount and an optional limited run time, compared with the plan as it is
+  after a chosen number of years (paid in, value, difference). *Why:* to see
+  what a higher rate or an earlier stop does before changing anything.
+  *Effect:* without the return scenario the forecast follows the depot rule
+  (buys at today's price); with it, values compound monthly. Only the amount
+  can be applied; plans have no end date, so the run time stays a test.
+  *Tests:* `SavingsPlanWhatIfTests`.
 
 ## Deutsch
 
@@ -423,3 +431,12 @@ Backup nennen ihre Migration und ihren Test.
   Verknüpfungsart `fundCostRatio` (je ISIN) im Finanz-Backup; keine Migration,
   weil Link-Zeilen keine neue Tabelle brauchen. *Tests:* `FundCostTests`
   (Gewichtung, Speicher, Backup-Kreislauf).
+- **Was wäre wenn bei Sparplänen.** Die Zeile eines Sparplans bietet „Was wäre
+  wenn“: einen Testbetrag und auf Wunsch eine begrenzte Laufzeit, verglichen
+  mit dem Plan, wie er ist, nach einer wählbaren Zahl von Jahren (Eingezahlt,
+  Wert, Unterschied). *Warum:* sehen, was eine höhere Rate oder ein früheres
+  Ende bewirkt, bevor man etwas ändert. *Auswirkung:* Ohne Renditeszenario
+  folgt die Prognose der Depot-Regel (Kauf zum heutigen Kurs); mit Szenario
+  wird monatlich verzinst. Übernehmen lässt sich nur der Betrag; Pläne haben
+  kein Enddatum, die Laufzeit bleibt also ein Test. *Tests:*
+  `SavingsPlanWhatIfTests`.

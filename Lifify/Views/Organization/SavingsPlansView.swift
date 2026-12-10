@@ -14,6 +14,7 @@ struct SavingsPlansView: View {
     @Query private var forecasts: [IncomeForecast]
     @State private var plans: [SavingsPlanRecord] = []
     @State private var editedPlan: SavingsPlanRecord?
+    @State private var testedPlan: SavingsPlanRecord?
 
     var body: some View {
         List {
@@ -24,7 +25,7 @@ struct SavingsPlansView: View {
                     .appGlassRow()
             } else {
                 ForEach(plans) { plan in
-                    savingsPlanRow(plan, accounts: accounts, onEdit: { editedPlan = $0 }, onDelete: { delete($0) })
+                    savingsPlanRow(plan, accounts: accounts, onEdit: { editedPlan = $0 }, onTest: { testedPlan = $0 }, onDelete: { delete($0) })
                         .appGlassRow()
                 }
             }
@@ -37,6 +38,13 @@ struct SavingsPlansView: View {
         .sheet(item: $editedPlan) { plan in
             SavingsPlanEditor(plan: plan) { saved in
                 SavingsPlanStore.upsert(saved)
+                SavingsPlanFixedCosts.sync(context: context)
+                reload()
+            }
+        }
+        .sheet(item: $testedPlan) { plan in
+            SavingsPlanWhatIfView(plan: plan) { applied in
+                SavingsPlanStore.upsert(applied)
                 SavingsPlanFixedCosts.sync(context: context)
                 reload()
             }
@@ -158,6 +166,7 @@ private func savingsPlanRow(
     _ plan: SavingsPlanRecord,
     accounts: [Account],
     onEdit: @escaping @MainActor (SavingsPlanRecord) -> Void,
+    onTest: @escaping @MainActor (SavingsPlanRecord) -> Void,
     onDelete: @escaping @MainActor (SavingsPlanRecord) -> Void
 ) -> some View {
     SavingsPlanLabel(
@@ -166,6 +175,7 @@ private func savingsPlanRow(
     )
     .contextMenu {
         Button(L("Bearbeiten", "Edit")) { onEdit(plan) }
+        Button(L("Was wäre wenn", "What if")) { onTest(plan) }
         Button(L("Löschen", "Delete"), role: .destructive) { onDelete(plan) }
     }
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -178,6 +188,9 @@ private func savingsPlanRow(
             Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
         }
         .appAccentTint()
+        Button { onTest(plan) } label: {
+            Label(L("Was wäre wenn", "What if"), systemImage: "wand.and.stars")
+        }
     }
 }
 
