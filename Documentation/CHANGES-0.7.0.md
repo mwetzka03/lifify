@@ -162,6 +162,20 @@ their migration and test.
   shade compares a day with the month's other spending days by quartile, so a
   rent day does not pale the rest. No stored data changes. *Tests:*
   `SpendingCalendarTests`.
+- **Contract terms for fixed costs.** A fixed cost can carry contract terms:
+  term end, notice period (days, weeks, or months), renewal in months, and how
+  many days before the last day to cancel Lifify reminds (defaults: one month,
+  12 months, 14 days). The form shows the next last day to cancel; the detail
+  shows it with the renewal date. *Why:* missed notice periods cost money.
+  *Effect:* a notice at 9:00 on the reminder day; a missed deadline moves to
+  the next renewal. *Storage:* new model `StoredContractTerms` (one row per
+  fixed cost) in schema version 6; the stage from version 5 only adds the
+  table (lightweight), and the 0.6.0 store fixture still opens
+  (`ReleaseFixtureTests`). Backup record `contractTerms` in the finance and
+  full backup; a backup without it keeps no terms. Terms of a deleted fixed
+  cost go with it and with the link clean-up. *Tests:* `ContractTermsTests`
+  (rules, reminders, draft, backup round trip, clean-up),
+  `MembershipTests`.
 
 ## Deutsch
 
@@ -335,3 +349,18 @@ Backup nennen ihre Migration und ihren Test.
   einen Tag mit den übrigen Ausgabentagen des Monats nach Quartilen, damit ein
   Miettag den Rest nicht verblassen lässt. Gespeicherte Daten ändern sich
   nicht. *Tests:* `SpendingCalendarTests`.
+- **Vertragsfristen für Fixkosten.** Eine Fixkosten-Position kann
+  Vertragsfristen tragen: Laufzeitende, Kündigungsfrist (Tage, Wochen oder
+  Monate), Verlängerung in Monaten und wie viele Tage vor dem letzten
+  Kündigungstag Lifify erinnert (Standard: ein Monat, 12 Monate, 14 Tage). Das
+  Formular zeigt den nächsten letzten Kündigungstag, das Detail ihn mit dem
+  Verlängerungsdatum. *Warum:* Verpasste Kündigungsfristen kosten Geld.
+  *Auswirkung:* eine Mitteilung um 9:00 Uhr am Erinnerungstag; eine verpasste
+  Frist rückt auf die nächste Verlängerung. *Speicher:* neues Modell
+  `StoredContractTerms` (eine Zeile je Fixkosten-Position) in Schema-Version 6;
+  die Stufe von Version 5 fügt nur die Tabelle hinzu (leichtgewichtig), und
+  das 0.6.0-Store-Fixture öffnet weiterhin (`ReleaseFixtureTests`).
+  Backup-Satz `contractTerms` im Finanz- und Gesamt-Backup; ein Backup ohne ihn
+  setzt keine Fristen. Die Fristen einer gelöschten Position gehen mit ihr und
+  mit der Link-Aufräumung. *Tests:* `ContractTermsTests` (Regeln,
+  Erinnerungen, Entwurf, Backup-Kreislauf, Aufräumen), `MembershipTests`.

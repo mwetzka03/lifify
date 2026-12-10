@@ -206,6 +206,7 @@ struct FixedCostsView: View {
         SavingsPlanFixedCosts.removePlan(for: cost)
         IconPreferenceStore.remove(for: cost.id)
         FixedCostFromBooking.forget(costID: cost.id)
+        ContractTermsStore.set(nil, for: cost.id)
         context.delete(cost)
         try? context.save()
     }
@@ -227,6 +228,9 @@ struct FixedCostForm: View {
         NavigationStack {
             AppForm {
                 FixedCostFields(draft: $draft)
+                if !draft.isManaged {
+                    ContractTermsFields(draft: $draft)
+                }
             }
             .appGlassList()
             .navigationTitle(existing == nil ? L("Neue Fixkosten", "New fixed cost") : L("Fixkosten bearbeiten", "Edit fixed cost"))
@@ -234,7 +238,9 @@ struct FixedCostForm: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("Speichern", "Save")) {
-                        if draft.save(into: existing, context: context) != nil { dismiss() }
+                        guard draft.save(into: existing, context: context) != nil else { return }
+                        Task { await ContractTermsStore.scheduleReminders(costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? []) }
+                        dismiss()
                     }
                     .disabled(!draft.isComplete)
                 }

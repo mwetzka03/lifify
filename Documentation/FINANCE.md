@@ -22,7 +22,9 @@
   with public holidays). Subscription suggestions sit folded on top: repeated
   payments to the same payee that are not fixed costs yet. One tap makes a
   fixed cost; a dismissed suggestion does not come back. "Per year" shows all
-  running fixed costs as yearly amounts, largest first, with the total.
+  running fixed costs as yearly amounts, largest first, with the total. A
+  fixed cost can carry contract terms (term end, notice, renewal); Lifify
+  reminds before the last day to cancel.
 - **Variable costs and budget pools** per calendar month or year; "scalable"
   carries the rest, even a negative one, into the next period.
 - **Shopping list, debts, expense groups, transfer forecasts, savings plans.**
@@ -870,6 +872,24 @@ full to be right, the statement has to be imported again after a rule change.
 - Savings-plan costs are left out; they are saving, not spending.
 - The monthly share is the yearly total ÷ 12, rounded to whole cents.
 
+### Contract terms
+
+- Fields: the day the (minimum or running) term ends, the notice period in
+  days, weeks, or months, how many months the contract renews by (0 = it
+  simply ends), and how many days before the last day to cancel the reminder
+  comes. Defaults: one month notice, renewal by 12 months, reminder 14 days
+  before. A fixed cost without the switch has no terms; savings plans have
+  none.
+- Last day to cancel = term end minus the notice period.
+- If that day has passed, the term end moves forward by the renewal months
+  until its last day is today or later. Without renewal the contract has no
+  deadline any more.
+- Renewals count from the entered term end (term end + n × renewal months),
+  so a term ending on the 31st stays on the month's last day.
+- The reminder is a notice at 9:00 on the last day to cancel minus the
+  reminder days, for active fixed costs only. Reminders are planned anew at
+  each launch and after saving a fixed cost.
+
 ### Emergency fund in months
 
 - Monthly costs = fixed costs per year ÷ 12 (rule above) + the monthly amounts
@@ -1000,7 +1020,9 @@ full to be right, the statement has to be imported again after a rule change.
   keine Fixkosten sind. Ein Tipp legt sie an; ein abgelehnter Vorschlag kommt
   nicht wieder.
   „Pro Jahr“ zeigt alle laufenden Fixkosten als Jahresbeträge, die größten
-  zuerst, mit Summe.
+  zuerst, mit Summe. Eine Fixkosten-Position kann Vertragsfristen tragen
+  (Laufzeitende, Kündigungsfrist, Verlängerung); Lifify erinnert vor dem
+  letzten Kündigungstag.
 - **Variable Kosten und Budgetpools** pro Kalendermonat oder Jahr; „skalierbar“
   überträgt den Rest, auch einen negativen, in den nächsten Zeitraum.
 - **Einkaufszettel, Schulden, Ausgabengruppen, Umbuchungsprognosen, Sparpläne.**
@@ -1893,6 +1915,24 @@ Auszug nach einer Regeländerung neu importiert werden.
   Jahresbetrag.
 - Sparpläne zählen nicht mit; sie sind Sparen, keine Ausgabe.
 - Der Monatsanteil ist die Jahressumme ÷ 12, auf ganze Cent gerundet.
+
+### Vertragsfristen
+
+- Felder: der Tag, an dem die (Mindest- oder laufende) Laufzeit endet, die
+  Kündigungsfrist in Tagen, Wochen oder Monaten, um wie viele Monate sich der
+  Vertrag verlängert (0 = er endet einfach) und wie viele Tage vor dem letzten
+  Kündigungstag die Erinnerung kommt. Standard: ein Monat Frist, Verlängerung
+  um 12 Monate, Erinnerung 14 Tage vorher. Ohne den Schalter hat eine Position
+  keine Fristen; Sparpläne haben keine.
+- Letzter Kündigungstag = Laufzeitende minus Kündigungsfrist.
+- Ist dieser Tag vorbei, rückt das Laufzeitende um die Verlängerung weiter,
+  bis sein letzter Kündigungstag heute oder später liegt. Ohne Verlängerung
+  hat der Vertrag dann keine Frist mehr.
+- Verlängerungen zählen vom eingetragenen Laufzeitende (Laufzeitende + n ×
+  Verlängerung), damit ein Ende am 31. auf dem letzten Tag des Monats bleibt.
+- Die Erinnerung ist eine Mitteilung um 9:00 Uhr am letzten Kündigungstag
+  minus die Erinnerungstage, nur für aktive Fixkosten. Die Erinnerungen werden
+  bei jedem Start und nach dem Speichern einer Fixkosten-Position neu geplant.
 
 ### Notgroschen in Monaten
 

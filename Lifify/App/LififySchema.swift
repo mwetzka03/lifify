@@ -136,13 +136,22 @@ enum LififySchemaV5: VersionedSchema {
     }
 }
 
+/// Version 6 adds the contract terms of fixed costs (`StoredContractTerms`). The stage only adds
+/// a table; no existing model changes, so version 5 stays as it is.
+enum LififySchemaV6: VersionedSchema {
+    static let versionIdentifier = Schema.Version(6, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV5.models + [StoredContractTerms.self]
+    }
+}
+
 /// The schema the app opens. Tests use it too.
-typealias LififySchemaCurrent = LififySchemaV5
+typealias LififySchemaCurrent = LififySchemaV6
 
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self]
     }
 
     static var stages: [MigrationStage] {
@@ -155,7 +164,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
                 willMigrate: { try keepSingleGroups(in: $0) },
                 didMigrate: nil
             ),
-            .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self)
+            .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self),
+            .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self)
         ]
     }
 

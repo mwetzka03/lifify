@@ -65,7 +65,8 @@ enum BackupService {
         "group", "line", "holding", "holdingLot", "savingsPlan", "closedPosition", "portfolioLink",
         "marketSymbol", "previousClose", "purchaseDate",
         "primaryIncome", "secondaryIncome", "incomeAssignment", "expenseGroupAssignment",
-        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType
+        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType,
+        ContractTermsStore.backupType
     ]
     private static let challengeTypes: Set<String> = [
         "challengeEvent", "challenge", "reminderRecurrence", "eventRecurrence", "completion",
@@ -87,7 +88,8 @@ enum BackupService {
         "primaryIncome", "secondaryIncome", "incomeAssignment", "expenseGroupAssignment",
         "workoutChallengeLink", "workoutEventLink", "appPreferences", "backupScope", "workoutSnapshot",
         LinkTable.challengeBackupType,
-        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType
+        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType,
+        ContractTermsStore.backupType
     ]
 
     /// Reads every stored model and writes the chosen scope as a backup file.
@@ -321,6 +323,7 @@ enum BackupService {
         records += LinkTable.exportRecords()
         records += TransferForecastStore.exportRecords()
         records += NoticeTemplateStore.exportRecords()
+        records += ContractTermsStore.exportRecords()
         if let forecastID = IncomeAssignmentStore.primaryForecastID {
             records.append(BackupRecord(
                 type: "primaryIncome",
@@ -711,6 +714,7 @@ enum BackupService {
         ClosedPositionStore.reset()
         BankImportCursor.reset()
         NoticeTemplateStore.reset()
+        ContractTermsStore.reset()
     }
 
     /// Encodes lots for a backup record.
@@ -1010,6 +1014,8 @@ enum BackupService {
             TransferForecastStore.restore(r)
         case NoticeTemplateStore.backupType:
             NoticeTemplateStore.restore(r)
+        case ContractTermsStore.backupType:
+            ContractTermsStore.restore(r)
         case "backupScope", "workoutSnapshot", BackupDefaults.recordType, mealLogType:
             break
         case mealFavoritesType:

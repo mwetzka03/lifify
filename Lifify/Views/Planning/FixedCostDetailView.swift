@@ -29,6 +29,11 @@ struct FixedCostDetailView: View {
                         Text(L("Beendet", "Ended"))
                             .foregroundStyle(.secondary)
                     }
+                    if cost.isActive, let terms = ContractTermsStore.terms(for: cost.id),
+                       let deadline = ContractRules.deadline(terms, now: FinanceClock.now) {
+                        LabeledContent(L("Kündigen bis", "Cancel by"), value: AppDate.numeric(deadline.lastCancelDay))
+                        LabeledContent(L("Verlängerung am", "Renews on"), value: AppDate.numeric(deadline.termEnd))
+                    }
                 }
                 .appGlassRow()
                 Section {

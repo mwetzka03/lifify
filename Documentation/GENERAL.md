@@ -42,7 +42,7 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   Wallet transactions, messages, or emails can run these.
 - **Notifications:** a daily briefing per weekday, challenge reminders, streak
   warnings, abstinence milestones, new levels, ranks, and milestone steps,
-  price rises of fixed costs, budget alerts at 80 % and 100 % and for the
+  price rises of fixed costs, the last day to cancel a contract, budget alerts at 80 % and 100 % and for the
   daily budget, the calorie and step notes, and an optional note for the
   period review.
 
@@ -156,7 +156,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Wallet-Zahlungen, Nachrichten oder E-Mails können das starten.
 - **Mitteilungen:** ein Tagesbriefing je Wochentag, Challenge-Erinnerungen,
   Streak-Warnungen, Abstinenz-Meilensteine, neue Level, Ränge und
-  Meilensteinstufen, Preiserhöhungen von Fixkosten, Budget-Warnungen bei 80 % und 100 %
+  Meilensteinstufen, Preiserhöhungen von Fixkosten, der letzte Kündigungstag
+  eines Vertrags, Budget-Warnungen bei 80 % und 100 %
   und fürs Tagesbudget, die Kalorien- und Schritt-Mitteilungen und optional
   eine Mitteilung zum Zeitraumsrückblick.
 

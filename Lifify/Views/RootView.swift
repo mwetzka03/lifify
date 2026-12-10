@@ -95,6 +95,8 @@ struct RootView: View {
             let added = SavingsPlanPositions.ensure(context: context)
             await MarketDataService.refresh(holdings: holdings + added, context: context)
             LaunchTrace.mark("prices")
+            // Reminders are not needed for the first frame, so they wait until after the prices.
+            await ContractTermsStore.scheduleReminders(costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? [])
         }
         .onAppear {
             LaunchTrace.mark("root appear")

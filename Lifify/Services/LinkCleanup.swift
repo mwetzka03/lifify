@@ -40,6 +40,7 @@ enum LinkCleanup {
             for kind in owner.kinds { removed += removeOrphans(kind, keeping: present) }
         }
         removed += removeOrphanedRefundTargets(context)
+        if let costs = try? ids(FixedCost.self, \.id, in: context) { removed += ContractTermsStore.keep(costs) }
         removed += removeOrphanedRecords(context)
         if removed > 0 { AppDefaults.clearCaches() }
         return removed
