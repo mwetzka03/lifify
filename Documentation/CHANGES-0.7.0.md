@@ -83,6 +83,16 @@ their migration and test.
   `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
   `cleanupDropsReachedStepsOfRemovedLadders`,
   `aSavedDeletionTriggersTheNextCleanup`.
+- **Large files split by topic.** `FinanceService` moved from one file of
+  1,960 lines into topic files: balances and spending (`FinanceService`),
+  period forecast, projected cash and forecast lines, fixed costs, planned
+  transfers, the forecast types, `ForecastSchedule`, and the fixed-cost and
+  budget scopes. Methods longer than about 30 lines were split into named
+  steps (`periodForecast` into scope, costs, and figures; the forecast lines
+  into one builder per kind; `transferForecastNet`, `variableSpent`,
+  `incomeOccurrences`, `balance`, and the forecast list items). *Why:* the
+  code rules ask for small methods and files that read like a list of steps.
+  *Effect:* behavior and results stay the same; all tests pass unchanged.
 - **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
   `backup-0.6.0.json` in `LififyTests/Fixtures` were written by the 0.6.0 code
   with fixed identifiers. They hold one record of the main models and every
@@ -186,6 +196,18 @@ Backup nennen ihre Migration und ihren Test.
   `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
   `cleanupDropsReachedStepsOfRemovedLadders`,
   `aSavedDeletionTriggersTheNextCleanup`.
+- **Große Dateien nach Themen zerlegt.** `FinanceService` liegt nicht mehr
+  in einer Datei mit 1.960 Zeilen, sondern in Themendateien: Salden und
+  Ausgaben (`FinanceService`), Zeitraum-Prognose, erwarteter Kontostand und
+  Prognosezeilen, Fixkosten, geplante Umbuchungen, die Prognose-Typen,
+  `ForecastSchedule` sowie die Zuordnung von Fixkosten und Budgets. Methoden
+  über etwa 30 Zeilen sind in benannte Schritte zerlegt (`periodForecast` in
+  Rahmen, Kosten und Zahlen; die Prognosezeilen in je einen Baustein pro Art;
+  `transferForecastNet`, `variableSpent`, `incomeOccurrences`, `balance` und
+  die Einträge der Prognoseliste). *Warum:* Die Code-Regeln verlangen kleine
+  Methoden und Dateien, die sich wie eine Liste von Schritten lesen.
+  *Auswirkung:* Verhalten und Ergebnisse bleiben gleich; alle Tests laufen
+  unverändert durch.
 - **Store und Backup von 0.6.0 als Test-Fixtures.** `store-0.6.0.store` und
   `backup-0.6.0.json` in `LififyTests/Fixtures` hat der Code von 0.6.0 mit
   festen IDs geschrieben. Sie enthalten je einen Datensatz der Hauptmodelle und
