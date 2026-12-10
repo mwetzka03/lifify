@@ -4,7 +4,7 @@
 
 ## English
 
-Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs no account and no server. The areas are explained in [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md), and [HEALTH.md](HEALTH.md); what changed per version is in the CHANGES files in this folder.
+Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs no account and no server. The areas are explained in [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md), and [HEALTH.md](HEALTH.md); what changed per version is in the CHANGES files in this folder.
 
 ### Home
 
@@ -109,7 +109,7 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ## Deutsch
 
-Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Sie braucht kein Konto und keinen Server. Die Bereiche erklären [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md) und [HEALTH.md](HEALTH.md); was sich je Version geändert hat, steht in den CHANGES-Dateien in diesem Ordner.
+Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Sie braucht kein Konto und keinen Server. Die Bereiche erklären [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md) und [HEALTH.md](HEALTH.md); was sich je Version geändert hat, steht in den CHANGES-Dateien in diesem Ordner.
 
 ### Home
 
