@@ -166,6 +166,9 @@ public struct WorkoutSessionSet: Codable, Identifiable, Hashable {
     public var completed: Bool
     public var targetWeightKg: Double
     public var targetReps: Int
+    /// The reps the person could still have done (reps in reserve), or `nil` when not entered.
+    /// Older training files have no value and read as `nil`.
+    public var repsInReserve: Int? = nil
 
     public init(
         id: UUID = UUID(),
@@ -173,7 +176,8 @@ public struct WorkoutSessionSet: Codable, Identifiable, Hashable {
         reps: Int,
         completed: Bool = false,
         targetWeightKg: Double,
-        targetReps: Int
+        targetReps: Int,
+        repsInReserve: Int? = nil
     ) {
         self.id = id
         self.weightKg = weightKg
@@ -181,6 +185,7 @@ public struct WorkoutSessionSet: Codable, Identifiable, Hashable {
         self.completed = completed
         self.targetWeightKg = targetWeightKg
         self.targetReps = targetReps
+        self.repsInReserve = repsInReserve
     }
 }
 

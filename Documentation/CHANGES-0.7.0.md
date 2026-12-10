@@ -231,6 +231,17 @@ their migration and test.
   challenge data and on reset. *Tests:* `ChallengePauseTests` (streak, freeze,
   exemptions, week rule, backup round trip) and the covered-model list in
   `MembershipTests`.
+- **Training: deload, muscle groups, and reps in reserve.** After three
+  sessions of an exercise without progress the weight suggestion offers a
+  lighter week (90 %, rounded down to the step). A checked set can carry its
+  reps in reserve; with values on every set the suggestion goes up two steps
+  (3+ left), one step (1–2), or holds (0). A card lists this week's sets and
+  volume per muscle group and names muscles not trained for 14 days. *Why:*
+  stalls and effort decide the next weight better than reps alone, and
+  forgotten muscles stand out. *Storage:* `repsInReserve` is a new optional
+  field of a set in the training file; older files read it as empty, so no
+  migration is needed. *Tests:* new cases in `ProgressiveOverloadTests`
+  (reserve, deload, old files, muscle volume).
 
 ## Deutsch
 
@@ -481,3 +492,15 @@ Backup nennen ihre Migration und ihren Test.
   `ChallengePauseTests` (Streak, Freeze, Ausnahmen, Wochenregel,
   Backup-Kreislauf) und die Liste der abgedeckten Modelle in
   `MembershipTests`.
+- **Training: Deload, Muskelgruppen und Wiederholungen in Reserve.** Nach drei
+  Sessions einer Übung ohne Fortschritt bietet der Gewichtsvorschlag eine
+  leichtere Woche an (90 %, auf die Stufe abgerundet). Ein abgehakter Satz kann
+  seine Wiederholungen in Reserve tragen; mit Werten an jedem Satz steigt der
+  Vorschlag um zwei Stufen (3+ übrig), eine Stufe (1–2) oder hält (0). Eine
+  Karte listet Sätze und Volumen dieser Woche je Muskelgruppe und nennt
+  Muskeln, die 14 Tage nicht trainiert wurden. *Warum:* Stillstand und
+  Anstrengung bestimmen das nächste Gewicht besser als Wiederholungen allein,
+  und vergessene Muskeln fallen auf. *Speicher:* `repsInReserve` ist ein neues
+  optionales Feld eines Satzes in der Trainingsdatei; ältere Dateien lesen es
+  als leer, eine Migration ist nicht nötig. *Tests:* neue Fälle in
+  `ProgressiveOverloadTests` (Reserve, Deload, alte Dateien, Muskelvolumen).

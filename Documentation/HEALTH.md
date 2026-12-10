@@ -12,6 +12,19 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   exercises. A session runs a timer with sets and rest. A weight suggestion
   rises by a set step after all target reps were reached. History, records, and
   volume per exercise.
+- **Reps in reserve:** a checked set can carry how many reps were still left
+  (0 to 5+, optional, stored in the training file). With a value on every set
+  of the last session, the suggestion (`ProgressiveOverload`) goes up two
+  steps when every set had 3 or more in reserve, one step at 1–2, and holds the
+  weight when any set had 0. Without values the old rule applies.
+- **Deload:** when an exercise's last three sessions kept the same top weight
+  and none reached every target, the suggestion is a lighter week: 90 % of the
+  weight, rounded down to the step (at least one step).
+- **Muscle groups:** a card on the training board lists this week's completed
+  sets and volume per muscle group (`MuscleVolume`, target muscles from the
+  exercise catalog; each set counts for every target muscle, cardio and own
+  exercises outside the catalog are left out) and names muscles trained before
+  but not in the last 14 days.
 - **Add a past workout:** a plan's detail has "Add past workout" below
   "Start workout": start, length (the plan's usual length by default), and
   "Use the usual values", on by default, which takes the weights and
@@ -198,6 +211,21 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Eine Session läuft mit Timer, Sätzen und Pausen. Ein Gewichtsvorschlag steigt
   um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
   Verlauf, Bestleistungen und Volumen je Übung.
+- **Wiederholungen in Reserve:** Ein abgehakter Satz kann tragen, wie viele
+  Wiederholungen noch gegangen wären (0 bis 5+, freiwillig, in der
+  Trainingsdatei gespeichert). Hat jeder Satz der letzten Session einen Wert,
+  steigt der Vorschlag (`ProgressiveOverload`) um zwei Stufen, wenn jeder Satz
+  3 oder mehr in Reserve hatte, um eine bei 1–2, und hält das Gewicht, wenn
+  ein Satz 0 hatte. Ohne Werte gilt die bisherige Regel.
+- **Deload:** Hielten die letzten drei Sessions einer Übung dasselbe
+  Höchstgewicht und erreichte keine alle Ziele, schlägt Lifify eine leichtere
+  Woche vor: 90 % des Gewichts, auf die Stufe abgerundet (mindestens eine
+  Stufe).
+- **Muskelgruppen:** Eine Karte im Trainingsbereich listet die abgehakten
+  Sätze und das Volumen dieser Woche je Muskelgruppe (`MuscleVolume`,
+  Zielmuskeln aus dem Übungskatalog; jeder Satz zählt für jeden Zielmuskel,
+  Cardio und eigene Übungen außerhalb des Katalogs fehlen) und nennt Muskeln,
+  die schon trainiert wurden, aber nicht in den letzten 14 Tagen.
 - **Training nachtragen:** Die Detailansicht eines Plans hat unter „Training
   starten“ den Knopf „Training nachtragen“: Beginn, Dauer (standardmäßig die
   übliche Dauer des Plans) und „Standardwerte übernehmen“, standardmäßig an,

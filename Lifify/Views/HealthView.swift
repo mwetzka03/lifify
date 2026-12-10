@@ -81,6 +81,7 @@ struct HealthView: View {
             }
             trainingPlans
             StepsCard()
+            MuscleVolumeCard()
             workoutHistory
         }
     }

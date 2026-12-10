@@ -22,19 +22,71 @@ extension LififyRuleTests {
         @Test func reachedTargetsRaiseTheWeight() {
             let last = session(3, sets: [(60, 8, 8, true), (60, 9, 8, true)])
             let next = ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5)
-            #expect(next == .init(weightKg: 62.5, lastWeightKg: 60, raised: true))
+            #expect(next == .init(weightKg: 62.5, lastWeightKg: 60, reason: .raised))
         }
 
         @Test func aMissedRepKeepsTheWeight() {
             let older = session(1, sets: [(55, 8, 8, true)])
             let last = session(3, sets: [(60, 8, 8, true), (60, 7, 8, true)])
             let next = ProgressiveOverload.suggestion(sessions: [older, last], exerciseCode: "bench", step: 2.5)
-            #expect(next == .init(weightKg: 60, lastWeightKg: 60, raised: false))
+            #expect(next == .init(weightKg: 60, lastWeightKg: 60, reason: .hold))
         }
 
         @Test func anUnfinishedSetKeepsTheWeight() {
             let last = session(3, sets: [(60, 8, 8, true), (60, 8, 8, false)])
             #expect(ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5)?.raised == false)
+        }
+
+        /// A session whose sets all carry the same reps in reserve.
+        private func session(_ day: Int, reserve: Int?, reps: Int = 8) -> WorkoutSession {
+            var built = session(day, sets: [(60, reps, 8, true), (60, reps, 8, true)])
+            for index in built.exercises[0].sets.indices { built.exercises[0].sets[index].repsInReserve = reserve }
+            return built
+        }
+
+        @Test func repsInReserveSteerTheIncrease() {
+            let suggest = { (last: WorkoutSession) in ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5) }
+            #expect(suggest(session(3, reserve: 3)) == .init(weightKg: 65, lastWeightKg: 60, reason: .raisedTwice))
+            #expect(suggest(session(3, reserve: 1)) == .init(weightKg: 62.5, lastWeightKg: 60, reason: .raised))
+            #expect(suggest(session(3, reserve: 0)) == .init(weightKg: 60, lastWeightKg: 60, reason: .hold))
+            var partly = session(3, reserve: 4)
+            partly.exercises[0].sets[1].repsInReserve = nil
+            #expect(suggest(partly)?.reason == .raised)
+        }
+
+        @Test func threeStalledSessionsSuggestALighterWeek() {
+            let stalled = [session(1, reserve: nil, reps: 7), session(3, reserve: nil, reps: 6), session(5, reserve: nil, reps: 7)]
+            let next = ProgressiveOverload.suggestion(sessions: stalled, exerciseCode: "bench", step: 2.5)
+            #expect(next == .init(weightKg: 52.5, lastWeightKg: 60, reason: .deload))
+            let twoOnly = ProgressiveOverload.suggestion(sessions: Array(stalled.prefix(2)), exerciseCode: "bench", step: 2.5)
+            #expect(twoOnly?.reason == .hold)
+            let progressed = [session(1, reserve: nil, reps: 8)] + stalled.suffix(2)
+            #expect(ProgressiveOverload.suggestion(sessions: progressed, exerciseCode: "bench", step: 2.5)?.reason == .hold)
+        }
+
+        @Test func olderTrainingFilesReadWithoutRepsInReserve() throws {
+            let old = #"{"id":"6E1A3C1E-1D0B-4F4B-9B1E-2D6B7B1C9A10","weightKg":60,"reps":8,"completed":true,"targetWeightKg":60,"targetReps":8}"#
+            let set = try JSONDecoder().decode(WorkoutSessionSet.self, from: Data(old.utf8))
+            #expect(set.repsInReserve == nil)
+            var withReserve = set
+            withReserve.repsInReserve = 2
+            let again = try JSONDecoder().decode(WorkoutSessionSet.self, from: JSONEncoder().encode(withReserve))
+            #expect(again.repsInReserve == 2)
+        }
+
+        @Test func muscleVolumeCountsThisWeekAndNamesLongUntrainedMuscles() {
+            let muscles: (String) -> [String] = { ["bench": ["pectorals", "triceps"], "row": ["upper back"], "bike": ["cardiovascular system"]][$0] ?? [] }
+            let thisWeek = session(12, sets: [(60, 8, 8, true), (60, 8, 8, false)])
+            let earlier = session(1, sets: [(40, 10, 10, true)], code: "row")
+            let cardio = session(11, sets: [(0, 1, 1, true)], code: "bike")
+            let now = date(2026, 3, 12, 18)
+            let lines = MuscleVolume.week(of: now, sessions: [thisWeek, earlier, cardio], muscles: muscles)
+            #expect(lines.map(\.muscle) == ["pectorals", "triceps"])
+            #expect(lines.first?.sets == 1)
+            #expect(lines.first?.volumeKg == 480)
+            let untrained = MuscleVolume.untrained(sessions: [thisWeek, earlier], muscles: muscles, now: date(2026, 3, 20))
+            #expect(untrained.map(\.muscle) == ["upper back"])
+            #expect(untrained.first?.days == 19)
         }
 
         @Test func aSessionWithoutTheExerciseIsSkipped() {

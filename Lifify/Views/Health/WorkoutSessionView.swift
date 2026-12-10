@@ -223,9 +223,7 @@ struct WorkoutSessionView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(L("Vorschlag", "Suggestion")): \(WorkoutFormat.weight(next.weightKg)) kg")
                     .font(.subheadline.weight(.semibold))
-                Text(next.raised
-                    ? L("Letztes Mal alle Wiederholungen geschafft.", "You reached every rep last time.")
-                    : L("Gewicht halten, bis alle Wiederholungen sitzen.", "Hold the weight until every rep is there."))
+                Text(Self.overloadCaption(next.reason))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -235,6 +233,16 @@ struct WorkoutSessionView: View {
             }
             .buttonStyle(.bordered)
             .appAccentTint()
+        }
+    }
+
+    /// Why the suggestion is what it is.
+    private static func overloadCaption(_ reason: ProgressiveOverload.Reason) -> String {
+        switch reason {
+        case .raised: L("Letztes Mal alle Wiederholungen geschafft.", "You reached every rep last time.")
+        case .raisedTwice: L("Alle Wiederholungen mit 3 oder mehr in Reserve: zwei Stufen mehr.", "Every rep with 3 or more in reserve: two steps up.")
+        case .hold: L("Gewicht halten, bis alle Wiederholungen mit Reserve sitzen.", "Hold the weight until every rep is there with some in reserve.")
+        case .deload: L("Drei Trainings ohne Fortschritt: eine leichtere Woche mit etwa 10 % weniger.", "Three workouts without progress: a lighter week with about 10 % less.")
         }
     }
 
@@ -307,6 +315,9 @@ struct WorkoutSessionView: View {
                 }
                 .buttonStyle(.borderless)
             }
+            if set.completed {
+                reserveRow(set.id)
+            }
             if restSetID == set.id, let restEndsAt {
                 RestCountdown(endsAt: restEndsAt, total: restTotal)
             } else if setIndex < exercise.sets.count - 1 {
@@ -335,6 +346,35 @@ struct WorkoutSessionView: View {
             for exerciseIndex in draft.exercises.indices {
                 guard let setIndex = draft.exercises[exerciseIndex].sets.firstIndex(where: { $0.id == id }) else { continue }
                 draft.exercises[exerciseIndex].sets[setIndex].weightKg = weight
+            }
+        })
+    }
+
+    /// The optional reps in reserve of a completed set, which the next weight suggestion uses.
+    private func reserveRow(_ id: UUID) -> some View {
+        HStack {
+            Text(L("Wdh. in Reserve", "Reps in reserve"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Picker(L("Wdh. in Reserve", "Reps in reserve"), selection: reserveBinding(id)) {
+                Text("–").tag(Int?.none)
+                ForEach(0...5, id: \.self) { Text($0 == 5 ? "5+" : "\($0)").tag(Int?.some($0)) }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .appAccentTint()
+        }
+    }
+
+    /// Binds a set's reps in reserve.
+    private func reserveBinding(_ id: UUID) -> Binding<Int?> {
+        Binding(get: {
+            draft.exercises.lazy.flatMap(\.sets).first { $0.id == id }?.repsInReserve
+        }, set: { value in
+            for exerciseIndex in draft.exercises.indices {
+                guard let setIndex = draft.exercises[exerciseIndex].sets.firstIndex(where: { $0.id == id }) else { continue }
+                draft.exercises[exerciseIndex].sets[setIndex].repsInReserve = value
             }
         })
     }
