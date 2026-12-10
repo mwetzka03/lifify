@@ -103,6 +103,9 @@ struct PortfolioView: View {
                     NavigationLink(value: FinanceRoute.fundCosts) {
                         FundCostLinkLabel(holdings: holdings)
                     }
+                    NavigationLink(value: FinanceRoute.benchmark) {
+                        PortfolioLinkLabel.benchmark
+                    }
                 }
             }
             .appGlassRow()
@@ -267,5 +270,10 @@ enum PortfolioLinkLabel {
 
     static var shares: some View {
         Label(L("Anteile", "Shares"), systemImage: "chart.pie")
+    }
+
+    /// The link to the comparison with the MSCI World.
+    static var benchmark: some View {
+        Label(L("Vergleich mit MSCI World", "Benchmark MSCI World"), systemImage: "chart.line.uptrend.xyaxis")
     }
 }

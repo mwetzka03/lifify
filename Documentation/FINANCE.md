@@ -1007,6 +1007,24 @@ full to be right, the statement has to be imported again after a rule change.
 - Nothing is stored. "Apply amount" writes only the test amount to the plan;
   the run time stays a test, because plans have no end date.
 
+### Benchmark against the MSCI World
+
+- Depot › Benchmark MSCI World (`DepotBenchmark`) compares the depot's
+  time-weighted return with the MSCI World over 1 month, the year so far,
+  1, 3, or 5 years, as two numbers, their gap in points, and two curves.
+- Time-weighted: on each trading day of the index, the day's factor is
+  (depot value − money in that day) ÷ yesterday's value; the factors are
+  chained. Buys count as money in, sales as money out, so neither is gain or
+  loss. The comparison starts on the first day of the period the depot has
+  value.
+- Depot value = Σ shares held × last stored close of the position. A position
+  without a close yet is valued at its trade price.
+- The MSCI World is measured by iShares Core MSCI World on Xetra (Yahoo symbol
+  `EUNL.DE`, in euros, dividends reinvested), loaded for five years when the
+  screen opens and not stored. Its factor is close ÷ first close of the period.
+- Limits: positions that were sold and deleted have no lots and are missing;
+  payouts to the checking account leave the depot and are not counted.
+
 ### Cost ratio
 
 - Depot › Cost ratio lists the funds (found like in the deep analysis) with a
@@ -2117,6 +2135,26 @@ Auszug nach einer Regeländerung neu importiert werden.
   monatlich verzinst bis zum Prognosetag.
 - Gespeichert wird nichts. „Betrag übernehmen“ schreibt nur den Testbetrag in
   den Plan; die Laufzeit bleibt ein Test, weil Pläne kein Enddatum haben.
+
+### Vergleich mit dem MSCI World
+
+- Depot › Vergleich mit MSCI World (`DepotBenchmark`) vergleicht die
+  zeitgewichtete Rendite des Depots mit dem MSCI World über 1 Monat, das
+  laufende Jahr, 1, 3 oder 5 Jahre: zwei Zahlen, ihr Abstand in Punkten und
+  zwei Kurven.
+- Zeitgewichtet: An jedem Handelstag des Index ist der Tagesfaktor (Depotwert
+  − Einzahlung des Tages) ÷ Vortageswert; die Faktoren werden verkettet. Käufe
+  zählen als Einzahlung, Verkäufe als Auszahlung, also weder als Gewinn noch
+  als Verlust. Der Vergleich beginnt am ersten Tag des Zeitraums, an dem das
+  Depot einen Wert hat.
+- Depotwert = Σ gehaltene Stück × letzter gespeicherter Schlusskurs der
+  Position. Eine Position ohne Schlusskurs wird mit ihrem Kaufkurs bewertet.
+- Den MSCI World misst der iShares Core MSCI World auf Xetra (Yahoo-Symbol
+  `EUNL.DE`, in Euro, Dividenden wieder angelegt), beim Öffnen für fünf Jahre
+  geladen und nicht gespeichert. Sein Faktor ist Kurs ÷ erster Kurs des
+  Zeitraums.
+- Grenzen: Verkaufte und gelöschte Positionen haben keine Käufe mehr und
+  fehlen; Ausschüttungen aufs Girokonto verlassen das Depot und zählen nicht.
 
 ### Kostenquote
 

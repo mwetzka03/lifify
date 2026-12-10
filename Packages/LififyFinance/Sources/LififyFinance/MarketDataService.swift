@@ -243,6 +243,11 @@ public enum HistoricalPriceStore {
         return loaded
     }
 
+    /// Returns all stored closes of a holding by day key.
+    public static func allCents(for holdingID: UUID) -> [String: Int] {
+        prices(for: holdingID.uuidString)
+    }
+
     /// Returns a holding's prices sorted by day.
     private static func orderedRows(for holdingID: UUID) -> [(key: String, cents: Int)] {
         let id = holdingID.uuidString
@@ -645,6 +650,12 @@ public enum MarketDataService {
         let series = try await series(for: holding)
         let converted = try await euroHistory(series, fxRates: fxRates)
         return (converted.history, converted.priceCents, converted.previousCloseCents, converted.fxRates)
+    }
+
+    /// Loads five years of daily closes of a market symbol in euro cents, such as the benchmark index.
+    public static func euroCloses(symbol: String) async throws -> [String: Int] {
+        let series = try await chartSeries(symbol: symbol, range: "5y")
+        return try await euroHistory(series, fxRates: [:]).history
     }
 
     /// Loads a holding's raw price series.

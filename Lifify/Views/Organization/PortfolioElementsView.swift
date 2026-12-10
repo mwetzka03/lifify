@@ -76,6 +76,9 @@ struct PortfolioElementsView: View {
                 PortfolioCardLink(path: path, route: .fundCosts) {
                     FundCostLinkLabel(holdings: holdings)
                 }
+                PortfolioCardLink(path: path, route: .benchmark) {
+                    PortfolioLinkLabel.benchmark
+                }
             }
             optionsCard
             actionButtons(content)

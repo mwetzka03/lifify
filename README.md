@@ -168,7 +168,8 @@ Portfolio prices come from Yahoo Finance, at launch and through **Update
 prices**. A German listing is preferred. If the request fails, the manual
 price stays. For this, the ISIN is sent to those public endpoints. A knock-out
 is valued from its underlying, so the underlying's ISIN or index symbol is
-sent instead. A meal photo
+sent instead. Opening the MSCI World comparison loads the closes of the
+symbol EUNL.DE; no data of the depot is sent. A meal photo
 is sent to Gemini only when a key is saved under Health. The key stays in the
 keychain and is not part of a backup. Without a key, no photo leaves the device.
 With a key, the photo is sent together with height, weight, age, sex, training
@@ -386,7 +387,8 @@ Depotkurse kommen von Yahoo Finance, beim Start und über **Kurse aktualisieren*
 Eine deutsche Notierung wird bevorzugt. Schlägt der Abruf fehl, bleibt der
 manuelle Kurs. Dafür wird die ISIN an diese öffentlichen Endpunkte geschickt.
 Ein Knock-out wird über seinen Basiswert bewertet; dafür geht die ISIN oder das
-Indexsymbol des Basiswerts dorthin.
+Indexsymbol des Basiswerts dorthin. Der Vergleich mit dem MSCI World lädt beim
+Öffnen die Kurse des Symbols EUNL.DE; Daten des Depots werden nicht gesendet.
 Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel
 steht. Der Schlüssel bleibt im Schlüsselbund und gehört nicht zur Sicherung.
 Ohne Schlüssel verlässt kein Foto das Gerät. Mit Schlüssel gehen zusammen mit

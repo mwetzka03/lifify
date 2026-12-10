@@ -212,6 +212,14 @@ their migration and test.
   (buys at today's price); with it, values compound monthly. Only the amount
   can be applied; plans have no end date, so the run time stays a test.
   *Tests:* `SavingsPlanWhatIfTests`.
+- **Benchmark against the MSCI World.** A depot screen compares the depot's
+  time-weighted return with the MSCI World over 1 month, the year so far, and
+  1, 3, or 5 years, with two curves. *Why:* to see whether the own picks beat
+  a plain world fund. *Effect:* buys and sales do not count as gain or loss.
+  The index is measured by iShares Core MSCI World (Yahoo symbol EUNL.DE, in
+  euros, dividends reinvested), loaded from Yahoo Finance when the screen
+  opens and not stored; the README names it under privacy. Sold and deleted
+  positions are missing. *Tests:* `DepotBenchmarkTests`.
 
 ## Deutsch
 
@@ -440,3 +448,12 @@ Backup nennen ihre Migration und ihren Test.
   wird monatlich verzinst. Übernehmen lässt sich nur der Betrag; Pläne haben
   kein Enddatum, die Laufzeit bleibt also ein Test. *Tests:*
   `SavingsPlanWhatIfTests`.
+- **Vergleich mit dem MSCI World.** Ein Depot-Bildschirm vergleicht die
+  zeitgewichtete Rendite des Depots mit dem MSCI World über 1 Monat, das
+  laufende Jahr sowie 1, 3 oder 5 Jahre, mit zwei Kurven. *Warum:* sehen, ob
+  die eigene Auswahl einen einfachen Weltfonds schlägt. *Auswirkung:* Käufe und
+  Verkäufe zählen weder als Gewinn noch als Verlust. Den Index misst der
+  iShares Core MSCI World (Yahoo-Symbol EUNL.DE, in Euro, Dividenden wieder
+  angelegt), beim Öffnen von Yahoo Finance geladen und nicht gespeichert; die
+  README nennt das unter Datenschutz. Verkaufte und gelöschte Positionen
+  fehlen. *Tests:* `DepotBenchmarkTests`.

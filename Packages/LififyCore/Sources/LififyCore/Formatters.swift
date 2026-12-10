@@ -164,6 +164,15 @@ extension Date {
         return Date.padded(parts.year ?? 0, 4) + "-" + Date.padded(parts.month ?? 0, 2)
     }
 
+    /// The start of the day a `yyyy-MM-dd` key names, or `nil` for another text.
+    public init?(dayKey: String) {
+        let parts = dayKey.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = Date.keyCalendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return nil }
+        self = date
+    }
+
     /// The day as `yyyy-MM-dd`.
     public var dayKey: String {
         let parts = Date.keyCalendar.dateComponents([.year, .month, .day], from: self)
