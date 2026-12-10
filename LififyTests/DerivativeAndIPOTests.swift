@@ -81,5 +81,13 @@ extension LififyRuleTests {
             #expect(coming.depotValuationDay(now: now) == coming.end)
             #expect(past.depotValuationDay(now: now) == past.end)
         }
+
+        @Test func onlyAPeriodThatEndedBeforeTodayIsPast() {
+            let now = date(2026, 12, 9, 12)
+            #expect(ForecastPeriod(start: date(2026, 11, 1), end: date(2026, 11, 30)).isPast(now: now))
+            #expect(!ForecastPeriod(start: date(2026, 12, 1), end: date(2026, 12, 9)).isPast(now: now))
+            #expect(!ForecastPeriod(start: date(2026, 12, 1), end: date(2026, 12, 31)).isPast(now: now))
+            #expect(!ForecastPeriod(start: date(2027, 1, 1), end: date(2027, 1, 31)).isPast(now: now))
+        }
     }
 }

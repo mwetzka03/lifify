@@ -114,8 +114,10 @@
 - **Challenges tab:** all challenges show at once, groups as one card with
   their members; there is no filter any more. The "History" link tile below
   the level bar opens the finished challenges by day, as tiles like the
-  challenge cards with the same lines: repetition, calendar link, and the XP,
-  coins, and streak of that check-off (`ExperienceRules.paidXP`). A tile
+  challenge cards with the same lines: repetition, calendar link, and the XP
+  and coins of that check-off (`ExperienceRules.paidXP`). The history shows
+  no streak: next to an old check-off it would read like today's streak,
+  which may have run out or grown since. A tile
   shows XP, then coins, then the streak; they sit side by side only when the
   whole line fits at its natural width, otherwise they stack on the right and
   the text wraps, so nothing is cut off in a half-width tile.
@@ -306,8 +308,10 @@
   mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Link-Kachel
   „Verlauf“ unter dem Level-Balken öffnet die erledigten Challenges nach Tag,
   als Kacheln wie die Challenge-Karten mit denselben Zeilen: Wiederholung,
-  Terminverknüpfung sowie XP, Coins und Streak dieses Hakens
-  (`ExperienceRules.paidXP`). Eine Kachel zeigt XP, dann Coins, dann die
+  Terminverknüpfung sowie XP und Coins dieses Hakens
+  (`ExperienceRules.paidXP`). Der Verlauf zeigt keine Streak: Neben einem
+  alten Haken läse sie sich wie die heutige Streak, die inzwischen abgelaufen
+  oder gewachsen sein kann. Eine Kachel zeigt XP, dann Coins, dann die
   Streak; nebeneinander nur, wenn die ganze Zeile in natürlicher Breite passt,
   sonst untereinander rechts, und der Text bricht um, damit in einer
   halbbreiten Kachel nichts abgeschnitten wird.

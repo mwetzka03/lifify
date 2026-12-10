@@ -24,7 +24,8 @@ of the week and the day’s challenges.
 **Finance** calculates the selected period for all accounts, one account, or
 the portfolio. Period and account are one shared filter. The same filter
 applies to transactions and to the income and expense lists. Transactions sit
-at the bottom, forecasts above them. Further lists lead to fixed costs,
+at the bottom, forecasts above them; a finished period has no forecast
+section. Further lists lead to fixed costs,
 variable costs, the shopping list, savings plans, and budget pools.
 
 **Challenges** combine a calendar, repeats, streaks, and a reward shop with a
@@ -231,7 +232,8 @@ liegen die Wochentage und die Challenges des Tages.
 **Finanzen** rechnet den gewählten Zeitraum für alle Konten, ein einzelnes
 Konto oder das Depot. Zeitraum und Konto sind ein gemeinsamer Filter und gelten
 auch in den Buchungen und in den Listen für Einnahmen und Ausgaben. Unten
-stehen die Buchungen, darüber die Prognosen. Weitere Listen führen zu
+stehen die Buchungen, darüber die Prognosen; ein abgelaufener Zeitraum hat
+keinen Prognosebereich. Weitere Listen führen zu
 Fixkosten, variablen Kosten, Einkaufszettel, Sparplänen und Budgetpools.
 
 **Challenges** verbinden Kalender, Wiederholungen, Streaks und einen

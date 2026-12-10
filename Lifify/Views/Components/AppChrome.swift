@@ -45,8 +45,8 @@ enum AppTabs {
         [
             AppTab(title: L("Home", "Home"), symbol: "house", tag: 0),
             AppTab(title: L("Finanzen", "Finance"), symbol: "eurosign.circle", tag: 1),
-            AppTab(title: L("Erfolge", "Achievements"), symbol: "target", tag: 2),
-            AppTab(title: L("Gesundheit", "Health"), symbol: "figure.run", tag: 3),
+            AppTab(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements, tag: 2),
+            AppTab(title: L("Gesundheit", "Health"), symbol: AppSymbol.health, tag: 3),
             AppTab(title: L("Einstellungen", "Settings"), symbol: "gear", tag: 4)
         ]
     }
@@ -291,8 +291,8 @@ enum SettingsDirectory {
             SettingsDirectoryRow(title: L("Nutzereinstellungen", "User settings"), symbol: "person.fill"),
             SettingsDirectoryRow(title: L("Allgemein", "General"), symbol: "gearshape.fill"),
             SettingsDirectoryRow(title: L("Finanzen", "Finance"), symbol: "eurosign"),
-            SettingsDirectoryRow(title: L("Erfolge", "Achievements"), symbol: "flame.fill"),
-            SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: "heart.fill"),
+            SettingsDirectoryRow(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements),
+            SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: AppSymbol.health),
             SettingsDirectoryRow(title: L("Daten", "Data"), symbol: "externaldrive.fill")
         ]
     }

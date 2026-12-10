@@ -75,7 +75,8 @@ struct DashboardView: View {
                     .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 12))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
-                    if !filters.showsDepot {
+                    // A finished period has no forecasts left, so its section would always be empty.
+                    if !filters.showsDepot && !period.isPast() {
                         Section {
                             forecastSearchRow
                             let lines = visibleForecasts(period)

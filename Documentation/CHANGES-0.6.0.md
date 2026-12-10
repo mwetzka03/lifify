@@ -679,6 +679,13 @@ Measured on the simulator with a copy of the owner's data (Debug build, three co
 - **Prices written in one step:** the price update changed each position as soon as its price arrived. Every change made the open Home screen reload all its queries (1,255 bookings among them) and draw again, once per position. Now all prices load first and are written together with one save. On the iPhone the main thread during the 15 seconds after start was busy 6.5 s before and 1.3 s after.
 - **Retired setting removed:** `workoutAPIKey`, the key of the former exercise API that the local catalog replaced, still sat in plain settings. The launch now deletes it (`LegacyDataMigration.removeRetiredKeys`, test `theRetiredExerciseKeyIsDeletedAtLaunch`).
 
+### Owner feedback: Trophy and heart symbols, history without streak, no forecasts in past periods, "Verbleibend"
+
+- **Symbols:** Achievements uses a trophy instead of the target, since the target stands for challenges and the flag for milestones. Health uses a heart with a pulse line instead of the runner; it is drawn for the app as a vector template (`heartPulse` asset), because the system has no such symbol, and takes the style color like the others. Settings uses the same two symbols for Achievements (before: a flame) and Health (before: a filled heart).
+- **History without streak:** finished challenges in the history no longer show a streak. Next to an old check-off it read like today's streak, which may have run out or grown since. XP and coins of that check-off stay.
+- **No forecasts in past periods:** a finance period that ended before today has no forecasts left, so its forecast section is left out instead of always showing "no forecasts" (`ForecastPeriod.isPast`, test `onlyAPeriodThatEndedBeforeTodayIsPast`).
+- **"Verbleibend" instead of "Offen":** the Home budget card, its ring, and the breakdown say "Verbleibend", so the amount reads as budget still available, not as costs still due. English stays "Remaining" and "left".
+
 ## Deutsch
 
 ### Überblick
@@ -1375,3 +1382,10 @@ Gemessen im Simulator mit einer Kopie der Daten des Eigentümers (Debug-Build, j
 - **Nebenwirkungen:** keine im Verhalten. Der erste Start nach dem Update braucht einen Moment, um den Kursverlauf einmal umzuziehen.
 - **Kurse in einem Schritt eingetragen:** Der Kursabruf änderte jede Position, sobald ihr Kurs da war. Jede Änderung ließ die offene Home-Ansicht alle Abfragen neu laden (darunter 1.255 Buchungen) und neu zeichnen, einmal pro Position. Jetzt werden erst alle Kurse geladen und dann gemeinsam mit einem Speichern eingetragen. Auf dem iPhone war der Main-Thread in den 15 Sekunden nach dem Start vorher 6,5 s und nachher 1,3 s beschäftigt.
 - **Alte Einstellung entfernt:** `workoutAPIKey`, der Schlüssel der früheren Übungs-API, die der lokale Katalog ersetzt hat, lag noch im Klartext in den Einstellungen. Der Start löscht ihn jetzt (`LegacyDataMigration.removeRetiredKeys`, Test `theRetiredExerciseKeyIsDeletedAtLaunch`).
+
+### Rückmeldung des Eigentümers: Trophäe und Herz, Verlauf ohne Streak, keine Prognosen in vergangenen Zeiträumen, „Verbleibend“
+
+- **Symbole:** Erfolge zeigt eine Trophäe statt der Zielscheibe, weil die Zielscheibe für Challenges und die Flagge für Meilensteine steht. Gesundheit zeigt ein Herz mit Pulslinie statt des Läufers; es ist als Vektorvorlage für die App gezeichnet (Asset `heartPulse`), weil das System kein solches Symbol hat, und nimmt wie die anderen die Stilfarbe an. Die Einstellungen nutzen dieselben Symbole für Erfolge (vorher eine Flamme) und Gesundheit (vorher ein gefülltes Herz).
+- **Verlauf ohne Streak:** Erledigte Challenges im Verlauf zeigen keine Streak mehr. Neben einem alten Haken las sie sich wie die heutige Streak, die inzwischen abgelaufen oder gewachsen sein kann. XP und Coins dieses Hakens bleiben.
+- **Keine Prognosen in vergangenen Zeiträumen:** Ein Finanzzeitraum, der vor heute endete, hat keine Prognosen mehr; sein Prognosebereich entfällt, statt immer „keine Prognosen“ zu zeigen (`ForecastPeriod.isPast`, Test `onlyAPeriodThatEndedBeforeTodayIsPast`).
+- **„Verbleibend“ statt „Offen“:** Budgetkarte, Ring und Aufschlüsselung auf Home sagen „Verbleibend“, damit der Betrag als noch verfügbares Budget gelesen wird und nicht als noch anstehende Kosten. Englisch bleibt „Remaining“ und „left“.

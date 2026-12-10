@@ -66,8 +66,8 @@ private func settingsDestination(_ symbol: String) -> some View {
     switch symbol {
     case "person.fill": UserSettingsView()
     case "eurosign": FinanceSettingsView()
-    case "flame.fill": ChallengeSettingsView()
-    case "heart.fill": HealthSettingsView()
+    case AppSymbol.achievements: ChallengeSettingsView()
+    case AppSymbol.health: HealthSettingsView()
     case "externaldrive.fill": DataManagementView()
     default: GeneralSettingsView()
     }
@@ -96,11 +96,25 @@ private struct SettingsCategoryLabel: View {
     let title: String
     let systemImage: String
 
+    /// The row's symbol at the size of the others; an app asset is scaled to fit, since a font
+    /// size only sizes system symbols.
+    @ViewBuilder
+    private var symbol: some View {
+        if AppSymbol.assetName(in: systemImage) != nil {
+            AppSymbol.image(systemImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 19, height: 19)
+        } else {
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .semibold))
+        }
+    }
+
     var body: some View {
         let accent = AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
         HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
+            symbol
                 .foregroundStyle(accent)
                 .frame(width: 34, height: 34)
                 .background(accent.opacity(0.16), in: Circle())

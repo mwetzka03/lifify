@@ -1344,6 +1344,12 @@ public struct ForecastPeriod: Equatable, Identifiable {
         contains(now) ? now : end
     }
 
+    /// Says whether the period ended before today. Such a period has no forecasts left, so the
+    /// finance view leaves out its forecast section.
+    public func isPast(now: Date = FinanceClock.now) -> Bool {
+        Calendar.current.startOfDay(for: end) < Calendar.current.startOfDay(for: now)
+    }
+
     /// Says whether the date lies in the period.
     public func contains(_ date: Date) -> Bool {
         let day = Calendar.current.startOfDay(for: date)

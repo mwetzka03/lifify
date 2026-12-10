@@ -524,7 +524,7 @@ enum CoverageScenarios {
             startDate: berlin(2026, 11, 8),
             endDate: berlin(2026, 11, 8)
         )
-        let passed = tabs.map(\.symbol) == ["house", "eurosign.circle", "target", "figure.run", "gear"]
+        let passed = tabs.map(\.symbol) == ["house", "eurosign.circle", "trophy.fill", "symbol.heartPulse", "gear"]
             && tabs.map(\.title) == [
                 L("Home", "Home"),
                 L("Finanzen", "Finance"),

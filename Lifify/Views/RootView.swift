@@ -68,7 +68,7 @@ struct RootView: View {
         TabView(selection: $selectedTab) {
             ForEach(AppTabs.items(), id: \.tag) { tab in
                 tabRoot(tab)
-                    .tabItem { Image(systemName: tab.symbol).accessibilityLabel(tab.title) }
+                    .tabItem { AppSymbol.image(tab.symbol).accessibilityLabel(tab.title) }
                     .tag(tab.tag)
             }
         }

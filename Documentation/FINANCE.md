@@ -399,6 +399,8 @@ another checking account do not appear.
 
 - At the bottom are the transactions of the selected period and account, no
   longer a separate event list.
+- The forecasts sit above them. A period that ended before today has none
+  left, so its forecast section is left out (`ForecastPeriod.isPast`).
 - Above them, a field searches by title or note.
 - To the right, with space between, the plus creates a transaction.
 - Both sit in their own bubbles.
@@ -750,6 +752,9 @@ buy, portfolio sale, and savings plan use it, and only on the portfolio side.
 - A tap opens the breakdown, not the finance view.
 - That breakdown lists the income, the forecasts, and the transactions that
   produce the total and the amount spent.
+- The card shows Total, Spent, and Remaining. The German label is
+  "Verbleibend", not "Offen", so it reads as budget still available rather
+  than costs still due.
 
 - Income is only foreign inflows. Your own IBAN, dividends, interest, and
   refunds do not count. Open salary forecasts in the period still count.
@@ -1354,6 +1359,8 @@ anderen Girokontos erscheinen nicht.
 
 - Unten stehen die Buchungen des gewählten Zeitraums und Kontos, nicht mehr eine
   eigene Ereignisliste.
+- Darüber stehen die Prognosen. Ein Zeitraum, der vor heute endete, hat keine
+  mehr, deshalb fehlt dort der Prognosebereich (`ForecastPeriod.isPast`).
 - Darüber sucht ein Feld nach Titel oder Notiz.
 - Rechts daneben, mit Abstand, legt das Plus eine Buchung an.
 - Beide liegen in eigenen Blasen.
@@ -1722,6 +1729,9 @@ Depotkauf, Depotverkauf und Sparplan nutzen es, und dort nur auf der Depotseite.
 - Ein Tipp öffnet die Aufschlüsselung, nicht die Finanzansicht.
 - Dort stehen die Einnahmen, die Prognosen und die Buchungen, aus denen Gesamt
   und Verbraucht entstehen.
+- Die Karte zeigt Gesamt, Verbraucht und Verbleibend. „Verbleibend“ statt
+  „Offen“, damit es als noch verfügbares Budget gelesen wird und nicht als
+  noch anstehende Kosten.
 
 - Einnahmen sind nur fremde Eingänge. Die eigene IBAN, Dividenden, Zinsen und
   Rückerstattungen zählen nicht. Offene Gehaltsprognosen im Zeitraum zählen

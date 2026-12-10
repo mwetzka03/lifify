@@ -611,7 +611,7 @@ struct ChallengesView: View {
     }
 
     /// One finished challenge in the history, with the same lines as its tile: repetition, calendar
-    /// link, and the XP, coins, and streak of that check-off.
+    /// link, and the XP and coins of that check-off, without a streak.
     private func historyRow(_ entry: ChallengeHistoryEntry) -> some View {
         let challenge = challenges.first { $0.id == entry.challengeID }
         return Button {
@@ -979,11 +979,11 @@ struct ChallengesView: View {
     }
 
     /// XP, coins, and streak of a tile: what the next check-off pays, or for the history what one
-    /// check-off paid and the streak on its day.
+    /// check-off paid. The history leaves the streak out: next to an old check-off it reads like
+    /// today's streak, which may have run out or grown since.
     private func rewardParts(_ challenge: ChallengeItem, own: [ChallengeCompletion], historyDate: Date?) -> ChallengeRewardParts {
-        let day = historyDate ?? AppClock.now
-        let streak = StreakSettings.isEnabled(for: challenge.id)
-            ? ChallengeService.status(for: challenge, endingOn: day, completions: own, events: calendarEvents).count
+        let streak = historyDate == nil && StreakSettings.isEnabled(for: challenge.id)
+            ? ChallengeService.status(for: challenge, endingOn: AppClock.now, completions: own, events: calendarEvents).count
             : nil
         let xp: Int? = challenge.category == .abstinence ? nil : historyDate.map {
             ExperienceRules.paidXP(of: challenge, on: $0, completions: own)

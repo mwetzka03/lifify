@@ -886,7 +886,7 @@ private struct BudgetSummaryCard: View {
                         .foregroundStyle(remaining < 0 ? .red : .primary)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                    Text(remaining < 0 ? L("überzogen", "over") : L("offen", "left"))
+                    Text(remaining < 0 ? L("überzogen", "over") : L("verbleibend", "left"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -897,7 +897,7 @@ private struct BudgetSummaryCard: View {
                 Text(L("Budget", "Budget")).font(.headline)
                 LabeledContent(L("Gesamt", "Total"), value: Money.string(cents: planned))
                 LabeledContent(L("Verbraucht", "Spent"), value: Money.string(cents: spent))
-                LabeledContent(L("Offen", "Remaining"), value: Money.string(cents: remaining))
+                LabeledContent(L("Verbleibend", "Remaining"), value: Money.string(cents: remaining))
                 if let nextSalary, let daysUntilSalary {
                     Text(salaryText(date: nextSalary, days: daysUntilSalary))
                         .font(.caption)

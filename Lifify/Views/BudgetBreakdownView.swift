@@ -34,7 +34,7 @@ struct BudgetBreakdownView: View {
             Section {
                 LabeledContent(L("Gesamt", "Total"), value: Money.string(cents: snapshot.planned))
                 LabeledContent(L("Verbraucht", "Spent"), value: Money.string(cents: snapshot.spent))
-                LabeledContent(L("Offen", "Remaining"), value: Money.string(cents: snapshot.remaining))
+                LabeledContent(L("Verbleibend", "Remaining"), value: Money.string(cents: snapshot.remaining))
                 Text(AppDate.range(from: snapshot.periodStart, to: snapshot.periodEnd))
                     .font(.caption)
                     .foregroundStyle(.secondary)
