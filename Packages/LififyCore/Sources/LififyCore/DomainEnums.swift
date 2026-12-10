@@ -58,6 +58,16 @@ public enum Cadence: String, Codable, CaseIterable, Identifiable {
         case .yearly: L("Jährlich", "Yearly")
         }
     }
+
+    /// How often a cost with this cadence is charged in a year.
+    public var chargesPerYear: Int {
+        switch self {
+        case .weekly: 52
+        case .biweekly: 26
+        case .monthly: 12
+        case .yearly: 1
+        }
+    }
 }
 
 /// Which day of the month a planned amount falls due.

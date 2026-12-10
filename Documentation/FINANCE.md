@@ -21,7 +21,8 @@
   calendar day or the first or last bank working day (Rhineland-Palatinate,
   with public holidays). Subscription suggestions sit folded on top: repeated
   payments to the same payee that are not fixed costs yet. One tap makes a
-  fixed cost; a dismissed suggestion does not come back.
+  fixed cost; a dismissed suggestion does not come back. "Per year" shows all
+  running fixed costs as yearly amounts, largest first, with the total.
 - **Variable costs and budget pools** per calendar month or year; "scalable"
   carries the rest, even a negative one, into the next period.
 - **Shopping list, debts, expense groups, transfer forecasts, savings plans.**
@@ -848,6 +849,15 @@ full to be right, the statement has to be imported again after a rule change.
   rhythms old, or when a fixed cost with that payee exists.
 - Suggestions sit folded at the top of the fixed costs.
 
+### Fixed costs per year
+
+- Yearly amount = one charge × charges per year: weekly 52, biweekly 26,
+  monthly 12, yearly 1.
+- A cost counts while it is active and its last charge date is today or
+  later. A cost that ends within the year still shows its full yearly rate.
+- Savings-plan costs are left out; they are saving, not spending.
+- The monthly share is the yearly total ÷ 12, rounded to whole cents.
+
 ### Price rise warning
 
 - When an import or a notice books a fixed cost above its planned amount,
@@ -966,6 +976,8 @@ full to be right, the statement has to be imported again after a rule change.
   Abo-Vorschläge: wiederkehrende Zahlungen an denselben Empfänger, die noch
   keine Fixkosten sind. Ein Tipp legt sie an; ein abgelehnter Vorschlag kommt
   nicht wieder.
+  „Pro Jahr“ zeigt alle laufenden Fixkosten als Jahresbeträge, die größten
+  zuerst, mit Summe.
 - **Variable Kosten und Budgetpools** pro Kalendermonat oder Jahr; „skalierbar“
   überträgt den Rest, auch einen negativen, in den nächsten Zeitraum.
 - **Einkaufszettel, Schulden, Ausgabengruppen, Umbuchungsprognosen, Sparpläne.**
@@ -1834,6 +1846,16 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Ein Muster entfällt, wenn die letzte Zahlung älter als anderthalb Rhythmen ist
   oder Fixkosten mit diesem Empfänger bestehen.
 - Die Vorschläge stehen eingeklappt oben in den Fixkosten.
+
+### Fixkosten pro Jahr
+
+- Jahresbetrag = ein Betrag × Abbuchungen pro Jahr: wöchentlich 52,
+  zweiwöchentlich 26, monatlich 12, jährlich 1.
+- Eine Position zählt, solange sie aktiv ist und ihre letzte Abbuchung heute
+  oder später liegt. Endet sie innerhalb des Jahres, steht trotzdem der volle
+  Jahresbetrag.
+- Sparpläne zählen nicht mit; sie sind Sparen, keine Ausgabe.
+- Der Monatsanteil ist die Jahressumme ÷ 12, auf ganze Cent gerundet.
 
 ### Warnung bei Preiserhöhung
 

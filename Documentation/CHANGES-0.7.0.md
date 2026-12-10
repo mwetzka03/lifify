@@ -138,6 +138,13 @@ their migration and test.
   on the Mac. *Tests:*
   `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
   `backupFromVersion060RestoresAllData`.
+- **Fixed costs per year.** A row "Per year" on top of the fixed costs shows
+  what all running fixed costs and subscriptions cost in a year; a tap opens
+  the list per cost, largest first, with the total and its monthly share.
+  *Why:* small monthly amounts hide what they add up to. *Effect:* each cost
+  shows its charge, cadence, and yearly amount (weekly × 52, biweekly × 26,
+  monthly × 12, yearly × 1); savings plans and ended costs are left out. No
+  stored data changes. *Tests:* `FixedCostYearTests`.
 
 ## Deutsch
 
@@ -285,3 +292,11 @@ Backup nennen ihre Migration und ihren Test.
   ob der Inhalt gleich blieb; die Kopie bleibt auf dem Mac. *Tests:*
   `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
   `backupFromVersion060RestoresAllData`.
+- **Fixkosten pro Jahr.** Eine Zeile „Pro Jahr“ oben in den Fixkosten zeigt,
+  was alle laufenden Fixkosten und Abos im Jahr kosten; ein Tipp öffnet die
+  Liste je Position, die größte zuerst, mit Summe und Monatsanteil. *Warum:*
+  Kleine Monatsbeträge verbergen, was sie zusammen ausmachen. *Auswirkung:*
+  Jede Position zeigt Betrag, Rhythmus und Jahresbetrag (wöchentlich × 52,
+  zweiwöchentlich × 26, monatlich × 12, jährlich × 1); Sparpläne und beendete
+  Fixkosten zählen nicht mit. Gespeicherte Daten ändern sich nicht. *Tests:*
+  `FixedCostYearTests`.

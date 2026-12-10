@@ -50,6 +50,14 @@ struct FixedCostsView: View {
     var body: some View {
         List {
             SubscriptionSuggestionSection(entries: entries, costs: costs)
+            if !regularCosts.isEmpty {
+                Section {
+                    NavigationLink(value: FinanceRoute.fixedCostYear) {
+                        yearRow
+                    }
+                }
+                .appGlassRow()
+            }
             Section {
                 if !activeSavingsPlans.isEmpty || !savingsCosts.isEmpty {
                     NavigationLink(value: FinanceRoute.savingsPlans) {
@@ -85,6 +93,17 @@ struct FixedCostsView: View {
         .onAppear {
             SavingsPlanFixedCosts.sync(context: context)
             savingsPlans = SavingsPlanStore.all()
+        }
+    }
+
+    /// The yearly total of the running costs; it opens the list per year.
+    private var yearRow: some View {
+        LabeledContent {
+            Text(Money.string(cents: -FixedCostYear.total(FixedCostYear.lines(costs: costs))))
+                .foregroundStyle(.red)
+                .monospacedDigit()
+        } label: {
+            Label(L("Pro Jahr", "Per year"), systemImage: "calendar")
         }
     }
 
