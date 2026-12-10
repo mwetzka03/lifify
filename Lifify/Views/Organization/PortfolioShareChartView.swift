@@ -53,12 +53,11 @@ private enum DeepView: String, CaseIterable, Identifiable {
 /// The depot's shares as a chart and list, by position or by company.
 struct PortfolioShareChartView: View {
     @EnvironmentObject private var filters: FinanceFilterStore
-    @Environment(\.colorScheme) private var scheme
+    @AppStyle private var style
     @Query(sort: \PortfolioHolding.name) private var holdings: [PortfolioHolding]
     @Query private var entries: [LedgerEntry]
     @Query private var forecasts: [IncomeForecast]
     @Query private var accounts: [Account]
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
     @State private var selectedID: String?
     @State private var cache = ShareCache()
     @State private var mode = ShareMode.normal
@@ -117,7 +116,7 @@ struct PortfolioShareChartView: View {
     }
 
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     var body: some View {
@@ -255,7 +254,7 @@ struct PortfolioShareChartView: View {
     /// rows fall back to the plain system color.
     private func rowFill(selected: Bool) -> some View {
         ZStack {
-            AppLook.cardFill(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+            style.cardFill
             if selected { accent.opacity(0.16) }
         }
     }

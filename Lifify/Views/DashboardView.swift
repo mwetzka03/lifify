@@ -858,12 +858,9 @@ private struct FinanceCardModifier: ViewModifier {
     var padding: CGFloat
     var fillsRow: Bool
     @Environment(\.tileRowHeight) private var rowHeight
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     func body(content: Content) -> some View {
-        let palette = AppPalette.resolved(paletteRaw)
-        let appearance = AppAppearance(scheme)
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         content
             .padding(padding)
@@ -876,8 +873,8 @@ private struct FinanceCardModifier: ViewModifier {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: fillsRow && rowHeight > 0 ? rowHeight : 0, alignment: .topLeading)
-            .background(AppLook.cardFill(appearance, palette: palette).color(), in: shape)
-            .overlay(shape.strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+            .background(style.cardFill, in: shape)
+            .overlay(shape.strokeBorder(style.cardStroke, lineWidth: 1))
     }
 }
 

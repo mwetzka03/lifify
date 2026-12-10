@@ -10,12 +10,11 @@ struct DepotBenchmarkView: View {
     @State private var period = BenchmarkPeriod.year
     @State private var index: [String: Int] = [:]
     @State private var failed = false
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     /// The style color for the depot's curve, so it does not fall back to system blue.
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     var body: some View {

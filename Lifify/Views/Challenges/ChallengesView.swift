@@ -36,8 +36,7 @@ struct ChallengesView: View {
     @AppStorage(ChallengePinStore.revisionKey) private var pinRevision = 0
     @AppStorage(ChallengeGroupPinStore.revisionKey) private var groupPinRevision = 0
     @AppStorage(WorkoutLinkStore.revisionKey) private var workoutLinkRevision = 0
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
-    @Environment(\.colorScheme) private var scheme
+    @AppStyle private var style
 
     var body: some View {
         ScrollView {
@@ -1010,7 +1009,7 @@ struct ChallengesView: View {
 
     /// The accent color of the chosen style and appearance.
     private var themeAccent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     /// The schedule line with its minutes highlighted.

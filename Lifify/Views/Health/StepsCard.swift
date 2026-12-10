@@ -7,8 +7,7 @@ import SwiftUI
 /// The steps from Apple Health under Training: bars per hour of a day, or per day of a week or month, with averages.
 struct StepsCard: View {
     @AppStorage(AppleHealthSync.enabledKey) private var isEnabled = false
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
-    @Environment(\.colorScheme) private var scheme
+    @AppStyle private var style
     @State private var summary = HealthSummary()
     @State private var range = StepChartRange.week
     @State private var page = 0
@@ -61,7 +60,7 @@ struct StepsCard: View {
     }
 
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     /// Today, the averages, and the best day.

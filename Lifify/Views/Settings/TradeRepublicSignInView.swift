@@ -437,15 +437,14 @@ struct TradeRepublicSignInControls: View {
 
 /// One way to bring in Trade Republic data.
 private struct TradeRepublicPathRow: View {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
     var variant: String?
     var title: String
     var systemImage: String
     var hint: String?
 
     var body: some View {
-        let accent = AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        let accent = style.accent
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .semibold))

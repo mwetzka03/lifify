@@ -238,12 +238,11 @@ private struct PalettePaint {
 
 /// The app's background.
 struct AppPlayfulCanvas: View {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
+        let appearance = style.appearance
+        let palette = style.palette
         ZStack {
             LinearGradient(
                 colors: [
@@ -375,12 +374,11 @@ struct ListCardEdge: Equatable {
 
 /// The list row style.
 private struct AppGlassRowModifier: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     func body(content: Content) -> some View {
         content.listRowBackground(
-            AppLook.cardFill(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+            style.cardFill
         )
     }
 }
@@ -409,12 +407,9 @@ private struct AppJoinedCardModifier: ViewModifier {
 /// The fill of a joined card.
 private struct AppJoinedCardFill: View {
     var edge: ListCardEdge
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
         let radius: CGFloat = 16
         let shape = UnevenRoundedRectangle(
             topLeadingRadius: edge.roundsTop ? radius : 0,
@@ -423,21 +418,18 @@ private struct AppJoinedCardFill: View {
             topTrailingRadius: edge.roundsTop ? radius : 0,
             style: .continuous
         )
-        shape.fill(AppLook.cardFill(appearance, palette: palette).color())
+        shape.fill(style.cardFill)
     }
 }
 
 /// The tinted plate.
 private struct AppTintedPlate: View {
     var radius: CGFloat
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
-        let fill = AppLook.cardFill(appearance, palette: palette).color()
-        let stroke = AppLook.cardStroke(appearance, palette: palette).color()
+        let fill = style.cardFill
+        let stroke = style.cardStroke
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return shape.fill(fill).overlay(shape.strokeBorder(stroke, lineWidth: 1))
     }
@@ -445,51 +437,44 @@ private struct AppTintedPlate: View {
 
 /// The tinted capsule.
 private struct AppTintedCapsuleFill: View {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
-        let fill = AppLook.cardFill(appearance, palette: palette).color()
-        let stroke = AppLook.cardStroke(appearance, palette: palette).color()
+        let fill = style.cardFill
+        let stroke = style.cardStroke
         return Capsule().fill(fill).overlay(Capsule().strokeBorder(stroke, lineWidth: 1))
     }
 }
 
 /// Applies the accent tint.
 private struct AppAccentTintModifier: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     func body(content: Content) -> some View {
-        content.tint(AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color())
+        content.tint(style.accent)
     }
 }
 
 /// Applies the accent foreground.
 private struct AppAccentForegroundModifier: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     func body(content: Content) -> some View {
-        content.foregroundStyle(AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color())
+        content.foregroundStyle(style.accent)
     }
 }
 
 /// The glass card.
 private struct AppGlassCardModifier: ViewModifier {
     var radius: CGFloat
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     func body(content: Content) -> some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
+        let appearance = style.appearance
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
-            .background(AppLook.cardFill(appearance, palette: palette).color(), in: shape)
-            .overlay(shape.strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+            .background(style.cardFill, in: shape)
+            .overlay(shape.strokeBorder(style.cardStroke, lineWidth: 1))
             .shadow(color: appearance == .light ? Color.black.opacity(0.08) : .clear, radius: 14, y: 8)
     }
 }

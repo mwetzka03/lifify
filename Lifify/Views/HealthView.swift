@@ -23,8 +23,6 @@ struct HealthView: View {
     /// The board on screen: 0 training, 1 nutrition. Root sets it when a control opens nutrition.
     @Binding var selectedTile: Int
     @State private var historyOpen = false
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
 
     var body: some View {
         ScrollView {

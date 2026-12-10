@@ -32,11 +32,10 @@ struct HomeView: View {
     @AppStorage("dashboardPeriodMode") private var dashboardPeriod = DashboardPeriodMode.calendarMonth.rawValue
     @AppStorage(StreakSettings.revisionKey) private var streakRevision = 0
     @AppStorage(AbstinenceSettings.revisionKey) private var abstinenceRevision = 0
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     private var paletteAccent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     /// The level in the style color with its rank symbol in the rank's color, next to the name.
@@ -65,7 +64,7 @@ struct HomeView: View {
                 if !userName.isEmpty {
                     HStack(spacing: 10) {
                         Image(systemName: "hand.wave.fill")
-                            .foregroundStyle(AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color())
+                            .foregroundStyle(style.accent)
                         Text("\(L("Willkommen zurück", "Welcome back")), \(userName)")
                             .appText(.screenTitle)
                         levelBadge
@@ -876,11 +875,10 @@ private struct BudgetSummaryCard: View {
     let nextSalary: Date?
     let daysUntilSalary: Int?
     let dailyAllowance: Int?
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     private var remaining: Int { planned - spent }
-    private var accent: Color { AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color() }
+    private var accent: Color { style.accent }
 
     var body: some View {
         HStack(spacing: 20) {

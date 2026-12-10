@@ -10,9 +10,8 @@ import UIKit
 struct LififyLoader: View {
     var text: String? = L("Wird geladen", "Loading")
     var size: CGFloat = 56
-    @Environment(\.colorScheme) private var scheme
+    @AppStyle private var style
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
 
     var body: some View {
         VStack(spacing: 14) {
@@ -29,7 +28,7 @@ struct LififyLoader: View {
     }
 
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 }
 

@@ -5,12 +5,11 @@ import SwiftUI
 /// How far the depot's funds hold the same companies, as a matrix of percentages.
 struct FundOverlapView: View {
     let funds: [(name: String, constituents: [FundConstituent])]
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     /// The style color, so the matrix does not fall back to system blue.
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     var body: some View {

@@ -91,8 +91,7 @@ enum EditorCopy {
 
 /// One settings entry.
 private struct SettingsCategoryLabel: View {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
     let title: String
     let systemImage: String
 
@@ -112,7 +111,7 @@ private struct SettingsCategoryLabel: View {
     }
 
     var body: some View {
-        let accent = AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        let accent = style.accent
         HStack(spacing: 12) {
             symbol
                 .foregroundStyle(accent)
@@ -272,8 +271,7 @@ private struct GeneralSettingsView: View {
 
 /// The briefing times per weekday.
 private struct BriefingWeekBoard: View {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
     var master: Bool
     var revision: Int
     var time: (Int) -> Binding<Date>
@@ -282,7 +280,7 @@ private struct BriefingWeekBoard: View {
 
     var body: some View {
         let _ = revision
-        let accent = AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        let accent = style.accent
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 4) {
                 ForEach(BriefingSchedule.weekdays, id: \.self) { weekday in
@@ -296,7 +294,7 @@ private struct BriefingWeekBoard: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 36)
                             .background(on && master ? accent : Color.secondary.opacity(0.16), in: Circle())
-                            .foregroundStyle(on && master ? (scheme == .dark ? Color.black : Color.white) : Color.secondary)
+                            .foregroundStyle(on && master ? (style.scheme == .dark ? Color.black : Color.white) : Color.secondary)
                     }
                     .buttonStyle(.plain)
                     .disabled(!master)

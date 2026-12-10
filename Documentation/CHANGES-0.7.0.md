@@ -302,6 +302,13 @@ their migration and test.
   or expense is gone. *Tests:* `ExpenseSplitTests` (counted amount, partial
   and full repayment, manual settling, validation, equal shares, backup
   round trip, clean-up).
+- **One building block for the style colors.** The accent, card fill, and
+  card border of the chosen style are read through one property wrapper,
+  `@AppStyle`, instead of the color scheme and the stored palette being
+  declared and combined again in 24 views and modifiers in 14 files. *Why:* the code
+  rules forbid copies, and a change to how colors are chosen now happens in
+  one place. *Effect:* no visible change; the views update as before when the
+  appearance or the style changes. *Tests:* build and the full suite.
 
 ## Deutsch
 
@@ -633,3 +640,11 @@ Backup nennen ihre Migration und ihren Test.
   oder Ausgabe fehlt. *Tests:* `ExpenseSplitTests` (gezählter Betrag,
   teilweise und volle Rückzahlung, Begleichen von Hand, Prüfung der Eingabe,
   gleiche Anteile, Backup-Kreislauf, Aufräumen).
+- **Ein Baustein für die Stilfarben.** Akzent, Kartenfläche und Kartenrand
+  des gewählten Stils werden über einen Property Wrapper `@AppStyle` gelesen,
+  statt dass 24 Views und Modifier in 14 Dateien Farbschema und gespeicherte Palette jeweils
+  neu deklarieren und kombinieren. *Warum:* Die Code-Regeln verbieten Kopien,
+  und eine Änderung an der Farbwahl geschieht jetzt an einer Stelle.
+  *Auswirkung:* keine sichtbare Änderung; die Views aktualisieren sich wie
+  bisher, wenn Erscheinungsbild oder Stil wechseln. *Tests:* Build und volle
+  Suite.

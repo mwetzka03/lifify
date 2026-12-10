@@ -165,11 +165,10 @@ private struct DayAgendaCard: View {
     let completions: [ChallengeCompletion]
     let onEvent: (ChallengeCalendarEvent) -> Void
     let onChallenge: (ChallengeItem) -> Void
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     private var styleAccent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     var body: some View {

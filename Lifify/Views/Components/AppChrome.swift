@@ -167,13 +167,11 @@ enum FactorBoard {
 struct ChoiceBubble: View {
     let title: String
     let selected: Bool
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let palette = AppPalette.resolved(paletteRaw)
-        let fill = AppLook.cardFill(AppAppearance(scheme), palette: palette).color()
-        let accent = AppLook.accent(AppAppearance(scheme), palette: palette).color()
+        let fill = style.cardFill
+        let accent = style.accent
         Text(title)
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
@@ -303,13 +301,10 @@ enum SettingsDirectory {
 struct CapsuleSwitch: View {
     let items: [(title: String, symbol: String)]
     @Binding var selection: Int
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
-        let accent = AppLook.accent(appearance, palette: palette).color()
+        let accent = style.accent
         HStack(spacing: 4) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 let selected = selection == index
@@ -332,8 +327,8 @@ struct CapsuleSwitch: View {
             }
         }
         .padding(4)
-        .background(AppLook.cardFill(appearance, palette: palette).color(), in: Capsule())
-        .overlay(Capsule().strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+        .background(style.cardFill, in: Capsule())
+        .overlay(Capsule().strokeBorder(style.cardStroke, lineWidth: 1))
     }
 }
 
