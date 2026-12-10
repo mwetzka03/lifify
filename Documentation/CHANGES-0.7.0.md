@@ -155,6 +155,13 @@ their migration and test.
   without them the defaults apply. They go into the finance and full backup
   (`BackupDefaults.financeKeys`), covered by the finance round trip in
   `BackupCompletenessTests`. No migration. *Tests:* `EmergencyCoverageTests`.
+- **Spending calendar.** A new screen under More shows a month calendar with
+  each day shaded red by its spending; arrows change the month, and a tap on a
+  day lists its expenses. *Why:* expensive days and patterns are easier to see
+  on a calendar than in a list. *Effect:* expenses count after refunds; the
+  shade compares a day with the month's other spending days by quartile, so a
+  rent day does not pale the rest. No stored data changes. *Tests:*
+  `SpendingCalendarTests`.
 
 ## Deutsch
 
@@ -320,3 +327,11 @@ Backup nennen ihre Migration und ihren Test.
   ohne sie gelten die Standardwerte. Sie kommen ins Finanz- und Gesamt-Backup
   (`BackupDefaults.financeKeys`), abgedeckt durch den Finanz-Kreislauf in
   `BackupCompletenessTests`. Keine Migration. *Tests:* `EmergencyCoverageTests`.
+- **Ausgaben-Kalender.** Ein neuer Bildschirm unter Weitere Bereiche zeigt
+  einen Monatskalender, jeder Tag nach seinen Ausgaben rot eingefärbt; Pfeile
+  wechseln den Monat, ein Tipp auf den Tag listet seine Ausgaben. *Warum:*
+  Teure Tage und Muster sieht man im Kalender leichter als in einer Liste.
+  *Auswirkung:* Ausgaben zählen nach Erstattungen; die Färbung vergleicht
+  einen Tag mit den übrigen Ausgabentagen des Monats nach Quartilen, damit ein
+  Miettag den Rest nicht verblassen lässt. Gespeicherte Daten ändern sich
+  nicht. *Tests:* `SpendingCalendarTests`.

@@ -43,6 +43,8 @@
   days with extra rows are reviewed, and older months can be added later.
 - **Period review:** spending per category against the average of earlier
   periods, largest differences first.
+- **Spending calendar** (under More): a month calendar with each day shaded
+  red by its spending; a tap on a day lists its expenses.
 - **Forecasts:** optional interest on the depot's cash account (2.5 % a year
   unless changed), compounded monthly.
 - **Face ID:** the Finance tab can be locked; it unlocks until the app goes to
@@ -839,6 +841,16 @@ full to be right, the statement has to be imported again after a rule change.
 - The average uses up to six earlier periods. A period without spending in a
   category counts as zero for that category.
 
+### Spending calendar
+
+- A day's spending is the sum of its expenses after linked refunds, as in the
+  period review. Income, transfers, and the depot do not count.
+- The account filter applies: one account or all accounts.
+- The shade compares a day with the month's other spending days by quartile
+  (nearest rank): up to the 25 % mark the lightest shade, above the 75 % mark
+  the strongest. A day without spending stays almost blank. So one large day,
+  such as rent, does not pale all others.
+
 ### Subscription detection
 
 - A suggestion needs at least three expenses to the same payee.
@@ -1011,6 +1023,9 @@ full to be right, the statement has to be imported again after a rule change.
   Monate lassen sich später ergänzen.
 - **Zeitraumsrückblick:** Ausgaben je Kategorie gegen den Durchschnitt früherer
   Zeiträume, größte Abweichungen zuerst.
+- **Ausgaben-Kalender** (unter Weitere Bereiche): ein Monatskalender, jeder Tag
+  nach seinen Ausgaben rot eingefärbt; ein Tipp auf den Tag listet seine
+  Ausgaben.
 - **Prognosen:** optionale Zinsen auf das Depot-Verrechnungskonto (2,5 % pro
   Jahr, solange nicht geändert), monatlich mit Zinseszins.
 - **Face ID:** Der Finanzen-Tab lässt sich sperren; er bleibt entsperrt, bis
@@ -1847,6 +1862,17 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Eine Buchung ohne Plan zählt als Sonstiges.
 - Der Durchschnitt nutzt bis zu sechs frühere Zeiträume. Ein Zeitraum ohne
   Ausgaben in einer Kategorie zählt dort als null.
+
+### Ausgaben-Kalender
+
+- Die Ausgaben eines Tages sind die Summe seiner Ausgaben nach verknüpften
+  Erstattungen, wie im Zeitraumsrückblick. Einnahmen, Umbuchungen und das
+  Depot zählen nicht.
+- Der Kontofilter gilt: ein Konto oder alle Konten.
+- Die Färbung vergleicht einen Tag mit den übrigen Ausgabentagen des Monats
+  nach Quartilen (nächster Rang): bis zur 25-%-Marke die hellste Stufe, über
+  der 75-%-Marke die kräftigste. Ein Tag ohne Ausgaben bleibt fast leer. So
+  lässt ein großer Tag wie die Miete nicht alle anderen verblassen.
 
 ### Abo-Erkennung
 
