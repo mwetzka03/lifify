@@ -18,7 +18,17 @@ enum LegacyDataMigration {
         migrateChallenges(context)
         normalizeGroupMembership(context)
         tidyPriceHistory(context)
+        removeRetiredKeys()
         AppDefaults.clearCaches()
+    }
+
+    /// Settings that no version reads any more. `workoutAPIKey` held the key of the exercise API
+    /// that the local catalog replaced; it should not linger in plain settings.
+    static let retiredKeys = ["workoutAPIKey"]
+
+    /// Deletes the settings in ``retiredKeys``.
+    static func removeRetiredKeys() {
+        for key in retiredKeys { AppDefaults.store.removeObject(forKey: key) }
     }
 
     /// Moves the price histories out of UserDefaults once and drops those of deleted positions.

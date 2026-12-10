@@ -676,6 +676,7 @@ Measured on the simulator with a copy of the owner's data (Debug build, three co
 - **Home draws less:** the budget card computed the full budget five times per drawing, the notices twice (each checking every challenge's streak), and the period's bookings five times with the period range recalculated per booking. Budget and notices are now kept per data state (`HomeBudget.cached`, `RenderMemo`), the rest is computed once per drawing. Cheaper checks come first in `variableSpent` and in the challenge schedule.
 - **Launch timings:** `LaunchTrace` writes each start's milestones and main-thread stalls to `Library/Caches/launch-trace.log` on the device, so later changes can be compared.
 - **Side effects:** none in behavior. The first launch after the update spends a moment moving the price history once.
+- **Retired setting removed:** `workoutAPIKey`, the key of the former exercise API that the local catalog replaced, still sat in plain settings. The launch now deletes it (`LegacyDataMigration.removeRetiredKeys`, test `theRetiredExerciseKeyIsDeletedAtLaunch`).
 
 ## Deutsch
 
@@ -1371,3 +1372,4 @@ Gemessen im Simulator mit einer Kopie der Daten des Eigentümers (Debug-Build, j
 - **Home zeichnet weniger:** Die Budgetkarte rechnete das ganze Budget fünfmal pro Zeichnen, die Hinweise zweimal (jedes Mal mit dem Streak jeder Challenge) und die Buchungen des Zeitraums fünfmal, dabei den Zeitraum je Buchung neu. Budget und Hinweise werden jetzt je Datenstand behalten (`HomeBudget.cached`, `RenderMemo`), der Rest einmal pro Zeichnen berechnet. In `variableSpent` und im Challenge-Terminplan kommen die billigeren Prüfungen zuerst.
 - **Startzeiten:** `LaunchTrace` schreibt die Marken und Main-Thread-Hänger jedes Starts nach `Library/Caches/launch-trace.log` auf dem Gerät, damit sich spätere Änderungen vergleichen lassen.
 - **Nebenwirkungen:** keine im Verhalten. Der erste Start nach dem Update braucht einen Moment, um den Kursverlauf einmal umzuziehen.
+- **Alte Einstellung entfernt:** `workoutAPIKey`, der Schlüssel der früheren Übungs-API, die der lokale Katalog ersetzt hat, lag noch im Klartext in den Einstellungen. Der Start löscht ihn jetzt (`LegacyDataMigration.removeRetiredKeys`, Test `theRetiredExerciseKeyIsDeletedAtLaunch`).

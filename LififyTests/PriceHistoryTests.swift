@@ -5,7 +5,8 @@ import Testing
 @testable import Lifify
 
 extension LififyRuleTests {
-    /// The price history cache: one file per position, moved out of UserDefaults once.
+    /// Launch clean-up of settings: the price history cache in one file per position, moved out
+    /// of UserDefaults once, the date keys stored data relies on, and retired keys.
     @Suite("Price history")
     @MainActor
     struct PriceHistoryTests {
@@ -40,6 +41,16 @@ extension LififyRuleTests {
                 formatter.dateFormat = "yyyy-MM"
                 #expect(day.monthKey == formatter.string(from: day))
                 day = day.addingTimeInterval(6 * 3600 + 17)
+            }
+        }
+
+        @Test func theRetiredExerciseKeyIsDeletedAtLaunch() async throws {
+            try await withTestStore { _ in
+                AppDefaults.store.set("old-key", forKey: "workoutAPIKey")
+                AppDefaults.store.set("Mario", forKey: "userName")
+                LegacyDataMigration.removeRetiredKeys()
+                #expect(AppDefaults.store.string(forKey: "workoutAPIKey") == nil)
+                #expect(AppDefaults.store.string(forKey: "userName") == "Mario")
             }
         }
 
