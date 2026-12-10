@@ -546,6 +546,11 @@ private struct ChallengeSettingsView: View {
                 } label: {
                     Label(L("Kalender & Erinnerungen", "Calendar & Reminders"), systemImage: "arrow.triangle.2.circlepath")
                 }
+                NavigationLink {
+                    ChallengePauseView()
+                } label: {
+                    Label(L("Urlaub & Krankheit", "Holiday & sick"), systemImage: "pause.circle")
+                }
             }
             .appGlassRow()
             Section {

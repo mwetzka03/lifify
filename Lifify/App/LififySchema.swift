@@ -146,12 +146,20 @@ enum LififySchemaV6: VersionedSchema {
 }
 
 /// The schema the app opens. Tests use it too.
-typealias LififySchemaCurrent = LififySchemaV6
+/// Version 7 adds the pauses of the streaks (`StoredChallengePause`). The stage only adds a table.
+enum LififySchemaV7: VersionedSchema {
+    static let versionIdentifier = Schema.Version(7, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV6.models + [StoredChallengePause.self]
+    }
+}
+
+typealias LififySchemaCurrent = LififySchemaV7
 
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self]
     }
 
     static var stages: [MigrationStage] {
@@ -165,7 +173,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
                 didMigrate: nil
             ),
             .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self),
-            .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self)
+            .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self),
+            .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self)
         ]
     }
 

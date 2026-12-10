@@ -220,6 +220,17 @@ their migration and test.
   euros, dividends reinvested), loaded from Yahoo Finance when the screen
   opens and not stored; the README names it under privacy. Sold and deleted
   positions are missing. *Tests:* `DepotBenchmarkTests`.
+- **Holiday and sick mode.** Settings › Achievements › Holiday & sick stores
+  date ranges in which all streaks pause: no break, no freeze used, no streak
+  warning. A week, month, or year with a single required check-off is free
+  once a pause touches it. The calorie challenge pauses too; abstinence and
+  the step challenge keep running. *Why:* a holiday or an illness should not
+  cost a long streak or its freezes. *Storage:* new model
+  `StoredChallengePause` in schema version 7 (lightweight stage from 6, only a
+  new table), in the challenge backup as `challengePause`; cleared with
+  challenge data and on reset. *Tests:* `ChallengePauseTests` (streak, freeze,
+  exemptions, week rule, backup round trip) and the covered-model list in
+  `MembershipTests`.
 
 ## Deutsch
 
@@ -457,3 +468,16 @@ Backup nennen ihre Migration und ihren Test.
   angelegt), beim Öffnen von Yahoo Finance geladen und nicht gespeichert; die
   README nennt das unter Datenschutz. Verkaufte und gelöschte Positionen
   fehlen. *Tests:* `DepotBenchmarkTests`.
+- **Urlaubs- und Krankheitsmodus.** Einstellungen › Erfolge › Urlaub &
+  Krankheit speichert Zeiträume, in denen alle Streaks pausieren: kein
+  Abbruch, kein Freeze verbraucht, keine Streak-Warnung. Eine Woche, ein Monat
+  oder ein Jahr mit nur einem Pflicht-Haken ist frei, sobald eine Pause ihn
+  berührt. Die Kalorien-Challenge pausiert ebenfalls; Abstinenz und
+  Schritt-Challenge laufen weiter. *Warum:* Urlaub oder Krankheit sollen keinen
+  langen Streak und keine Freezes kosten. *Speicher:* neues Modell
+  `StoredChallengePause` in Schema-Version 7 (leichte Stufe von 6, nur eine
+  neue Tabelle), im Challenge-Backup als `challengePause`; wird mit den
+  Challenge-Daten und beim Zurücksetzen gelöscht. *Tests:*
+  `ChallengePauseTests` (Streak, Freeze, Ausnahmen, Wochenregel,
+  Backup-Kreislauf) und die Liste der abgedeckten Modelle in
+  `MembershipTests`.

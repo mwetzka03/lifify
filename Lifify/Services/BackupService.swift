@@ -75,7 +75,7 @@ enum BackupService {
         "abstinenceDifficulty", "abstinenceAwarded", "abstinenceMultiplier",
         "abstinenceRelapse", "abstinenceNotice", "abstinenceException", "abstinenceRewardLink",
         "challengeDuration", "challengeActual", "challengeTimeMembers", "challengeTimePlanned",
-        "customCategory", LinkTable.challengeBackupType
+        "customCategory", LinkTable.challengeBackupType, ChallengePauseStore.backupType
     ]
     private static let sideTypes: Set<String> = [
         "iconPreference", "reminderRecurrence", "eventRecurrence", "holdingLot", "savingsPlan", "closedPosition", "portfolioLink",
@@ -87,7 +87,7 @@ enum BackupService {
         "customCategory", "briefingWeekday",
         "primaryIncome", "secondaryIncome", "incomeAssignment", "expenseGroupAssignment",
         "workoutChallengeLink", "workoutEventLink", "appPreferences", "backupScope", "workoutSnapshot",
-        LinkTable.challengeBackupType,
+        LinkTable.challengeBackupType, ChallengePauseStore.backupType,
         LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType,
         ContractTermsStore.backupType
     ]
@@ -304,6 +304,7 @@ enum BackupService {
         records += StreakSettings.exportStateRecords()
         records += StreakSettings.exportMultiplierRecords()
         records.append(StreakSettings.exportFreezeFactorRecord())
+        records += ChallengePauseStore.exportRecords()
         records += AbstinenceSettings.exportRecords()
         records += ChallengeTimeStore.exportRecords()
         records += ChallengeCategoryStore.exportRecords()
@@ -475,6 +476,7 @@ enum BackupService {
         StreakSettings.resetFreezeFactor()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         LififyNotifications.resetWeekdayClocks()
     }
@@ -503,6 +505,7 @@ enum BackupService {
         StreakSettings.resetFreezeFactor()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
     }
 
@@ -534,6 +537,7 @@ enum BackupService {
         StreakSettings.reset()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         LififyNotifications.resetWeekdayClocks()
         UserProfile.reset()
@@ -558,6 +562,7 @@ enum BackupService {
         StreakSettings.reset()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         LififyNotifications.resetWeekdayClocks()
         clearBudgetAccountsIfCarried(by: backup)
@@ -615,6 +620,7 @@ enum BackupService {
         StreakSettings.reset()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         for record in backup.records where challengeTypes.contains(record.type) && !sideTypes.contains(record.type) {
             insert(record, into: context)
@@ -1043,6 +1049,8 @@ enum BackupService {
             StreakSettings.restoreMultiplier(r)
         case "streakFreezeFactor":
             StreakSettings.restoreFreezeFactor(r)
+        case ChallengePauseStore.backupType:
+            ChallengePauseStore.restore(r)
         case "abstinenceDifficulty":
             AbstinenceSettings.restoreDifficulty(r)
         case "abstinenceAwarded":

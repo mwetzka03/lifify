@@ -69,6 +69,20 @@
   them off and hides them; the delete entry points there instead. Deleting a
   group with its challenges keeps them and only takes them out of the group.
 
+### Holiday and sick pauses
+
+- Settings › Achievements › Holiday & sick stores pauses (reason holiday or
+  sick, first and last day; `ChallengePauseStore`, model
+  `StoredChallengePause`, schema version 7, in the challenge backup as
+  `challengePause`).
+- In a pause no streak breaks and no freeze is used: a paused day requires no
+  check-off, calendar events on paused days do not count, and a period that
+  asks for one check-off in a week, month, or year requires nothing once a
+  pause touches it. Check-offs in a pause still count and pay coins as usual;
+  missed days cost nothing, so no streak warning comes.
+- The calorie challenge pauses too. Abstinence and the step challenge keep
+  running as usual.
+
 ### Coins, streaks, and shop
 
 - Each check pays the challenge's coins. A running streak raises a coin
@@ -260,6 +274,21 @@
   Einstellungen schaltet sie aus und blendet sie aus; der Löschen-Eintrag
   verweist dorthin. Wird eine Gruppe mitsamt Challenges gelöscht, bleiben sie
   und verlassen nur die Gruppe.
+
+### Urlaubs- und Krankheitspausen
+
+- Einstellungen › Erfolge › Urlaub & Krankheit speichert Pausen (Grund Urlaub
+  oder krank, erster und letzter Tag; `ChallengePauseStore`, Modell
+  `StoredChallengePause`, Schema-Version 7, im Challenge-Backup als
+  `challengePause`).
+- In einer Pause reißt kein Streak und kein Freeze wird verbraucht: Ein
+  pausierter Tag verlangt keinen Haken, Kalendertermine an pausierten Tagen
+  zählen nicht, und ein Zeitraum mit einem Pflicht-Haken pro Woche, Monat oder
+  Jahr verlangt nichts, sobald eine Pause ihn berührt. Haken in einer Pause
+  zählen und bringen Coins wie sonst; verpasste Tage kosten nichts, eine
+  Streak-Warnung kommt also nicht.
+- Die Kalorien-Challenge pausiert ebenfalls. Abstinenz und Schritt-Challenge
+  laufen normal weiter.
 
 ### Coins, Streaks und Shop
 

@@ -87,7 +87,7 @@ extension LififyRuleTests {
             "StoredLink", "StoredTransferForecast", "StoredNoticeTemplate", "StoredStreakState", "StoredWorkoutLink", "StoredMeal",
             "StoredMilestoneLadder", "StoredMilestoneStep", "StoredBadge", "StoredAbstinenceRelapse",
             "StoredAbstinenceException", "StoredAbstinenceNotice", "StoredChallengeCategory",
-            "StoredRebalanceTarget", "StoredKnockOutTerms", "StoredMealFavorite", "StoredContractTerms"
+            "StoredRebalanceTarget", "StoredKnockOutTerms", "StoredMealFavorite", "StoredContractTerms", "StoredChallengePause"
         ]
         private let notBackedUp: Set<String> = ["DataMigrationRecord", "SavedArticle"]
 
