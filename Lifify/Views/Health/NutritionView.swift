@@ -23,6 +23,7 @@ struct NutritionBoard: View {
     @State private var meals: [MealRecord] = []
     @State private var edited: MealRecord?
     @State private var photoItem: PhotosPickerItem?
+    @State private var showsBarcode = false
     @State private var showsPhotoPicker = false
     @State private var showsCamera = false
     @State private var showsDayPicker = false
@@ -276,6 +277,9 @@ struct NutritionBoard: View {
                 Button(L("Galerie", "Library"), systemImage: "photo.on.rectangle") {
                     showsPhotoPicker = true
                 }
+                Button(L("Barcode", "Barcode"), systemImage: "barcode.viewfinder") {
+                    showsBarcode = true
+                }
             } label: {
                 Label(recognizing ? NutritionCopy.recognizing : L("Foto", "Photo"), systemImage: recognizing ? "hourglass" : "camera")
                     .frame(maxWidth: .infinity)
@@ -285,6 +289,9 @@ struct NutritionBoard: View {
             .buttonStyle(.plain)
             .disabled(recognizing)
             .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
+            .sheet(isPresented: $showsBarcode) {
+                BarcodeScanView(dayKey: NutritionPlan.dayKey(day)) { edited = $0 }
+            }
             Button {
                 let key = NutritionPlan.dayKey(day)
                 edited = MealRecord(

@@ -110,7 +110,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   starts over from 100 KB, and is not part of a backup.
 - External requests: Yahoo Finance (ISIN or symbol), Gemini (photo, only with
   your key), Trade Republic (your sign-in), and the public ETF holdings files
-  of Xtrackers, VanEck, and iShares (fund identifiers only).
+  of Xtrackers, VanEck, and iShares (fund identifiers only), and Open Food
+  Facts (only the scanned barcode).
 - Calendar, reminders, and Apple Health are used only after you allow them.
 - The automatic backup writes only into the folder you pick. If it is in
   iCloud Drive, iOS uploads it to your iCloud; Lifify itself sends nothing.
@@ -233,7 +234,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   dem Gerät, beginnt ab 100 KB neu und gehört nicht zum Backup.
 - Externe Abrufe: Yahoo Finance (ISIN oder Symbol), Gemini (Foto, nur mit
   deinem Schlüssel), Trade Republic (deine Anmeldung) und die öffentlichen
-  Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen).
+  Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen) sowie
+  Open Food Facts (nur der gescannte Barcode).
 - Kalender, Erinnerungen und Apple Health werden nur nach deiner Freigabe
   genutzt.
 - Die automatische Sicherung schreibt nur in den gewählten Ordner. Liegt er in

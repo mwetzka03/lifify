@@ -242,6 +242,14 @@ their migration and test.
   field of a set in the training file; older files read it as empty, so no
   migration is needed. *Tests:* new cases in `ProgressiveOverloadTests`
   (reserve, deload, old files, muscle volume).
+- **Barcode scanner.** Photo › Barcode reads a food's barcode with the camera
+  on the device (VisionKit) or as typed digits and loads its nutrients from
+  Open Food Facts, scaled to the eaten grams (the serving size by default).
+  The meal opens in the editor to check. *Why:* packaged food is faster and
+  more exact by barcode than by photo. *Effect:* Open Food Facts is a new
+  external source; only the barcode is sent, named in the README and in
+  GENERAL.md under privacy. The camera permission text names the barcode.
+  *Tests:* `BarcodeLookupTests` (unit conversion, scaling, unknown products).
 
 ## Deutsch
 
@@ -504,3 +512,12 @@ Backup nennen ihre Migration und ihren Test.
   optionales Feld eines Satzes in der Trainingsdatei; ältere Dateien lesen es
   als leer, eine Migration ist nicht nötig. *Tests:* neue Fälle in
   `ProgressiveOverloadTests` (Reserve, Deload, alte Dateien, Muskelvolumen).
+- **Barcode-Scanner.** Foto › Barcode liest den Barcode eines Lebensmittels
+  mit der Kamera auf dem Gerät (VisionKit) oder als eingetippte Ziffern und
+  lädt die Nährwerte von Open Food Facts, skaliert auf die gegessenen Gramm
+  (standardmäßig die Portion). Die Mahlzeit öffnet sich im Editor zum Prüfen.
+  *Warum:* Verpacktes geht per Barcode schneller und genauer als per Foto.
+  *Auswirkung:* Open Food Facts ist eine neue externe Quelle; gesendet wird
+  nur der Barcode, genannt in der README und in GENERAL.md unter Datenschutz.
+  Der Kamera-Hinweis nennt den Barcode. *Tests:* `BarcodeLookupTests`
+  (Umrechnung, Skalierung, unbekannte Produkte).

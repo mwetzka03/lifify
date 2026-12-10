@@ -74,6 +74,13 @@ This is what the nutrition board is for. The board itself is in the app.
 Photo recognition calls Gemini 2.5 Flash when a key is saved under Settings,
 Health. Without that key, the photo stays on the device.
 
+Photo › Barcode reads a food barcode with the camera (VisionKit, on the
+device; the code can also be typed). Only the code goes to Open Food Facts
+(`BarcodeLookup`); its nutrients per 100 g are converted to the app's units
+(micronutrients from grams to mg or µg) and scaled to the eaten grams, the
+product's serving size by default. The meal opens in the editor to check and
+save. Products without calories are not taken.
+
 ### What is in the app
 
 Health has Training and Nutrition. Nutrition is one day at a time. Today is
@@ -274,6 +281,14 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 ### Ernährung
 
 Dafür ist die Ernährungsansicht da. Die Bilderkennung ruft Gemini 2.5 Flash auf, wenn unter Einstellungen, Gesundheit ein Schlüssel gespeichert ist. Ohne Schlüssel bleibt das Foto auf dem Gerät.
+
+Foto › Barcode liest den Barcode eines Lebensmittels mit der Kamera
+(VisionKit, auf dem Gerät; der Code lässt sich auch eintippen). Nur der Code
+geht an Open Food Facts (`BarcodeLookup`); die Nährwerte je 100 g werden in die
+Einheiten der App umgerechnet (Mikronährstoffe von Gramm in mg oder µg) und
+auf die gegessenen Gramm skaliert, standardmäßig die Portion des Produkts. Die
+Mahlzeit öffnet sich im Editor zum Prüfen und Sichern. Produkte ohne Kalorien
+werden nicht übernommen.
 
 ### Was in der App ist
 
