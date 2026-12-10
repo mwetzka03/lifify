@@ -102,7 +102,13 @@ their migration and test.
   one file per screen (depot, elements, savings plans, position details,
   position form, trade sheet); their bodies and save methods are split into
   sections and checked steps, and lots and planned purchases share one line.
-  *Why:* the
+  The finance overview (`DashboardView`) got a screen model in `LififyFinance`:
+  `FinanceOverviewData` calculates the summary, the forecast list, and the
+  bookings of the chosen scope, and `FinanceOverviewModel` keeps the prepared
+  summary. `TransactionsView` reads its list from the new `BookingList`, which
+  the overview shares; deleting a booking exists once instead of twice.
+  `TransactionDetailView` and `TransactionFormView` have their own files and
+  named sections. *Why:* the
   code rules ask for small methods and files that read like a list of steps.
   *Effect:* behavior and results stay the same; all tests pass unchanged.
 - **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
@@ -229,7 +235,13 @@ Backup nennen ihre Migration und ihren Test.
   (Depot, Elemente, Sparpläne, Positionsdetails, Positionsformular,
   Kauf/Verkauf); deren Bodies und Speichermethoden sind in Abschnitte und
   geprüfte Schritte zerlegt, und Einzelpositionen und geplante Käufe teilen
-  sich eine Zeile. *Warum:* Die Code-Regeln verlangen kleine
+  sich eine Zeile. Die Finanzübersicht (`DashboardView`) hat ein Screen-Modell
+  in `LififyFinance`: `FinanceOverviewData` rechnet Übersicht, Prognoseliste und
+  Buchungen des gewählten Bereichs, `FinanceOverviewModel` hält die vorbereitete
+  Übersicht. `TransactionsView` liest seine Liste aus dem neuen `BookingList`,
+  das die Übersicht mitnutzt; das Löschen einer Buchung gibt es einmal statt
+  zweimal. `TransactionDetailView` und `TransactionFormView` haben eigene
+  Dateien und benannte Abschnitte. *Warum:* Die Code-Regeln verlangen kleine
   Methoden und Dateien, die sich wie eine Liste von Schritten lesen.
   *Auswirkung:* Verhalten und Ergebnisse bleiben gleich; alle Tests laufen
   unverändert durch.
