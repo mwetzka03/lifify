@@ -69,12 +69,6 @@ public enum DepotLookThrough {
         return kept + [LookThroughLine(id: "other", label: otherTitle, cents: cents, fraction: fraction, isOther: true)]
     }
 
-    /// A company while its parts are being added up.
-    private struct Group {
-        var label: String
-        var cents: Double
-    }
-
     /// Calculates the look-through.
     ///
     /// A fund contributes value × leverage × weight to each holding. With leverage the sum can
@@ -112,7 +106,7 @@ public enum DepotLookThrough {
     }
 
     /// Splits the groups into single lines and the combined line.
-    private static func lines(_ groups: [Group], unassigned: Double, total: Double, otherTitle: String) -> LookThroughResult {
+    private static func lines(_ groups: [CompanyMerger.Group], unassigned: Double, total: Double, otherTitle: String) -> LookThroughResult {
         let large = groups.filter { $0.cents / total >= minimumFraction }.sorted { $0.cents > $1.cents }
         let small = groups.filter { $0.cents / total < minimumFraction }.reduce(0) { $0 + $1.cents } + unassigned
         var rows = large.map {
@@ -123,45 +117,55 @@ public enum DepotLookThrough {
         }
         return LookThroughResult(lines: rows, totalFraction: rows.reduce(0) { $0 + $1.fraction })
     }
+}
 
-    /// Merges securities by ISIN, then ticker, then normalized company name.
-    private struct CompanyMerger {
-        private(set) var groups: [Group] = []
-        private var index: [String: Int] = [:]
+/// Merges securities by ISIN, then ticker, then normalized company name.
+struct CompanyMerger {
+    /// A company while its parts are being added up.
+    struct Group {
+        var label: String
+        var cents: Double
+    }
 
-        /// Adds an amount to its company.
-        mutating func add(name: String, isin: String, ticker: String, cents: Double) {
-            let keys = [
-                isin.isEmpty ? nil : "isin:\(isin.uppercased())",
-                ticker.isEmpty ? nil : "ticker:\(ticker.uppercased())",
-                companyKey(name).isEmpty ? nil : "name:\(companyKey(name))"
-            ].compactMap { $0 }
-            let position: Int
-            if let known = keys.compactMap({ index[$0] }).first {
-                position = known
-            } else {
-                groups.append(Group(label: name, cents: 0))
-                position = groups.count - 1
-            }
-            groups[position].cents += cents
-            keys.forEach { index[$0] = position }
+    private(set) var groups: [Group] = []
+    private var index: [String: Int] = [:]
+
+    /// Adds an amount to its company.
+    ///
+    /// - Returns: The index of the company's group, so callers can tell which parts merged.
+    @discardableResult
+    mutating func add(name: String, isin: String, ticker: String, cents: Double) -> Int {
+        let keys = [
+            isin.isEmpty ? nil : "isin:\(isin.uppercased())",
+            ticker.isEmpty ? nil : "ticker:\(ticker.uppercased())",
+            companyKey(name).isEmpty ? nil : "name:\(companyKey(name))"
+        ].compactMap { $0 }
+        let position: Int
+        if let known = keys.compactMap({ index[$0] }).first {
+            position = known
+        } else {
+            groups.append(Group(label: name, cents: 0))
+            position = groups.count - 1
         }
+        groups[position].cents += cents
+        keys.forEach { index[$0] = position }
+        return position
+    }
 
-        /// Reduces a name to its company, so share classes such as Alphabet A and C merge.
-        private func companyKey(_ name: String) -> String {
-            let suffixes: Set<String> = [
-                "A", "B", "C", "CL", "CLASS", "INC", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED",
-                "PLC", "AG", "SE", "SA", "NV", "ADR", "REG", "REGISTERED", "SHARES", "ORD", "PREF", "THE"
-            ]
-            var words = name
-                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
-                .uppercased()
-                .components(separatedBy: CharacterSet.alphanumerics.inverted)
-                .filter { !$0.isEmpty }
-            while words.count > 1, let last = words.last, suffixes.contains(last) {
-                words.removeLast()
-            }
-            return words.joined(separator: " ")
+    /// Reduces a name to its company, so share classes such as Alphabet A and C merge.
+    private func companyKey(_ name: String) -> String {
+        let suffixes: Set<String> = [
+            "A", "B", "C", "CL", "CLASS", "INC", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "LIMITED",
+            "PLC", "AG", "SE", "SA", "NV", "ADR", "REG", "REGISTERED", "SHARES", "ORD", "PREF", "THE"
+        ]
+        var words = name
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
+            .uppercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        while words.count > 1, let last = words.last, suffixes.contains(last) {
+            words.removeLast()
         }
+        return words.joined(separator: " ")
     }
 }

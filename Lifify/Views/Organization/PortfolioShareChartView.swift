@@ -23,6 +23,33 @@ private enum ShareMode: String, CaseIterable, Identifiable {
     }
 }
 
+/// What the deep analysis splits the depot by.
+private enum DeepView: String, CaseIterable, Identifiable {
+    case companies, country, sector, currency
+
+    var id: String { rawValue }
+
+    /// The label of the switch.
+    var label: String {
+        switch self {
+        case .companies: L("Firmen", "Companies")
+        case .country: L("Länder", "Countries")
+        case .sector: L("Sektoren", "Sectors")
+        case .currency: L("Währungen", "Currencies")
+        }
+    }
+
+    /// The breakdown dimension, or `nil` for the companies.
+    var dimension: DepotBreakdown.Dimension? {
+        switch self {
+        case .companies: nil
+        case .country: .country
+        case .sector: .sector
+        case .currency: .currency
+        }
+    }
+}
+
 /// The depot's shares as a chart and list, by position or by company.
 struct PortfolioShareChartView: View {
     @EnvironmentObject private var filters: FinanceFilterStore
@@ -35,6 +62,7 @@ struct PortfolioShareChartView: View {
     @State private var selectedID: String?
     @State private var cache = ShareCache()
     @State private var mode = ShareMode.normal
+    @State private var deepView = DeepView.companies
     @State private var compositionRevision = 0
     @State private var isLoadingFunds = false
     /// Set once the deep view had a frame to show its spinner before the heavy calculation.
@@ -46,6 +74,7 @@ struct PortfolioShareChartView: View {
     private var shareToken: Int {
         var hasher = Hasher()
         hasher.combine(mode)
+        hasher.combine(deepView)
         hasher.combine(compositionRevision)
         hasher.combine(filters.periodID)
         hasher.combine(filters.accountID)
@@ -110,7 +139,10 @@ struct PortfolioShareChartView: View {
                 chartSection(content.pieShares, displayed: displayed)
                 modeSection
                 listSection(content, displayed: displayed)
-                if mode == .deep { fundSection }
+                if mode == .deep {
+                    overlapSection
+                    fundSection
+                }
             }
         }
         .overlay(alignment: .top) {
@@ -184,6 +216,13 @@ struct PortfolioShareChartView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            if mode == .deep {
+                Picker(L("Aufteilung", "Split"), selection: $deepView) {
+                    ForEach(DeepView.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
         }
         .appGlassRow()
     }
@@ -237,6 +276,24 @@ struct PortfolioShareChartView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+
+    /// The link to the overlap of the funds with holdings data.
+    @ViewBuilder
+    private var overlapSection: some View {
+        let funds = fundHoldings.compactMap { holding in
+            FundCompositionStore.composition(isin: holding.symbol, name: holding.name).map { (name: holding.name, constituents: $0.constituents) }
+        }
+        if funds.count >= 2 {
+            Section {
+                NavigationLink {
+                    FundOverlapView(funds: funds)
+                } label: {
+                    Label(L("Überschneidung der ETFs", "ETF overlap"), systemImage: "square.on.square")
+                }
+            }
+            .appGlassRow()
         }
     }
 
@@ -403,9 +460,9 @@ struct PortfolioShareChartView: View {
         }
     }
 
-    /// Calculates the shares per company with the notes that explain them.
-    private func makeDeepContent() -> ShareContent {
-        let positions = valuedHoldings().map { holding, cents in
+    /// The positions with their funds' holdings, for the deep analysis.
+    private func lookThroughPositions() -> [LookThroughPosition] {
+        valuedHoldings().map { holding, cents in
             LookThroughPosition(
                 name: holding.name,
                 isin: holding.symbol,
@@ -414,8 +471,15 @@ struct PortfolioShareChartView: View {
                 leverage: FundSource.leverage(name: holding.name)
             )
         }
+    }
+
+    /// Calculates the shares per company, country, sector, or currency with the notes that explain them.
+    private func makeDeepContent() -> ShareContent {
+        let positions = lookThroughPositions()
         let funds = Set(fundHoldings.map(\.symbol))
-        let result = DepotLookThrough.analyze(positions, otherTitle: L("Sonstige", "Other"), funds: funds)
+        let result = deepView.dimension.map {
+            DepotBreakdown.analyze(positions, by: $0, unknownTitle: L("Ohne Angabe", "Not stated"), funds: funds)
+        } ?? DepotLookThrough.analyze(positions, otherTitle: L("Sonstige", "Other"), funds: funds)
         let pie = DepotLookThrough.chartLines(result.lines, otherTitle: L("Sonstige", "Other"))
         let pieShares = pie.enumerated().map { index, line in
             PortfolioShare(id: line.id, label: line.label, cents: line.cents, fraction: line.fraction, colorIndex: index)
@@ -430,9 +494,12 @@ struct PortfolioShareChartView: View {
 
     /// Explains leverage and funds without data.
     private func deepNotes(_ result: LookThroughResult) -> [String] {
-        var notes = [L(
+        var notes = [deepView == .companies ? L(
             "In der Liste stehen Einträge unter 0,1 % unter Sonstige, in der Grafik alles unter 0,5 %.",
             "The list combines entries below 0.1 % into Other, the chart everything below 0.5 %."
+        ) : L(
+            "Einzelaktien und Positionen ohne Angabe in der Bestandsliste stehen unter Ohne Angabe; in der Grafik alles unter 0,5 % unter Sonstige.",
+            "Single stocks and holdings the list does not state stand under Not stated; the chart combines everything below 0.5 % into Other."
         )]
         if result.hasLeverage {
             notes.append(L(
@@ -441,10 +508,10 @@ struct PortfolioShareChartView: View {
             ))
         }
         if !result.uncoveredFunds.isEmpty {
-            notes.append(L(
-                "Ohne Zusammensetzung als ein Eintrag: \(result.uncoveredFunds.joined(separator: ", ")).",
-                "Shown as one entry without holdings: \(result.uncoveredFunds.joined(separator: ", "))."
-            ))
+            let names = result.uncoveredFunds.joined(separator: ", ")
+            notes.append(deepView == .companies
+                ? L("Ohne Zusammensetzung als ein Eintrag: \(names).", "Shown as one entry without holdings: \(names).")
+                : L("Ohne diese Angabe in der Bestandsliste: \(names).", "The holdings list has no such column: \(names)."))
         }
         return notes
     }

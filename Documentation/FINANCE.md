@@ -997,6 +997,30 @@ full to be right, the statement has to be imported again after a rule change.
   only the index is meaningful.
 - A fund without data stays one entry until a file is imported.
 
+### Countries, sectors, and currencies
+
+- The deep analysis can split the depot by company, country, sector, or
+  currency. A fund contributes value × leverage × weight of each holding to
+  that holding's country, sector, or currency, as the holdings file names it.
+- Columns are found by their label: country (Country, Land, Standort,
+  Location), sector (Sector, Sektor, Branche, Industry), currency (Currency,
+  Währung, Marktwährung). An empty cell or a dash counts as not stated.
+- Single stocks, holdings without the column, and the part of a fund its list
+  does not cover stand under "Not stated", so the total stays the depot.
+- Funds whose file has no such column are named below the list. Files stored
+  before 0.7.0 get the columns with their next weekly refresh or a manual
+  refresh.
+- Names are taken as the file writes them; the same country in German and
+  English stays two entries.
+
+### ETF overlap
+
+- For two funds, the overlap is the sum over all companies of the smaller
+  weight. Companies merge as in the deep analysis (ISIN, ticker, name).
+- 100 % means the same companies in the same weights; 0 % means no common
+  company. The matrix shows every pair of funds with holdings data; it
+  appears from two such funds on.
+
 ## Deutsch
 
 ### Was möglich ist
@@ -2044,3 +2068,30 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Index-ETFs ohne eigene Datei nutzen einen Fonds auf denselben Index. Bei
   Swap-ETFs ist nur der Index aussagekräftig.
 - Ein Fonds ohne Daten bleibt ein Eintrag, bis eine Datei importiert wird.
+
+### Länder, Sektoren und Währungen
+
+- Die Tiefenanalyse teilt das Depot nach Firmen, Ländern, Sektoren oder
+  Währungen auf. Ein Fonds trägt Wert × Hebel × Gewicht jedes Einzelwerts zu
+  dessen Land, Sektor oder Währung bei, so wie die Bestandsliste sie nennt.
+- Spalten werden an ihrer Überschrift erkannt: Land (Country, Land, Standort,
+  Location), Sektor (Sector, Sektor, Branche, Industry), Währung (Currency,
+  Währung, Marktwährung). Eine leere Zelle oder ein Strich zählt als ohne
+  Angabe.
+- Einzelaktien, Einzelwerte ohne die Spalte und der Teil eines Fonds, den
+  seine Liste nicht abdeckt, stehen unter „Ohne Angabe“; die Summe bleibt so
+  das Depot.
+- Fonds, deren Datei diese Spalte nicht hat, stehen unter der Liste. Vor 0.7.0
+  gespeicherte Dateien bekommen die Spalten mit der nächsten wöchentlichen
+  oder einer manuellen Aktualisierung.
+- Namen werden so übernommen, wie die Datei sie schreibt; dasselbe Land auf
+  Deutsch und Englisch bleibt zwei Einträge.
+
+### Überschneidung der ETFs
+
+- Für zwei Fonds ist die Überschneidung die Summe des kleineren Gewichts über
+  alle Firmen. Firmen werden wie in der Tiefenanalyse zusammengeführt (ISIN,
+  Ticker, Name).
+- 100 % heißt gleiche Firmen mit gleichen Gewichten, 0 % keine gemeinsame
+  Firma. Die Matrix zeigt jedes Paar von Fonds mit Bestandsdaten; sie
+  erscheint ab zwei solchen Fonds.

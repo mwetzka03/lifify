@@ -176,6 +176,17 @@ their migration and test.
   cost go with it and with the link clean-up. *Tests:* `ContractTermsTests`
   (rules, reminders, draft, backup round trip, clean-up),
   `MembershipTests`.
+- **Countries, sectors, currencies, and ETF overlap.** The deep analysis of the
+  depot gets a second switch: companies, countries, sectors, or currencies,
+  read from the holdings files where they carry these columns; funds without
+  them are named. A new screen shows how far the funds overlap, as a matrix of
+  the summed smaller weights per company. *Why:* concentration by region,
+  sector, or currency, and funds that hold the same companies, are hidden in
+  the company list. *Effect:* the holdings parser also reads country, sector,
+  and currency; stored files gain them with the next refresh. The company
+  merging is now one shared type used by the analysis and the overlap.
+  *Storage:* the fund files (not the database) carry three optional fields;
+  older files read as before. *Tests:* `FundAnalysisTests`.
 
 ## Deutsch
 
@@ -364,3 +375,15 @@ Backup nennen ihre Migration und ihren Test.
   setzt keine Fristen. Die Fristen einer gelöschten Position gehen mit ihr und
   mit der Link-Aufräumung. *Tests:* `ContractTermsTests` (Regeln,
   Erinnerungen, Entwurf, Backup-Kreislauf, Aufräumen), `MembershipTests`.
+- **Länder, Sektoren, Währungen und Überschneidung der ETFs.** Die
+  Tiefenanalyse des Depots bekommt einen zweiten Umschalter: Firmen, Länder,
+  Sektoren oder Währungen, gelesen aus den Bestandslisten, soweit sie diese
+  Spalten enthalten; Fonds ohne sie werden genannt. Ein neuer Bildschirm zeigt,
+  wie stark sich die Fonds überdecken, als Matrix aus der Summe der kleineren
+  Gewichte je Firma. *Warum:* Klumpen nach Region, Sektor oder Währung und
+  Fonds mit denselben Firmen gehen in der Firmenliste unter. *Auswirkung:* Der
+  Parser der Bestandslisten liest auch Land, Sektor und Währung; gespeicherte
+  Dateien bekommen sie mit der nächsten Aktualisierung. Das Zusammenführen der
+  Firmen ist jetzt ein gemeinsamer Typ für Analyse und Überschneidung.
+  *Speicher:* Die Fondsdateien (nicht die Datenbank) tragen drei optionale
+  Felder; ältere Dateien lesen sich wie bisher. *Tests:* `FundAnalysisTests`.
