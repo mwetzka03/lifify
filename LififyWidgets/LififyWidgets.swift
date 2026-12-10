@@ -13,6 +13,11 @@ struct LififyWidgetBundle: WidgetBundle {
         NextChallengeLockWidget()
         CoinsLockWidget()
         WorkoutLiveActivity()
+        if #available(iOS 18.0, *) {
+            StartTrainingControl()
+            LogMealControl()
+            RemainingBudgetControl()
+        }
     }
 }
 
@@ -51,7 +56,7 @@ private func text(_ snapshot: WidgetSnapshot?, _ german: String, _ english: Stri
 }
 
 /// Formats cents as euros.
-private func euros(_ cents: Int) -> String {
+func euros(_ cents: Int) -> String {
     (Double(cents) / 100).formatted(.currency(code: "EUR").locale(Locale(identifier: "de_DE")))
 }
 

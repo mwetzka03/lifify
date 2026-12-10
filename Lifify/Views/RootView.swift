@@ -27,6 +27,7 @@ struct RootView: View {
     @State private var leftForeground = false
     @State private var reviewSources: [AssignmentInbox.Source] = []
     @State private var showsWrapUp = false
+    @State private var healthTile = 0
 
     /// The root screen of a tab.
     @ViewBuilder
@@ -49,7 +50,7 @@ struct RootView: View {
         case 2:
             NavigationStack { ChallengesView() }
         case 3:
-            NavigationStack(path: $healthPath) { HealthView() }
+            NavigationStack(path: $healthPath) { HealthView(selectedTile: $healthTile) }
         case 4:
             NavigationStack { SettingsView() }
         default:
@@ -147,7 +148,7 @@ struct RootView: View {
             AssignmentReviewView(sources: reviewSources)
         }
         .sheet(isPresented: $showsWrapUp) {
-            EveningWrapUpView { selectedTab = 3 }
+            EveningWrapUpView { NotificationRoute.open(ControlRoute.meal) }
         }
         .task(id: scenePhase) {
             switch scenePhase {
@@ -214,6 +215,11 @@ struct RootView: View {
             openTraining(plan)
         } else if route == ProgressionNotices.route {
             selectedTab = 2
+        } else if route == ControlRoute.meal || route == ControlRoute.training {
+            selectedTab = 3
+            healthTile = route == ControlRoute.meal ? 1 : 0
+        } else if route == ControlRoute.home {
+            selectedTab = 0
         } else if route == EveningWrapUp.route {
             showsWrapUp = true
         } else if route == PeriodReviewNotifier.route {

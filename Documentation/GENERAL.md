@@ -54,6 +54,12 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ### Widgets, Siri, and notifications
 
+- **Control Center (iOS 18 and newer):** three controls. *Start training*
+  opens the next planned training from the widget snapshot, or the training
+  board without one. *Log a meal* opens the nutrition board. *Remaining
+  budget* shows the amount left in the period and opens Home; behind the
+  Finance lock it says "Locked". On iOS 17 the controls do not appear. The
+  controls only open the app; nothing is booked from the extension.
 - **Widgets:** one Home Screen widget "Lifify" in three sizes, each showing
   what fits, most important first. Small: level with rank symbol, coins, and
   the day's budget ring with the amount per day. Medium: the budget ring beside
@@ -200,6 +206,12 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 ### Widgets, Siri und Mitteilungen
 
+- **Kontrollzentrum (ab iOS 18):** drei Steuerelemente. *Training starten*
+  öffnet das nächste geplante Training aus dem Widget-Schnappschuss, ohne
+  eines das Trainingsboard. *Mahlzeit eintragen* öffnet die Ernährung.
+  *Restbudget* zeigt den Restbetrag des Zeitraums und öffnet Home; hinter der
+  Finanzsperre steht „Gesperrt“. Unter iOS 17 erscheinen die Steuerelemente
+  nicht. Sie öffnen nur die App; aus der Erweiterung wird nichts gebucht.
 - **Widgets:** ein Home-Bildschirm-Widget „Lifify“ in drei Größen, jede zeigt,
   was hineinpasst, das Wichtigste zuerst. Klein: Level mit Rangsymbol, Coins
   und der Budgetring des Tages mit dem Betrag pro Tag. Mittel: der Budgetring

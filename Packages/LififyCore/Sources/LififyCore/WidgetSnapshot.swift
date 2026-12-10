@@ -332,3 +332,26 @@ public enum WorkoutActivityImages {
         return directory.appendingPathComponent("ActivityImages", isDirectory: true).appendingPathComponent("\(safe).png")
     }
 }
+
+/// The in-app routes the Control Center controls open.
+public enum ControlRoute {
+    /// The nutrition board, to log a meal.
+    public static let meal = "control:meal"
+    /// The training board, when no training is planned.
+    public static let training = "control:training"
+    /// Home with the budget.
+    public static let home = "control:home"
+
+    /// The next planned training's session when the snapshot knows one, otherwise the training board.
+    public static func startTraining(snapshot: WidgetSnapshot?) -> String {
+        guard let plan = snapshot?.nextTraining?.planID, let url = WidgetRoute.url(plan: plan) else { return training }
+        return WidgetRoute.route(from: url) ?? training
+    }
+
+    /// The remaining budget as the control shows it: hidden behind the Finance lock, empty without a snapshot.
+    public static func budgetText(snapshot: WidgetSnapshot?, format: (Int) -> String) -> String {
+        guard let snapshot else { return "–" }
+        guard let finance = snapshot.finance else { return L("Gesperrt", "Locked") }
+        return format(finance.remainingCents)
+    }
+}

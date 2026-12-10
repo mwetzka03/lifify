@@ -280,6 +280,14 @@ their migration and test.
   advice and nothing about cause. Nothing is stored. *Tests:* `InsightsTests`
   (minimum days, small gap, unknown spending, the day after a quiet day,
   ratings).
+- **Control Center controls.** On iOS 18 and newer, the widget extension
+  offers three controls: start the next planned training, log a meal (opens
+  nutrition), and the remaining budget, which opens Home and stays hidden
+  behind the Finance lock. *Why:* the most frequent actions without looking
+  for the app. *Effect:* the controls only open the app through an intent
+  that runs in the app's process; nothing is booked from the extension. On
+  iOS 17 they do not appear. *Tests:* `ControlRouteTests` (training target
+  with and without a plan, budget text with and without the lock).
 
 ## Deutsch
 
@@ -586,3 +594,12 @@ Backup nennen ihre Migration und ihren Test.
   kein medizinischer Rat ist und nichts über Ursachen aussagt. Gespeichert
   wird nichts. *Tests:* `InsightsTests` (Mindesttage, kleiner Abstand,
   unbekannte Ausgaben, Tag nach einem ruhigen Tag, Bewertungen).
+- **Steuerelemente im Kontrollzentrum.** Ab iOS 18 bietet die
+  Widget-Erweiterung drei Steuerelemente: das nächste geplante Training
+  starten, eine Mahlzeit eintragen (öffnet die Ernährung) und das Restbudget,
+  das Home öffnet und hinter der Finanzsperre verborgen bleibt. *Warum:* die
+  häufigsten Handgriffe, ohne die App zu suchen. *Auswirkung:* Die
+  Steuerelemente öffnen nur die App über einen Intent, der im Prozess der App
+  läuft; aus der Erweiterung wird nichts gebucht. Unter iOS 17 erscheinen
+  sie nicht. *Tests:* `ControlRouteTests` (Trainingsziel mit und ohne Plan,
+  Budgettext mit und ohne Sperre).
