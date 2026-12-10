@@ -90,7 +90,12 @@ their migration and test.
   budget scopes. Methods longer than about 30 lines were split into named
   steps (`periodForecast` into scope, costs, and figures; the forecast lines
   into one builder per kind; `transferForecastNet`, `variableSpent`,
-  `incomeOccurrences`, `balance`, and the forecast list items). *Why:* the
+  `incomeOccurrences`, `balance`, and the forecast list items).
+  `BankImportApplier` keeps the import itself; transfers between own
+  accounts, cash rows, and the linking of own accounts after an import have
+  their own files, and `ImportBalance` and the import cursor and depot link
+  moved out of it. The import runs as named steps (prepare, book the rows,
+  complete, save or undo, follow up). *Why:* the
   code rules ask for small methods and files that read like a list of steps.
   *Effect:* behavior and results stay the same; all tests pass unchanged.
 - **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
@@ -204,7 +209,12 @@ Backup nennen ihre Migration und ihren Test.
   über etwa 30 Zeilen sind in benannte Schritte zerlegt (`periodForecast` in
   Rahmen, Kosten und Zahlen; die Prognosezeilen in je einen Baustein pro Art;
   `transferForecastNet`, `variableSpent`, `incomeOccurrences`, `balance` und
-  die Einträge der Prognoseliste). *Warum:* Die Code-Regeln verlangen kleine
+  die Einträge der Prognoseliste). `BankImportApplier` behält den Import
+  selbst; Umbuchungen zwischen eigenen Konten, Bargeld-Zeilen und das
+  Verknüpfen eigener Konten nach einem Import haben eigene Dateien, und
+  `ImportBalance` sowie Import-Cursor und Depot-Verknüpfung liegen nicht mehr
+  darin. Der Import läuft in benannten Schritten (vorbereiten, Zeilen buchen,
+  abschließen, speichern oder zurücknehmen, nacharbeiten). *Warum:* Die Code-Regeln verlangen kleine
   Methoden und Dateien, die sich wie eine Liste von Schritten lesen.
   *Auswirkung:* Verhalten und Ergebnisse bleiben gleich; alle Tests laufen
   unverändert durch.
