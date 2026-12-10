@@ -145,6 +145,16 @@ their migration and test.
   shows its charge, cadence, and yearly amount (weekly × 52, biweekly × 26,
   monthly × 12, yearly × 1); savings plans and ended costs are left out. No
   stored data changes. *Tests:* `FixedCostYearTests`.
+- **Emergency fund in months.** The emergency-fund milestone, on the board and
+  in its detail, shows how many months of fixed and variable costs it covers,
+  with a red, yellow, or green light. *Why:* a balance alone does not say how
+  long it lasts. *Effect:* months = balance ÷ (fixed costs per year ÷ 12 +
+  monthly variable budgets); the marks (3 and 6 months by default) are set
+  under Settings › Finance. *Storage:* two new settings,
+  `lifify.emergencyFund.yellowMonths` and `lifify.emergencyFund.greenMonths`;
+  without them the defaults apply. They go into the finance and full backup
+  (`BackupDefaults.financeKeys`), covered by the finance round trip in
+  `BackupCompletenessTests`. No migration. *Tests:* `EmergencyCoverageTests`.
 
 ## Deutsch
 
@@ -300,3 +310,13 @@ Backup nennen ihre Migration und ihren Test.
   zweiwöchentlich × 26, monatlich × 12, jährlich × 1); Sparpläne und beendete
   Fixkosten zählen nicht mit. Gespeicherte Daten ändern sich nicht. *Tests:*
   `FixedCostYearTests`.
+- **Notgroschen in Monaten.** Der Notgroschen-Meilenstein zeigt auf der Tafel
+  und im Detail, wie viele Monate fixer und variabler Kosten er deckt, mit
+  roter, gelber oder grüner Ampel. *Warum:* Ein Kontostand allein sagt nicht,
+  wie lange er reicht. *Auswirkung:* Monate = Stand ÷ (Fixkosten pro Jahr ÷ 12
+  + monatliche variable Budgets); die Schwellen (standardmäßig 3 und 6 Monate)
+  stehen unter Einstellungen › Finanzen. *Speicher:* zwei neue Einstellungen,
+  `lifify.emergencyFund.yellowMonths` und `lifify.emergencyFund.greenMonths`;
+  ohne sie gelten die Standardwerte. Sie kommen ins Finanz- und Gesamt-Backup
+  (`BackupDefaults.financeKeys`), abgedeckt durch den Finanz-Kreislauf in
+  `BackupCompletenessTests`. Keine Migration. *Tests:* `EmergencyCoverageTests`.

@@ -858,6 +858,17 @@ full to be right, the statement has to be imported again after a rule change.
 - Savings-plan costs are left out; they are saving, not spending.
 - The monthly share is the yearly total ÷ 12, rounded to whole cents.
 
+### Emergency fund in months
+
+- Monthly costs = fixed costs per year ÷ 12 (rule above) + the monthly amounts
+  of all variable budgets. Budget pools do not count, because they share the
+  variable budgets' money.
+- Months = the emergency fund's balance ÷ monthly costs, one decimal; a
+  negative balance counts as 0. Without planned costs no months are shown.
+- Traffic light: red under the yellow mark, yellow from the yellow up to the
+  green mark, green above it. Defaults 3 and 6 months, set under Settings ›
+  Finance; the green mark is never below the yellow one.
+
 ### Price rise warning
 
 - When an import or a notice books a fixed cost above its planned amount,
@@ -1856,6 +1867,17 @@ Auszug nach einer Regeländerung neu importiert werden.
   Jahresbetrag.
 - Sparpläne zählen nicht mit; sie sind Sparen, keine Ausgabe.
 - Der Monatsanteil ist die Jahressumme ÷ 12, auf ganze Cent gerundet.
+
+### Notgroschen in Monaten
+
+- Monatskosten = Fixkosten pro Jahr ÷ 12 (Regel oben) + die Monatsbeträge
+  aller variablen Budgets. Budgetpools zählen nicht, weil sie das Geld der
+  variablen Budgets teilen.
+- Monate = Stand des Notgroschens ÷ Monatskosten, eine Nachkommastelle; ein
+  negativer Stand zählt als 0. Ohne geplante Kosten erscheinen keine Monate.
+- Ampel: rot unter der Gelb-Schwelle, gelb von der Gelb- bis zur
+  Grün-Schwelle, grün darüber. Standard 3 und 6 Monate, einstellbar unter
+  Einstellungen › Finanzen; die Grün-Schwelle liegt nie unter der Gelb-Schwelle.
 
 ### Warnung bei Preiserhöhung
 

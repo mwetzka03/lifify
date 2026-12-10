@@ -1,5 +1,6 @@
 import LififyChallenges
 import LififyCore
+import LififyFinance
 import LififyHealth
 import SwiftData
 import SwiftUI
@@ -229,6 +230,9 @@ struct MilestoneBoard: View {
             } else {
                 Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
             }
+            if ladder.kind == .emergencyFund {
+                EmergencyCoverageLine(fundCents: value, monthlyCostCents: values.monthlyCostCents)
+            }
             let window = MilestoneWindow.indices(count: steps.count) { reached[steps[$0]] != nil }
             MilestoneStepChips(steps: steps[window].map { (MilestoneFormat.value($0, ladder: ladder), reached[$0] != nil) })
             if ladder.isRefreshing {
@@ -318,6 +322,9 @@ struct MilestoneDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
+                if ladder.kind == .emergencyFund {
+                    EmergencyCoverageLine(fundCents: value, monthlyCostCents: values.monthlyCostCents)
+                }
                 if ladder.kind == .custom {
                     Stepper(L("Wert ändern", "Change value"), value: ownValue, in: 0...Int.max)
                 }
@@ -525,5 +532,41 @@ struct MilestoneLadderForm: View {
         }
         MilestoneStore.save(updated)
         dismiss()
+    }
+}
+
+/// The months of fixed and variable costs an emergency fund covers, with its traffic light.
+struct EmergencyCoverageLine: View {
+    let fundCents: Int
+    let monthlyCostCents: Int
+
+    var body: some View {
+        if let months = EmergencyCoverage.months(fundCents: fundCents, monthlyCostCents: monthlyCostCents) {
+            let marks = EmergencyCoverage.thresholds()
+            let light = EmergencyCoverage.light(months: months, yellow: marks.yellow, green: marks.green)
+            Label {
+                Text(L("Reicht für \(Self.format(months)) Monate Fix- und variable Kosten",
+                       "Covers \(Self.format(months)) months of fixed and variable costs"))
+            } icon: {
+                Image(systemName: "circle.fill").foregroundStyle(Self.color(light))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(L("Notgroschen deckt \(Self.format(months)) Monate", "Emergency fund covers \(Self.format(months)) months"))
+        }
+    }
+
+    /// One decimal, in the app's language.
+    private static func format(_ months: Double) -> String {
+        months.formatted(.number.precision(.fractionLength(1)))
+    }
+
+    /// The traffic light's color.
+    private static func color(_ light: EmergencyCoverage.Light) -> Color {
+        switch light {
+        case .red: .red
+        case .yellow: .yellow
+        case .green: .green
+        }
     }
 }

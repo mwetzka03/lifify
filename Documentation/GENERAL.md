@@ -75,7 +75,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   such as an entered training, are booked on the check-off's day.
 - Finance settings, top to bottom: accounts (tap to edit, swipe to delete,
   "Add account"), bank import, Trade Republic, shortcuts and notices, the
-  portfolio, budget alerts and the period review notice, and the finance lock.
+  portfolio, budget alerts, the emergency fund's traffic light, the period
+  review notice, and the finance lock.
 - Backup as JSON for the whole app or one area (finance, challenges, health).
   Photos, exercise pictures, price caches, and keychain items are not included.
 - Automatic backup (Data › Automatic backup): pick a folder once, such as one
@@ -191,8 +192,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   werden auf den Tag des Hakens gebucht.
 - Finanz-Einstellungen von oben nach unten: Konten (Tippen bearbeitet,
   Wischen löscht, „Konto anlegen“), Bankimport, Trade Republic, Kurzbefehle und
-  Mitteilungen, Depot, Budget-Warnungen und Mitteilung zum Zeitraumsrückblick,
-  Finanzsperre.
+  Mitteilungen, Depot, Budget-Warnungen, Ampel des Notgroschens, Mitteilung zum
+  Zeitraumsrückblick, Finanzsperre.
 - Sicherung als JSON für die ganze App oder einen Bereich (Finanzen,
   Challenges, Gesundheit). Fotos, Übungsbilder, Kurs-Caches und Einträge im
   Schlüsselbund sind nicht enthalten.

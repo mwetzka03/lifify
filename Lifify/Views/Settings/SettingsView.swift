@@ -379,6 +379,7 @@ private struct FinanceSettingsView: View {
             .appGlassRow()
             portfolioSection
             BudgetAlertSection()
+            EmergencyFundSection()
             Section {
                 Toggle(isOn: $reviewNotice) {
                     SettingLabel(

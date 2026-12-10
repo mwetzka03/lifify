@@ -36,6 +36,11 @@ enum ProgressionService {
             challengeCounts: Dictionary(grouping: completions, by: \.challengeID).mapValues(\.count),
             accountBalances: balances(accounts: accounts, context: context),
             checkingAccountIDs: accounts.filter { $0.kind == .checking }.map(\.id),
+            monthlyCostCents: EmergencyCoverage.monthlyCosts(
+                costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? [],
+                budgets: (try? context.fetch(FetchDescriptor<VariableBudget>())) ?? [],
+                now: now
+            ),
             now: now
         )
     }

@@ -263,13 +263,16 @@ public struct MilestoneValues: Equatable, Sendable {
     public var accountBalances: [UUID: Int]
     /// The checking accounts, which an emergency fund counts by default.
     public var checkingAccountIDs: [UUID]
+    /// The planned fixed and variable costs of one month, which the emergency fund is measured in.
+    public var monthlyCostCents: Int
     /// The moment the values belong to, which sets the period of refreshing ladders.
     public var now: Date
 
     public init(
         depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0,
         monthSteps: Int = 0, yearSteps: Int = 0, challengeCounts: [UUID: Int] = [:],
-        accountBalances: [UUID: Int] = [:], checkingAccountIDs: [UUID] = [], now: Date = AppClock.now
+        accountBalances: [UUID: Int] = [:], checkingAccountIDs: [UUID] = [], monthlyCostCents: Int = 0,
+        now: Date = AppClock.now
     ) {
         self.depotCents = depotCents
         self.workouts = workouts
@@ -281,6 +284,7 @@ public struct MilestoneValues: Equatable, Sendable {
         self.challengeCounts = challengeCounts
         self.accountBalances = accountBalances
         self.checkingAccountIDs = checkingAccountIDs
+        self.monthlyCostCents = monthlyCostCents
         self.now = now
     }
 

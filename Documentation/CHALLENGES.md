@@ -137,7 +137,9 @@
 - **Steps of the ladders:** the depot and the three step ladders follow
   their badges below. The emergency fund counts today's balance of the
   chosen accounts (all checking accounts by default) with steps of 1,000,
-  2,000, 5,000, 10,000, 15,000, 20,000, and 25,000 €. A recurring challenge
+  2,000, 5,000, 10,000, 15,000, 20,000, and 25,000 €. It also shows how many
+  months of fixed and variable costs it covers, with a traffic light (rule in
+  FINANCE.md, marks under Settings › Finance). A recurring challenge
   can keep its own ladder of check-offs (10, 25, 50, 100, 200, 365, 500); the
   switch "Add as milestone" in its form is on by default.
 - **Walking badges:** every step of the step ladders is a badge named after a
@@ -333,7 +335,9 @@
 - **Stufen der Leitern:** Das Depot und die drei Schritt-Leitern folgen ihren
   Abzeichen unten. Der Notgroschen zählt den heutigen Stand der gewählten
   Konten (standardmäßig alle Girokonten) mit Stufen von 1.000, 2.000, 5.000,
-  10.000, 15.000, 20.000 und 25.000 €. Eine wiederkehrende Challenge kann eine
+  10.000, 15.000, 20.000 und 25.000 €. Er zeigt auch, wie viele Monate fixer
+  und variabler Kosten er deckt, mit Ampel (Regel in FINANCE.md, Schwellen
+  unter Einstellungen › Finanzen). Eine wiederkehrende Challenge kann eine
   eigene Leiter ihrer Haken haben (10, 25, 50, 100, 200, 365, 500); der
   Schalter „Als Meilenstein anlegen“ im Formular ist standardmäßig an.
 - **Laufabzeichen:** Jede Stufe der Schritt-Leitern ist ein Abzeichen, benannt

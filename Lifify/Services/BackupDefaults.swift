@@ -20,7 +20,9 @@ enum BackupDefaults {
 
     static let financeKeys: Set<String> = [
         TradeAccountPreference.storageKey,
-        TradeFeePreference.storageKey
+        TradeFeePreference.storageKey,
+        EmergencyCoverage.yellowKey,
+        EmergencyCoverage.greenKey
     ]
     static let financePrefixes: [String] = []
 
