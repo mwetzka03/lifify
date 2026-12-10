@@ -232,6 +232,22 @@ public enum LififyNotifications {
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil), withCompletionHandler: nil)
     }
 
+    /// Schedules a notice every day at a wall-clock time; a tap opens the given route.
+    public static func scheduleDaily(id: String, title: String, body: String, hour: Int, minute: Int, route: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        content.userInfo = [NotificationRoute.key: route]
+        let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: minute), repeats: true)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: nil)
+    }
+
+    /// Removes a daily notice.
+    public static func cancelDaily(id: String) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+    }
+
     /// Replaces all scheduled briefings.
     public static func replaceBriefings(_ items: [(id: String, title: String, body: String, date: Date)]) async {
         await replace(prefix: briefingPrefix, items: items, followsDeviceTimeZone: true)

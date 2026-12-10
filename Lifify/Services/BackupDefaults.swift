@@ -55,7 +55,10 @@ enum BackupDefaults {
         BudgetAlertSettings.secondKey,
         "portfolioSort",
         "portfolioPerformanceBasis",
-        "portfolioPerformanceUnit"
+        "portfolioPerformanceUnit",
+        EveningWrapUp.enabledKey,
+        EveningWrapUp.hourKey,
+        EveningWrapUp.minuteKey
     ]
 
     private static let revisionKeys = [

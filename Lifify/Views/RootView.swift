@@ -26,6 +26,7 @@ struct RootView: View {
     @State private var resumeLocked = false
     @State private var leftForeground = false
     @State private var reviewSources: [AssignmentInbox.Source] = []
+    @State private var showsWrapUp = false
 
     /// The root screen of a tab.
     @ViewBuilder
@@ -97,6 +98,7 @@ struct RootView: View {
             LaunchTrace.mark("prices")
             // Reminders are not needed for the first frame, so they wait until after the prices.
             await ContractTermsStore.scheduleReminders(costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? [])
+            await EveningWrapUp.reschedule()
         }
         .onAppear {
             LaunchTrace.mark("root appear")
@@ -143,6 +145,9 @@ struct RootView: View {
         }
         .sheet(isPresented: Binding(get: { !reviewSources.isEmpty }, set: { if !$0 { reviewSources = [] } })) {
             AssignmentReviewView(sources: reviewSources)
+        }
+        .sheet(isPresented: $showsWrapUp) {
+            EveningWrapUpView { selectedTab = 3 }
         }
         .task(id: scenePhase) {
             switch scenePhase {
@@ -209,6 +214,8 @@ struct RootView: View {
             openTraining(plan)
         } else if route == ProgressionNotices.route {
             selectedTab = 2
+        } else if route == EveningWrapUp.route {
+            showsWrapUp = true
         } else if route == PeriodReviewNotifier.route {
             selectedTab = 1
             financePath.append(FinanceRoute.periodReview)

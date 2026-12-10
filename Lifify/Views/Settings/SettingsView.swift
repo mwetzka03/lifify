@@ -219,6 +219,7 @@ private struct GeneralSettingsView: View {
                 ))
             }
             .appGlassRow()
+            EveningWrapUpSection()
             Section {
                 Toggle(DeveloperCopy.toggle, isOn: developerModeBinding)
                 if developerMode {

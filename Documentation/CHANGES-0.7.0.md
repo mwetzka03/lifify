@@ -260,6 +260,26 @@ their migration and test.
   the health data and on reset. *Tests:* `MealPlanTests` (merging, shopping
   list, week, backup round trip) and the covered-model list in
   `MembershipTests`.
+- **Evening wrap-up with mood and energy.** A four-step flow, each step
+  skippable: check off today's open challenges, check waiting assignments,
+  see today's meals, and rate the day's mood and energy from 1 to 5. It starts
+  from a Home card in the evening or from a daily notice at a chosen time
+  (off by default). *Why:* one short routine closes the day and feeds the
+  insights. *Effect:* the ratings are used only by the insights; there is no
+  history screen. *Storage:* new model `StoredDayRating` in schema version 9
+  (lightweight stage from 8, only a new table), in the full and Health backup
+  as `dayRatings`; the notice settings `lifify.wrapUp.*` are in the full
+  backup. *Tests:* `DayRatingTests` (range, removal, backup round trip, Home
+  timing, backup keys) and the covered-model list in `MembershipTests`.
+- **Insights in the profile.** Lifify compares the last 90 finished days
+  across areas and shows short sentences: spending on training days, fast
+  food after days under 5,000 steps, and energy and mood on training days.
+  *Why:* links between areas are hard to see in the single screens.
+  *Effect:* a sentence appears only with at least 7 days on each side and a
+  gap of at least 10 % (rule in GENERAL.md); the footer says it is no medical
+  advice and nothing about cause. Nothing is stored. *Tests:* `InsightsTests`
+  (minimum days, small gap, unknown spending, the day after a quiet day,
+  ratings).
 
 ## Deutsch
 
@@ -542,3 +562,27 @@ Backup nennen ihre Migration und ihren Test.
   mit den Gesundheitsdaten und beim Zurücksetzen gelöscht. *Tests:*
   `MealPlanTests` (Zusammenfassen, Einkaufszettel, Woche, Backup-Kreislauf)
   und die Liste der abgedeckten Modelle in `MembershipTests`.
+- **Tagesabschluss mit Stimmung und Energie.** Ein Ablauf in vier Schritten,
+  jeder überspringbar: offene Challenges von heute abhaken, wartende
+  Zuordnungen prüfen, die Mahlzeiten von heute sehen und Stimmung und Energie
+  des Tages von 1 bis 5 bewerten. Start über eine Karte auf Home am Abend oder
+  über eine tägliche Mitteilung zur gewählten Zeit (standardmäßig aus).
+  *Warum:* Eine kurze Routine schließt den Tag ab und speist die
+  Erkenntnisse. *Auswirkung:* Die Bewertungen nutzen nur die Erkenntnisse;
+  eine Verlaufsansicht gibt es nicht. *Speicher:* neues Modell
+  `StoredDayRating` in Schema-Version 9 (leichte Stufe von 8, nur eine neue
+  Tabelle), im vollen und im Gesundheits-Backup als `dayRatings`; die
+  Mitteilungs-Einstellungen `lifify.wrapUp.*` liegen im vollen Backup.
+  *Tests:* `DayRatingTests` (Bereich, Löschen, Backup-Kreislauf, Zeit auf
+  Home, Backup-Schlüssel) und die Liste der abgedeckten Modelle in
+  `MembershipTests`.
+- **Erkenntnisse im Profil.** Lifify vergleicht die letzten 90
+  abgeschlossenen Tage über die Bereiche hinweg und zeigt kurze Sätze:
+  Ausgaben an Trainingstagen, Fast Food nach Tagen unter 5.000 Schritten
+  sowie Energie und Stimmung an Trainingstagen. *Warum:* Zusammenhänge
+  zwischen den Bereichen sieht man in den einzelnen Ansichten kaum.
+  *Auswirkung:* Ein Satz erscheint nur mit mindestens 7 Tagen je Seite und
+  mindestens 10 % Abstand (Regel in GENERAL.md); die Fußzeile sagt, dass es
+  kein medizinischer Rat ist und nichts über Ursachen aussagt. Gespeichert
+  wird nichts. *Tests:* `InsightsTests` (Mindesttage, kleiner Abstand,
+  unbekannte Ausgaben, Tag nach einem ruhigen Tag, Bewertungen).

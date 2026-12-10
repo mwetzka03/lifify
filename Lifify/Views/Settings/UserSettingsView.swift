@@ -46,6 +46,7 @@ struct UserSettingsView: View {
                 Text(L("Statistik", "Statistics"))
             }
             .appGlassRow()
+            InsightsSection(sessions: workouts.sessions)
             Section {
                 DatePicker(L("Geburtsdatum", "Date of birth"), selection: birthSelection, in: ...Date(), displayedComponents: .date)
             } header: {

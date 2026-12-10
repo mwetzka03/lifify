@@ -62,6 +62,8 @@ enum BackupService {
     private static let mealFavoritesType = "mealFavorites"
     /// The weekly meal plan of a full or Health backup.
     private static let mealPlanType = "mealPlan"
+    /// The mood and energy ratings of a full or Health backup.
+    private static let dayRatingsType = "dayRatings"
     private static let financeTypes: Set<String> = [
         "account", "entry", "split", "fixed", "variable", "pool", "forecast", "shopping", "debt",
         "group", "line", "holding", "holdingLot", "savingsPlan", "closedPosition", "portfolioLink",
@@ -392,6 +394,7 @@ enum BackupService {
         if scope == .all || scope == .training {
             records.append(BackupRecord(type: mealFavoritesType, id: UUID(), strings: [MealFavorites.exportJSON()]))
             records.append(BackupRecord(type: mealPlanType, id: UUID(), strings: [MealPlanStore.exportJSON()]))
+            records.append(BackupRecord(type: dayRatingsType, id: UUID(), strings: [DayRatingStore.exportJSON()]))
         }
         if scope == .all || scope == .training, let workoutSnapshot, !workoutSnapshot.isEmpty {
             records.append(BackupRecord(
@@ -521,6 +524,7 @@ enum BackupService {
         MealLog.reset()
         MealFavorites.reset()
         MealPlanStore.reset()
+        DayRatingStore.reset()
         MealPhotoStore.removeAll()
         WorkoutLinkStore.reset()
         ExerciseImageStore.removeAll()
@@ -549,6 +553,7 @@ enum BackupService {
         MealLog.reset()
         MealFavorites.reset()
         MealPlanStore.reset()
+        DayRatingStore.reset()
         FundCompositionStore.removeAll()
     }
 
@@ -656,6 +661,9 @@ enum BackupService {
         }
         if let plan = backup.records.first(where: { $0.type == mealPlanType }) {
             MealPlanStore.restore(json: plan.strings.first ?? "")
+        }
+        if let ratings = backup.records.first(where: { $0.type == dayRatingsType }) {
+            DayRatingStore.restore(json: ratings.strings.first ?? "")
         }
         // A training file from before 0.5.5 has no meal list and leaves the meals alone.
         guard let mealLog = backup.records.first(where: { $0.type == mealLogType }) else { return }
@@ -1036,6 +1044,8 @@ enum BackupService {
             MealFavorites.restore(json: string(0))
         case mealPlanType:
             MealPlanStore.restore(json: string(0))
+        case dayRatingsType:
+            DayRatingStore.restore(json: string(0))
         case "appPreferences":
             UserBody.reset()
             MealLog.reset()

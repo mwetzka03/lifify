@@ -22,6 +22,36 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   once that plan was trained that day.
 - The bookings of the shown period.
 
+### Insights
+
+- The profile shows links between areas from the last 90 finished days as
+  short sentences (`Insights`, data from `InsightSources`): spending on
+  training days against other days, fast food on the day after a day under
+  5,000 steps against the day after a more active one, and energy and mood on
+  training days.
+- **Rule for enough data:** each side of a comparison needs at least 7 days,
+  and the two values must differ by at least 10 % (for fast food: 10
+  percentage points). Days before the first booking count as unknown, not as
+  zero spending; days without steps or a rating are left out of those
+  comparisons.
+- The sentences describe the person's own data. They make no medical claim
+  and say nothing about cause; the footer says so.
+
+### Evening wrap-up
+
+- A short flow in four steps, each one skippable: check off today's open
+  challenges (the ones Siri may check too), check waiting assignments of
+  imports and notices, see today's meals with a way to the nutrition board,
+  and rate the day.
+- The rating is mood and energy, each 1 (very low) to 5 (very high), one tap;
+  tapping the chosen number again clears it (`DayRatingStore`, model
+  `StoredDayRating`, schema version 9, in the full and Health backup as
+  `dayRatings`). Only the insights use the values; there is no history screen.
+- It starts from a card on Home from 18:00 (or the earlier notice time) while
+  the day has no rating, or from a daily notice at a chosen time
+  (Settings › General, off by default, 20:30; `EveningWrapUp`, keys
+  `lifify.wrapUp.*` in the full backup).
+
 ### Widgets, Siri, and notifications
 
 - **Widgets:** one Home Screen widget "Lifify" in three sizes, each showing
@@ -135,6 +165,38 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Woche oder des Monats. Trainings kommen aus Kalenderterminen mit verknüpftem
   Plan und bekommen einen Haken, sobald dieser Plan am Tag trainiert wurde.
 - Die Buchungen des gezeigten Zeitraums.
+
+### Erkenntnisse
+
+- Das Profil zeigt Zusammenhänge zwischen den Bereichen aus den letzten 90
+  abgeschlossenen Tagen als kurze Sätze (`Insights`, Daten aus
+  `InsightSources`): Ausgaben an Trainingstagen gegenüber anderen Tagen, Fast
+  Food am Tag nach einem Tag unter 5.000 Schritten gegenüber dem Tag nach
+  einem aktiveren, sowie Energie und Stimmung an Trainingstagen.
+- **Regel für genug Daten:** Jede Seite eines Vergleichs braucht mindestens 7
+  Tage, und die beiden Werte müssen sich um mindestens 10 % unterscheiden
+  (bei Fast Food: 10 Prozentpunkte). Tage vor der ersten Buchung gelten als
+  unbekannt, nicht als null Ausgaben; Tage ohne Schritte oder Bewertung
+  fallen aus diesen Vergleichen heraus.
+- Die Sätze beschreiben die eigenen Daten. Sie machen keine medizinische
+  Aussage und nichts über Ursachen; die Fußzeile sagt das.
+
+### Tagesabschluss
+
+- Ein kurzer Ablauf in vier Schritten, jeder überspringbar: offene Challenges
+  von heute abhaken (die, die auch Siri abhaken darf), wartende Zuordnungen
+  aus Importen und Mitteilungen prüfen, die Mahlzeiten von heute sehen, mit
+  einem Weg zur Ernährung, und den Tag bewerten.
+- Die Bewertung ist Stimmung und Energie, je 1 (sehr niedrig) bis 5 (sehr
+  hoch), ein Tipp; ein zweiter Tipp auf dieselbe Zahl löscht sie
+  (`DayRatingStore`, Modell `StoredDayRating`, Schema-Version 9, im vollen und
+  im Gesundheits-Backup als `dayRatings`). Nur die Erkenntnisse nutzen die
+  Werte; eine Verlaufsansicht gibt es nicht.
+- Er startet über eine Karte auf Home ab 18 Uhr (oder der früheren
+  Mitteilungszeit), solange der Tag keine Bewertung hat, oder über eine
+  tägliche Mitteilung zur gewählten Zeit (Einstellungen › Allgemein,
+  standardmäßig aus, 20:30; `EveningWrapUp`, Schlüssel `lifify.wrapUp.*` im
+  vollen Backup).
 
 ### Widgets, Siri und Mitteilungen
 

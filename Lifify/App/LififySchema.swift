@@ -162,12 +162,20 @@ enum LififySchemaV8: VersionedSchema {
     }
 }
 
-typealias LififySchemaCurrent = LififySchemaV8
+/// Version 9 adds the day ratings of the evening wrap-up (`StoredDayRating`). The stage only adds a table.
+enum LififySchemaV9: VersionedSchema {
+    static let versionIdentifier = Schema.Version(9, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV8.models + [StoredDayRating.self]
+    }
+}
+
+typealias LififySchemaCurrent = LififySchemaV9
 
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self, LififySchemaV9.self]
     }
 
     static var stages: [MigrationStage] {
@@ -183,7 +191,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self),
             .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self),
             .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self),
-            .lightweight(fromVersion: LififySchemaV7.self, toVersion: LififySchemaV8.self)
+            .lightweight(fromVersion: LififySchemaV7.self, toVersion: LififySchemaV8.self),
+            .lightweight(fromVersion: LififySchemaV8.self, toVersion: LififySchemaV9.self)
         ]
     }
 

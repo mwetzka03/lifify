@@ -99,6 +99,16 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 noticeSection(homePopups)
+                if EveningWrapUp.isEvening(AppClock.now), DayRatingStore.rating(on: AppClock.now.dayKey) == nil {
+                    Button { NotificationRoute.open(EveningWrapUp.route) } label: {
+                        Label(L("Tagesabschluss: Haken, Zuordnungen, Mahlzeiten, Bewertung", "Evening wrap-up: checks, assignments, meals, rating"), systemImage: "moon.stars")
+                            .font(.subheadline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .appGlassCard(radius: 16)
+                    }
+                    .buttonStyle(.plain)
+                }
                 let snapshot = budget
                 NavigationLink {
                     BudgetBreakdownView()
