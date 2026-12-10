@@ -18,58 +18,124 @@ private enum RebalanceMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// Sets the target split of the depot and shows how far each position is off.
+/// Sets the target split of the depot by asset class, then within each class, checks country
+/// targets, and shows how far each position is off.
 struct RebalancingView: View {
     @Query(sort: \PortfolioHolding.name) private var holdings: [PortfolioHolding]
-    /// Bumped after each target change, so the rows are built again.
+    /// Bumped after each target change, so the screen reads the stored targets again. The form
+    /// is not rebuilt with it, so a field keeps its focus while typing.
     @State private var revision = 0
     @State private var mode = RebalanceMode.trades
 
     var body: some View {
-        let rows = Rebalancing.rows(holdings: holdings)
+        let _ = revision
+        let rows = Rebalancing.rows(holdings: holdings).filter { $0.valueCents > 0 || $0.targetBasisPoints > 0 }
+        let classes = classMap
+        let classTargets = ClassRebalancing.classTargets(classes: classes)
         let sum = Rebalancing.targetSum(Rebalancing.targets())
         return AppForm {
-            if sum == 0 {
-                Section {
-                    Text(L(
-                        "Trag je Position ein, wie viel Prozent des Depots sie ausmachen soll. Lifify vergleicht das mit dem heutigen Wert und zeigt, was du kaufen oder verkaufen müsstest. Solange kein Ziel gesetzt ist, steht überall 0.",
-                        "Enter for each position which percent of the depot it should make up. Lifify compares that with today's value and shows what to buy or sell. While no target is set, every field shows 0."
-                    ))
-                    .font(.subheadline)
-                    Button(L("Heutige Aufteilung als Ziel übernehmen", "Use today's split as target")) {
-                        Rebalancing.adoptCurrentSplit(rows)
-                        revision += 1
-                    }
-                    .disabled(rows.allSatisfy { $0.valueCents == 0 })
-                }
+            if sum == 0 { introSection(rows) }
+            classSection(rows, classes: classes, targets: classTargets)
+            ForEach(AssetClass.allCases.filter { (classTargets[$0] ?? 0) > 0 }) { kind in
+                positionSection(kind, rows: rows.filter { classes[$0.id] == kind }, classTarget: classTargets[kind] ?? 0, allRows: rows, classes: classes)
             }
-            Section {
-                ForEach(rows) { targetRow($0) }
-            } header: {
-                Text(L("Zielaufteilung", "Target split"))
-            } footer: {
-                Text(L("Summe \(RebalanceFormat.percent(sum)). Sie sollte 100 % ergeben.",
-                       "Total \(RebalanceFormat.percent(sum)). It should add up to 100 %."))
-                    .foregroundStyle(sum == 10_000 || sum == 0 ? Color.secondary : Color.red)
-            }
-            if sum > 0 {
-                Section {
-                    Picker(L("Ausgleich", "Balancing"), selection: $mode) {
-                        ForEach(RebalanceMode.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                }
-                if mode == .trades {
-                    tradesSection(rows)
-                } else {
-                    SavingsRebalanceSection(rows: rows)
-                }
-            }
+            CountryTargetSection(holdings: holdings, revision: $revision)
+            if sum > 0 { balancingSections(rows) }
         }
-        .id(revision)
         .navigationTitle(L("Rebalancing", "Rebalancing"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The asset class of each position by ISIN.
+    private var classMap: [String: AssetClass] {
+        holdings.reduce(into: [String: AssetClass]()) { result, holding in
+            result[holding.symbol.isEmpty ? holding.id.uuidString : holding.symbol] = AssetClass.of(holding)
+        }
+    }
+
+    /// The explanation and the shortcut that takes today's split as the target.
+    private func introSection(_ rows: [RebalanceRow]) -> some View {
+        Section {
+            Text(L(
+                "Leg zuerst fest, wie viel Prozent des Depots auf ETFs, Aktien und Krypto entfallen sollen. Danach verteilst du jede Klasse auf ihre Positionen. Lifify vergleicht das mit heute und zeigt, was du kaufen oder verkaufen müsstest.",
+                "First set which percent of the depot should go to ETFs, stocks, and crypto. Then split each class among its positions. Lifify compares that with today and shows what to buy or sell."
+            ))
+            .font(.subheadline)
+            Button(L("Heutige Aufteilung als Ziel übernehmen", "Use today's split as target")) {
+                Rebalancing.adoptCurrentSplit(rows)
+                revision += 1
+            }
+            .disabled(rows.allSatisfy { $0.valueCents == 0 })
+        }
+    }
+
+    /// One field per asset class the depot holds, with today's share.
+    private func classSection(_ rows: [RebalanceRow], classes: [String: AssetClass], targets: [AssetClass: Int]) -> some View {
+        let total = rows.reduce(0) { $0 + $1.valueCents }
+        let present = AssetClass.allCases.filter { kind in rows.contains { classes[$0.id] == kind } }
+        let sum = present.reduce(0) { $0 + (targets[$1] ?? 0) }
+        return Section {
+            ForEach(present) { kind in
+                let value = rows.filter { classes[$0.id] == kind }.reduce(0) { $0 + $1.valueCents }
+                let today = total > 0 ? Int((Double(value) * 10_000 / Double(total)).rounded()) : 0
+                targetLine(kind.label, today: L("Heute \(RebalanceFormat.percent(today)) · \(Money.string(cents: value))",
+                                                "Today \(RebalanceFormat.percent(today)) · \(Money.string(cents: value))"),
+                           basisPoints: targets[kind] ?? 0) {
+                    ClassRebalancing.setClassTarget($0, for: kind, rows: rows, classes: classes)
+                    revision += 1
+                }
+            }
+        } header: {
+            Text(L("Ziel je Anlageklasse", "Target per asset class"))
+        } footer: {
+            Text(L("Summe \(RebalanceFormat.percent(sum)). Sie sollte 100 % ergeben.",
+                   "Total \(RebalanceFormat.percent(sum)). It should add up to 100 %."))
+                .foregroundStyle(sum == 10_000 || sum == 0 ? Color.secondary : Color.red)
+        }
+    }
+
+    /// The positions of one class, each with its share of the class.
+    private func positionSection(_ kind: AssetClass, rows: [RebalanceRow], classTarget: Int, allRows: [RebalanceRow], classes: [String: AssetClass]) -> some View {
+        let classValue = rows.reduce(0) { $0 + $1.valueCents }
+        let sum = rows.reduce(0) { $0 + ClassSplit.classShare(depotShare: $1.targetBasisPoints, classTarget: classTarget) }
+        return Section {
+            ForEach(rows) { row in
+                let today = classValue > 0 ? Int((Double(row.valueCents) * 10_000 / Double(classValue)).rounded()) : 0
+                targetLine(row.name, today: L("Heute \(RebalanceFormat.percent(today)) der Klasse · \(Money.string(cents: row.valueCents))",
+                                              "Today \(RebalanceFormat.percent(today)) of the class · \(Money.string(cents: row.valueCents))"),
+                           basisPoints: ClassSplit.classShare(depotShare: row.targetBasisPoints, classTarget: classTarget)) {
+                    ClassRebalancing.setShareInClass($0, row: row, classTarget: classTarget)
+                    revision += 1
+                }
+            }
+            Button(L("Nach heutigem Gewicht verteilen", "Split by today's weights")) {
+                ClassRebalancing.distributeByWeight(kind, rows: allRows, classes: classes)
+                revision += 1
+            }
+        } header: {
+            Text("\(kind.label) · \(RebalanceFormat.percent(classTarget))")
+        } footer: {
+            Text(L("Anteile innerhalb der Klasse. Summe \(RebalanceFormat.percent(sum)); sie sollte 100 % ergeben.",
+                   "Shares within the class. Total \(RebalanceFormat.percent(sum)); it should add up to 100 %."))
+                .foregroundStyle(abs(sum - 10_000) <= 10 ? Color.secondary : Color.red)
+        }
+    }
+
+    /// The switch between trades and savings, with the chosen result.
+    @ViewBuilder
+    private func balancingSections(_ rows: [RebalanceRow]) -> some View {
+        Section {
+            Picker(L("Ausgleich", "Balancing"), selection: $mode) {
+                ForEach(RebalanceMode.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+        }
+        if mode == .trades {
+            tradesSection(rows)
+        } else {
+            SavingsRebalanceSection(rows: rows)
+        }
     }
 
     /// The buy and sell amounts that even out each position.
@@ -85,26 +151,73 @@ struct RebalancingView: View {
             ))
         }
     }
+}
 
-    /// One position with a percent field for its target.
-    private func targetRow(_ row: RebalanceRow) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.name).lineLimit(1)
-                Text(L("Heute \(RebalanceFormat.percent(row.currentBasisPoints)) · \(Money.string(cents: row.valueCents))",
-                       "Today \(RebalanceFormat.percent(row.currentBasisPoints)) · \(Money.string(cents: row.valueCents))"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+/// One line with a title, today's share, and a percent field.
+@MainActor
+private func targetLine(_ title: String, today: String, basisPoints: Int, onCommit: @escaping (Int) -> Void) -> some View {
+    HStack {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).lineLimit(1)
+            Text(today).font(.caption).foregroundStyle(.secondary)
+        }
+        Spacer()
+        PercentField(basisPoints: basisPoints, onCommit: onCommit)
+    }
+}
+
+/// Country targets compared with today's split; they change no position target.
+private struct CountryTargetSection: View {
+    let holdings: [PortfolioHolding]
+    @Binding var revision: Int
+
+    var body: some View {
+        let _ = revision
+        let positions = LookThroughPosition.make(valued(), funds: Set(holdings.filter(FundDetection.isFund).map(\.symbol)))
+        let checks = DepotBreakdown.countryChecks(targets: ClassRebalancing.countryTargets(), positions: positions)
+        let choices = DepotBreakdown.countryCodes(positions: positions).filter { choice in !checks.contains { $0.code == choice.code } }
+        Section {
+            ForEach(checks) { check in
+                targetLine(check.label, today: detail(check), basisPoints: check.targetBasisPoints) {
+                    ClassRebalancing.setCountryTarget($0, code: check.code)
+                    revision += 1
+                }
             }
-            Spacer()
-            TextField("0", value: Binding(
-                get: { Double(row.targetBasisPoints) / 100 },
-                set: { Rebalancing.setTarget(Int(($0 * 100).rounded()), for: row.id); revision += 1 }
-            ), format: .number.precision(.fractionLength(0...1)))
-            .keyboardType(.decimalPad)
-            .multilineTextAlignment(.trailing)
-            .frame(width: 64)
-            Text("%").foregroundStyle(.secondary)
+            if !choices.isEmpty {
+                Menu(L("Land hinzufügen", "Add country")) {
+                    ForEach(choices, id: \.code) { choice in
+                        Button(choice.label) {
+                            ClassRebalancing.setCountryTarget(choice.basisPoints, code: choice.code)
+                            revision += 1
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text(L("Länder prüfen", "Check countries"))
+        } footer: {
+            Text(L(
+                "Nur zum Vergleich: Ein ETF enthält viele Länder, deshalb ändern Länderziele keine Positionsziele. Lifify nennt die Position mit dem größten Anteil des Landes. 0 % entfernt ein Land. Die Länder stammen aus den ETF-Daten.",
+                "For comparison only: an ETF holds many countries, so country targets change no position target. Lifify names the position with the largest share of the country. 0 % removes a country. The countries come from the ETF data."
+            ))
+        }
+    }
+
+    /// Today's share, the gap, and the position that would close it.
+    private func detail(_ check: CountryCheck) -> String {
+        let today = RebalanceFormat.percent(Int((check.fraction * 10_000).rounded()))
+        guard abs(check.gapPoints) >= 1 else { return L("Heute \(today) · im Rahmen", "Today \(today) · within range") }
+        let direction = check.gapPoints > 0
+            ? L("zu wenig", "too little") : L("zu viel", "too much")
+        let via = check.strongestPosition.map { check.gapPoints > 0 ? L(" · mehr über \($0)", " · more via \($0)") : "" } ?? ""
+        return L("Heute \(today) · \(direction)", "Today \(today) · \(direction)") + via
+    }
+
+    /// The holdings with today's value.
+    private func valued() -> [(PortfolioHolding, Int)] {
+        holdings.compactMap { holding in
+            let cents = HoldingMaintenance.marketValue(of: holding, through: FinanceClock.now, holdings: holdings)
+            return cents > 0 ? (holding, cents) : nil
         }
     }
 }

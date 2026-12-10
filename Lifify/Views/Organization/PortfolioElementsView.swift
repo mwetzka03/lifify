@@ -25,6 +25,31 @@ struct PortfolioElementsView: View {
     @State private var selected: PortfolioHolding?
     @State private var isRefreshing = false
     @State private var savingsPlans: [SavingsPlanRecord] = []
+    /// Whether the analysis screens under "More" are shown; collapsed on every visit.
+    @State private var showsMoreTools = false
+
+    /// The card that opens and closes the analysis screens.
+    private var moreToolsCard: some View {
+        Button {
+            withAnimation(.snappy) { showsMoreTools.toggle() }
+        } label: {
+            HStack {
+                DepotTool.moreLabel
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .rotationEffect(.degrees(showsMoreTools ? 180 : 0))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appTintedPlate(radius: 14)
+    }
 
     /// The positions of the shown account, or all of them.
     private var scopedHoldings: [PortfolioHolding] {
@@ -66,18 +91,12 @@ struct PortfolioElementsView: View {
                 }
             }
             if !content.rows.isEmpty {
-                PortfolioCardLink(path: path, route: .portfolioShares) {
-                    PortfolioLinkLabel.shares
-                }
-                // Rebalancing looks at the whole depot, not only the shown account.
-                PortfolioCardLink(path: path, route: .rebalancing) {
-                    RebalancingLinkLabel(holdings: holdings)
-                }
-                PortfolioCardLink(path: path, route: .fundCosts) {
-                    FundCostLinkLabel(holdings: holdings)
-                }
-                PortfolioCardLink(path: path, route: .benchmark) {
-                    PortfolioLinkLabel.benchmark
+                moreToolsCard
+                if showsMoreTools {
+                    // The tools look at the whole depot, not only the shown account.
+                    ForEach(DepotTool.allCases) { tool in
+                        PortfolioCardLink(path: path, route: tool.route) { tool.label(holdings: holdings) }
+                    }
                 }
             }
             optionsCard

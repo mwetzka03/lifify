@@ -17,6 +17,8 @@ struct PortfolioView: View {
     @AppStorage("portfolioPerformanceUnit") private var unit = PortfolioUnit.percent.rawValue
     @AppStorage("portfolioSort") private var sort = PortfolioSort.value.rawValue
     @State private var model = PortfolioScreenModel()
+    /// Whether the analysis screens under "More" are shown; collapsed on every visit.
+    @State private var showsMoreTools = false
     @State private var showingNew = false
     @State private var edited: PortfolioHolding?
     @State private var selected: PortfolioHolding?
@@ -94,17 +96,12 @@ struct PortfolioView: View {
                     }
                 }
                 if !content.rows.isEmpty {
-                    NavigationLink(value: FinanceRoute.portfolioShares) {
-                        PortfolioLinkLabel.shares
-                    }
-                    NavigationLink(value: FinanceRoute.rebalancing) {
-                        RebalancingLinkLabel(holdings: holdings)
-                    }
-                    NavigationLink(value: FinanceRoute.fundCosts) {
-                        FundCostLinkLabel(holdings: holdings)
-                    }
-                    NavigationLink(value: FinanceRoute.benchmark) {
-                        PortfolioLinkLabel.benchmark
+                    DisclosureGroup(isExpanded: $showsMoreTools) {
+                        ForEach(DepotTool.allCases) { tool in
+                            NavigationLink(value: tool.route) { tool.label(holdings: holdings) }
+                        }
+                    } label: {
+                        DepotTool.moreLabel
                     }
                 }
             }
@@ -259,6 +256,40 @@ struct PortfolioCardLink<Title: View>: View {
     /// The title with its chevron.
     private var label: some View {
         LinkTileLabel { title }
+    }
+}
+
+/// The depot's analysis screens, grouped under "More" in the list and the card layout, so only
+/// the savings plans stay on the first level.
+enum DepotTool: CaseIterable, Identifiable {
+    case shares, rebalancing, fundCosts, benchmark
+
+    var id: Self { self }
+
+    /// The screen the tool opens.
+    var route: FinanceRoute {
+        switch self {
+        case .shares: .portfolioShares
+        case .rebalancing: .rebalancing
+        case .fundCosts: .fundCosts
+        case .benchmark: .benchmark
+        }
+    }
+
+    /// The tool's label; rebalancing and costs show a short status beside it.
+    @MainActor @ViewBuilder
+    func label(holdings: [PortfolioHolding]) -> some View {
+        switch self {
+        case .shares: PortfolioLinkLabel.shares
+        case .rebalancing: RebalancingLinkLabel(holdings: holdings)
+        case .fundCosts: FundCostLinkLabel(holdings: holdings)
+        case .benchmark: PortfolioLinkLabel.benchmark
+        }
+    }
+
+    /// The title of the collapsible group.
+    static var moreLabel: some View {
+        Label(L("Weitere", "More"), systemImage: "ellipsis.circle")
     }
 }
 

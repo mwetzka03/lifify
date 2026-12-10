@@ -969,6 +969,11 @@ full to be right, the statement has to be imported again after a rule change.
   plan amount from its execution date.
 - An ETF is recognized from the market data and can be corrected by hand.
 - Leveraged ETFs use their own history without a special calculation.
+- For today, "Today" is the change since the previous trading day's close:
+  Yahoo's previous close when it sends one, otherwise the second to last daily
+  close of the loaded series (`MarketDataService.previousClose`). Yahoo's
+  `chartPreviousClose` is not used, because for a range of years it is the
+  close before the whole range.
 - In a future period the depot shows its gain against everything put in:
   purchase cost today plus every savings plan amount until the period end.
   "Since purchase" is the forecast value minus that sum. "Today" is the growth
@@ -983,8 +988,25 @@ full to be right, the statement has to be imported again after a rule change.
 
 ### Rebalancing
 
-- Depot › Rebalancing sets a target share per position in percent. Targets
-  are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
+- Depot › More › Rebalancing first sets a target per asset class (ETFs and
+  funds, stocks and other, crypto; `AssetClass`: crypto by an ISIN starting
+  with XF000, funds as the deep analysis finds them, the rest stocks). Each
+  class is then split among its positions as 100 % of the class. A position's
+  stored target is class target × share in the class, so it stays the share
+  of the whole depot (`ClassRebalancing`, `ClassSplit`).
+- Changing a class target scales its positions in their current proportions;
+  while they have none, by today's values. "Split by today's weights" does the
+  same on purpose. Rounding goes to the largest position, so the parts add up
+  to the class target.
+- Without stored class targets, a class target is the sum of its positions'
+  targets, so a split set before class targets existed keeps working. Class
+  and country targets are rows of the same table with the keys
+  `class:<class>` and `country:<ISO code>`.
+- Country targets are only compared: today's share comes from the country
+  split of the deep analysis, and the position with the largest share of the
+  country is named. They change no position target, because a fund holds many
+  countries. A gap of one point or more is shown.
+- Position targets are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
   finance backup as link kind `rebalanceTarget`), so one fund held on two accounts counts once. The total
   should be 100 %; another total is shown in red.
 - For each ISIN Lifify compares today's share of the whole depot (today's
@@ -1035,9 +1057,11 @@ full to be right, the statement has to be imported again after a rule change.
   time-weighted return with the MSCI World over 1 month, the year so far,
   1, 3, or 5 years, as two numbers, their gap in points, and two curves.
 - Time-weighted: on each trading day of the index, the day's factor is
-  (depot value − money in that day) ÷ yesterday's value; the factors are
-  chained. Buys count as money in, sales as money out, so neither is gain or
-  loss. The comparison starts on the first day of the period the depot has
+  (depot value − value moved in that day) ÷ yesterday's value; the factors are
+  chained. The value moved in is the shares bought (minus shares sold) that
+  day × that day's close, not the money paid, so a buy, a sale, a gifted or
+  cashback share, or a buy above the close is neither gain nor loss. Only
+  without any close the money paid is used. The comparison starts on the first day of the period the depot has
   value.
 - Depot value = Σ shares held × last stored close of the position. A position
   without a close yet is valued at its trade price.
@@ -1084,21 +1108,36 @@ full to be right, the statement has to be imported again after a rule change.
 - Columns are found by their label: country (Country, Land, Standort,
   Location), sector (Sector, Sektor, Branche, Industry), currency (Currency,
   Währung, Marktwährung). An empty cell or a dash counts as not stated.
-- Single stocks, holdings without the column, and the part of a fund its list
-  does not cover stand under "Not stated", so the total stays the depot.
+- A single stock counts with the country of its ISIN (the issuer's country,
+  so a Chinese company registered on the Cayman Islands counts there) and the
+  sector and currency Yahoo Finance gives for it. They are loaded when the
+  deep analysis opens or the ETF data are refreshed, only the ISIN is sent,
+  and they are kept in a cache file outside the backup (`SecurityProfileStore`).
+  Crypto (ISIN starting with XF000) is its own line "Crypto" in all three
+  splits.
+- Funds without holdings, holdings without the column, and the part of a fund
+  its list does not cover stand under "Not stated", so the total stays the
+  depot.
 - Funds whose file has no such column are named below the list. Files stored
   before 0.7.0 get the columns with their next weekly refresh or a manual
   refresh.
-- Names are taken as the file writes them; the same country in German and
-  English stays two entries.
+- Country names of all providers map to one ISO code (English and German
+  region names plus known spellings such as "Vereinigte Staaten von Amerika"
+  or "Großbritannien (UK)") and show in the app's language (`CountryNames`).
+  Sector names map to the eleven GICS sectors (`SectorNames`); a name that
+  fits none, such as a sub-industry, stays as written.
+- Refreshing the holdings and importing own files is in Settings › Finance ›
+  ETF data; the depot only loads them automatically once a week.
 
 ### ETF overlap
 
 - For two funds, the overlap is the sum over all companies of the smaller
   weight. Companies merge as in the deep analysis (ISIN, ticker, name).
 - 100 % means the same companies in the same weights; 0 % means no common
-  company. The matrix shows every pair of funds with holdings data; it
-  appears from two such funds on.
+  company. The screen lists every pair of funds with holdings data, largest
+  first, graded strong (from 50 %), medium (from 20 %), or low; pairs under
+  1 % are counted but hidden. It appears from two such funds on, above the
+  chart of the deep analysis.
 
 ## Deutsch
 
@@ -2121,6 +2160,11 @@ Auszug nach einer Regeländerung neu importiert werden.
   künftige Sparplan-Betrag ab seiner Ausführung.
 - Ein ETF wird aus den Marktdaten erkannt und lässt sich von Hand korrigieren.
 - Hebel-ETFs nutzen ihre eigene Historie ohne Sonderrechnung.
+- Für heute ist „Heute“ die Änderung seit dem Schlusskurs des vorigen
+  Handelstags: Yahoos Vortageskurs, wenn Yahoo ihn schickt, sonst der
+  vorletzte Tagesschluss der geladenen Reihe (`MarketDataService.previousClose`).
+  Yahoos `chartPreviousClose` wird nicht genutzt, weil er bei einer Reihe über
+  Jahre der Kurs vor der ganzen Reihe ist.
 - In einem künftigen Zeitraum zeigt das Depot den Gewinn gegenüber allem
   Eingezahlten: heutiger Einstand plus jeder Sparplan-Betrag bis zum
   Zeitraumende. „Seit Kauf“ ist der Prognosewert minus diese Summe. „Heute“ ist
@@ -2136,8 +2180,26 @@ Auszug nach einer Regeländerung neu importiert werden.
 
 ### Rebalancing
 
-- Depot › Rebalancing legt je Position einen Zielanteil in Prozent fest. Ziele
-  werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im
+- Depot › Weitere › Rebalancing legt zuerst je Anlageklasse ein Ziel fest
+  (ETFs und Fonds, Aktien und Sonstiges, Krypto; `AssetClass`: Krypto an einer
+  ISIN, die mit XF000 beginnt, Fonds wie in der Tiefenanalyse erkannt, der
+  Rest Aktien). Danach wird jede Klasse als 100 % auf ihre Positionen
+  verteilt. Das gespeicherte Ziel einer Position ist Klassenziel × Anteil in
+  der Klasse und bleibt so ihr Anteil am ganzen Depot (`ClassRebalancing`,
+  `ClassSplit`).
+- Ändert sich ein Klassenziel, werden ihre Positionen im bisherigen
+  Verhältnis skaliert; ohne bisherige Ziele nach dem heutigen Wert. „Nach
+  heutigem Gewicht verteilen“ macht das gezielt. Rundung geht an die größte
+  Position, so dass die Teile das Klassenziel ergeben.
+- Ohne gespeicherte Klassenziele ist ein Klassenziel die Summe der Ziele
+  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Klassen- und
+  Länderziele sind Zeilen derselben Tabelle mit den Schlüsseln
+  `class:<Klasse>` und `country:<ISO-Code>`.
+- Länderziele werden nur verglichen: Der heutige Anteil kommt aus der
+  Länderaufteilung der Tiefenanalyse, und die Position mit dem größten Anteil
+  des Landes wird genannt. Sie ändern keine Positionsziele, weil ein Fonds
+  viele Länder hält. Ab einem Punkt Abstand steht die Abweichung da.
+- Positionsziele werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im
   Finanz-Backup als Verknüpfungsart `rebalanceTarget`), ein Fonds auf zwei Konten zählt
   also einmal. Die Summe sollte 100 % ergeben; eine andere Summe steht in Rot.
 - Je ISIN vergleicht Lifify den heutigen Anteil am gesamten Depot (Werte von
@@ -2189,9 +2251,12 @@ Auszug nach einer Regeländerung neu importiert werden.
   laufende Jahr, 1, 3 oder 5 Jahre: zwei Zahlen, ihr Abstand in Punkten und
   zwei Kurven.
 - Zeitgewichtet: An jedem Handelstag des Index ist der Tagesfaktor (Depotwert
-  − Einzahlung des Tages) ÷ Vortageswert; die Faktoren werden verkettet. Käufe
-  zählen als Einzahlung, Verkäufe als Auszahlung, also weder als Gewinn noch
-  als Verlust. Der Vergleich beginnt am ersten Tag des Zeitraums, an dem das
+  − an dem Tag bewegter Wert) ÷ Vortageswert; die Faktoren werden verkettet.
+  Der bewegte Wert ist die an dem Tag gekauften (minus verkauften) Stück ×
+  Schlusskurs des Tages, nicht das gezahlte Geld. So ist ein Kauf, ein
+  Verkauf, ein geschenkter oder Cashback-Anteil oder ein Kauf über dem
+  Schlusskurs weder Gewinn noch Verlust. Nur ohne jeden Schlusskurs zählt das
+  gezahlte Geld. Der Vergleich beginnt am ersten Tag des Zeitraums, an dem das
   Depot einen Wert hat.
 - Depotwert = Σ gehaltene Stück × letzter gespeicherter Schlusskurs der
   Position. Eine Position ohne Schlusskurs wird mit ihrem Kaufkurs bewertet.
@@ -2241,14 +2306,27 @@ Auszug nach einer Regeländerung neu importiert werden.
   Location), Sektor (Sector, Sektor, Branche, Industry), Währung (Currency,
   Währung, Marktwährung). Eine leere Zelle oder ein Strich zählt als ohne
   Angabe.
-- Einzelaktien, Einzelwerte ohne die Spalte und der Teil eines Fonds, den
-  seine Liste nicht abdeckt, stehen unter „Ohne Angabe“; die Summe bleibt so
-  das Depot.
+- Eine Einzelaktie zählt mit dem Land ihrer ISIN (Land des Emittenten; eine
+  chinesische Firma mit Sitz auf den Kaimaninseln zählt also dort) und mit
+  Sektor und Währung von Yahoo Finance. Sie werden beim Öffnen der
+  Tiefenanalyse oder beim Aktualisieren der ETF-Daten geladen, gesendet wird
+  nur die ISIN, gespeichert in einer Cache-Datei außerhalb des Backups
+  (`SecurityProfileStore`). Krypto (ISIN beginnt mit XF000) ist in allen drei
+  Aufteilungen ein eigener Eintrag „Krypto“.
+- Fonds ohne Bestandsliste, Einzelwerte ohne die Spalte und der Teil eines
+  Fonds, den seine Liste nicht abdeckt, stehen unter „Ohne Angabe“; die Summe
+  bleibt so das Depot.
 - Fonds, deren Datei diese Spalte nicht hat, stehen unter der Liste. Vor 0.7.0
   gespeicherte Dateien bekommen die Spalten mit der nächsten wöchentlichen
   oder einer manuellen Aktualisierung.
-- Namen werden so übernommen, wie die Datei sie schreibt; dasselbe Land auf
-  Deutsch und Englisch bleibt zwei Einträge.
+- Ländernamen aller Anbieter werden einem ISO-Code zugeordnet (englische und
+  deutsche Ländernamen und bekannte Schreibweisen wie „Vereinigte Staaten von
+  Amerika“ oder „Großbritannien (UK)“) und in der App-Sprache gezeigt
+  (`CountryNames`). Sektornamen werden den elf GICS-Sektoren zugeordnet
+  (`SectorNames`); ein Name, der zu keinem passt, etwa eine Unterbranche,
+  bleibt, wie er ist.
+- Aktualisieren und eigene Dateien laden liegt unter Einstellungen ›
+  Finanzen › ETF-Daten; das Depot lädt sie nur einmal pro Woche von selbst.
 
 ### Überschneidung der ETFs
 
@@ -2256,5 +2334,7 @@ Auszug nach einer Regeländerung neu importiert werden.
   alle Firmen. Firmen werden wie in der Tiefenanalyse zusammengeführt (ISIN,
   Ticker, Name).
 - 100 % heißt gleiche Firmen mit gleichen Gewichten, 0 % keine gemeinsame
-  Firma. Die Matrix zeigt jedes Paar von Fonds mit Bestandsdaten; sie
-  erscheint ab zwei solchen Fonds.
+  Firma. Der Bildschirm listet jedes Paar von Fonds mit Bestandsdaten, das
+  größte zuerst, eingestuft als stark (ab 50 %), mittel (ab 20 %) oder gering;
+  Paare unter 1 % werden gezählt, aber ausgeblendet. Er erscheint ab zwei
+  solchen Fonds über dem Diagramm der Tiefenanalyse.

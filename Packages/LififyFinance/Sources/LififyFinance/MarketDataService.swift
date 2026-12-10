@@ -690,7 +690,7 @@ public enum MarketDataService {
             latestCents = try? await euroCents(for: latestPrice, sourceCurrency: currency)
         }
         guard let latestCents else { throw MarketDataError.currencyConversionUnavailable }
-        let previousPrice = series.previousClose ?? series.points.dropLast().last?.price
+        let previousPrice = series.previousClose
         let previousCents = previousPrice.flatMap { euroCents(price: $0, currency: currency, dayKey: todayKey, rates: rates) }
         return (history, latestCents, previousCents, loadedRates.cache)
     }
@@ -762,9 +762,47 @@ public enum MarketDataService {
         let series = try await chartSeries(symbol: symbol, range: "5d")
         return YahooChartQuote(
             price: series.marketPrice ?? series.points.last?.price,
-            previousClose: series.previousClose ?? series.points.dropLast().last?.price,
+            previousClose: series.previousClose,
             currency: series.currency
         )
+    }
+
+    /// The sector and currency of a single security, from the same search and chart requests
+    /// the prices use. Only the ISIN is sent.
+    ///
+    /// - Parameter isin: The security's ISIN.
+    /// - Returns: Its profile; the sector stays `nil` when Yahoo names none.
+    /// - Throws: An error when Yahoo knows no listing.
+    public static func profile(isin: String) async throws -> SecurityProfile {
+        var components = URLComponents(string: "https://query1.finance.yahoo.com/v1/finance/search")
+        components?.queryItems = [
+            URLQueryItem(name: "q", value: isin), URLQueryItem(name: "quotesCount", value: "3"), URLQueryItem(name: "newsCount", value: "0")
+        ]
+        guard let url = components?.url else { throw MarketDataError.invalidISIN }
+        let search: YahooSearchResponse = try await requestFirst([url])
+        guard let quote = search.quotes.first(where: { $0.symbol?.isEmpty == false }), let symbol = quote.symbol else {
+            throw MarketDataError.instrumentNotFound
+        }
+        let currency = try? await chartSeries(symbol: symbol, range: "5d").currency
+        return SecurityProfile(
+            sector: quote.sector, currency: currency?.uppercased(),
+            isCrypto: SecurityProfile.isCrypto(isin: isin, quoteType: quote.quoteType)
+        )
+    }
+
+    /// The close the "today" change is measured against: Yahoo's previous close when it sends
+    /// one, otherwise the second to last daily close of the series.
+    ///
+    /// `chartPreviousClose` is not used: for a range of years it is the close before the whole
+    /// range, which made "today" compare with a price from five years ago.
+    ///
+    /// - Parameters:
+    ///   - reported: Yahoo's `previousClose`, sent only for short ranges.
+    ///   - closes: The daily closes, oldest first; the last one is the latest price.
+    /// - Returns: The previous close, or `nil` with fewer than two closes.
+    nonisolated public static func previousClose(reported: Double?, closes: [Double]) -> Double? {
+        if let reported, reported > 0 { return reported }
+        return closes.count >= 2 ? closes[closes.count - 2] : nil
     }
 
     /// Loads a chart series for a range.
@@ -789,7 +827,7 @@ public enum MarketDataService {
             currency: result.meta.currency,
             points: points,
             marketPrice: result.meta.regularMarketPrice,
-            previousClose: result.meta.previousClose ?? result.meta.chartPreviousClose,
+            previousClose: previousClose(reported: result.meta.previousClose, closes: points.map(\.price)),
             instrumentType: result.meta.instrumentType
         )
     }
@@ -861,6 +899,7 @@ private struct YahooSearchQuote: Decodable {
     let shortname: String?
     let exchange: String?
     let exchDisp: String?
+    let sector: String?
 }
 
 /// Yahoo chart response.
@@ -923,7 +962,6 @@ private struct YahooChartMeta: Decodable {
     let instrumentType: String?
     let regularMarketPrice: Double?
     let previousClose: Double?
-    let chartPreviousClose: Double?
     let currency: String?
 }
 

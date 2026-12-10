@@ -13,6 +13,7 @@ enum HealthRoute: Hashable {
     case historyList
     case abstinence(UUID)
     case mealPlan
+    case pauses
 }
 
 /// The Health tab.
@@ -80,10 +81,42 @@ struct HealthView: View {
                     .foregroundStyle(.secondary)
             }
             trainingPlans
-            StepsCard()
             MuscleVolumeCard()
             workoutHistory
+            StepsCard()
+            pauseCard
         }
+    }
+
+    /// The holiday and sick pause of the streaks, with the running pause when there is one.
+    private var pauseCard: some View {
+        NavigationLink(value: HealthRoute.pauses) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(L("Pause: Urlaub & Krankheit", "Pause: holiday & sick"), systemImage: "pause.circle")
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text(pauseStatus)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(14)
+            .appGlassCard(radius: 18)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Whether a pause runs today, otherwise what the pause does.
+    private var pauseStatus: String {
+        if let pause = ChallengePauseStore.pause(on: AppClock.now) {
+            return L("Läuft bis \(AppDate.numeric(pause.end))", "Running until \(AppDate.numeric(pause.end))")
+        }
+        return L("Serien pausieren, ohne zu reißen", "Streaks pause without breaking")
     }
 
     /// One card that folds open to show every past session as a tile inside it.
@@ -243,6 +276,8 @@ struct HealthRouteScreen: View {
             AbstinenceDetailView(challengeID: id)
         case .mealPlan:
             MealPlanView()
+        case .pauses:
+            ChallengePauseView()
         }
     }
 }

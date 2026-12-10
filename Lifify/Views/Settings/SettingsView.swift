@@ -454,6 +454,14 @@ private struct FinanceSettingsView: View {
                     .foregroundStyle(.secondary)
             }
             NavigationLink {
+                FundDataSettingsView()
+            } label: {
+                SettingLabel(
+                    title: L("ETF-Daten", "ETF data"),
+                    detail: L("Zusammensetzungen aktualisieren oder eigene Dateien laden.", "Refresh holdings or load your own files.")
+                )
+            }
+            NavigationLink {
                 ReturnScenarioSettingsView()
             } label: {
                 LabeledContent(
@@ -544,11 +552,6 @@ private struct ChallengeSettingsView: View {
                     SystemCalendarSyncView()
                 } label: {
                     Label(L("Kalender & Erinnerungen", "Calendar & Reminders"), systemImage: "arrow.triangle.2.circlepath")
-                }
-                NavigationLink {
-                    ChallengePauseView()
-                } label: {
-                    Label(L("Urlaub & Krankheit", "Holiday & sick"), systemImage: "pause.circle")
                 }
             }
             .appGlassRow()

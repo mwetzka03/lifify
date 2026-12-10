@@ -27,6 +27,11 @@ struct DataManagementView: View {
     @AppStorage(TradeFeePreference.storageKey) private var defaultTradeFeeCents = TradeFeePreference.defaultCents
     @AppStorage(TradeAccountPreference.storageKey) private var defaultCheckingAccountID = ""
 
+    /// A row label with the area's symbol from the tab bar, which may be an app asset.
+    private func areaLabel(_ title: String, _ symbol: String) -> some View {
+        Label { Text(title) } icon: { AppSymbol.image(symbol) }
+    }
+
     var body: some View {
         AppForm {
             Section(L("JSON-Sicherung", "JSON backup")) {
@@ -43,12 +48,12 @@ struct DataManagementView: View {
                 Button {
                     createBackup(.challenges)
                 } label: {
-                    Label(L("Challenges und Kalender exportieren", "Export challenges and calendar"), systemImage: "target")
+                    areaLabel(L("Challenges und Kalender exportieren", "Export challenges and calendar"), AppSymbol.achievements)
                 }
                 Button {
                     createBackup(.training)
                 } label: {
-                    Label(L("Gesundheit exportieren (Training und Mahlzeiten)", "Export health (training and meals)"), systemImage: "heart.text.square")
+                    areaLabel(L("Gesundheit exportieren (Training und Mahlzeiten)", "Export health (training and meals)"), AppSymbol.health)
                 }
                 Button {
                     importingBackup = true
@@ -84,12 +89,12 @@ struct DataManagementView: View {
                 Button(role: .destructive) {
                     destructiveAction = .deleteHealth
                 } label: {
-                    Label(L("Gesundheit löschen (Training und Mahlzeiten)", "Delete health (training and meals)"), systemImage: "heart.text.square")
+                    areaLabel(L("Gesundheit löschen (Training und Mahlzeiten)", "Delete health (training and meals)"), AppSymbol.health)
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteChallenges
                 } label: {
-                    Label(L("Challenges löschen", "Delete challenges"), systemImage: "target")
+                    areaLabel(L("Challenges löschen", "Delete challenges"), AppSymbol.achievements)
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteData

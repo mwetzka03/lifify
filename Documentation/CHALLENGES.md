@@ -71,7 +71,7 @@
 
 ### Holiday and sick pauses
 
-- Settings › Achievements › Holiday & sick stores pauses (reason holiday or
+- Health › Training › Pause (at the bottom) stores pauses (reason holiday or
   sick, first and last day; `ChallengePauseStore`, model
   `StoredChallengePause`, schema version 7, in the challenge backup as
   `challengePause`).
@@ -277,7 +277,7 @@
 
 ### Urlaubs- und Krankheitspausen
 
-- Einstellungen › Erfolge › Urlaub & Krankheit speichert Pausen (Grund Urlaub
+- Gesundheit › Training › Pause (ganz unten) speichert Pausen (Grund Urlaub
   oder krank, erster und letzter Tag; `ChallengePauseStore`, Modell
   `StoredChallengePause`, Schema-Version 7, im Challenge-Backup als
   `challengePause`).

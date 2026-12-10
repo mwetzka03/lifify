@@ -179,27 +179,56 @@ their migration and test.
 - **Countries, sectors, currencies, and ETF overlap.** The deep analysis of the
   depot gets a second switch: companies, countries, sectors, or currencies,
   read from the holdings files where they carry these columns; funds without
-  them are named. A new screen shows how far the funds overlap, as a matrix of
-  the summed smaller weights per company. *Why:* concentration by region,
+  them are named. Country and sector names are merged across providers
+  (iShares writes "United States", Xtrackers "Vereinigte Staaten von
+  Amerika") and shown in the app's language; sectors map to the eleven GICS
+  sectors. Single stocks count with the country of their ISIN and the sector
+  and currency Yahoo Finance gives for them (only the ISIN is sent, kept in a
+  cache file); crypto is its own "Crypto" line instead of "not stated". A new
+  screen, shown above the chart, lists every pair of funds with its overlap
+  (the summed smaller weights per company), largest first, with a bar and a
+  grade (strong, medium, low). Refreshing the holdings and importing own files
+  moved to Settings › Finance › ETF data. *Why:* concentration by region,
   sector, or currency, and funds that hold the same companies, are hidden in
   the company list. *Effect:* the holdings parser also reads country, sector,
   and currency; stored files gain them with the next refresh. The company
   merging is now one shared type used by the analysis and the overlap.
   *Storage:* the fund files (not the database) carry three optional fields;
-  older files read as before. *Tests:* `FundAnalysisTests`.
-- **Rebalancing through savings rates.** Rebalancing gets a switch between
+  older files read as before. The stock profiles are a cache file
+  (`SecurityProfiles.json`), not in the backup, because they can be loaded
+  again. *Tests:* `FundAnalysisTests`, `ClassRebalancingTests` (merged names,
+  stocks and crypto in the breakdown).
+- **Rebalancing by asset class and through savings rates.** The target split
+  is set per asset class first (ETFs and funds, stocks and other, crypto),
+  then each class is split among its positions as 100 % of the class; "Split
+  by today's weights" fills a class at once. Country targets can be added and
+  are compared with today's look-through split, naming the position with the
+  largest share of the country; they change no position target, because a
+  fund holds many countries. The percent fields keep their text while typing
+  and save on "Done"; before, every keystroke rebuilt the screen and the field
+  lost focus, so no value could be entered. Rebalancing gets a switch between
   with sales (buy and sell amounts, as before) and through savings: how to
   split the monthly plan money so underweight positions catch up without
   selling, with today's rate, the rate until the targets are met, the rate
   afterwards, and the months it takes. *Why:* selling costs taxes and fees;
   steering new money is often enough. *Effect:* positions without a target are
-  named, because only a sale makes them smaller. Nothing is stored. *Tests:*
-  four new cases in `RebalancingTests`.
+  named, because only a sale makes them smaller. Nothing is stored for the
+  savings mode. *Storage:* class and country targets are rows of the existing
+  rebalancing table with the keys `class:<class>` and `country:<ISO code>`; a
+  position's target keeps its ISIN key and its meaning (share of the whole
+  depot), so no migration is needed and targets set before keep working. They
+  travel in the finance backup like the position targets. *Tests:* four new
+  cases in `RebalancingTests`, `ClassRebalancingTests` (spreading, storage,
+  older targets, input parsing).
 - **Cost ratio of the funds.** A new depot screen lists the funds with a field
   for their cost ratio (TER) and shows the value-weighted ratio and what the
   funds cost per year; the depot link shows the weighted ratio. *Why:* fund
   costs are invisible because they are never booked. *Effect:* the ratio is
   entered from the factsheet; funds without one are named and not counted.
+  The field uses the same input as the rebalancing, so a value like 0.22 can
+  be typed (before, the field lost focus after the first digit). Yahoo Finance
+  gives the ratio only through a session token that needs a workaround of its
+  access control, so Lifify does not fetch it.
   Fund detection is now one shared function for the deep analysis and this
   screen. *Storage:* new link kind `fundCostRatio` (per ISIN) in the finance
   backup; no migration, because link rows need no new table. *Tests:*
@@ -215,12 +244,18 @@ their migration and test.
 - **Benchmark against the MSCI World.** A depot screen compares the depot's
   time-weighted return with the MSCI World over 1 month, the year so far, and
   1, 3, or 5 years, with two curves. *Why:* to see whether the own picks beat
-  a plain world fund. *Effect:* buys and sales do not count as gain or loss.
+  a plain world fund. *Effect:* buys and sales do not count as gain or loss:
+  the shares moved on a day count at that day's close, not at the money paid,
+  so a gifted or cashback share, or a buy above the close, is no gain or loss
+  either (on a small early depot one such day had lifted the return by a
+  third; on the owner's data the depot showed +29.9 % since May instead of
+  +3.0 %).
   The index is measured by iShares Core MSCI World (Yahoo symbol EUNL.DE, in
   euros, dividends reinvested), loaded from Yahoo Finance when the screen
   opens and not stored; the README names it under privacy. Sold and deleted
   positions are missing. *Tests:* `DepotBenchmarkTests`.
-- **Holiday and sick mode.** Settings › Achievements › Holiday & sick stores
+- **Holiday and sick mode.** Health › Training › Pause (at the bottom, below the
+  steps) stores
   date ranges in which all streaks pause: no break, no freeze used, no streak
   warning. A week, month, or year with a single required check-off is free
   once a pause touches it. The calorie challenge pauses too; abstinence and
@@ -309,6 +344,26 @@ their migration and test.
   rules forbid copies, and a change to how colors are chosen now happens in
   one place. *Effect:* no visible change; the views update as before when the
   appearance or the style changes. *Tests:* build and the full suite.
+- **"Today" in the depot measures against yesterday.** The depot's "Today"
+  view now compares with the previous trading day's close. *Why:* Yahoo sends
+  its own previous close only for short price ranges; for the five-year
+  series Lifify loads, the fallback `chartPreviousClose` is the close before
+  the whole range, so "Today" showed the gain of five years. *Effect:* without
+  Yahoo's previous close, the second to last daily close of the series is
+  used. "Since purchase" is unchanged. *Tests:* `DepotBenchmarkTests`
+  (previous close).
+- **A tidier depot, ETF data in Settings, area symbols, and Health order.**
+  The depot shows only the savings plans directly; shares, rebalancing, cost
+  ratio, and the MSCI World comparison sit under "More", collapsed on every
+  visit, in the list and the card layout alike (one shared list of tools).
+  Refreshing the ETF holdings and importing own files moved from the deep
+  analysis to Settings › Finance › ETF data, which also says which funds have
+  no countries and sectors. Settings › Data uses the trophy and heart symbols
+  of the tab bar for challenges and health. Health › Training now shows: new
+  training, the trainings, muscle groups this week, the history, steps, and at
+  the bottom the holiday and sick pause, which left Settings. *Why:* the depot
+  had grown to five links, and the ETF data overloaded the analysis.
+  *Effect:* no behavior changes; only places and symbols.
 
 ## Deutsch
 
@@ -501,29 +556,62 @@ Backup nennen ihre Migration und ihren Test.
   Tiefenanalyse des Depots bekommt einen zweiten Umschalter: Firmen, Länder,
   Sektoren oder Währungen, gelesen aus den Bestandslisten, soweit sie diese
   Spalten enthalten; Fonds ohne sie werden genannt. Ein neuer Bildschirm zeigt,
-  wie stark sich die Fonds überdecken, als Matrix aus der Summe der kleineren
-  Gewichte je Firma. *Warum:* Klumpen nach Region, Sektor oder Währung und
+  wie stark sich die Fonds überdecken. Länder- und Sektornamen werden über die
+  Anbieter zusammengeführt (iShares schreibt „United States“, Xtrackers
+  „Vereinigte Staaten von Amerika“) und in der App-Sprache gezeigt; Sektoren
+  werden den elf GICS-Sektoren zugeordnet. Einzelaktien zählen mit dem Land
+  ihrer ISIN und mit Sektor und Währung von Yahoo Finance (gesendet wird nur
+  die ISIN, gespeichert in einer Cache-Datei); Krypto ist ein eigener Eintrag
+  „Krypto“ statt „Ohne Angabe“. Die Überschneidung steht über dem Diagramm und
+  listet jedes Fondspaar mit seiner Überschneidung (Summe der kleineren
+  Gewichte je Firma), die größte zuerst, mit Balken und Einstufung (stark,
+  mittel, gering). Aktualisieren und eigene Dateien laden liegt jetzt unter
+  Einstellungen › Finanzen › ETF-Daten. *Warum:* Klumpen nach Region, Sektor oder Währung und
   Fonds mit denselben Firmen gehen in der Firmenliste unter. *Auswirkung:* Der
   Parser der Bestandslisten liest auch Land, Sektor und Währung; gespeicherte
   Dateien bekommen sie mit der nächsten Aktualisierung. Das Zusammenführen der
   Firmen ist jetzt ein gemeinsamer Typ für Analyse und Überschneidung.
   *Speicher:* Die Fondsdateien (nicht die Datenbank) tragen drei optionale
-  Felder; ältere Dateien lesen sich wie bisher. *Tests:* `FundAnalysisTests`.
-- **Rebalancing über Sparraten.** Das Rebalancing bekommt einen Umschalter
+  Felder; ältere Dateien lesen sich wie bisher. Die Profile der Aktien sind
+  eine Cache-Datei (`SecurityProfiles.json`) und nicht im Backup, weil sie
+  sich jederzeit neu laden lassen. *Tests:* `FundAnalysisTests`,
+  `ClassRebalancingTests` (zusammengeführte Namen, Aktien und Krypto in der
+  Aufteilung).
+- **Rebalancing nach Anlageklassen und über Sparraten.** Die Zielaufteilung
+  wird zuerst je Anlageklasse gesetzt (ETFs und Fonds, Aktien und Sonstiges,
+  Krypto), danach wird jede Klasse als 100 % auf ihre Positionen verteilt;
+  „Nach heutigem Gewicht verteilen“ füllt eine Klasse auf einmal. Länderziele
+  lassen sich hinzufügen und werden mit der heutigen Aufteilung der
+  Tiefenanalyse verglichen, mit der Position, die das Land am stärksten
+  enthält; sie ändern keine Positionsziele, weil ein Fonds viele Länder hält.
+  Die Prozentfelder behalten ihren Text beim Tippen und speichern mit
+  „Fertig“; vorher baute jeder Tastendruck den Bildschirm neu, das Feld verlor
+  den Fokus und kein Wert ließ sich eingeben. Das Rebalancing bekommt einen
+  Umschalter
   zwischen mit Verkauf (Kauf- und Verkaufsbeträge, wie bisher) und über
   Sparraten: wie das monatliche Sparplan-Geld verteilt wird, damit
   untergewichtete Positionen ohne Verkauf aufholen, mit der heutigen Rate, der
   Rate bis zum Ziel, der Rate danach und den Monaten bis dahin. *Warum:*
   Verkaufen kostet Steuern und Gebühren; neues Geld zu lenken reicht oft.
   *Auswirkung:* Positionen ohne Ziel werden genannt, weil nur ein Verkauf sie
-  verkleinert. Gespeichert wird nichts. *Tests:* vier neue Fälle in
-  `RebalancingTests`.
+  verkleinert. Für den Sparraten-Modus wird nichts gespeichert. *Speicher:*
+  Klassen- und Länderziele sind Zeilen der bestehenden Rebalancing-Tabelle mit
+  den Schlüsseln `class:<Klasse>` und `country:<ISO-Code>`; das Ziel einer
+  Position behält ihren ISIN-Schlüssel und ihre Bedeutung (Anteil am ganzen
+  Depot). Es braucht also keine Migration, und vorher gesetzte Ziele gelten
+  weiter. Sie kommen wie die Positionsziele ins Finanz-Backup. *Tests:* vier
+  neue Fälle in `RebalancingTests`, `ClassRebalancingTests` (Verteilen,
+  Speicher, ältere Ziele, Eingabe).
 - **Kostenquote der Fonds.** Ein neuer Depot-Bildschirm listet die Fonds mit
   einem Feld für ihre Kostenquote (TER) und zeigt die wertgewichtete Quote und
   was die Fonds im Jahr kosten; der Link im Depot zeigt die gewichtete Quote.
   *Warum:* Fondskosten sieht man nicht, weil sie nie gebucht werden.
   *Auswirkung:* Die Quote wird aus dem Factsheet eingetragen; Fonds ohne Quote
-  werden genannt und nicht mitgezählt. Die Fonds-Erkennung ist jetzt eine
+  werden genannt und nicht mitgezählt. Das Feld nutzt dieselbe Eingabe wie das
+  Rebalancing, so dass sich ein Wert wie 0,22 tippen lässt (vorher verlor das
+  Feld nach der ersten Ziffer den Fokus). Yahoo Finance gibt die Quote nur über
+  ein Sitzungs-Token heraus, das eine Umgehung seiner Zugriffssperre braucht;
+  Lifify ruft sie deshalb nicht ab. Die Fonds-Erkennung ist jetzt eine
   gemeinsame Funktion für Tiefenanalyse und diesen Bildschirm. *Speicher:* neue
   Verknüpfungsart `fundCostRatio` (je ISIN) im Finanz-Backup; keine Migration,
   weil Link-Zeilen keine neue Tabelle brauchen. *Tests:* `FundCostTests`
@@ -541,13 +629,18 @@ Backup nennen ihre Migration und ihren Test.
   zeitgewichtete Rendite des Depots mit dem MSCI World über 1 Monat, das
   laufende Jahr sowie 1, 3 oder 5 Jahre, mit zwei Kurven. *Warum:* sehen, ob
   die eigene Auswahl einen einfachen Weltfonds schlägt. *Auswirkung:* Käufe und
-  Verkäufe zählen weder als Gewinn noch als Verlust. Den Index misst der
+  Verkäufe zählen weder als Gewinn noch als Verlust: Die an einem Tag bewegten
+  Anteile zählen zum Schlusskurs dieses Tages, nicht zum gezahlten Geld. So ist
+  auch ein geschenkter oder Cashback-Anteil oder ein Kauf über dem Schlusskurs
+  kein Gewinn oder Verlust (bei einem kleinen frühen Depot hatte ein solcher
+  Tag die Rendite um ein Drittel gehoben; auf den Daten des Eigentümers zeigte
+  das Depot seit Mai +29,9 % statt +3,0 %). Den Index misst der
   iShares Core MSCI World (Yahoo-Symbol EUNL.DE, in Euro, Dividenden wieder
   angelegt), beim Öffnen von Yahoo Finance geladen und nicht gespeichert; die
   README nennt das unter Datenschutz. Verkaufte und gelöschte Positionen
   fehlen. *Tests:* `DepotBenchmarkTests`.
-- **Urlaubs- und Krankheitsmodus.** Einstellungen › Erfolge › Urlaub &
-  Krankheit speichert Zeiträume, in denen alle Streaks pausieren: kein
+- **Urlaubs- und Krankheitsmodus.** Gesundheit › Training › Pause (ganz unten,
+  unter den Schritten) speichert Zeiträume, in denen alle Streaks pausieren: kein
   Abbruch, kein Freeze verbraucht, keine Streak-Warnung. Eine Woche, ein Monat
   oder ein Jahr mit nur einem Pflicht-Haken ist frei, sobald eine Pause ihn
   berührt. Die Kalorien-Challenge pausiert ebenfalls; Abstinenz und
@@ -648,3 +741,26 @@ Backup nennen ihre Migration und ihren Test.
   *Auswirkung:* keine sichtbare Änderung; die Views aktualisieren sich wie
   bisher, wenn Erscheinungsbild oder Stil wechseln. *Tests:* Build und volle
   Suite.
+- **„Heute“ im Depot misst gegen gestern.** Die Ansicht „Heute“ im Depot
+  vergleicht jetzt mit dem Schlusskurs des vorigen Handelstags. *Warum:* Yahoo
+  schickt seinen eigenen Vortageskurs nur bei kurzen Kursreihen; bei der
+  Fünf-Jahres-Reihe, die Lifify lädt, ist der Ersatzwert `chartPreviousClose`
+  der Kurs vor der ganzen Reihe, so dass „Heute“ den Gewinn von fünf Jahren
+  zeigte. *Auswirkung:* Ohne Vortageskurs von Yahoo gilt der vorletzte
+  Tagesschluss der Reihe. „Seit Kauf“ bleibt unverändert. *Tests:*
+  `DepotBenchmarkTests` (Vortageskurs).
+- **Aufgeräumtes Depot, ETF-Daten in den Einstellungen, Bereichssymbole und
+  Reihenfolge in Gesundheit.** Das Depot zeigt nur die Sparpläne direkt;
+  Anteile, Rebalancing, Kostenquote und der Vergleich mit dem MSCI World
+  liegen unter „Weitere“, bei jedem Öffnen eingeklappt, in der Liste und in
+  der Kartenansicht gleich (eine gemeinsame Liste der Werkzeuge). Aktualisieren
+  der ETF-Zusammensetzungen und eigene Dateien laden liegen nicht mehr in der
+  Tiefenanalyse, sondern unter Einstellungen › Finanzen › ETF-Daten; dort steht
+  auch, welche Fonds keine Länder und Sektoren haben. Einstellungen › Daten
+  nutzt für Challenges und Gesundheit die Pokal- und Herzsymbole der
+  Tableiste. Gesundheit › Training zeigt jetzt: Training anlegen, die
+  Trainings, Muskelgruppen dieser Woche, den Verlauf, die Schritte und ganz
+  unten die Pause für Urlaub und Krankheit, die aus den Einstellungen
+  hierher kam. *Warum:* Das Depot war auf fünf Links gewachsen, und die
+  ETF-Daten überluden die Analyse. *Auswirkung:* Kein geändertes Verhalten,
+  nur Orte und Symbole.

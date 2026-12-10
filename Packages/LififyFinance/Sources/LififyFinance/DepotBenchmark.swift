@@ -61,7 +61,7 @@ public enum BenchmarkPeriod: String, CaseIterable, Identifiable, Sendable {
 /// The depot's time-weighted return against an index.
 ///
 /// Time-weighted means money paid in or taken out does not count as gain: each day's return is
-/// (value − money in that day) ÷ yesterday's value, and the days are chained. That makes the
+/// (value − value of the shares moved in that day) ÷ yesterday's value, and the days are chained. That makes the
 /// depot comparable with an index, which has no deposits.
 public enum DepotBenchmark {
     /// The Yahoo Finance symbol that stands for the MSCI World: iShares Core MSCI World on Xetra,
@@ -129,13 +129,18 @@ private struct PositionWalker {
         priceKeys = position.prices.keys.sorted()
     }
 
-    /// Moves to a day and returns the position's value and the money that went in since the last day.
+    /// Moves to a day and returns the position's value and the value that went in since the last day.
+    ///
+    /// The shares bought or sold count at that day's close, not at the money paid: a gift, a
+    /// cashback share, or a trade above the close otherwise showed up as gain or loss, and on a
+    /// small early depot one such day made the return jump by a third.
     mutating func advance(to day: String) -> (value: Double, flow: Double) {
-        var flow = 0.0
+        var moved = 0.0
+        var cash = 0.0
         while tradeIndex < position.trades.count, position.trades[tradeIndex].dayKey <= day {
             let trade = position.trades[tradeIndex]
-            quantity += trade.quantity
-            flow += Double(trade.cashCents)
+            moved += trade.quantity
+            cash += Double(trade.cashCents)
             // Without a close yet, the trade's own price values the position.
             if price == 0 { price = Double(trade.unitPriceCents) }
             tradeIndex += 1
@@ -144,6 +149,8 @@ private struct PositionWalker {
             price = Double(position.prices[priceKeys[priceIndex]] ?? 0)
             priceIndex += 1
         }
+        quantity += moved
+        let flow = price > 0 ? moved * price : cash
         return (max(quantity, 0) * price, flow)
     }
 }

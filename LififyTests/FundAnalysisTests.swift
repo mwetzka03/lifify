@@ -44,7 +44,9 @@ extension LififyRuleTests {
                 LookThroughPosition(name: "Siemens", isin: "S", valueCents: 50_000)
             ]
             let result = DepotBreakdown.analyze(positions, by: .country, unknownTitle: "?", funds: ["W", "N"])
-            #expect(result.lines.map(\.label) == ["USA", "Deutschland", "?"])
+            // Country names show in the app's language, whatever spelling the file used.
+            let expected = [CountryNames.display(code: "US"), CountryNames.display(code: "DE"), "?"]
+            #expect(result.lines.map(\.label) == expected)
             #expect(result.lines.map(\.cents) == [60_000, 30_000, 110_000])
             #expect(abs(result.totalFraction - 1) < 0.000_001)
             #expect(result.uncoveredFunds == ["Ohne Spalte"])

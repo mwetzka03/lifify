@@ -10,6 +10,7 @@ struct FundCostView: View {
     @State private var revision = 0
 
     var body: some View {
+        let _ = revision
         let summary = FundCosts.summary(holdings: holdings)
         AppForm {
             Section {
@@ -29,12 +30,11 @@ struct FundCostView: View {
                 Text(L("Fonds", "Funds"))
             } footer: {
                 Text(L(
-                    "Die laufenden Kosten (TER) stehen im Factsheet oder Basisinformationsblatt des Fonds. Sie werden täglich aus dem Fondsvermögen bezahlt, nicht gebucht. Werte von heute.",
-                    "The ongoing charges (TER) are in the fund's factsheet or key information document. They are paid daily out of the fund, not booked. Today's values."
+                    "Tipp rechts auf das Feld und trag die laufenden Kosten (TER) ein, z. B. 0,2. Sie stehen im Factsheet oder Basisinformationsblatt des Fonds und bei Trade Republic in der Fondsansicht. Sie werden täglich aus dem Fondsvermögen bezahlt, nicht gebucht. Werte von heute.",
+                    "Tap the field on the right and enter the ongoing charges (TER), such as 0.2. They are in the fund's factsheet or key information document and in Trade Republic's fund view. They are paid daily out of the fund, not booked. Today's values."
                 ))
             }
         }
-        .id(revision)
         .navigationTitle(L("Kostenquote", "Cost ratio"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -47,14 +47,10 @@ struct FundCostView: View {
                 Text(caption(line)).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            TextField("–", value: Binding(
-                get: { line.percent },
-                set: { FundCosts.setPercent($0, isin: line.id); revision += 1 }
-            ), format: .number.precision(.fractionLength(0...3)))
-            .keyboardType(.decimalPad)
-            .multilineTextAlignment(.trailing)
-            .frame(width: 64)
-            Text("%").foregroundStyle(.secondary)
+            PercentField(percent: line.percent, digits: 3) {
+                FundCosts.setPercent($0, isin: line.id)
+                revision += 1
+            }
         }
     }
 

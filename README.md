@@ -169,7 +169,9 @@ prices**. A German listing is preferred. If the request fails, the manual
 price stays. For this, the ISIN is sent to those public endpoints. A knock-out
 is valued from its underlying, so the underlying's ISIN or index symbol is
 sent instead. Opening the MSCI World comparison loads the closes of the
-symbol EUNL.DE; no data of the depot is sent. A scanned food barcode is sent
+symbol EUNL.DE; no data of the depot is sent. For the country and sector
+split of single stocks, the deep analysis looks up each stock's ISIN once in
+the same Yahoo Finance search. A scanned food barcode is sent
 to Open Food Facts (world.openfoodfacts.org) to load its nutrients; nothing
 else goes along. A meal photo
 is sent to Gemini only when a key is saved under Health. The key stays in the
@@ -391,6 +393,8 @@ manuelle Kurs. Dafür wird die ISIN an diese öffentlichen Endpunkte geschickt.
 Ein Knock-out wird über seinen Basiswert bewertet; dafür geht die ISIN oder das
 Indexsymbol des Basiswerts dorthin. Der Vergleich mit dem MSCI World lädt beim
 Öffnen die Kurse des Symbols EUNL.DE; Daten des Depots werden nicht gesendet.
+Für die Länder- und Sektoraufteilung von Einzelaktien schlägt die
+Tiefenanalyse die ISIN jeder Aktie einmal in derselben Yahoo-Finance-Suche nach.
 Ein gescannter Lebensmittel-Barcode geht an Open Food Facts
 (world.openfoodfacts.org), um die Nährwerte zu laden; sonst nichts.
 Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel

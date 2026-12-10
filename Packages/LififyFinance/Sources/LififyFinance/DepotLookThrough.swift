@@ -8,14 +8,20 @@ public struct LookThroughPosition: Equatable, Sendable {
     /// The fund's holdings, or `nil` for a single stock or a fund without data.
     public var constituents: [FundConstituent]?
     public var leverage: Double
+    /// Sector, currency, and crypto flag of a single security; `nil` for a fund or while unknown.
+    public var profile: SecurityProfile?
 
     /// Creates a position.
-    public init(name: String, isin: String, valueCents: Int, constituents: [FundConstituent]? = nil, leverage: Double = 1) {
+    public init(
+        name: String, isin: String, valueCents: Int, constituents: [FundConstituent]? = nil,
+        leverage: Double = 1, profile: SecurityProfile? = nil
+    ) {
         self.name = name
         self.isin = isin
         self.valueCents = valueCents
         self.constituents = constituents
         self.leverage = leverage
+        self.profile = profile
     }
 }
 

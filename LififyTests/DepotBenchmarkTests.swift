@@ -48,6 +48,23 @@ extension LififyRuleTests {
             #expect(points[1].depot == 1)
         }
 
+        @Test func aGiftedShareIsNotCountedAsGain() {
+            // A free share on day two: no money paid, but it must not lift the return.
+            let position = BenchmarkPosition(
+                trades: [Trade(dayKey: "2026-01-01", quantity: 1, cashCents: 100, unitPriceCents: 100),
+                         Trade(dayKey: "2026-01-02", quantity: 1, cashCents: 0, unitPriceCents: 0)],
+                prices: ["2026-01-01": 100, "2026-01-02": 100]
+            )
+            let points = DepotBenchmark.compare(positions: [position], index: ["2026-01-01": 1, "2026-01-02": 1], startKey: "2026-01-01")
+            #expect(abs((points.last?.depot ?? 0) - 1) < 0.000_001)
+        }
+
+        @Test func todayIsMeasuredAgainstThePreviousDayNotTheRangeStart() {
+            #expect(MarketDataService.previousClose(reported: nil, closes: [50, 98, 100]) == 98)
+            #expect(MarketDataService.previousClose(reported: 99, closes: [50, 98, 100]) == 99)
+            #expect(MarketDataService.previousClose(reported: nil, closes: [100]) == nil)
+        }
+
         @Test func lotsBecomeTradesAndDayKeysParseBack() {
             let buy = HoldingLot(date: Date(dayKey: "2026-03-05")!, quantity: 2, unitPriceCents: 500, amountCents: 1_000, isSale: false, isSavingsPlan: true)
             let sale = HoldingLot(date: Date(dayKey: "2026-03-06")!, quantity: 1, unitPriceCents: 600, amountCents: 600, isSale: true, isSavingsPlan: false)
