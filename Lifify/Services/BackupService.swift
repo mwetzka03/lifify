@@ -60,6 +60,8 @@ enum BackupService {
     private static let mealLogType = "mealLog"
     /// The favorite meals of a full or Health backup.
     private static let mealFavoritesType = "mealFavorites"
+    /// The weekly meal plan of a full or Health backup.
+    private static let mealPlanType = "mealPlan"
     private static let financeTypes: Set<String> = [
         "account", "entry", "split", "fixed", "variable", "pool", "forecast", "shopping", "debt",
         "group", "line", "holding", "holdingLot", "savingsPlan", "closedPosition", "portfolioLink",
@@ -389,6 +391,7 @@ enum BackupService {
         }
         if scope == .all || scope == .training {
             records.append(BackupRecord(type: mealFavoritesType, id: UUID(), strings: [MealFavorites.exportJSON()]))
+            records.append(BackupRecord(type: mealPlanType, id: UUID(), strings: [MealPlanStore.exportJSON()]))
         }
         if scope == .all || scope == .training, let workoutSnapshot, !workoutSnapshot.isEmpty {
             records.append(BackupRecord(
@@ -517,6 +520,7 @@ enum BackupService {
         }
         MealLog.reset()
         MealFavorites.reset()
+        MealPlanStore.reset()
         MealPhotoStore.removeAll()
         WorkoutLinkStore.reset()
         ExerciseImageStore.removeAll()
@@ -544,6 +548,7 @@ enum BackupService {
         UserBody.reset()
         MealLog.reset()
         MealFavorites.reset()
+        MealPlanStore.reset()
         FundCompositionStore.removeAll()
     }
 
@@ -648,6 +653,9 @@ enum BackupService {
         }
         if let favorites = backup.records.first(where: { $0.type == mealFavoritesType }) {
             MealFavorites.restore(json: favorites.strings.first ?? "")
+        }
+        if let plan = backup.records.first(where: { $0.type == mealPlanType }) {
+            MealPlanStore.restore(json: plan.strings.first ?? "")
         }
         // A training file from before 0.5.5 has no meal list and leaves the meals alone.
         guard let mealLog = backup.records.first(where: { $0.type == mealLogType }) else { return }
@@ -1026,6 +1034,8 @@ enum BackupService {
             break
         case mealFavoritesType:
             MealFavorites.restore(json: string(0))
+        case mealPlanType:
+            MealPlanStore.restore(json: string(0))
         case "appPreferences":
             UserBody.reset()
             MealLog.reset()

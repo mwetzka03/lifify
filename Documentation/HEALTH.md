@@ -81,6 +81,14 @@ device; the code can also be typed). Only the code goes to Open Food Facts
 product's serving size by default. The meal opens in the editor to check and
 save. Products without calories are not taken.
 
+The meal plan below the day's meals plans a week (`MealPlanStore`, model
+`StoredPlannedMeal`, schema version 8): per day meals with one ingredient per
+line. "Add ingredients to the shopping list" merges equal ingredients
+(ignoring case, "Milk (2×)" when several meals use one), skips names already
+open on the list, and adds the rest in a group "Meal plan from <Monday>"
+(`MealPlanShopping`). The plan is part of the full and the Health backup
+(`mealPlan`); planned meals are not logged as eaten.
+
 ### What is in the app
 
 Health has Training and Nutrition. Nutrition is one day at a time. Today is
@@ -289,6 +297,15 @@ Einheiten der App umgerechnet (Mikronährstoffe von Gramm in mg oder µg) und
 auf die gegessenen Gramm skaliert, standardmäßig die Portion des Produkts. Die
 Mahlzeit öffnet sich im Editor zum Prüfen und Sichern. Produkte ohne Kalorien
 werden nicht übernommen.
+
+Der Wochenplan unter den Mahlzeiten des Tages plant eine Woche
+(`MealPlanStore`, Modell `StoredPlannedMeal`, Schema-Version 8): je Tag
+Mahlzeiten mit einer Zutat pro Zeile. „Zutaten auf den Einkaufszettel“ fasst
+gleiche Zutaten zusammen (ohne Groß- und Kleinschreibung, „Milch (2×)“, wenn
+mehrere Mahlzeiten sie nutzen), lässt aus, was schon offen auf dem Zettel
+steht, und legt den Rest in eine Gruppe „Wochenplan ab <Montag>“
+(`MealPlanShopping`). Der Plan gehört zum vollen und zum Gesundheits-Backup
+(`mealPlan`); geplante Mahlzeiten zählen nicht als gegessen.
 
 ### Was in der App ist
 

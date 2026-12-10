@@ -12,6 +12,7 @@ enum HealthRoute: Hashable {
     case history(UUID)
     case historyList
     case abstinence(UUID)
+    case mealPlan
 }
 
 /// The Health tab.
@@ -241,6 +242,8 @@ struct HealthRouteScreen: View {
             WorkoutHistoryListView()
         case .abstinence(let id):
             AbstinenceDetailView(challengeID: id)
+        case .mealPlan:
+            MealPlanView()
         }
     }
 }

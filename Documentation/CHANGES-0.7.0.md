@@ -250,6 +250,16 @@ their migration and test.
   external source; only the barcode is sent, named in the README and in
   GENERAL.md under privacy. The camera permission text names the barcode.
   *Tests:* `BarcodeLookupTests` (unit conversion, scaling, unknown products).
+- **Weekly meal plan.** Nutrition › Meal plan plans meals per day of a week,
+  each with ingredients, and puts the week's ingredients on the shopping list:
+  merged, counted, and without names already open there. *Why:* planning the
+  week and shopping for it belong together. *Effect:* planned meals do not
+  count as eaten. *Storage:* new model `StoredPlannedMeal` in schema version 8
+  (lightweight stage from 7, only a new table), in the full and Health backup
+  as `mealPlan`; an older backup without it keeps today's plan. Cleared with
+  the health data and on reset. *Tests:* `MealPlanTests` (merging, shopping
+  list, week, backup round trip) and the covered-model list in
+  `MembershipTests`.
 
 ## Deutsch
 
@@ -521,3 +531,14 @@ Backup nennen ihre Migration und ihren Test.
   nur der Barcode, genannt in der README und in GENERAL.md unter Datenschutz.
   Der Kamera-Hinweis nennt den Barcode. *Tests:* `BarcodeLookupTests`
   (Umrechnung, Skalierung, unbekannte Produkte).
+- **Wochenplan fürs Essen.** Ernährung › Wochenplan plant Mahlzeiten je Tag
+  einer Woche, jede mit Zutaten, und setzt die Zutaten der Woche auf den
+  Einkaufszettel: zusammengefasst, gezählt und ohne Namen, die dort schon
+  offen stehen. *Warum:* Die Woche planen und dafür einkaufen gehören
+  zusammen. *Auswirkung:* Geplante Mahlzeiten zählen nicht als gegessen.
+  *Speicher:* neues Modell `StoredPlannedMeal` in Schema-Version 8 (leichte
+  Stufe von 7, nur eine neue Tabelle), im vollen und im Gesundheits-Backup als
+  `mealPlan`; ein älteres Backup ohne ihn lässt den heutigen Plan stehen. Wird
+  mit den Gesundheitsdaten und beim Zurücksetzen gelöscht. *Tests:*
+  `MealPlanTests` (Zusammenfassen, Einkaufszettel, Woche, Backup-Kreislauf)
+  und die Liste der abgedeckten Modelle in `MembershipTests`.

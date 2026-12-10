@@ -154,12 +154,20 @@ enum LififySchemaV7: VersionedSchema {
     }
 }
 
-typealias LififySchemaCurrent = LififySchemaV7
+/// Version 8 adds the weekly meal plan (`StoredPlannedMeal`). The stage only adds a table.
+enum LififySchemaV8: VersionedSchema {
+    static let versionIdentifier = Schema.Version(8, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV7.models + [StoredPlannedMeal.self]
+    }
+}
+
+typealias LififySchemaCurrent = LififySchemaV8
 
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self]
     }
 
     static var stages: [MigrationStage] {
@@ -174,7 +182,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
             ),
             .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self),
             .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self),
-            .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self)
+            .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self),
+            .lightweight(fromVersion: LififySchemaV7.self, toVersion: LififySchemaV8.self)
         ]
     }
 

@@ -55,6 +55,13 @@ struct NutritionBoard: View {
             addRow
             quickAddRow(dayKey: key)
             mealCard(dayMeals)
+            NavigationLink(value: HealthRoute.mealPlan) {
+                Label(L("Wochenplan", "Meal plan"), systemImage: "calendar")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .appGlassCard(radius: 18)
+            }
+            .buttonStyle(.plain)
         }
         .onAppear(perform: reload)
         .onChange(of: day) {
