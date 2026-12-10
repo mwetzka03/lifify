@@ -95,12 +95,14 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     /// Changes made on a simulated day. Never part of a backup.
     case simulatedEffects
     case fastFoodReward
+    /// The yearly cost ratio (TER) of a fund in percent, entered by hand, keyed by ISIN.
+    case fundCostRatio
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
         .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
         .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
-        .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms
+        .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms, .fundCostRatio
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges]

@@ -993,6 +993,17 @@ full to be right, the statement has to be imported again after a rule change.
   - Today's prices without price changes; nothing is stored, the plans stay as
     they are.
 
+### Cost ratio
+
+- Depot › Cost ratio lists the funds (found like in the deep analysis) with a
+  percent field for their yearly cost ratio (TER) from the factsheet. It is
+  stored per ISIN (link kind `fundCostRatio`, in the finance backup); values
+  outside 0–10 % are not stored.
+- Yearly cost of a fund = today's value × ratio. Weighted ratio = Σ value ×
+  ratio ÷ Σ value over the funds with a ratio; funds without one are named and
+  left out of both figures. Single stocks have no ratio.
+- The cost is paid inside the fund and is not booked.
+
 ### Deep analysis of the depot
 
 - A fund contributes position value × leverage × weight to each holding.
@@ -2077,6 +2088,17 @@ Auszug nach einer Regeländerung neu importiert werden.
     größten Resten gerundet. Danach folgt M der Zielaufteilung.
   - Heutige Kurse ohne Kursentwicklung; gespeichert wird nichts, die Pläne
     bleiben, wie sie sind.
+
+### Kostenquote
+
+- Depot › Kostenquote listet die Fonds (erkannt wie in der Tiefenanalyse) mit
+  einem Prozentfeld für ihre laufenden Kosten (TER) aus dem Factsheet. Sie
+  wird je ISIN gespeichert (Verknüpfungsart `fundCostRatio`, im
+  Finanz-Backup); Werte außerhalb von 0–10 % werden nicht gespeichert.
+- Jahreskosten eines Fonds = heutiger Wert × Quote. Gewichtete Quote = Σ Wert ×
+  Quote ÷ Σ Wert über die Fonds mit Quote; Fonds ohne Quote werden genannt und
+  zählen in keiner der beiden Zahlen. Einzelaktien haben keine Quote.
+- Die Kosten werden im Fonds bezahlt und nicht gebucht.
 
 ### Tiefenanalyse des Depots
 

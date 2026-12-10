@@ -100,6 +100,9 @@ struct PortfolioView: View {
                     NavigationLink(value: FinanceRoute.rebalancing) {
                         RebalancingLinkLabel(holdings: holdings)
                     }
+                    NavigationLink(value: FinanceRoute.fundCosts) {
+                        FundCostLinkLabel(holdings: holdings)
+                    }
                 }
             }
             .appGlassRow()

@@ -195,6 +195,15 @@ their migration and test.
   steering new money is often enough. *Effect:* positions without a target are
   named, because only a sale makes them smaller. Nothing is stored. *Tests:*
   four new cases in `RebalancingTests`.
+- **Cost ratio of the funds.** A new depot screen lists the funds with a field
+  for their cost ratio (TER) and shows the value-weighted ratio and what the
+  funds cost per year; the depot link shows the weighted ratio. *Why:* fund
+  costs are invisible because they are never booked. *Effect:* the ratio is
+  entered from the factsheet; funds without one are named and not counted.
+  Fund detection is now one shared function for the deep analysis and this
+  screen. *Storage:* new link kind `fundCostRatio` (per ISIN) in the finance
+  backup; no migration, because link rows need no new table. *Tests:*
+  `FundCostTests` (weighting, storage, backup round trip).
 
 ## Deutsch
 
@@ -404,3 +413,13 @@ Backup nennen ihre Migration und ihren Test.
   *Auswirkung:* Positionen ohne Ziel werden genannt, weil nur ein Verkauf sie
   verkleinert. Gespeichert wird nichts. *Tests:* vier neue Fälle in
   `RebalancingTests`.
+- **Kostenquote der Fonds.** Ein neuer Depot-Bildschirm listet die Fonds mit
+  einem Feld für ihre Kostenquote (TER) und zeigt die wertgewichtete Quote und
+  was die Fonds im Jahr kosten; der Link im Depot zeigt die gewichtete Quote.
+  *Warum:* Fondskosten sieht man nicht, weil sie nie gebucht werden.
+  *Auswirkung:* Die Quote wird aus dem Factsheet eingetragen; Fonds ohne Quote
+  werden genannt und nicht mitgezählt. Die Fonds-Erkennung ist jetzt eine
+  gemeinsame Funktion für Tiefenanalyse und diesen Bildschirm. *Speicher:* neue
+  Verknüpfungsart `fundCostRatio` (je ISIN) im Finanz-Backup; keine Migration,
+  weil Link-Zeilen keine neue Tabelle brauchen. *Tests:* `FundCostTests`
+  (Gewichtung, Speicher, Backup-Kreislauf).

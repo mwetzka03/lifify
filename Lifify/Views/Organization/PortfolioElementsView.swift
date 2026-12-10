@@ -73,6 +73,9 @@ struct PortfolioElementsView: View {
                 PortfolioCardLink(path: path, route: .rebalancing) {
                     RebalancingLinkLabel(holdings: holdings)
                 }
+                PortfolioCardLink(path: path, route: .fundCosts) {
+                    FundCostLinkLabel(holdings: holdings)
+                }
             }
             optionsCard
             actionButtons(content)

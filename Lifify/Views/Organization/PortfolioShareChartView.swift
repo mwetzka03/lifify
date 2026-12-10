@@ -354,16 +354,7 @@ struct PortfolioShareChartView: View {
 
     /// The positions treated as funds.
     private var fundHoldings: [PortfolioHolding] {
-        holdings.filter(isFund)
-    }
-
-    /// Recognizes a fund by its data source, stored data, market type, or name.
-    private func isFund(_ holding: PortfolioHolding) -> Bool {
-        let name = holding.name.uppercased()
-        return FundSource.resolve(isin: holding.symbol, name: holding.name) != nil
-            || FundCompositionStore.composition(isin: holding.symbol, name: holding.name) != nil
-            || ReturnScenario.isETF(holding)
-            || name.contains("ETF") || name.contains("UCITS")
+        holdings.filter(FundDetection.isFund)
     }
 
     /// Loads the funds' holdings and reports failures.

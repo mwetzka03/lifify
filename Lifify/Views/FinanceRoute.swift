@@ -24,6 +24,7 @@ enum FinanceRoute: Hashable, Codable {
     case rebalancing
     case fixedCostYear
     case spendingCalendar
+    case fundCosts
 }
 
 /// One link to a finance area.
@@ -116,6 +117,8 @@ struct FinanceRouteScreen: View {
             FixedCostYearView()
         case .spendingCalendar:
             SpendingCalendarView()
+        case .fundCosts:
+            FundCostView()
         }
     }
 }
