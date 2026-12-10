@@ -243,8 +243,9 @@ the proposal list.
 *Challenges*
 
 - **B16 Holiday or sick mode (38).** For a date range all streaks pause: no
-  break, no freeze used, no coins for missed days. **Clarify first:** whether
-  abstinence and the automatic challenges (steps, calories) pause as well.
+  break, no freeze used, no coins for missed days. Decided on 10 Dec 2026:
+  the calorie challenge pauses too; abstinence and the step challenge keep
+  running as usual.
 
 *Training and nutrition*
 
@@ -617,8 +618,8 @@ sind die Nummern des Eigentümers aus der Vorschlagsliste.
 
 - **B16 Urlaubs- oder Krankheitsmodus (38).** Für einen Zeitraum pausieren alle
   Streaks: kein Abbruch, kein Freeze verbraucht, keine Coins für verpasste
-  Tage. **Vorher klären:** ob Abstinenz und die automatischen Challenges
-  (Schritte, Kalorien) ebenfalls pausieren.
+  Tage. Entschieden am 10.12.2026: Die Kalorien-Challenge pausiert ebenfalls;
+  Abstinenz und Schritt-Challenge laufen normal weiter.
 
 *Training und Ernährung*
 
