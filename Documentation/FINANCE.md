@@ -978,6 +978,20 @@ full to be right, the statement has to be imported again after a rule change.
   screen and "Use today's split as target" fills every field with today's
   share; rounding is evened out on the largest position, so the total is
   exactly 100 % (`Rebalancing.currentSplit`).
+- A switch chooses between **with sales** (the buy and sell amounts above) and
+  **through savings** (`SavingsRebalance`): the monthly plan money M (all
+  active plans, per month) is split so underweight positions catch up without
+  selling.
+  - Only positions with a target count; their targets are scaled to 100 %. A
+    position with value but no target gets nothing and is named: only a sale
+    makes it smaller.
+  - Months k = the largest (value ÷ target share − depot value) ÷ M over all
+    positions, rounded up to whole months, at least 0.
+  - During those months each position gets (target share × (depot value +
+    k × M) − value) ÷ k per month; the rates add up to M, rounded to cents by
+    the largest remainders. Afterwards M follows the target split.
+  - Today's prices without price changes; nothing is stored, the plans stay as
+    they are.
 
 ### Deep analysis of the depot
 
@@ -2049,6 +2063,20 @@ Auszug nach einer Regeländerung neu importiert werden.
   ein Hinweis die Seite, und „Heutige Aufteilung als Ziel übernehmen“ füllt
   jedes Feld mit dem heutigen Anteil; Rundung wird bei der größten Position
   ausgeglichen, die Summe ist also genau 100 % (`Rebalancing.currentSplit`).
+- Ein Umschalter wählt zwischen **mit Verkauf** (die Kauf- und
+  Verkaufsbeträge oben) und **über Sparraten** (`SavingsRebalance`): Das
+  monatliche Sparplan-Geld M (alle aktiven Pläne, je Monat) wird so verteilt,
+  dass untergewichtete Positionen ohne Verkauf aufholen.
+  - Es zählen nur Positionen mit Ziel; ihre Ziele werden auf 100 % skaliert.
+    Eine Position mit Wert, aber ohne Ziel bekommt nichts und wird genannt:
+    Kleiner wird sie nur durch Verkauf.
+  - Monate k = das größte (Wert ÷ Zielanteil − Depotwert) ÷ M über alle
+    Positionen, auf ganze Monate aufgerundet, mindestens 0.
+  - In diesen Monaten bekommt jede Position (Zielanteil × (Depotwert + k × M)
+    − Wert) ÷ k pro Monat; die Raten ergeben zusammen M, auf Cent nach den
+    größten Resten gerundet. Danach folgt M der Zielaufteilung.
+  - Heutige Kurse ohne Kursentwicklung; gespeichert wird nichts, die Pläne
+    bleiben, wie sie sind.
 
 ### Tiefenanalyse des Depots
 

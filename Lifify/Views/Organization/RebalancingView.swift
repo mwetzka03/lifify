@@ -3,11 +3,27 @@ import LififyFinance
 import SwiftData
 import SwiftUI
 
+/// How the depot reaches its targets: buying and selling, or only through the savings rates.
+private enum RebalanceMode: String, CaseIterable, Identifiable {
+    case trades, savings
+
+    var id: String { rawValue }
+
+    /// The label of the switch.
+    var label: String {
+        switch self {
+        case .trades: L("Mit Verkauf", "With sales")
+        case .savings: L("Über Sparraten", "Through savings")
+        }
+    }
+}
+
 /// Sets the target split of the depot and shows how far each position is off.
 struct RebalancingView: View {
     @Query(sort: \PortfolioHolding.name) private var holdings: [PortfolioHolding]
     /// Bumped after each target change, so the rows are built again.
     @State private var revision = 0
+    @State private var mode = RebalanceMode.trades
 
     var body: some View {
         let rows = Rebalancing.rows(holdings: holdings)
@@ -38,20 +54,36 @@ struct RebalancingView: View {
             }
             if sum > 0 {
                 Section {
-                    ForEach(rows) { RebalanceDeviationRow(row: $0) }
-                } header: {
-                    Text(L("Abweichungen", "Deviations"))
-                } footer: {
-                    Text(L(
-                        "Ab \(RebalanceFormat.percent(Rebalancing.toleranceBasisPoints)) Abweichung zeigt Lifify einen Kauf oder Verkauf zum Ausgleich. Werte von heute, ohne Gebühren und Steuern.",
-                        "From a gap of \(RebalanceFormat.percent(Rebalancing.toleranceBasisPoints)), Lifify shows a buy or sell to even out. Today's values, without fees and taxes."
-                    ))
+                    Picker(L("Ausgleich", "Balancing"), selection: $mode) {
+                        ForEach(RebalanceMode.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                if mode == .trades {
+                    tradesSection(rows)
+                } else {
+                    SavingsRebalanceSection(rows: rows)
                 }
             }
         }
         .id(revision)
         .navigationTitle(L("Rebalancing", "Rebalancing"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The buy and sell amounts that even out each position.
+    private func tradesSection(_ rows: [RebalanceRow]) -> some View {
+        Section {
+            ForEach(rows) { RebalanceDeviationRow(row: $0) }
+        } header: {
+            Text(L("Abweichungen", "Deviations"))
+        } footer: {
+            Text(L(
+                "Ab \(RebalanceFormat.percent(Rebalancing.toleranceBasisPoints)) Abweichung zeigt Lifify einen Kauf oder Verkauf zum Ausgleich. Werte von heute, ohne Gebühren und Steuern.",
+                "From a gap of \(RebalanceFormat.percent(Rebalancing.toleranceBasisPoints)), Lifify shows a buy or sell to even out. Today's values, without fees and taxes."
+            ))
+        }
     }
 
     /// One position with a percent field for its target.
@@ -107,6 +139,59 @@ private struct RebalanceDeviationRow: View {
         } else {
             Text(L("Im Rahmen", "Within range")).font(.caption).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// How to split the monthly plan money so underweight positions catch up without selling.
+private struct SavingsRebalanceSection: View {
+    let rows: [RebalanceRow]
+
+    var body: some View {
+        let rates = SavingsRebalance.currentRates(SavingsPlanStore.all())
+        let plan = SavingsRebalance.plan(rows: rows, monthlyCents: rates.values.reduce(0, +), currentRates: rates)
+        Section {
+            if plan.monthlyCents == 0 {
+                Text(L("Ohne aktiven Sparplan gibt es kein Geld zum Verteilen.", "Without an active savings plan there is no money to split."))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(plan.lines) { line($0) }
+        } header: {
+            Text(L("Sparraten pro Monat", "Savings per month"))
+        } footer: {
+            Text(footer(plan))
+        }
+    }
+
+    /// One position: its rate today, during the catch-up, and afterwards.
+    private func line(_ line: SavingsRebalanceLine) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(line.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer()
+                Text(Money.string(cents: line.catchUpMonthlyCents)).font(.subheadline.weight(.semibold)).monospacedDigit()
+            }
+            Text(L("Heute \(Money.string(cents: line.currentMonthlyCents)) · danach \(Money.string(cents: line.keepMonthlyCents))",
+                   "Today \(Money.string(cents: line.currentMonthlyCents)) · afterwards \(Money.string(cents: line.keepMonthlyCents))"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// The months until the targets, and the positions only a sale can bring down.
+    private func footer(_ plan: SavingsRebalancePlan) -> String {
+        var parts: [String] = []
+        if let months = plan.months {
+            parts.append(months == 0
+                ? L("Die Ziele sind schon erreicht; die Raten danach halten die Aufteilung.", "The targets are already met; the rates afterwards keep the split.")
+                : L("Mit \(Money.string(cents: plan.monthlyCents)) im Monat sind die Ziele nach etwa \(months) Monaten erreicht, ohne zu verkaufen. Heutige Kurse, ohne Kursentwicklung.",
+                    "With \(Money.string(cents: plan.monthlyCents)) a month the targets are reached after about \(months) months, without selling. Today's prices, without price changes."))
+        }
+        if !plan.sellOnly.isEmpty {
+            parts.append(L("Ohne Ziel und nur durch Verkauf kleiner: \(plan.sellOnly.joined(separator: ", ")).",
+                           "No target, so only a sale makes them smaller: \(plan.sellOnly.joined(separator: ", "))."))
+        }
+        parts.append(L("Gespeichert wird nichts; die Sparpläne änderst du selbst.", "Nothing is stored; you change the savings plans yourself."))
+        return parts.joined(separator: " ")
     }
 }
 

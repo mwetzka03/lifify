@@ -187,6 +187,14 @@ their migration and test.
   merging is now one shared type used by the analysis and the overlap.
   *Storage:* the fund files (not the database) carry three optional fields;
   older files read as before. *Tests:* `FundAnalysisTests`.
+- **Rebalancing through savings rates.** Rebalancing gets a switch between
+  with sales (buy and sell amounts, as before) and through savings: how to
+  split the monthly plan money so underweight positions catch up without
+  selling, with today's rate, the rate until the targets are met, the rate
+  afterwards, and the months it takes. *Why:* selling costs taxes and fees;
+  steering new money is often enough. *Effect:* positions without a target are
+  named, because only a sale makes them smaller. Nothing is stored. *Tests:*
+  four new cases in `RebalancingTests`.
 
 ## Deutsch
 
@@ -387,3 +395,12 @@ Backup nennen ihre Migration und ihren Test.
   Firmen ist jetzt ein gemeinsamer Typ für Analyse und Überschneidung.
   *Speicher:* Die Fondsdateien (nicht die Datenbank) tragen drei optionale
   Felder; ältere Dateien lesen sich wie bisher. *Tests:* `FundAnalysisTests`.
+- **Rebalancing über Sparraten.** Das Rebalancing bekommt einen Umschalter
+  zwischen mit Verkauf (Kauf- und Verkaufsbeträge, wie bisher) und über
+  Sparraten: wie das monatliche Sparplan-Geld verteilt wird, damit
+  untergewichtete Positionen ohne Verkauf aufholen, mit der heutigen Rate, der
+  Rate bis zum Ziel, der Rate danach und den Monaten bis dahin. *Warum:*
+  Verkaufen kostet Steuern und Gebühren; neues Geld zu lenken reicht oft.
+  *Auswirkung:* Positionen ohne Ziel werden genannt, weil nur ein Verkauf sie
+  verkleinert. Gespeichert wird nichts. *Tests:* vier neue Fälle in
+  `RebalancingTests`.
