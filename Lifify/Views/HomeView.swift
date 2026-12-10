@@ -26,6 +26,7 @@ struct HomeView: View {
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @State private var expandedWeekday: Date?
+    @State private var popupMemo = RenderMemo<PopupKey, [HomePopup]>()
     @AppStorage("userName") private var userName = ""
     @AppStorage(UserProfile.birthKey) private var birthRaw = ""
     @AppStorage("dashboardPeriodMode") private var dashboardPeriod = DashboardPeriodMode.calendarMonth.rawValue
@@ -97,16 +98,17 @@ struct HomeView: View {
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                noticeSection
+                noticeSection(homePopups)
+                let snapshot = budget
                 NavigationLink {
                     BudgetBreakdownView()
                 } label: {
                     BudgetSummaryCard(
-                        planned: budget.planned,
-                        spent: budget.spent,
-                        nextSalary: budget.nextSalary,
-                        daysUntilSalary: daysUntilSalary,
-                        dailyAllowance: dailyAllowance
+                        planned: snapshot.planned,
+                        spent: snapshot.spent,
+                        nextSalary: snapshot.nextSalary,
+                        daysUntilSalary: snapshot.daysUntilSalary(),
+                        dailyAllowance: snapshot.dailyAllowance()
                     )
                 }
                 .buttonStyle(.plain)
@@ -411,22 +413,25 @@ struct HomeView: View {
         .appGlassCard(radius: 16)
     }
 
+    /// The notices on top, combined into one card from three on. The caller builds the list once
+    /// per drawing, since each build checks every challenge's streak.
     @ViewBuilder
-    private var noticeSection: some View {
-        if homePopups.count >= 3 {
-            combinedNoticeCard
+    private func noticeSection(_ popups: [HomePopup]) -> some View {
+        if popups.count >= 3 {
+            combinedNoticeCard(popups)
         } else {
-            ForEach(homePopups) { popup in
+            ForEach(popups) { popup in
                 popupCard(popup)
             }
         }
     }
 
-    private var combinedNoticeCard: some View {
+    /// All notices in one card.
+    private func combinedNoticeCard(_ popups: [HomePopup]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(L("Hinweise", "Notices"), systemImage: "bell.fill")
                 .font(.headline)
-            ForEach(homePopups) { popup in
+            ForEach(popups) { popup in
                 popupRows(popup)
             }
         }
@@ -593,7 +598,32 @@ struct HomeView: View {
         return "\(L("in", "in")) \(days) \(L("Tagen", "days"))"
     }
 
+    /// What the notices depend on: the saved data, the list sizes, the streak and abstinence
+    /// settings, and the minute, since morning checks and abstinence steps follow the clock.
+    private struct PopupKey: Equatable {
+        var changes: Int
+        var counts: [Int]
+        var streakRevision: Int
+        var abstinenceRevision: Int
+        var developerDay: Double
+        var minute: Int
+    }
+
+    /// The notices, built once per data state: each build checks every challenge's streak.
     private var homePopups: [HomePopup] {
+        let key = PopupKey(
+            changes: ModelChangeCounter.value,
+            counts: [challenges.count, completions.count, calendarEvents.count, rewards.count],
+            streakRevision: streakRevision,
+            abstinenceRevision: abstinenceRevision,
+            developerDay: developerDay,
+            minute: Int(AppClock.now.timeIntervalSinceReferenceDate / 60)
+        )
+        return popupMemo.value(for: key) { buildPopups() }
+    }
+
+    /// Collects morning checks, reward reminders, freeze warnings, and abstinence steps.
+    private func buildPopups() -> [HomePopup] {
         var popups: [HomePopup] = []
         if !morningChecks.isEmpty {
             popups.append(HomePopup(id: "morning", kind: .morning(morningChecks)))
@@ -684,7 +714,7 @@ struct HomeView: View {
     }
 
     private var budget: HomeBudgetSnapshot {
-        HomeBudget.make(
+        HomeBudget.cached(
             entries: entries,
             accounts: accounts,
             forecasts: forecasts,
@@ -695,15 +725,9 @@ struct HomeView: View {
         )
     }
 
-    private var daysUntilSalary: Int? {
-        budget.daysUntilSalary()
-    }
-
-    private var dailyAllowance: Int? {
-        budget.dailyAllowance()
-    }
-
+    /// The newest bookings of the period with a link to all of them.
     private var periodBookings: some View {
+        let periodEntries = periodEntries
         let visible = Array(periodEntries.prefix(5))
         return VStack(alignment: .leading, spacing: 8) {
             Text(L("Buchungen", "Transactions"))
@@ -739,9 +763,12 @@ struct HomeView: View {
         .appGlassCard(radius: 18)
     }
 
+    /// The bookings of the shown day, week, or month, newest first.
     private var periodEntries: [LedgerEntry] {
-        entries
-            .filter { $0.date >= periodRange.start && $0.date < periodRange.end }
+        // The range is read once: computed per booking it was the slowest part of Home.
+        let range = periodRange
+        return entries
+            .filter { $0.date >= range.start && $0.date < range.end }
             .sorted { $0.date > $1.date }
     }
 

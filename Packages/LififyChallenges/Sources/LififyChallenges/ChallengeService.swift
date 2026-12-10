@@ -402,15 +402,17 @@ public enum ChallengeService {
 
     /// Finds the events that schedule a challenge.
     private static func scheduleEvents(for challenge: ChallengeItem, events: [ChallengeCalendarEvent]) -> EventSchedule {
-        let own = events.filter { !$0.isReminderSuggestion && $0.linkedChallengeID == challenge.id }
+        // The link checks come first: they compare IDs, while the reminder check reads a string.
+        let own = events.filter { $0.linkedChallengeID == challenge.id && !$0.isReminderSuggestion }
         if !own.isEmpty { return EventSchedule(usesCalendar: true, events: own) }
         let memberships = challenge.groupIDs
         if !memberships.isEmpty {
             let grouped = events.filter {
-                guard !$0.isReminderSuggestion, $0.linkedChallengeID == nil, let groupID = $0.linkedChallengeGroupID else {
+                guard $0.linkedChallengeID == nil, let groupID = $0.linkedChallengeGroupID,
+                      memberships.contains(groupID) else {
                     return false
                 }
-                return memberships.contains(groupID)
+                return !$0.isReminderSuggestion
             }
             if !grouped.isEmpty { return EventSchedule(usesCalendar: true, events: grouped) }
         }

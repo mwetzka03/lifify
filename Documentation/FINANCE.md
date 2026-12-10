@@ -312,6 +312,13 @@ another checking account do not appear.
   - If there are several matches, the request is not aborted.
 - Updating stores daily euro closing prices. If a day is missing, the last
   stored price before it is used, otherwise the current price.
+- The closing prices are a cache: one file per position under `PriceHistory`
+  in the app's folder, read only when that position is valued, and not part
+  of a backup. At launch, files of positions that no longer exist are deleted
+  (a Trade Republic import rebuilds its positions with new identifiers). Until
+  0.6.0 all histories sat in one UserDefaults entry; it is moved once and
+  removed. The conversion to euros runs off the main thread, and a day without
+  its own exchange rate finds the last earlier one by binary search.
 - If the request fails, the manual fallback price stays. The share count on
   the cutoff date is still used.
 - Under the savings plans, **Shares** opens a pie chart. Each slice is that
@@ -1256,6 +1263,14 @@ anderen Girokontos erscheinen nicht.
   - Gibt es mehrere Treffer, wird nicht abgebrochen.
 - Beim Aktualisieren werden tägliche Euro-Schlusskurse gespeichert. Fehlt ein
   Tag, gilt der letzte gespeicherte Kurs davor, sonst der aktuelle Kurs.
+- Die Schlusskurse sind ein Cache: je Position eine Datei unter
+  `PriceHistory` im App-Ordner, die erst gelesen wird, wenn diese Position
+  bewertet wird, und die nicht ins Backup gehört. Beim Start werden Dateien
+  von Positionen gelöscht, die es nicht mehr gibt (ein Trade-Republic-Import
+  legt seine Positionen mit neuen Kennungen an). Bis 0.6.0 lagen alle Verläufe
+  in einem UserDefaults-Eintrag; er wird einmal umgezogen und entfernt. Die
+  Umrechnung in Euro läuft neben dem Main-Thread, und ein Tag ohne eigenen
+  Wechselkurs findet den letzten früheren per binärer Suche.
 - Schlägt der Abruf fehl, bleibt der manuelle Fallbackkurs. Die Stückzahl zum
   Stichtag wird trotzdem verwendet.
 - Unter den Sparplänen öffnet **Anteile** ein Kreisdiagramm.

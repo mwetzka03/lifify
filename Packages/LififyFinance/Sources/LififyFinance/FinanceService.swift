@@ -103,7 +103,8 @@ public enum FinanceService {
             }
         let splitTransactionIDs = Set(splits.filter { $0.kind == .variableBudget }.map(\.transactionID))
         let directWithoutSplit = entries
-            .filter { $0.variableBudgetID == budgetID && $0.date.monthKey == monthKey && !splitTransactionIDs.contains($0.id) }
+            // The budget check comes first: it is a plain comparison, while the month key formats a date.
+            .filter { $0.variableBudgetID == budgetID && !splitTransactionIDs.contains($0.id) && $0.date.monthKey == monthKey }
             .reduce(0) { $0 + countedSlice($1, entries: entries, amount: $1.amountCents) }
         return directWithoutSplit + split
     }

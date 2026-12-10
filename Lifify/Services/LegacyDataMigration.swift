@@ -17,7 +17,17 @@ enum LegacyDataMigration {
         migrateFinanceLinks(context)
         migrateChallenges(context)
         normalizeGroupMembership(context)
+        tidyPriceHistory(context)
         AppDefaults.clearCaches()
+    }
+
+    /// Moves the price histories out of UserDefaults once and drops those of deleted positions.
+    /// The histories are a cache, so a lost one only means the next price update loads it again.
+    static func tidyPriceHistory(_ context: ModelContext) {
+        guard let holdings = try? context.fetch(FetchDescriptor<PortfolioHolding>()) else { return }
+        let ids = Set(holdings.map(\.id))
+        HistoricalPriceStore.moveLegacyEntry(keeping: ids)
+        HistoricalPriceStore.prune(keeping: ids)
     }
 
     /// Says whether an area was already moved.

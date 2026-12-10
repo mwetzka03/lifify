@@ -666,6 +666,17 @@ period.
 - **Docs:** the 0.6.0 overview names the feedback rounds; FINANCE, GENERAL, and README cover the new rules and the tab bar.
 - **Tests:** `DerivativeAndIPOTests` (title detection, allocation, valuation math, portfolio parsing, valuation day) and the backup round trip; 456 tests pass.
 
+### Owner feedback: Faster start
+
+Measured on the simulator with a copy of the owner's data (Debug build, three cold starts each, 20 seconds from the first screen). Main thread blocked: 19.4 s before, 2.4 s after; longest freeze: 1.6 s before, 0.8 s after; prices refreshed after about 12 s instead of 19 s.
+
+- **Price history out of UserDefaults:** the daily prices of all positions sat in one UserDefaults entry of 10 MB. Each Trade Republic sign-in rebuilds the positions with new IDs, so 497 histories were stored for 33 positions. iOS reads the whole settings file at launch and rewrites it with every setting. Now each position has its own file under `PriceHistory`, read only when needed; histories of deleted positions are removed at launch. Migration: `LegacyDataMigration.tidyPriceHistory` moves the entry once and deletes it. It is a cache and stays out of the backup, so the backup format does not change. Tests: `theOldEntryMovesOnlyForExistingPositionsAndIsDeleted`, `historiesOfDeletedPositionsAreRemoved`.
+- **Date keys without a formatter:** `dayKey` and `monthKey` created a new `DateFormatter` on every call and are read for every booking, price, and check-off. They now use calendar components with the same result; `AppDate` keeps its formatters. Test: `dayAndMonthKeysMatchTheFormerFormatterAcrossAYear`.
+- **Price conversion off the main thread:** converting five years of daily prices to euros, and decoding Yahoo's answers, ran on the main thread; a day without its own exchange rate scanned all rates. Now it runs in the background and finds the rate by binary search.
+- **Home draws less:** the budget card computed the full budget five times per drawing, the notices twice (each checking every challenge's streak), and the period's bookings five times with the period range recalculated per booking. Budget and notices are now kept per data state (`HomeBudget.cached`, `RenderMemo`), the rest is computed once per drawing. Cheaper checks come first in `variableSpent` and in the challenge schedule.
+- **Launch timings:** `LaunchTrace` writes each start's milestones and main-thread stalls to `Library/Caches/launch-trace.log` on the device, so later changes can be compared.
+- **Side effects:** none in behavior. The first launch after the update spends a moment moving the price history once.
+
 ## Deutsch
 
 ### Überblick
@@ -1349,3 +1360,14 @@ Knock-outs, die IPO-Zuteilung und der Depotwert im laufenden Zeitraum.
 - **Laufender Zeitraum ohne künftige Sparplankäufe:** Im laufenden Zeitraum werden Depot, Gesamtvermögen und Anteilsdiagramm zum heutigen Tag bewertet. Geplante Sparplankäufe, die noch kommen, stehen weiter als Prognose in den Details einer Position, zählen aber nicht mehr mit. Künftige Zeiträume zählen weiter alle Prognosen.
 - **Doku:** Der Überblick von 0.6.0 nennt die Rückmeldungsrunden; FINANCE, GENERAL und README beschreiben die neuen Regeln und die Tableiste.
 - **Tests:** `DerivativeAndIPOTests` (Titelerkennung, Zuteilung, Bewertungsrechnung, Depot-Einlesen, Bewertungstag) und der Backup-Kreislauf; 456 Tests laufen grün.
+
+### Rückmeldung des Eigentümers: Schnellerer Start
+
+Gemessen im Simulator mit einer Kopie der Daten des Eigentümers (Debug-Build, je drei Kaltstarts, 20 Sekunden ab dem ersten Bildschirm). Main-Thread blockiert: vorher 19,4 s, nachher 2,4 s; längster Hänger: vorher 1,6 s, nachher 0,8 s; Kurse aktualisiert nach etwa 12 s statt 19 s.
+
+- **Kursverlauf raus aus den UserDefaults:** Die Tageskurse aller Positionen lagen in einem UserDefaults-Eintrag von 10 MB. Jede Trade-Republic-Anmeldung legt die Positionen mit neuen Kennungen an, daher lagen 497 Verläufe für 33 Positionen vor. iOS liest die ganze Einstellungsdatei beim Start und schreibt sie bei jeder Einstellung neu. Jetzt hat jede Position eine eigene Datei unter `PriceHistory`, die erst bei Bedarf gelesen wird; Verläufe gelöschter Positionen entfernt der Start. Migration: `LegacyDataMigration.tidyPriceHistory` zieht den Eintrag einmal um und löscht ihn. Es ist ein Cache und bleibt außerhalb des Backups, das Backup-Format ändert sich also nicht. Tests: `theOldEntryMovesOnlyForExistingPositionsAndIsDeleted`, `historiesOfDeletedPositionsAreRemoved`.
+- **Datumsschlüssel ohne Formatter:** `dayKey` und `monthKey` legten bei jedem Aufruf einen neuen `DateFormatter` an und werden für jede Buchung, jeden Kurs und jeden Haken gelesen. Sie nutzen jetzt Kalenderkomponenten mit demselben Ergebnis; `AppDate` behält seine Formatter. Test: `dayAndMonthKeysMatchTheFormerFormatterAcrossAYear`.
+- **Kursumrechnung neben dem Main-Thread:** Die Umrechnung von fünf Jahren Tageskursen in Euro und das Dekodieren der Yahoo-Antworten liefen auf dem Main-Thread; ein Tag ohne eigenen Wechselkurs durchsuchte alle Kurse. Jetzt läuft das im Hintergrund und findet den Kurs per binärer Suche.
+- **Home zeichnet weniger:** Die Budgetkarte rechnete das ganze Budget fünfmal pro Zeichnen, die Hinweise zweimal (jedes Mal mit dem Streak jeder Challenge) und die Buchungen des Zeitraums fünfmal, dabei den Zeitraum je Buchung neu. Budget und Hinweise werden jetzt je Datenstand behalten (`HomeBudget.cached`, `RenderMemo`), der Rest einmal pro Zeichnen berechnet. In `variableSpent` und im Challenge-Terminplan kommen die billigeren Prüfungen zuerst.
+- **Startzeiten:** `LaunchTrace` schreibt die Marken und Main-Thread-Hänger jedes Starts nach `Library/Caches/launch-trace.log` auf dem Gerät, damit sich spätere Änderungen vergleichen lassen.
+- **Nebenwirkungen:** keine im Verhalten. Der erste Start nach dem Update braucht einen Moment, um den Kursverlauf einmal umzuziehen.

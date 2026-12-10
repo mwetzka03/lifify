@@ -7,7 +7,7 @@ import Foundation
 /// UserDefaults values the backup carries as they are, sorted by backup area.
 ///
 /// Left out on purpose:
-/// - caches: `lifify.historicalPrices`
+/// - caches: `lifify.historicalPrices` (since 0.6.0 files under `PriceHistory`, also left out)
 /// - UI refresh counters: every `…Revision` key
 /// - device and setup state: developer day, onboarding, store generation, the automatic backup's
 ///   folder bookmark and last run (`AutoBackup`), which only work on this device

@@ -123,24 +123,30 @@ public struct MarketQuote {
     }
 }
 
-/// Caches daily closing prices.
+/// Daily euro closing prices per position, a cache refilled by every price update.
+///
+/// Each position has its own file under `PriceHistory` in the app's folder, read only when that
+/// position is valued. Until 0.6.0 all histories sat in one UserDefaults entry; with every Trade
+/// Republic import adding new positions it grew to megabytes that iOS read and rewrote with every
+/// setting, which slowed the start.
 @MainActor
 public enum HistoricalPriceStore {
-    private static let key = "lifify.historicalPrices"
-    private static var cached: [String: [String: Int]]?
+    /// The former UserDefaults entry, moved once by ``moveLegacyEntry(keeping:)``.
+    static let legacyKey = "lifify.historicalPrices"
+    private static var cached: [String: [String: Int]] = [:]
     private static var orderedPrices: [String: [(key: String, cents: Int)]] = [:]
     public private(set) static var cacheRevision = 0
 
     /// Drops the in-memory copy.
     public static func clearCache() {
-        cached = nil
+        cached = [:]
         orderedPrices = [:]
         cacheRevision &+= 1
     }
 
     /// Returns the price of a day.
     public static func cents(for holdingID: UUID, dayKey: String) -> Int? {
-        snapshot()[holdingID.uuidString]?[dayKey]
+        prices(for: holdingID.uuidString)[dayKey]
     }
 
     /// Returns the latest price on or before a day.
@@ -164,52 +170,86 @@ public enum HistoricalPriceStore {
 
     /// Replaces a holding's prices.
     public static func replace(_ prices: [String: Int], holdingID: UUID) {
-        var map = snapshot()
+        let id = holdingID.uuidString
         if prices.isEmpty {
-            map.removeValue(forKey: holdingID.uuidString)
-        } else {
-            map[holdingID.uuidString] = prices
+            try? FileManager.default.removeItem(at: file(for: id))
+        } else if let data = try? JSONEncoder().encode(prices) {
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? data.write(to: file(for: id), options: .atomic)
         }
-        save(map)
+        cached[id] = prices
+        orderedPrices[id] = nil
+        cacheRevision &+= 1
     }
 
     /// Removes a holding's prices.
     public static func remove(for holdingID: UUID) {
-        var map = snapshot()
-        map.removeValue(forKey: holdingID.uuidString)
-        save(map)
+        replace([:], holdingID: holdingID)
     }
 
-    /// Reads the cached prices.
-    private static func snapshot() -> [String: [String: Int]] {
-        if let cached { return cached }
-        let decoded: [String: [String: Int]]
-        if let data = AppDefaults.store.data(forKey: key),
-           let value = try? JSONDecoder().decode([String: [String: Int]].self, from: data) {
-            decoded = value
-        } else {
-            decoded = [:]
+    /// Deletes the histories of positions that no longer exist. A Trade Republic import rebuilds
+    /// its positions with new identifiers, so without this the old histories would pile up.
+    ///
+    /// - Parameter ids: The identifiers of every position in the database.
+    /// - Returns: How many histories were deleted.
+    @discardableResult
+    public static func prune(keeping ids: Set<UUID>) -> Int {
+        let kept = Set(ids.map(\.uuidString))
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        var removed = 0
+        for name in names where name.hasSuffix(".json") {
+            let id = String(name.dropLast(5))
+            guard !kept.contains(id) else { continue }
+            try? FileManager.default.removeItem(at: file(for: id))
+            cached[id] = nil
+            orderedPrices[id] = nil
+            removed += 1
         }
-        cached = decoded
-        return decoded
+        if removed > 0 { cacheRevision &+= 1 }
+        return removed
+    }
+
+    /// Moves the histories of existing positions out of the former UserDefaults entry into their
+    /// files and deletes the entry. It runs once; later launches find no entry and do nothing.
+    ///
+    /// - Parameter ids: The identifiers of every position in the database.
+    public static func moveLegacyEntry(keeping ids: Set<UUID>) {
+        guard let data = AppDefaults.store.data(forKey: legacyKey) else { return }
+        let map = (try? JSONDecoder().decode([String: [String: Int]].self, from: data)) ?? [:]
+        for id in ids {
+            if let prices = map[id.uuidString], !prices.isEmpty, !FileManager.default.fileExists(atPath: file(for: id.uuidString).path) {
+                replace(prices, holdingID: id)
+            }
+        }
+        AppDefaults.store.removeObject(forKey: legacyKey)
+    }
+
+    /// The folder of the price files.
+    private static var folder: URL {
+        AppFiles.supportDirectory.appendingPathComponent("PriceHistory", isDirectory: true)
+    }
+
+    /// The price file of one position.
+    private static func file(for id: String) -> URL {
+        folder.appendingPathComponent("\(id).json")
+    }
+
+    /// Reads one position's prices, from memory after the first read.
+    private static func prices(for id: String) -> [String: Int] {
+        if let known = cached[id] { return known }
+        let loaded = (try? Data(contentsOf: file(for: id)))
+            .flatMap { try? JSONDecoder().decode([String: Int].self, from: $0) } ?? [:]
+        cached[id] = loaded
+        return loaded
     }
 
     /// Returns a holding's prices sorted by day.
     private static func orderedRows(for holdingID: UUID) -> [(key: String, cents: Int)] {
         let id = holdingID.uuidString
         if let rows = orderedPrices[id] { return rows }
-        let rows = (snapshot()[id] ?? [:]).map { (key: $0.key, cents: $0.value) }.sorted { $0.key < $1.key }
+        let rows = prices(for: id).map { (key: $0.key, cents: $0.value) }.sorted { $0.key < $1.key }
         orderedPrices[id] = rows
         return rows
-    }
-
-    /// Writes the prices and clears derived lookups.
-    private static func save(_ map: [String: [String: Int]]) {
-        guard let data = try? JSONEncoder().encode(map) else { return }
-        AppDefaults.store.set(data, forKey: key)
-        cached = map
-        orderedPrices = [:]
-        cacheRevision += 1
     }
 }
 
@@ -605,13 +645,8 @@ public enum MarketDataService {
     ) async throws -> (history: [String: Int], priceCents: Int, previousCloseCents: Int?, fxRates: [String: [String: Double]]) {
         let currency = series.currency ?? "EUR"
         let loadedRates = await fxDayRates(currency: currency, cache: fxRates)
-        let rates = loadedRates.rates
-        var history: [String: Int] = [:]
-        for point in series.points {
-            let key = point.date.dayKey
-            guard let cents = euroCents(price: point.price, currency: currency, dayKey: key, rates: rates) else { continue }
-            history[key] = cents
-        }
+        let rates = DayRates(loadedRates.rates)
+        let history = await euroPoints(series.points, currency: currency, rates: rates)
         let latestPrice = series.marketPrice ?? series.points.last?.price
         guard let latestPrice, latestPrice > 0 else { throw MarketDataError.priceUnavailable }
         let todayKey = Date.now.dayKey
@@ -625,8 +660,27 @@ public enum MarketDataService {
         return (history, latestCents, previousCents, loadedRates.cache)
     }
 
+    /// Converts every point of a series to euro cents by day. It runs off the main thread: five
+    /// years of daily prices for each position took seconds there during the start.
+    ///
+    /// - Parameters:
+    ///   - points: The series' closing prices.
+    ///   - currency: The series' currency.
+    ///   - rates: The daily euro rates of that currency.
+    /// - Returns: Euro cents by day key.
+    nonisolated private static func euroPoints(_ points: [(date: Date, price: Double)], currency: String, rates: DayRates) async -> [String: Int] {
+        var history: [String: Int] = [:]
+        history.reserveCapacity(points.count)
+        for point in points {
+            let key = point.date.dayKey
+            guard let cents = euroCents(price: point.price, currency: currency, dayKey: key, rates: rates) else { continue }
+            history[key] = cents
+        }
+        return history
+    }
+
     /// Converts one price with that day's rate.
-    private static func euroCents(price: Double, currency: String, dayKey: String, rates: [String: Double]) -> Int? {
+    nonisolated private static func euroCents(price: Double, currency: String, dayKey: String, rates: DayRates) -> Int? {
         guard price > 0 else { return nil }
         let code = currency.uppercased()
         let (base, value): (String, Double)
@@ -640,7 +694,7 @@ public enum MarketDataService {
         if base == "EUR" {
             return Int((value * 100).rounded())
         }
-        guard let rate = rates[dayKey] ?? rates.filter({ $0.key <= dayKey }).max(by: { $0.key < $1.key })?.value, rate > 0 else {
+        guard let rate = rates.rate(onOrBefore: dayKey), rate > 0 else {
             return nil
         }
         return Int((value * rate * 100).rounded())
@@ -679,7 +733,7 @@ public enum MarketDataService {
     }
 
     /// Loads a chart series for a range.
-    private static func chartSeries(symbol: String, range: String, interval: String = "1d") async throws -> YahooSeries {
+    nonisolated private static func chartSeries(symbol: String, range: String, interval: String = "1d") async throws -> YahooSeries {
         var allowed = CharacterSet.urlPathAllowed
         allowed.insert(charactersIn: "=")
         let encoded = symbol.addingPercentEncoding(withAllowedCharacters: allowed) ?? symbol
@@ -706,7 +760,7 @@ public enum MarketDataService {
     }
 
     /// Tries several URLs until one answers.
-    private static func requestFirst<Response: Decodable>(_ urls: [URL]) async throws -> Response {
+    nonisolated private static func requestFirst<Response: Decodable>(_ urls: [URL]) async throws -> Response {
         var last: Error = MarketDataError.requestFailed
         for url in urls {
             do { return try await request(url) }
@@ -716,7 +770,7 @@ public enum MarketDataService {
     }
 
     /// Requests and decodes JSON.
-    private static func request<Response: Decodable>(_ url: URL) async throws -> Response {
+    nonisolated private static func request<Response: Decodable>(_ url: URL) async throws -> Response {
         var request = URLRequest(url: url)
         request.setValue("Mozilla/5.0 Lifify/\(AppVersion.current)", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 25
@@ -725,6 +779,36 @@ public enum MarketDataService {
             throw MarketDataError.requestFailed
         }
         return try JSONDecoder().decode(Response.self, from: data)
+    }
+}
+
+/// Daily exchange rates with their days in order, so a day without its own rate finds the last
+/// earlier one by binary search instead of scanning every rate.
+private struct DayRates: Sendable {
+    private let byDay: [String: Double]
+    private let days: [String]
+
+    init(_ rates: [String: Double]) {
+        byDay = rates
+        days = rates.keys.sorted()
+    }
+
+    /// The rate of the day, or of the last earlier day that has one.
+    func rate(onOrBefore day: String) -> Double? {
+        if let exact = byDay[day] { return exact }
+        var low = 0
+        var high = days.count - 1
+        var found: String?
+        while low <= high {
+            let mid = (low + high) / 2
+            if days[mid] <= day {
+                found = days[mid]
+                low = mid + 1
+            } else {
+                high = mid - 1
+            }
+        }
+        return found.flatMap { byDay[$0] }
     }
 }
 

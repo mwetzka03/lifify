@@ -79,18 +79,24 @@ struct RootView: View {
         .preferredColorScheme(colorScheme)
         .appAccentTint()
         .task {
-            SavingsPlanRunner.bookDue(context: context)
-            SavingsPlanFixedCosts.sync(context: context)
-            renamePayPalBookings()
+            LaunchTrace.mark("root task")
+            LaunchTrace.measure("book due plans") { SavingsPlanRunner.bookDue(context: context) }
+            LaunchTrace.measure("plan fixed costs") { SavingsPlanFixedCosts.sync(context: context) }
+            LaunchTrace.measure("paypal names") { renamePayPalBookings() }
             await backfillTrainingEvents()
+            LaunchTrace.mark("training events")
             await ProgressionService.refreshAndSettle(context: context, sessions: workouts.sessions)
-            NutritionLedger.settle(context: context, sessions: workouts.sessions)
-            WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions)
+            LaunchTrace.mark("progression")
+            LaunchTrace.measure("nutrition") { NutritionLedger.settle(context: context, sessions: workouts.sessions) }
+            LaunchTrace.measure("widgets") { WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions) }
             // Plans for a fund not held yet get an empty position, priced by the refresh below.
             let added = SavingsPlanPositions.ensure(context: context)
             await MarketDataService.refresh(holdings: holdings + added, context: context)
+            LaunchTrace.mark("prices")
         }
         .onAppear {
+            LaunchTrace.mark("root appear")
+            LaunchTrace.watchMainThread()
             BirthdayBonusService.settle(context: context)
             openNotificationRoute()
         }

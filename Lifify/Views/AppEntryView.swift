@@ -38,8 +38,9 @@ struct AppEntryView: View {
                     hasCompletedOnboarding = true
                 }
             }
-            PortfolioConsolidation.consolidate(context: modelContext)
-            SavebackRepair.run(context: modelContext)
+            LaunchTrace.mark("entry check")
+            LaunchTrace.measure("portfolio consolidation") { PortfolioConsolidation.consolidate(context: modelContext) }
+            LaunchTrace.measure("saveback repair") { SavebackRepair.run(context: modelContext) }
             TradeRepublicSample.purgeLegacyPreferences()
             didCheckExistingInstallation = true
         }

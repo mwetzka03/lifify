@@ -95,6 +95,10 @@ Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs n
 ### Privacy
 
 - No account, telemetry, or ads. Data stays on the device.
+- Each launch appends its timings (milestones since start and how long the
+  main thread was blocked) to `Library/Caches/launch-trace.log`, so the start
+  can be compared before and after a change. The file stays on the device,
+  starts over from 100 KB, and is not part of a backup.
 - External requests: Yahoo Finance (ISIN or symbol), Gemini (photo, only with
   your key), Trade Republic (your sign-in), and the public ETF holdings files
   of Xtrackers, VanEck, and iShares (fund identifiers only).
@@ -203,6 +207,10 @@ Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 ### Datenschutz
 
 - Kein Konto, keine Telemetrie, keine Werbung. Die Daten bleiben auf dem Gerät.
+- Jeder Start hängt seine Zeiten (Marken seit dem Start und wie lange der
+  Main-Thread blockiert war) an `Library/Caches/launch-trace.log` an, damit sich
+  der Start vor und nach einer Änderung vergleichen lässt. Die Datei bleibt auf
+  dem Gerät, beginnt ab 100 KB neu und gehört nicht zum Backup.
 - Externe Abrufe: Yahoo Finance (ISIN oder Symbol), Gemini (Foto, nur mit
   deinem Schlüssel), Trade Republic (deine Anmeldung) und die öffentlichen
   Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen).

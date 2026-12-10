@@ -56,6 +56,50 @@ public struct HomeBudgetSnapshot {
 /// Calculates the budget shown on Home.
 @MainActor
 public enum HomeBudget {
+    /// The inputs of the last result: the saved database state, the period mode, the minute,
+    /// and the sizes of the lists, so an unsaved insert also counts as a change.
+    private struct MemoKey: Equatable {
+        var changes: Int
+        var period: String
+        var minute: Int
+        var counts: [Int]
+    }
+
+    private static var memoKey: MemoKey?
+    private static var memo: HomeBudgetSnapshot?
+
+    /// Returns the home budget, reusing the last result while no input changed.
+    ///
+    /// Home draws its budget card several times while the start loads its queries; each full
+    /// calculation walks every booking, so repeating it made the first seconds stutter.
+    ///
+    /// - Parameters: The same as ``make(entries:accounts:forecasts:variableBudgets:pools:splits:dashboardPeriod:now:)``.
+    /// - Returns: Planned and spent amounts with their lines.
+    public static func cached(
+        entries: [LedgerEntry],
+        accounts: [Account],
+        forecasts: [IncomeForecast],
+        variableBudgets: [VariableBudget],
+        pools: [BudgetPool],
+        splits: [TransactionSplit],
+        dashboardPeriod: String,
+        now: Date = FinanceClock.now
+    ) -> HomeBudgetSnapshot {
+        let key = MemoKey(
+            changes: ModelChangeCounter.value,
+            period: dashboardPeriod,
+            minute: Int(now.timeIntervalSinceReferenceDate / 60),
+            counts: [entries.count, accounts.count, forecasts.count, variableBudgets.count, pools.count, splits.count]
+        )
+        if key == memoKey, let memo { return memo }
+        let result = make(
+            entries: entries, accounts: accounts, forecasts: forecasts, variableBudgets: variableBudgets,
+            pools: pools, splits: splits, dashboardPeriod: dashboardPeriod, now: now
+        )
+        memoKey = key
+        memo = result
+        return result
+    }
     /// Builds the home budget for the current period.
     ///
     /// - Parameters:

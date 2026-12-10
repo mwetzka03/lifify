@@ -68,11 +68,25 @@ public enum AppDate {
 
     /// Formats a date with a custom pattern.
     public static func string(_ date: Date, format: String) -> String {
+        formatter(format: format, locale: locale).string(from: date)
+    }
+
+    private static let formatterLock = NSLock()
+    nonisolated(unsafe) private static var formatters: [String: DateFormatter] = [:]
+
+    /// A formatter per pattern, language, and time zone, kept because creating one is costly and
+    /// lists format many dates while they draw. Formatting with a shared formatter is thread-safe.
+    private static func formatter(format: String, locale: Locale) -> DateFormatter {
+        let key = "\(format)|\(locale.identifier)|\(TimeZone.autoupdatingCurrent.identifier)"
+        formatterLock.lock()
+        defer { formatterLock.unlock() }
+        if let known = formatters[key] { return known }
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.calendar = calendar
         formatter.dateFormat = format
-        return formatter.string(from: date)
+        formatters[key] = formatter
+        return formatter
     }
 
     /// The full numeric date.
@@ -133,22 +147,32 @@ public enum AppDate {
 }
 
 /// Date helpers for storage keys.
+///
+/// The keys are built from calendar components instead of a `DateFormatter`: they are read for
+/// every booking, price, and check-off, and creating a formatter each time made the start slow.
 extension Date {
+    /// The Gregorian calendar in the device's time zone, which every key is written in.
+    private static let keyCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }()
+
+    /// The month as `yyyy-MM`.
     public var monthKey: String {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = .autoupdatingCurrent
-        formatter.dateFormat = "yyyy-MM"
-        return formatter.string(from: self)
+        let parts = Date.keyCalendar.dateComponents([.year, .month], from: self)
+        return Date.padded(parts.year ?? 0, 4) + "-" + Date.padded(parts.month ?? 0, 2)
     }
 
+    /// The day as `yyyy-MM-dd`.
     public var dayKey: String {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = .autoupdatingCurrent
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: self)
+        let parts = Date.keyCalendar.dateComponents([.year, .month, .day], from: self)
+        return Date.padded(parts.year ?? 0, 4) + "-" + Date.padded(parts.month ?? 0, 2) + "-" + Date.padded(parts.day ?? 0, 2)
+    }
+
+    /// A number with leading zeros up to the given width.
+    private static func padded(_ value: Int, _ width: Int) -> String {
+        let digits = String(value)
+        return digits.count >= width ? digits : String(repeating: "0", count: width - digits.count) + digits
     }
 }

@@ -91,3 +91,23 @@ public enum ModelChangeCounter {
         lock.unlock()
     }
 }
+
+/// Keeps the last result of a costly calculation that a view draws, and reuses it while its
+/// inputs stay the same. SwiftUI redraws a screen many times while the start loads its queries;
+/// without this, each drawing walked every booking or challenge again.
+@MainActor
+public final class RenderMemo<Key: Equatable, Value> {
+    private var key: Key?
+    private var value: Value?
+
+    public init() {}
+
+    /// Returns the stored result for the same key, or computes and stores a new one.
+    public func value(for key: Key, _ compute: () -> Value) -> Value {
+        if let value, self.key == key { return value }
+        let fresh = compute()
+        self.key = key
+        value = fresh
+        return fresh
+    }
+}
