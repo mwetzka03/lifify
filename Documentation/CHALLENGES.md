@@ -1,0 +1,389 @@
+# Lifify – Challenges
+
+[English](#english) · [Deutsch](#deutsch)
+
+## English
+
+### What you can do
+
+- Challenges and groups with repeats, check-offs, streaks, freezes, and a
+  growing coin multiplier. Categories: sport, abstinence, other, and your own.
+- A calendar event is a time slot: challenges with minutes fill it, several
+  one-time challenges can share it, and it moves to the real duration once all
+  are checked.
+- Abstinence runs a timer, pays coins each day, and pays bonuses at milestones.
+- Automatic challenges: the calorie challenge follows the meals, and the step
+  challenge follows Apple Health. Neither can be checked by hand.
+- A reward shop and a wallet. The wallet may go below zero; the shop is then
+  locked. Rewards can be one-time or repeatable.
+- iPhone reminders appear as suggestions and become challenges only when you
+  take them; their done state is written back.
+- Up to four challenges can be pinned. Symbols can be chosen freely.
+
+### Reminders list
+
+- Challenges made in Lifify are also created as reminders in the Reminders app.
+  New ones go into the list chosen under Settings, Calendar sync. Automatic
+  means a list named To-Do, else the default list. Existing reminders stay in
+  their list.
+
+### Time slots and groups
+
+- A challenge can have an estimated duration in minutes.
+- A calendar event is a time slot. Challenges are assigned to it until its
+  minutes are used up.
+- Two or more challenges on one event form a group named "Event – Day".
+  Groups can also be made and filled by hand.
+- Sport and abstinence have no minutes and always take an event alone.
+- Only one-time challenges can share an event. A recurring challenge may only
+  take an empty event alone.
+- When all challenges of an event are checked, the event moves to the real
+  duration: the end is the last check, the start is the end minus the actual
+  minutes. In the iOS calendar the old event is deleted and created anew.
+- Past days can be checked afterward.
+- The direct event link and the event's member list stay separate; only the
+  direct link sets the streak target.
+
+### Training and sport challenges
+
+- A training plan, a challenge, and an event can be linked many-to-many.
+  Several plans can hang on one recurring event; finishing one of them checks
+  the challenge.
+- After training, the event moves to the real training time, rounded to five
+  minutes. Past training events without a matching training are deleted, also
+  in the iOS calendar.
+- A sport challenge with a linked training finishes only when the training
+  ends, not by hand.
+
+### Automatic challenges
+
+- The calorie challenge counts a day when the confirmed meals fit the body
+  goal. A day without meals does not spend a freeze. Details are in
+  [HEALTH.md](HEALTH.md).
+- The step challenge counts a day when Apple Health reports the step goal.
+  Lifify reads the steps in the background and when it opens, and books
+  reached days late if needed.
+- Automatic challenges cannot be checked by hand, by Siri, or in a widget, and
+  cannot be placed in a time slot.
+- They cannot be deleted by hand either. Their switch in the settings turns
+  them off and hides them; the delete entry points there instead. Deleting a
+  group with its challenges keeps them and only takes them out of the group.
+
+### Coins, streaks, and shop
+
+- Each check pays the challenge's coins. A running streak raises a coin
+  multiplier. A challenge starts with two freezes; a freeze covers a missed
+  day so the streak survives. At streak 0 with nothing done in the period, a
+  missed day spends no freeze, because there is nothing to protect.
+- A suggestion can be dismissed with "Dismiss"; it then stays hidden. The
+  dismissal is part of the challenge backup.
+- Adopting a calendar series as a challenge opens the full challenge form, so
+  coins, symbol, and duration can be set right away.
+- Coins are pure gamification. The wallet may go below zero; the shop is then
+  locked until the balance is back at zero or above. The automatic fast-food
+  purchase books even while the shop is locked.
+- The birthday pays 500 coins once a year.
+
+### Levels, ranks, and milestones
+
+- **Difficulty and coins:** every challenge has a difficulty: very easy, easy,
+  medium, hard, or very hard. It suggests 5, 10, 25, 50, or 100 coins; the
+  coins stay editable. Challenges without a difficulty count as medium.
+- **XP:** a check-off pays its base coins times the difficulty's factor (0.4,
+  0.5, 0.6, 0.75, 0.9), so a challenge always pays more coins than XP. Each
+  further check-off of a recurring challenge pays 2 % less XP, down to 30 %,
+  while the coins keep rising with the streak. Each clean abstinence day pays
+  10 XP; abstinence steps pay XP and coins evenly. XP are counted from all
+  check-offs, so a change of coins or difficulty applies to the past and the
+  level may change. The form shows the XP before saving; each tile shows the
+  XP of its next check-off under the coins.
+- **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
+  level 5 after about 180, level 10 after about 680, level 50 after about
+  10,100, level 100 after about 31,500. Each new level pays 5 coins per level.
+- **Ranks**, ordered by worth, each with its own symbol and color: Bronze
+  (level 1), Silver (5), Gold (10), Platinum (25), Emerald (50), Sapphire (75),
+  Ruby (100), Diamond (125–199), and Legend (200). Every rank but Legend has
+  the tiers IV (lowest) to I over four even parts of its levels, such as
+  Platinum IV 25–31 and Platinum I 44–49. A new rank pays 100 to 5,000 coins.
+  Home shows "Lvl" with the rank symbol in the rank's color.
+- **Creating:** the plus at the top right offers Challenge (Sport challenge or
+  Other challenge), Milestone (Abstinence or Other milestone), and Group.
+  Reminder suggestions appear as a folded card at the top of a new challenge's
+  form; "Accept" fills the form, "Dismiss" hides one for good. The buttons stay
+  on one line below the title.
+- **Challenges tab:** all challenges show at once, groups as one card with
+  their members; there is no filter any more. The "History" link tile below
+  the level bar opens the finished challenges by day, as tiles like the
+  challenge cards with the same lines: repetition, calendar link, and the XP
+  and coins of that check-off (`ExperienceRules.paidXP`). The history shows
+  no streak: next to an old check-off it would read like today's streak,
+  which may have run out or grown since. A tile
+  shows XP, then coins, then the streak; they sit side by side only when the
+  whole line fits at its natural width, otherwise they stack on the right and
+  the text wraps, so nothing is cut off in a half-width tile.
+- **Form:** the top holds title, icon, recurrence (with weekdays), difficulty,
+  coins, and for a repeating challenge the streak switch. "More settings"
+  holds description, start and end, "Add as milestone", category, duration and
+  event, Reminders, group, and "Suggest for events".
+- **Milestones:** a capsule switch at the top, like in Health, changes between
+  "Challenges" and "Milestones"; the level card sits below it. Milestones fill
+  themselves and are never checked off by hand. They sit in folding boxes by
+  area: General (checked challenges, longest streak, own milestones, recurring
+  challenges), Finance (depot value, emergency fund), and Health (trainings,
+  total steps, steps in a month, steps in a year, abstinence). A tile shows up
+  to six steps: the last reached step first, then the next ones; near the end
+  of a ladder the last six (`MilestoneWindow`). Built-in ladders exist when
+  their data does and can be edited or hidden.
+- **Steps of the ladders:** the depot and the three step ladders follow
+  their badges below. The emergency fund counts today's balance of the
+  chosen accounts (all checking accounts by default) with steps of 1,000,
+  2,000, 5,000, 10,000, 15,000, 20,000, and 25,000 €. A recurring challenge
+  can keep its own ladder of check-offs (10, 25, 50, 100, 200, 365, 500); the
+  switch "Add as milestone" in its form is on by default.
+- **Walking badges:** every step of the step ladders is a badge named after a
+  place or route about as long (0.75 m per step, `StepBadges`). In a month:
+  Manhattan 30,000, Marathon 60,000, Mallorca 150,000, Berlin Wall Trail
+  200,000, Tour du Mont Blanc 250,000, Crete 300,000, Sicily 400,000, Scotland
+  500,000. In a year: Grand Canyon 500,000, Camino de Santiago 1 million,
+  Alpine arc 1.5, Iceland's Ring Road 2, Norway 2.5, Great Barrier Reef 3,
+  Danube 4, Route 66 5 million. In total: USA coast to coast 5, Mekong 7.5,
+  Amazon 10, Great Wall 12.5, Andes 15, Australia's Highway 1 20, pole to pole
+  25, around the Earth 53.4, and to the Moon 512 million. A badge is stored
+  with its day once reached (link kind `stepBadges`, challenge backup) and
+  stays when the month or year starts again. Ladders stored before move once
+  to these steps (`stepBadges.v1`); reached steps stay. Health › Steps and
+  the profile show the highest one and open all. A badge earned while the app
+  is open also appears over the app as a large medal with its name; several
+  come one after the other.
+- **Depot badges:** each depot step is something that costs about as much
+  (rough guide prices, `DepotBadges`): used small car 10,000 €, new small car
+  20,000, a year around the world 30,000, compact car 40,000, a year's salary
+  50,000, motorhome 75,000, Porsche 911 100,000, sailing yacht 150,000,
+  two-room flat 200,000, Lamborghini Huracán 250,000, light aircraft 300,000,
+  family house 400,000, Ferrari 500,000, private island 750,000, millionaire
+  1,000,000. The depot ladder has exactly these 15 steps. A depot badge counts
+  as earned with its reached step, which stays when the value falls; no extra
+  storage. Ladders stored before move once (`depotBadges.v1`) and keep every
+  step already reached, so no XP is lost. The profile shows the highest one.
+- **Names only in detail:** the tiles on the board show the step values; the
+  detail of a ladder shows each badge as a medal with its name over the
+  value. Health lists trainings, then all steps, the month, and the year.
+- **Refreshing ladders:** steps in a month count the running
+  month, steps in a year the running year. They start again each
+  period and pay a fifth of the normal reward each time. An own milestone can
+  start again each month too; its value then counts from zero each month.
+- **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
+  400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
+  multiplier (Settings › Achievements › Milestone bonus, ×1, ×1.5, ×2 by
+  default); built-in ladders pay a twentieth of that in coins. Abstinence pays
+  XP and coins evenly: 3 to 700 each, times the multiplier. A step stays reached
+  when the value falls. Steps reached before this feature count for XP but pay
+  no coins.
+- **Weekly bonus:** each week a tenth of the challenges earns double XP,
+  rounded half up and at least one (3 challenges: 1, 15: 2, 20: 2, 25: 3).
+  Archived, abstinence, and automatic challenges are not picked. The pick is
+  stored when the week is first seen (`WeeklyBonus`), so past weeks keep their
+  XP. The bottom of the level card shows this week's picks with their XP,
+  such as "+30 instead of 15 XP".
+- **Notices:** a new level, a new rank, and a new milestone step each send a
+  notification; a tap opens Achievements. The first count after the feature
+  sends none.
+
+## Deutsch
+
+### Was möglich ist
+
+- Challenges und Gruppen mit Wiederholungen, Haken, Streaks, Freezes und einem
+  wachsenden Coin-Multiplikator. Kategorien: Sport, Abstinenz, Sonstiges und
+  eigene.
+- Ein Kalendertermin ist ein Zeit-Slot: Challenges mit Minuten füllen ihn,
+  mehrere einmalige Challenges können ihn teilen, und er rückt auf die echte
+  Dauer, sobald alle abgehakt sind.
+- Abstinenz läuft mit Timer, zahlt täglich Coins und Boni an Meilensteinen.
+- Automatische Challenges: Die Kalorien-Challenge folgt den Mahlzeiten, die
+  Schritt-Challenge Apple Health. Beide lassen sich nicht von Hand abhaken.
+- Belohnungsshop und Wallet. Das Wallet darf ins Minus; dann ist der Shop
+  gesperrt. Belohnungen sind einmalig oder mehrfach einlösbar.
+- iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch
+  Übernahme zu Challenges; ihr Erledigt-Status wird zurückgeschrieben.
+- Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.
+
+### Erinnerungsliste
+
+- In Lifify angelegte Challenges entstehen auch als Erinnerung in der
+  Erinnerungen-App. Neue landen in der Liste, die unter Einstellungen,
+  Kalender-Sync gewählt ist. Automatisch heißt: eine Liste namens To-Do, sonst
+  die Standardliste. Bestehende Erinnerungen bleiben in ihrer Liste.
+
+### Zeit-Slots und Gruppen
+
+- Eine Challenge kann eine geschätzte Dauer in Minuten haben.
+- Ein Kalendertermin ist ein Zeit-Slot. Ihm werden Challenges zugewiesen, bis
+  seine Minuten aufgebraucht sind.
+- Ab zwei Challenges an einem Termin entsteht eine Gruppe „Termin – Tag“.
+  Gruppen lassen sich auch von Hand anlegen und füllen.
+- Sport und Abstinenz haben keine Minuten und belegen einen Termin immer
+  allein.
+- Einen Termin teilen können sich nur einmalige Challenges. Eine
+  wiederkehrende Challenge darf nur einen leeren Termin allein belegen.
+- Sind alle Challenges eines Termins abgehakt, rückt der Termin auf die echte
+  Dauer: Ende ist der letzte Haken, Start ist Ende minus Ist-Minuten. Im
+  iOS-Kalender wird der alte Termin gelöscht und neu angelegt.
+- Vergangene Tage sind nachträglich abhakbar.
+- Direkte Terminverknüpfung und Mitgliederliste des Termins bleiben getrennt;
+  nur die direkte Verknüpfung bestimmt das Streak-Soll.
+
+### Training und Sport-Challenges
+
+- Trainingsplan, Challenge und Termin lassen sich n:m verknüpfen. An einem
+  wiederkehrenden Termin können mehrere Pläne hängen; wird einer absolviert,
+  ist die Challenge abgehakt.
+- Nach dem Training rückt der Termin auf die echte Trainingszeit, auf fünf
+  Minuten gerundet. Vergangene Trainingstermine ohne passendes Training werden
+  gelöscht, auch im iOS-Kalender.
+- Eine Sport-Challenge mit verknüpftem Training ist nur durch das Beenden des
+  Trainings erledigt, nicht von Hand.
+
+### Automatische Challenges
+
+- Die Kalorien-Challenge zählt einen Tag, wenn die bestätigten Mahlzeiten zum
+  Körperziel passen. Ein Tag ohne Mahlzeiten verbraucht keinen Freeze. Details
+  stehen in [HEALTH.md](HEALTH.md).
+- Die Schritt-Challenge zählt einen Tag, wenn Apple Health das Schrittziel
+  meldet. Lifify liest die Schritte im Hintergrund und beim Öffnen und bucht
+  erreichte Tage bei Bedarf nach.
+- Automatische Challenges lassen sich weder von Hand, per Siri noch im Widget
+  abhaken und nicht in einen Termin legen.
+- Von Hand löschen lassen sie sich auch nicht. Ihr Schalter in den
+  Einstellungen schaltet sie aus und blendet sie aus; der Löschen-Eintrag
+  verweist dorthin. Wird eine Gruppe mitsamt Challenges gelöscht, bleiben sie
+  und verlassen nur die Gruppe.
+
+### Coins, Streaks und Shop
+
+- Jeder Haken zahlt die Coins der Challenge. Ein laufender Streak erhöht einen
+  Coin-Multiplikator. Eine Challenge startet mit zwei Freezes; ein Freeze deckt
+  einen verpassten Tag, damit der Streak hält. Bei Streak 0 ohne Fortschritt
+  im Zeitraum verbraucht ein verpasster Tag keinen Freeze, weil nichts zu
+  schützen ist.
+- Ein Vorschlag lässt sich mit „Ablehnen“ ausblenden und bleibt ausgeblendet.
+  Die Ablehnung gehört zum Challenge-Backup.
+- Wird eine Kalenderserie als Challenge übernommen, öffnet sich das volle
+  Challenge-Formular, damit Coins, Symbol und Dauer gleich gesetzt werden.
+- Coins sind reine Gamification. Das Wallet darf ins Minus; dann ist der Shop
+  gesperrt, bis es wieder bei null oder darüber liegt. Der automatische
+  Fast-Food-Kauf bucht auch bei gesperrtem Shop.
+- Der Geburtstag zahlt einmal im Jahr 500 Coins.
+
+### Level, Ränge und Meilensteine
+
+- **Schwierigkeit und Coins:** Jede Challenge hat eine Schwierigkeit: sehr
+  leicht, leicht, mittel, schwer oder sehr schwer. Sie schlägt 5, 10, 25, 50
+  oder 100 Coins vor; die Coins bleiben änderbar. Challenges ohne
+  Schwierigkeit zählen als mittel.
+- **XP:** Ein Haken bringt seine Basis-Coins mal dem Faktor der Schwierigkeit
+  (0,4, 0,5, 0,6, 0,75, 0,9), eine Challenge bringt also immer mehr Coins als
+  XP. Jeder weitere Haken einer wiederkehrenden Challenge bringt 2 % weniger
+  XP, bis 30 %, während die Coins mit der Streak weiter steigen. Jeder
+  abstinente Tag bringt 10 XP; Abstinenzstufen zahlen XP und Coins gleich. XP
+  werden aus allen Haken gezählt, eine Änderung von Coins oder Schwierigkeit
+  gilt also auch rückwirkend und das Level kann sich ändern. Das Formular zeigt
+  die XP vor dem Speichern; jede Kachel zeigt unter den Coins die XP des
+  nächsten Hakens.
+- **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
+  20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
+  10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 5 Coins je Level.
+- **Ränge**, nach Wert geordnet, jeder mit eigenem Symbol und eigener Farbe:
+  Bronze (Level 1), Silber (5), Gold (10), Platin (25), Smaragd (50), Saphir
+  (75), Rubin (100), Diamant (125–199) und Legende (200). Jeder Rang außer
+  Legende hat die Stufen IV (niedrigste) bis I über vier gleiche Teile seiner
+  Level, etwa Platin IV 25–31 und Platin I 44–49. Ein neuer Rang bringt 100
+  bis 5.000 Coins. Home zeigt „Lvl“ mit dem Rangsymbol in der Rangfarbe.
+- **Erstellen:** Das Plus oben rechts bietet Challenge (Sport-Challenge oder
+  Sonstige Challenge), Meilenstein (Abstinenz oder Sonstiger Meilenstein) und
+  Gruppe. Vorschläge aus Erinnerungen erscheinen als einklappbare Karte oben im
+  Formular einer neuen Challenge; „Übernehmen“ füllt das Formular, „Ablehnen“
+  blendet einen für immer aus. Die Knöpfe stehen einzeilig unter dem Titel.
+- **Challenges-Tab:** Alle Challenges stehen zusammen, Gruppen als eine Karte
+  mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Link-Kachel
+  „Verlauf“ unter dem Level-Balken öffnet die erledigten Challenges nach Tag,
+  als Kacheln wie die Challenge-Karten mit denselben Zeilen: Wiederholung,
+  Terminverknüpfung sowie XP und Coins dieses Hakens
+  (`ExperienceRules.paidXP`). Der Verlauf zeigt keine Streak: Neben einem
+  alten Haken läse sie sich wie die heutige Streak, die inzwischen abgelaufen
+  oder gewachsen sein kann. Eine Kachel zeigt XP, dann Coins, dann die
+  Streak; nebeneinander nur, wenn die ganze Zeile in natürlicher Breite passt,
+  sonst untereinander rechts, und der Text bricht um, damit in einer
+  halbbreiten Kachel nichts abgeschnitten wird.
+- **Formular:** Oben stehen Titel, Symbol, Wiederholung (mit Wochentagen),
+  Schwierigkeit, Coins und bei einer wiederkehrenden Challenge der
+  Streak-Schalter. „Weitere Einstellungen“ enthält Beschreibung, Start und
+  Ende, „Als Meilenstein anlegen“, Kategorie, Dauer und Termin, Erinnerungen,
+  Gruppe und „Für Termine vorschlagen“.
+- **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, wechselt
+  zwischen „Challenges“ und „Meilensteine“; die Level-Karte steht darunter.
+  Meilensteine erfüllen sich selbst und werden nie von Hand abgehakt. Sie
+  stehen in einklappbaren Boxen nach Bereich: Allgemein (erledigte Challenges,
+  längste Streak, eigene Meilensteine, wiederkehrende Challenges), Finanzen
+  (Depotwert, Notgroschen) und Gesundheit (Trainings, Schritte gesamt, Schritte
+  im Monat, Schritte im Jahr, Abstinenz). Eine Kachel zeigt bis zu sechs
+  Stufen: zuerst die zuletzt erreichte, dann die nächsten; am Ende einer Leiter
+  die letzten sechs (`MilestoneWindow`). Eingebaute Leitern gibt es, sobald
+  ihre Daten da sind, und sie lassen sich bearbeiten oder ausblenden.
+- **Stufen der Leitern:** Das Depot und die drei Schritt-Leitern folgen ihren
+  Abzeichen unten. Der Notgroschen zählt den heutigen Stand der gewählten
+  Konten (standardmäßig alle Girokonten) mit Stufen von 1.000, 2.000, 5.000,
+  10.000, 15.000, 20.000 und 25.000 €. Eine wiederkehrende Challenge kann eine
+  eigene Leiter ihrer Haken haben (10, 25, 50, 100, 200, 365, 500); der
+  Schalter „Als Meilenstein anlegen“ im Formular ist standardmäßig an.
+- **Laufabzeichen:** Jede Stufe der Schritt-Leitern ist ein Abzeichen, benannt
+  nach einem etwa gleich langen Ort oder Weg (0,75 m je Schritt,
+  `StepBadges`). Im Monat: Manhattan 30.000, Marathon 60.000, Mallorca
+  150.000, Berliner Mauerweg 200.000, Tour du Mont Blanc 250.000, Kreta
+  300.000, Sizilien 400.000, Schottland 500.000. Im Jahr: Grand Canyon
+  500.000, Jakobsweg 1 Million, Alpenbogen 1,5, Island-Ringstraße 2, Norwegen
+  2,5, Great Barrier Reef 3, Donau 4, Route 66 5 Millionen. Gesamt: USA von
+  Küste zu Küste 5, Mekong 7,5, Amazonas 10, Chinesische Mauer 12,5, Anden 15,
+  Australiens Highway 1 20, Nordpol – Südpol 25, einmal um die Erde 53,4 und
+  bis zum Mond 512 Millionen. Ein Abzeichen wird mit seinem Tag gespeichert
+  (Verknüpfungsart `stepBadges`, Challenge-Backup) und bleibt, wenn Monat oder
+  Jahr neu beginnen. Gespeicherte Leitern wechseln einmal auf diese Stufen
+  (`stepBadges.v1`); erreichte Stufen bleiben. Gesundheit › Schritte und das
+  Profil zeigen das höchste und öffnen alle. Ein Abzeichen, das bei offener
+  App verdient wird, erscheint zusätzlich groß als Medaille mit Namen über der
+  App; mehrere kommen nacheinander.
+- **Depotabzeichen:** Jede Depotstufe ist etwas, das ungefähr so viel kostet
+  (grobe Richtpreise, `DepotBadges`): gebrauchter Kleinwagen 10.000 €, neuer
+  Kleinwagen 20.000, ein Jahr Weltreise 30.000, Kompaktwagen 40.000, ein
+  Jahresgehalt 50.000, Wohnmobil 75.000, Porsche 911 100.000, Segelyacht
+  150.000, Zwei-Zimmer-Wohnung 200.000, Lamborghini Huracán 250.000,
+  Sportflugzeug 300.000, Einfamilienhaus 400.000, Ferrari 500.000, Privatinsel
+  750.000, Millionär 1.000.000. Die Depot-Leiter hat genau diese 15 Stufen.
+  Ein Depotabzeichen gilt mit seiner erreichten Stufe als verdient, die auch bei
+  fallendem Wert bleibt; kein eigener Speicher. Gespeicherte Leitern wechseln
+  einmal (`depotBadges.v1`) und behalten jede schon erreichte Stufe, damit
+  keine XP verloren gehen. Das Profil zeigt das höchste.
+- **Namen nur im Detail:** Die Kacheln der Übersicht zeigen die Stufenwerte;
+  das Detail einer Leiter zeigt jedes Abzeichen als Medaille mit Namen über dem
+  Wert. Gesundheit listet Trainings, dann Schritte gesamt, Monat und Jahr.
+- **Auffrischende Leitern:** Schritte im Monat zählen den
+  laufenden Monat, Schritte im Jahr das laufende Jahr. Sie
+  beginnen jeden Zeitraum neu und zahlen jedes Mal ein Fünftel der normalen
+  Belohnung. Auch ein eigener Meilenstein kann jeden Monat neu beginnen; sein
+  Wert zählt dann jeden Monat ab null.
+- **Meilenstein-Belohnungen:** maßvoll und vor allem XP. Eine feste Stufe bringt
+  50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
+  mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Meilenstein-Bonus,
+  standard ×1, ×1,5, ×2); eingebaute Leitern zahlen ein Zwanzigstel davon als
+  Coins. Abstinenz zahlt XP und Coins gleich: je 3 bis 700, mal Faktor. Eine
+  Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
+  zählen für XP, bringen aber keine Coins.
+- **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges doppelte XP,
+  kaufmännisch gerundet und mindestens eine (3 Challenges: 1, 15: 2, 20: 2,
+  25: 3). Archivierte, Abstinenz- und automatische Challenges werden nicht
+  gewählt. Die Wahl wird gespeichert, sobald die Woche zum ersten Mal gesehen
+  wird (`WeeklyBonus`), vergangene Wochen behalten also ihre XP. Unten in der
+  Level-Karte steht die Auswahl der Woche mit ihren XP, etwa „+30 statt 15 XP“.
+- **Mitteilungen:** Ein neues Level, ein neuer Rang und eine neue
+  Meilensteinstufe senden je eine Mitteilung; ein Tipp öffnet Erfolge. Die
+  erste Zählung nach Einführung sendet keine.

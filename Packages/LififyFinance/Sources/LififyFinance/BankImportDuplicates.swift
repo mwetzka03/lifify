@@ -3,15 +3,19 @@ import LififyCore
 
 /// Settings import: skip older days that already have the same number of bookings.
 /// Ask about the last booking day, and about days where the file has extra rows.
+/// Days before the account's first booking cannot hold duplicates and are booked.
 public enum BankImportDuplicates {
+    /// The decisions for one import.
     public struct Plan {
         public var skip: Set<String> = []
         public var reviewByFingerprint: [String: ImportSimilarChoice] = [:]
 
+        /// Says whether a row is already in the ledger.
         public func shouldSkip(_ fingerprint: String) -> Bool {
             skip.contains(fingerprint)
         }
 
+        /// Returns the review question of a row, if it needs one.
         public func reviewChoice(for fingerprint: String) -> ImportSimilarChoice? {
             reviewByFingerprint[fingerprint]
         }
@@ -22,15 +26,17 @@ public enum BankImportDuplicates {
         }
     }
 
+    /// What happens to a row.
     public enum Action: Equatable {
         case skip
         case ingest
         case review(include: Bool)
     }
 
-    /// `day` and `lastExistingDay` are start-of-day values.
+    /// `day`, `firstExistingDay`, and `lastExistingDay` are start-of-day values.
     public static func action(
         day: Date,
+        firstExistingDay: Date? = nil,
         lastExistingDay: Date?,
         existingCount: Int,
         importCount: Int,
@@ -38,6 +44,7 @@ public enum BankImportDuplicates {
         matchedExisting: Bool
     ) -> Action {
         if identical { return .skip }
+        if let first = firstExistingDay, day < first { return .ingest }
         guard let last = lastExistingDay else { return .ingest }
         if day > last { return .ingest }
         if matchedExisting {
@@ -48,12 +55,14 @@ public enum BankImportDuplicates {
         return .skip
     }
 
+    /// Decides for each imported row whether to book, skip, or ask.
     public static func plan(
         rows: [ImportedTransaction],
         entries: [LedgerEntry],
         accountID: UUID,
         calendar: Calendar = .current
     ) -> Plan {
+        /// The start of a date's day.
         func day(_ date: Date) -> Date { calendar.startOfDay(for: date) }
         let cashRows = rows.filter { $0.trade == nil }
         let existing = entries.filter { entry in
@@ -62,6 +71,7 @@ public enum BankImportDuplicates {
                     || entry.fromAccountID == accountID
                     || entry.toAccountID == accountID)
         }
+        let firstDay = existing.map { day($0.date) }.min()
         let lastDay = existing.map { day($0.date) }.max()
         var existingByDay: [Date: [LedgerEntry]] = [:]
         for entry in existing {
@@ -86,6 +96,7 @@ public enum BankImportDuplicates {
                     let match = unused.remove(at: index)
                     switch action(
                         day: date,
+                        firstExistingDay: firstDay,
                         lastExistingDay: lastDay,
                         existingCount: existingCount,
                         importCount: importCount,
@@ -109,6 +120,7 @@ public enum BankImportDuplicates {
                 }
                 switch action(
                     day: date,
+                    firstExistingDay: firstDay,
                     lastExistingDay: lastDay,
                     existingCount: existingCount,
                     importCount: importCount,
@@ -133,6 +145,7 @@ public enum BankImportDuplicates {
         return plan
     }
 
+    /// Says whether a stored booking is the same as the row.
     private static func isIdentical(_ entry: LedgerEntry, row: ImportedTransaction) -> Bool {
         if entry.importFingerprint == row.fingerprint { return true }
         if let legacy = row.legacyFingerprint, entry.importFingerprint == legacy {
@@ -142,6 +155,7 @@ public enum BankImportDuplicates {
         return false
     }
 
+    /// Says whether a stored booking resembles the row.
     private static func isSimilar(_ entry: LedgerEntry, row: ImportedTransaction) -> Bool {
         guard entry.kind != .adjustment else { return false }
         guard abs(entry.amountCents) == abs(row.amountCents) else { return false }
@@ -151,6 +165,7 @@ public enum BankImportDuplicates {
         return true
     }
 
+    /// Compares two payees by their main name.
     private static func payeesMatch(_ lhs: String, _ rhs: String) -> Bool {
         let left = payeeKey(lhs)
         let right = payeeKey(rhs)
@@ -161,12 +176,14 @@ public enum BankImportDuplicates {
         return shorter.count >= 8 && longer.hasPrefix(shorter)
     }
 
+    /// Reduces a title to its main payee.
     private static func payeeKey(_ title: String) -> String {
         let head = title.split(whereSeparator: { $0 == "/" || $0 == "|" }).first.map(String.init) ?? title
         let folded = head.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
         return String(folded.filter { $0.isLetter || $0.isNumber })
     }
 
+    /// Builds the question for a row that resembles a stored booking.
     private static func choice(
         row: ImportedTransaction,
         existing: LedgerEntry,
@@ -190,6 +207,7 @@ public enum BankImportDuplicates {
         )
     }
 
+    /// Builds the question for an extra row on a day.
     private static func extraChoice(
         row: ImportedTransaction,
         leftover: LedgerEntry?,

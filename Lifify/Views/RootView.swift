@@ -2,9 +2,11 @@ import LififyCore
 import LififyFinance
 import LififyChallenges
 import LififyHealth
+import Combine
 import SwiftData
 import SwiftUI
 
+/// The tab bar with the work that runs around it.
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -19,21 +21,34 @@ struct RootView: View {
     @StateObject private var financeFilters = FinanceFilterStore()
     @State private var selectedTab = 0
     @State private var financePath = NavigationPath()
+    @State private var healthPath = NavigationPath()
+    @State private var financeLock = FinanceLock()
     @State private var resumeLocked = false
     @State private var leftForeground = false
+    @State private var reviewSources: [AssignmentInbox.Source] = []
 
+    /// The root screen of a tab.
     @ViewBuilder
     private func tabRoot(_ tab: AppTab) -> some View {
         switch tab.tag {
         case 1:
-            NavigationStack(path: $financePath) {
-                DashboardView(isMainTab: true, path: $financePath)
-                    .navigationDestination(for: FinanceRoute.self) { FinanceRouteScreen(route: $0) }
+            FinanceLockGate(isSelected: selectedTab == tab.tag) {
+                // Finance only lives while its tab is open: its queries over every booking would
+                // otherwise redraw it in the background on each save elsewhere. The path and the
+                // filters live up here, so the screen comes back where it was.
+                if selectedTab == tab.tag {
+                    NavigationStack(path: $financePath) {
+                        DashboardView(isMainTab: true, path: $financePath)
+                            .navigationDestination(for: FinanceRoute.self) { FinanceRouteScreen(route: $0) }
+                    }
+                } else {
+                    Color.clear
+                }
             }
         case 2:
             NavigationStack { ChallengesView() }
         case 3:
-            NavigationStack { HealthView() }
+            NavigationStack(path: $healthPath) { HealthView() }
         case 4:
             NavigationStack { SettingsView() }
         default:
@@ -53,22 +68,51 @@ struct RootView: View {
         TabView(selection: $selectedTab) {
             ForEach(AppTabs.items(), id: \.tag) { tab in
                 tabRoot(tab)
-                    .tabItem { Image(systemName: tab.symbol).accessibilityLabel(tab.title) }
+                    .tabItem { AppSymbol.image(tab.symbol).accessibilityLabel(tab.title) }
                     .tag(tab.tag)
             }
         }
         .id(language)
         .environmentObject(workouts)
         .environmentObject(financeFilters)
+        .environment(financeLock)
         .preferredColorScheme(colorScheme)
         .appAccentTint()
         .task {
-            SavingsPlanRunner.bookDue(context: context)
-            SavingsPlanFixedCosts.sync(context: context)
-            NutritionLedger.settle(context: context, sessions: workouts.sessions)
-            await MarketDataService.refresh(holdings: holdings, context: context)
+            LaunchTrace.mark("root task")
+            LaunchTrace.measure("book due plans") { SavingsPlanRunner.bookDue(context: context) }
+            LaunchTrace.measure("plan fixed costs") { SavingsPlanFixedCosts.sync(context: context) }
+            LaunchTrace.measure("paypal names") { renamePayPalBookings() }
+            await backfillTrainingEvents()
+            LaunchTrace.mark("training events")
+            await ProgressionService.refreshAndSettle(context: context, sessions: workouts.sessions)
+            LaunchTrace.mark("progression")
+            LaunchTrace.measure("nutrition") { NutritionLedger.settle(context: context, sessions: workouts.sessions) }
+            LaunchTrace.measure("widgets") { WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions) }
+            // Plans for a fund not held yet get an empty position, priced by the refresh below.
+            let added = SavingsPlanPositions.ensure(context: context)
+            await MarketDataService.refresh(holdings: holdings + added, context: context)
+            LaunchTrace.mark("prices")
         }
-        .onAppear { BirthdayBonusService.settle(context: context) }
+        .onAppear {
+            LaunchTrace.mark("root appear")
+            LaunchTrace.watchMainThread()
+            BirthdayBonusService.settle(context: context)
+            openNotificationRoute()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NotificationRoute.didChange)) { _ in
+            openNotificationRoute()
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: ModelContext.didSave)
+                .debounce(for: .seconds(2), scheduler: DispatchQueue.main)
+        ) { _ in
+            Task {
+                await BudgetAlertService.check(context: context)
+                await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)
+            }
+            WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions)
+        }
         .onChange(of: developerMode) { BirthdayBonusService.settle(context: context) }
         .onChange(of: developerDay) { BirthdayBonusService.settle(context: context) }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name.NSSystemTimeZoneDidChange)) { _ in
@@ -76,51 +120,126 @@ struct RootView: View {
             Task {
                 await DailyBriefingService.refresh(context: context)
                 await DailyBriefingService.scheduleAbstinence(context: context)
-                await DailyBriefingService.scheduleFollowUps(context: context)
+                await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)
             }
         }
+        .overlay { BadgeCelebrationOverlay() }
         .overlay {
             if resumeLocked {
                 ZStack {
                     Rectangle()
                         .fill(.ultraThinMaterial)
                         .ignoresSafeArea()
-                    VStack(spacing: 12) {
-                        ProgressView()
-                            .controlSize(.large)
-                        Text(L("Wird geladen", "Loading"))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                    LififyLoader()
                 }
                 .contentShape(Rectangle())
                 .allowsHitTesting(true)
             }
         }
+        .sheet(isPresented: Binding(get: { !reviewSources.isEmpty }, set: { if !$0 { reviewSources = [] } })) {
+            AssignmentReviewView(sources: reviewSources)
+        }
         .task(id: scenePhase) {
             switch scenePhase {
             case .background, .inactive:
+                if scenePhase == .background { financeLock.lock() }
+                // The Face ID prompt makes the app inactive. That is not leaving the app.
+                guard scenePhase == .background || !financeLock.isAuthenticating else { break }
                 leftForeground = true
-                resumeLocked = true
             case .active:
                 if leftForeground {
-                    resumeLocked = true
-                    await Task.yield()
+                    // The overlay appears only when catching up is slow, and never during a training.
+                    let overlay = Task { @MainActor in
+                        try? await Task.sleep(for: WorkoutRunState.resumeOverlayDelay)
+                        if !Task.isCancelled, WorkoutRunState.showsResumeOverlay(after: WorkoutRunState.resumeOverlayDelay) {
+                            resumeLocked = true
+                        }
+                    }
                     await resumeForegroundWork()
-                    await Task.yield()
-                    try? await Task.sleep(for: .milliseconds(250))
+                    overlay.cancel()
                     leftForeground = false
                     resumeLocked = false
                 } else {
                     await resumeForegroundWork()
                 }
+                showWaitingAssignments()
             @unknown default:
                 break
             }
         }
     }
 
+    /// Gives the trainings of the last week that ended without a calendar event their event, once
+    /// after the update that added this.
+    private func backfillTrainingEvents() async {
+        let key = "lifify.trainingEventBackfill.v1"
+        if !AppDefaults.store.bool(forKey: key) {
+            await WorkoutCalendarSync.backfillMissingEvents(sessions: workouts.sessions, context: context)
+            AppDefaults.store.set(true, forKey: key)
+        }
+        // The first version named such events after the plan alone; they become series copies once.
+        let repairKey = "lifify.trainingEventSeriesCopy.v1"
+        if !AppDefaults.store.bool(forKey: repairKey) {
+            await WorkoutCalendarSync.replacePlainCopies(sessions: workouts.sessions, context: context)
+            AppDefaults.store.set(true, forKey: repairKey)
+        }
+    }
+
+    /// Names older PayPal bookings after their real payee, once per launch and only where needed.
+    private func renamePayPalBookings() {
+        let entries = (try? context.fetch(FetchDescriptor<LedgerEntry>())) ?? []
+        if PayPalBookings.rename(entries) > 0 { try? context.save() }
+    }
+
+    /// Asks about bookings from notices, or an earlier import, the person has not looked at yet.
+    private func showWaitingAssignments() {
+        guard reviewSources.isEmpty else { return }
+        reviewSources = AssignmentInbox.waitingSources(context: context)
+    }
+
+    /// Opens the screen of a tapped notification. Finance stays behind its lock.
+    private func openNotificationRoute() {
+        let route = NotificationRoute.take()
+        if let plan = WidgetRoute.plan(in: route) {
+            openTraining(plan)
+        } else if route == ProgressionNotices.route {
+            selectedTab = 2
+        } else if route == PeriodReviewNotifier.route {
+            selectedTab = 1
+            financePath.append(FinanceRoute.periodReview)
+        }
+    }
+
+    /// Opens a training from a widget. A session already on screen is never replaced.
+    private func openTraining(_ plan: UUID) {
+        selectedTab = 3
+        guard healthPath.isEmpty else { return }
+        healthPath.append(HealthRoute.session(plan))
+    }
+
+    /// Announces a newly finished period, when that is turned on.
+    private func announcePeriodReview() async {
+        let entries = (try? context.fetch(FetchDescriptor<LedgerEntry>())) ?? []
+        let inputs = PeriodReviewBuilder.Inputs(entries: entries, splits: [], costs: [], budgets: [], pools: [])
+        let periods = PeriodReviewBuilder.periods(
+            mode: AppDefaults.store.string(forKey: "dashboardPeriodMode") ?? DashboardPeriodMode.calendarMonth.rawValue,
+            entries: entries,
+            forecasts: (try? context.fetch(FetchDescriptor<IncomeForecast>())) ?? [],
+            accounts: (try? context.fetch(FetchDescriptor<Account>())) ?? []
+        )
+        if let period = PeriodReviewNotifier.periodToAnnounce(PeriodReviewBuilder.make(inputs, periods: periods)?.period) {
+            await PeriodReviewNotifier.announce(period)
+        }
+    }
+
+    /// Refreshes calendar, bonuses, and notifications on return.
     private func resumeForegroundWork() async {
+        await AppleHealthSync.refreshTodaySteps()
+        if StepChallenge.goal > 0, let steps = await AppleHealthSync.summary() {
+            StepChallenge.settle(days: steps.steps, context: context)
+        }
+        WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions)
+        await announcePeriodReview()
         await EventKitSyncService().sync(
             context: context,
             existingEvents: calendarEvents,
@@ -129,8 +248,10 @@ struct RootView: View {
         )
         AbstinenceService.settle(context: context)
         BirthdayBonusService.settle(context: context)
+        await ProgressionService.refreshAndSettle(context: context, sessions: workouts.sessions)
         await DailyBriefingService.refresh(context: context)
         await DailyBriefingService.scheduleAbstinence(context: context)
-        await DailyBriefingService.scheduleFollowUps(context: context)
+        await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)
+        AutoBackup.runIfDue(context: context, workoutSnapshot: try workouts.exportSnapshotData())
     }
 }

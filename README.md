@@ -4,7 +4,7 @@
 
 ## English
 
-Lifify 0.5.5 is a local iPhone app for finance, challenges, and training. It
+Lifify 0.6.0 is a local iPhone app for finance, challenges, and training. It
 is built with SwiftUI and SwiftData, and it needs neither a backend nor a user
 account. German and English, and light, dark, and system appearance, can be
 switched in Settings. Style adds Green, Blue, Bordeaux, and Violet, each with
@@ -13,7 +13,7 @@ wash and the same card fill, and it keeps its tile arrangement. Positive
 amounts stay green and negative amounts stay red. The links under More are
 a step larger than the tile titles.
 
-The finance rules are in [FINANZEN.md](FINANZEN.md). What changed in 0.5.5 is in [CHANGES-0.5.5.md](Changes%20Documentation/CHANGES-0.5.5.md). What changed in 0.4.0 is in [CHANGES-0.4.0.md](Changes%20Documentation/CHANGES-0.4.0.md). What changed in 0.3.0 is in [CHANGES-0.3.0.md](Changes%20Documentation/CHANGES-0.3.0.md). Each file is in English and German. How changes, checks, and the visual style are kept is in [RULES.md](RULES.md).
+What the app can do and how it works is in the Documentation folder: [GENERAL.md](Documentation/GENERAL.md) (home, widgets, Siri, notifications, settings, data), [FINANCE.md](Documentation/FINANCE.md), [CHALLENGES.md](Documentation/CHALLENGES.md), and [HEALTH.md](Documentation/HEALTH.md) (training, steps, nutrition). What changed in 0.6.0 is in [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md). What changed in 0.5.5 is in [CHANGES-0.5.5.md](Documentation/CHANGES-0.5.5.md). What changed in 0.4.0 is in [CHANGES-0.4.0.md](Documentation/CHANGES-0.4.0.md). What changed in 0.3.0 is in [CHANGES-0.3.0.md](Documentation/CHANGES-0.3.0.md). Each file is in English and German. How changes, checks, and the visual style are kept is in [CLAUDE.md](CLAUDE.md).
 
 ### Areas
 
@@ -24,7 +24,8 @@ of the week and the day’s challenges.
 **Finance** calculates the selected period for all accounts, one account, or
 the portfolio. Period and account are one shared filter. The same filter
 applies to transactions and to the income and expense lists. Transactions sit
-at the bottom, forecasts above them. Further lists lead to fixed costs,
+at the bottom, forecasts above them; a finished period has no forecast
+section. Further lists lead to fixed costs,
 variable costs, the shopping list, savings plans, and budget pools.
 
 **Challenges** combine a calendar, repeats, streaks, and a reward shop with a
@@ -33,6 +34,9 @@ categories can be added, and a category can have its own heading. An abstinence
 runs a timer, pays coins each day, and pays a bonus when a time step falls on
 the current day. A challenge can carry a duration and share an event. Events
 and reminders from the iPhone can be imported after you explicitly allow access.
+Check-offs earn XP for levels and gem ranks; milestones fill themselves from
+depot, trainings, steps, and more, and their steps are walking and depot
+badges ([CHALLENGES.md](Documentation/CHALLENGES.md)).
 
 **Health** holds workout plans. Starting a workout runs a timer. Exercises come
 from a local database, including exercises you add yourself when they are not
@@ -44,7 +48,7 @@ is read and classified. Without a key it stays on the device. Fast food buys
 the Fast Food reward for 25 coins. The pinned nutrition challenge follows the
 goal: Calorie deficit, Hold calories, or Build muscle. It cannot be checked
 off by hand, and a later meal can take the coins back below zero. The requirements are in
-[ERNAEHRUNG.md](ERNAEHRUNG.md). Abstinence lives with the challenges. A sport
+[HEALTH.md](Documentation/HEALTH.md). Abstinence lives with the challenges. A sport
 challenge linked to a workout is completed only by finishing that workout.
 Up to four challenges can be pinned above the filter on the challenges page.
 The event picker opens on today. Groups have their own section, fold open on
@@ -69,7 +73,7 @@ briefing with its own time for each weekday, the workout chime, the default
 account and fee for the portfolio, accounts, import, backup, and calendar and
 reminders. Finance also holds the manual Trade Republic sign-in and the button
 that refreshes the depot from the saved session. The birthday pays 500 coins once that year. The version shown there
-is 0.5.5.
+is 0.6.0.
 
 ### First launch
 
@@ -115,6 +119,22 @@ starts setup again.
 The same app runs in the Simulator when the destination is an iPhone with iOS
 17 or newer.
 
+Since 0.6.0 the project has a second target, **LififyWidgets**, and uses
+capabilities that signing must know:
+
+1. Select your team under **Signing & Capabilities** for **Lifify** and for
+   **LififyWidgets**.
+2. In both targets, check that **App Groups** lists
+   `group.com.mwetzka03.lifify` and that it is ticked. If it is red, press the
+   refresh button next to it.
+3. In the **Lifify** target, check that **HealthKit** is listed.
+4. If Xcode reports that your team cannot use a capability, the account type
+   does not include it. Without the App Group the app runs, and widgets stay
+   empty.
+
+Widgets show the state of the last app update. A check-off in a widget is
+booked the next time the app runs.
+
 ### Code structure
 
 The logic lives in four local Swift packages under `Packages`: `LififyCore`
@@ -125,9 +145,17 @@ call well-named helpers instead of growing; repeated logic is shared through
 protocols with default implementations, generics, and composition. Every type
 and method carries a `///` comment that says what it does; longer methods also
 list their parameters and return value. The full rules are in
-[RULES.md](RULES.md#code).
+[CLAUDE.md](CLAUDE.md#code).
 
 ### Data and import
+
+Apple Health is optional and off by default. After you allow it, Lifify reads weight and steps and writes each finished workout to Apple Health. These values stay on the device.
+
+PayPal data reaches Lifify only through files and e-mails you hand over: the activity export (CSV) opened under bank import, and PayPal's payment e-mails passed in by a Shortcuts automation. Lifify does not sign in to PayPal and sends nothing there.
+
+For the depot's deep analysis, Lifify downloads public holdings files from Xtrackers (DWS), VanEck, and iShares (BlackRock) at most once a week. Those requests contain only fund identifiers, never your holdings or amounts.
+
+The Finance tab is locked with Face ID or the device passcode by default. It stays open until the app goes to the background. The switch is under Settings, Finance. Other tabs and the settings themselves are not locked.
 
 Everything lives on the device. A JSON backup does not include meal or profile photos, exercise images, price caches, or anything in the Keychain. JSON backups, CSV files, and
 single CAMT files are chosen through the system file dialog. A Trade Republic
@@ -136,7 +164,9 @@ read.
 
 Portfolio prices come from Yahoo Finance, at launch and through **Update
 prices**. A German listing is preferred. If the request fails, the manual
-price stays. For this, the ISIN is sent to those public endpoints. A meal photo
+price stays. For this, the ISIN is sent to those public endpoints. A knock-out
+is valued from its underlying, so the underlying's ISIN or index symbol is
+sent instead. A meal photo
 is sent to Gemini only when a key is saved under Health. The key stays in the
 keychain and is not part of a backup. Without a key, no photo leaves the device.
 With a key, the photo is sent together with height, weight, age, sex, training
@@ -148,14 +178,19 @@ through the system. It does not store passwords for that.
 
 ### Shortcuts
 
-On the iPhone, create two shortcuts in the Shortcuts app. iOS may still ask
-you to tap Run.
+The Lifify action **Bankmitteilung buchen** books in the background and
+answers, for example, "12,50 € gebucht: REWE". Lifify does not come to the
+front. iOS offers no automation for another app's push notification, so use
+one of these triggers:
 
-1. **Sparkasse.** When a notification from Sparkasse arrives, run the Lifify
-   action **Bankmitteilung buchen**. Set **Konto** to Sparkasse and
-   **Mitteilung** to the notification text.
-2. **Trade Republic.** Do the same for a notification from Trade Republic, and
-   set **Konto** to Trade Republic.
+1. **Wallet (card payments).** Automation **Wallet** (transaction) for your
+   card, run immediately. Add a **Text** action such as "[amount] bei
+   [merchant] ausgegeben", then **Bankmitteilung buchen** with that text and
+   the matching **Konto**.
+2. **SMS or email.** If the bank sends notices this way, use the **Message**
+   or **Email** automation and pass the content to **Bankmitteilung buchen**.
+3. **Push only.** Copy the notification text and run a shortcut that books the
+   clipboard.
 
 Under Settings, Finance, Shortcuts you store an example notice per checking
 account and what to book. The Shortcut still sends the text; Lifify uses that
@@ -173,7 +208,7 @@ notice do not both count.
 
 ## Deutsch
 
-Lifify 0.5.5 ist eine lokale iPhone-App für Finanzen, Challenges und Training.
+Lifify 0.6.0 ist eine lokale iPhone-App für Finanzen, Challenges und Training.
 Sie ist mit SwiftUI und SwiftData gebaut, braucht kein Backend und kein
 Benutzerkonto. Deutsch und Englisch sowie Hell, Dunkel und System lassen sich
 in den Einstellungen umschalten. Der Stil ergänzt Grün, Blau, Bordeaux und
@@ -181,12 +216,12 @@ Violett, jeweils mit eigener heller und dunkler Fläche. Die Karten behalten
 eine eigene Füllung. Finanzen nutzt dieselbe Fläche und dieselbe Kartenfarbe
 und behält die Anordnung der Kacheln. Positive Beträge bleiben grün, negative
 rot. Die Links unter Weitere Bereiche sind eine Stufe größer als die Kacheltitel.
-Was sich in 0.5.5 geändert hat, steht in [CHANGES-0.5.5.md](Changes%20Documentation/CHANGES-0.5.5.md),
-was sich in 0.4.0 geändert hat in [CHANGES-0.4.0.md](Changes%20Documentation/CHANGES-0.4.0.md),
-was sich in 0.3.0 geändert hat in [CHANGES-0.3.0.md](Changes%20Documentation/CHANGES-0.3.0.md). Jede Datei auf Englisch und Deutsch.
-Wie Änderungen, Tests und der Stil gehalten werden, steht in [RULES.md](RULES.md).
+Was sich in 0.6.0 geändert hat, steht in [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md). Was sich in 0.5.5 geändert hat, steht in [CHANGES-0.5.5.md](Documentation/CHANGES-0.5.5.md),
+was sich in 0.4.0 geändert hat in [CHANGES-0.4.0.md](Documentation/CHANGES-0.4.0.md),
+was sich in 0.3.0 geändert hat in [CHANGES-0.3.0.md](Documentation/CHANGES-0.3.0.md). Jede Datei auf Englisch und Deutsch.
+Wie Änderungen, Tests und der Stil gehalten werden, steht in [CLAUDE.md](CLAUDE.md).
 
-Die Finanzregeln stehen in [FINANZEN.md](FINANZEN.md).
+Was die App kann und wie sie funktioniert, steht im Ordner Documentation: [GENERAL.md](Documentation/GENERAL.md) (Home, Widgets, Siri, Mitteilungen, Einstellungen, Daten), [FINANCE.md](Documentation/FINANCE.md), [CHALLENGES.md](Documentation/CHALLENGES.md) und [HEALTH.md](Documentation/HEALTH.md) (Training, Schritte, Ernährung).
 
 ### Bereiche
 
@@ -197,7 +232,8 @@ liegen die Wochentage und die Challenges des Tages.
 **Finanzen** rechnet den gewählten Zeitraum für alle Konten, ein einzelnes
 Konto oder das Depot. Zeitraum und Konto sind ein gemeinsamer Filter und gelten
 auch in den Buchungen und in den Listen für Einnahmen und Ausgaben. Unten
-stehen die Buchungen, darüber die Prognosen. Weitere Listen führen zu
+stehen die Buchungen, darüber die Prognosen; ein abgelaufener Zeitraum hat
+keinen Prognosebereich. Weitere Listen führen zu
 Fixkosten, variablen Kosten, Einkaufszettel, Sparplänen und Budgetpools.
 
 **Challenges** verbinden Kalender, Wiederholungen, Streaks und einen
@@ -206,7 +242,10 @@ Weitere Kategorien lassen sich anlegen, auch mit eigener Überschrift. Eine
 Abstinenz läuft über einen Timer, zahlt jeden Tag Coins und einen Bonus, wenn
 eine Zeitstufe auf den aktuellen Tag fällt. Eine Challenge kann eine Dauer
 haben und sich einen Termin teilen. Termine und Erinnerungen vom iPhone lassen
-sich nach ausdrücklicher Freigabe übernehmen.
+sich nach ausdrücklicher Freigabe übernehmen. Haken bringen XP für Level und
+Edelstein-Ränge; Meilensteine füllen sich selbst aus Depot, Trainings,
+Schritten und mehr, und ihre Stufen sind Lauf- und Depotabzeichen
+([CHALLENGES.md](Documentation/CHALLENGES.md)).
 
 **Gesundheit** enthält Trainingspläne. Ein Training startet einen Timer.
 Übungen kommen aus einer lokalen Datenbank, inklusive eigener Übungen, die
@@ -219,7 +258,7 @@ Gesundheit, wird das Foto gelesen und eingeordnet. Ohne Schlüssel bleibt es
 auf dem Gerät. Fast Food kauft die Belohnung Fast Food für 25 Coins. Die
 angepinnte Ernährungs-Challenge folgt dem Ziel: Kaloriendefizit, Kalorien
 halten oder Muskelaufbau. Sie lässt sich nicht von Hand abhaken, und eine
-spätere Mahlzeit kann die Coins wieder unter null abziehen. Die Anforderungen stehen in [ERNAEHRUNG.md](ERNAEHRUNG.md).
+spätere Mahlzeit kann die Coins wieder unter null abziehen. Die Anforderungen stehen in [HEALTH.md](Documentation/HEALTH.md).
 Abstinenz liegt bei den Challenges. Eine Sport-Challenge mit einem verknüpften
 Training gilt nur als erledigt, wenn dieses Training beendet wurde. Bis zu
 vier Challenges lassen sich über dem Filter auf der Challenges-Seite anpinnen.
@@ -249,7 +288,7 @@ Trainingsklingelton, Standardkonto und Gebühr fürs Depot, Konten, Import,
 Sicherung sowie Kalender und Erinnerungen. Unter Finanzen liegt außerdem die
 manuelle Anmeldung bei Trade Republic und der Knopf, der das Depot aus der
 gespeicherten Sitzung aktualisiert. Am Geburtstag gibt es einmal im
-Jahr 500 Coins. Die angezeigte Version ist 0.5.5.
+Jahr 500 Coins. Die angezeigte Version ist 0.6.0.
 
 ### Ersteinrichtung
 
@@ -296,6 +335,21 @@ Einstellungen und startet die Einrichtung neu.
 Dieselbe App läuft im Simulator, wenn als Ziel ein iPhone mit iOS 17 oder
 neuer gewählt ist.
 
+Seit 0.6.0 hat das Projekt ein zweites Target, **LififyWidgets**, und nutzt
+Capabilities, die die Signatur kennen muss:
+
+1. Unter **Signing & Capabilities** für **Lifify** und **LififyWidgets** das
+   eigene Team wählen.
+2. In beiden Targets prüfen, dass unter **App Groups**
+   `group.com.mwetzka03.lifify` steht und angehakt ist. Ist der Eintrag rot,
+   den Aktualisieren-Knopf daneben drücken.
+3. Im Target **Lifify** prüfen, dass **HealthKit** aufgeführt ist.
+4. Meldet Xcode, dass das Team eine Capability nicht nutzen kann, enthält der
+   Kontotyp sie nicht. Ohne App Group läuft die App, die Widgets bleiben leer.
+
+Widgets zeigen den Stand der letzten App-Aktualisierung. Ein Haken im Widget
+wird gebucht, sobald die App das nächste Mal läuft.
+
 ### Code-Struktur
 
 Die Logik liegt in vier lokalen Swift Packages unter `Packages`: `LififyCore`
@@ -307,9 +361,17 @@ wiederkehrende Logik wird über Protokolle mit Standard-Implementierungen,
 Generics und Komposition geteilt. Jeder Typ und jede Methode trägt einen
 `///`-Kommentar, der sagt, was sie tut; längere Methoden nennen zusätzlich
 Parameter und Rückgabewert. Die vollständigen Regeln stehen in
-[RULES.md](RULES.md#code-1).
+[CLAUDE.md](CLAUDE.md#code-1).
 
 ### Daten und Import
+
+Apple Health ist optional und standardmäßig aus. Nach deiner Freigabe liest Lifify Gewicht und Schritte und schreibt jedes beendete Training nach Apple Health. Diese Werte bleiben auf dem Gerät.
+
+PayPal-Daten kommen nur über Dateien und E-Mails in Lifify, die du übergibst: den Aktivitäten-Export (CSV), geöffnet unter Bankimport, und die Zahlungs-E-Mails von PayPal, die eine Kurzbefehle-Automation weitergibt. Lifify meldet sich nicht bei PayPal an und schickt nichts dorthin.
+
+Für die Tiefenanalyse des Depots lädt Lifify höchstens einmal pro Woche öffentliche Bestandslisten von Xtrackers (DWS), VanEck und iShares (BlackRock). Diese Abrufe enthalten nur Fonds-Kennungen, nie deine Bestände oder Beträge.
+
+Der Tab Finanzen ist standardmäßig mit Face ID oder dem Gerätecode gesperrt. Er bleibt offen, bis die App in den Hintergrund geht. Der Schalter liegt unter Einstellungen, Finanzen. Andere Tabs und die Einstellungen selbst sind nicht gesperrt.
 
 Alles liegt auf dem Gerät. Eine JSON-Sicherung enthält keine Mahlzeiten- oder Profilfotos, Übungsbilder, Kurs-Caches und nichts aus dem Schlüsselbund. JSON-Sicherungen sowie CSV- und
 einzelne CAMT-Dateien werden über den Dateidialog gewählt. Ein
@@ -319,6 +381,8 @@ und MT940 werden nicht gelesen.
 Depotkurse kommen von Yahoo Finance, beim Start und über **Kurse aktualisieren**.
 Eine deutsche Notierung wird bevorzugt. Schlägt der Abruf fehl, bleibt der
 manuelle Kurs. Dafür wird die ISIN an diese öffentlichen Endpunkte geschickt.
+Ein Knock-out wird über seinen Basiswert bewertet; dafür geht die ISIN oder das
+Indexsymbol des Basiswerts dorthin.
 Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel
 steht. Der Schlüssel bleibt im Schlüsselbund und gehört nicht zur Sicherung.
 Ohne Schlüssel verlässt kein Foto das Gerät. Mit Schlüssel gehen zusammen mit
@@ -331,14 +395,20 @@ das System. Dafür werden keine Passwörter gespeichert.
 
 ### Kurzbefehle
 
-Auf dem iPhone legst du in der Kurzbefehle-App zwei Kurzbefehle an. iOS kann
-trotzdem nach Tippen auf Ausführen fragen.
+Die Lifify-Aktion **Bankmitteilung buchen** bucht im Hintergrund und
+antwortet etwa mit „12,50 € gebucht: REWE“. Lifify kommt dabei nicht nach
+vorn. iOS bietet keine Automation für die Push-Mitteilung einer anderen App,
+deshalb einen dieser Auslöser nutzen:
 
-1. **Sparkasse.** Kommt eine Mitteilung der Sparkasse, führe die Lifify-Aktion
-   **Bankmitteilung buchen** aus. Setze **Konto** auf Sparkasse und
-   **Mitteilung** auf den Text der Mitteilung.
-2. **Trade Republic.** Dasselbe für eine Mitteilung von Trade Republic, und
-   setze **Konto** auf Trade Republic.
+1. **Wallet (Kartenzahlungen).** Automation **Wallet** (Transaktion) für deine
+   Karte, sofort ausführen. Eine Aktion **Text** wie „[Betrag] bei [Händler]
+   ausgegeben“ einfügen, dann **Bankmitteilung buchen** mit diesem Text und dem
+   passenden **Konto**.
+2. **SMS oder E-Mail.** Schickt die Bank Mitteilungen so, die Automation
+   **Nachricht** oder **E-Mail** nutzen und den Inhalt an **Bankmitteilung
+   buchen** geben.
+3. **Nur Push.** Den Mitteilungstext kopieren und einen Kurzbefehl starten, der
+   die Zwischenablage bucht.
 
 Unter Einstellungen, Finanzen, Kurzbefehle hinterlegst du pro Girokonto eine
 Beispielmitteilung und was gebucht werden soll. Der Kurzbefehl schickt weiter

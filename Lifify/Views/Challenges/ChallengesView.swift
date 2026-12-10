@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// The challenge board with groups, pins, and history.
 struct ChallengesView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ChallengeItem.createdAt, order: .reverse) private var challenges: [ChallengeItem]
@@ -12,13 +13,17 @@ struct ChallengesView: View {
     @Query(sort: \ChallengeCalendarEvent.startDate) private var calendarEvents: [ChallengeCalendarEvent]
     @Query private var completions: [ChallengeCompletion]
     @Query private var transactions: [CoinTransaction]
-    @State private var completedTab = false
-    @State private var filter = ChallengeFilter.all
+    /// Changes when a suggestion is dismissed, so the list refreshes.
+    @State private var showsMilestones = false
+    @State private var newLadder: MilestoneLadder?
+    @State private var ladderRevision = 0
+    @EnvironmentObject private var workouts: WorkoutStore
+    @State private var model = ChallengeBoardModel()
+    @State private var showingHistory = false
     @State private var createCategory: ChallengeCategory?
     @State private var showingNewGroup = false
     @State private var edited: ChallengeItem?
     @State private var editedGroup: ChallengeGroup?
-    @State private var acceptedRecommendation: ChallengeCalendarEvent?
     @State private var showingShop = false
     @State private var showingWallet = false
     @State private var pendingDuration: PendingDuration?
@@ -37,33 +42,42 @@ struct ChallengesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                recommendationsCard
+                CapsuleSwitch(
+                    items: [(L("Challenges", "Challenges"), "target"), (L("Meilensteine", "Milestones"), "flag.checkered")],
+                    selection: Binding(get: { showsMilestones ? 1 : 0 }, set: { showsMilestones = $0 == 1 })
+                )
+                LevelCard(
+                    progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)),
+                    challenges: challenges,
+                    completions: completions,
+                    onHistory: { showingHistory = true }
+                )
+                if showsMilestones {
+                    MilestoneBoard(
+                        values: ProgressionService.values(context: context, sessions: workouts.sessions),
+                        available: ProgressionService.availableKinds(context: context),
+                        abstinence: challenges.filter { $0.category == .abstinence && !$0.isArchived }
+                    )
+                    .id(ladderRevision)
+                } else {
                 if showsPinnedBoard {
                     pinnedBoard
                 }
-                filterCard
-                if completedTab {
-                    completedBoard
-                } else {
-                    if filter != .groups {
-                        ForEach(activeSections) { section in
-                            challengeSection(section)
-                        }
-                    }
-                    if filter != .single, !looseGroups.isEmpty {
-                        groupBoard
-                    }
+                ForEach(activeSections) { section in
+                    challengeSection(section)
                 }
-                if visibleChallengesEmpty && !recommendations.isEmpty {
-                    Text(L("Keine Challenges", "No challenges"))
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
+                if !looseGroups.isEmpty {
+                    groupBoard
+                }
                 }
             }
             .padding(16)
         }
+        .onChange(of: completions.count) {
+            ProgressionService.settle(context: context, sessions: workouts.sessions)
+        }
         .overlay {
-            if visibleChallengesEmpty && recommendations.isEmpty && (completedTab || filter == .groups) {
+            if !showsMilestones && visibleChallengesEmpty {
                 ContentUnavailableView(L("Keine Challenges", "No challenges"), systemImage: "target")
             }
         }
@@ -71,9 +85,18 @@ struct ChallengesView: View {
             leadingChallengeLinks
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button(ChallengeCreateMenu.abstinence) { createCategory = .abstinence }
-                    Button(ChallengeCreateMenu.sport) { createCategory = .sport }
-                    Button(ChallengeCreateMenu.other) { createCategory = .other }
+                    Menu(ChallengeCreateMenu.challenge) {
+                        Button { createCategory = .sport } label: { Label(ChallengeCreateMenu.sport, systemImage: "figure.run") }
+                        Button { createCategory = .other } label: { Label(ChallengeCreateMenu.other, systemImage: "target") }
+                    }
+                    Menu(ChallengeCreateMenu.milestone) {
+                        Button { createCategory = .abstinence } label: {
+                            Label(ChallengeCreateMenu.abstinence, systemImage: "hourglass")
+                        }
+                        Button { newLadder = MilestoneLadder(kind: .custom) } label: {
+                            Label(ChallengeCreateMenu.ownMilestone, systemImage: MilestoneKind.custom.symbol)
+                        }
+                    }
                     Button(ChallengeCreateMenu.group) { showingNewGroup = true }
                 } label: {
                     Image(systemName: "plus")
@@ -84,6 +107,10 @@ struct ChallengesView: View {
             ChallengeForm(challenge: nil, presetCategory: category)
         }
         .sheet(isPresented: $showingNewGroup) { ChallengeGroupForm() }
+        .sheet(item: $newLadder, onDismiss: {
+            ladderRevision += 1
+            showsMilestones = true
+        }) { MilestoneLadderForm(ladder: $0) }
         .sheet(item: $editedGroup) { ChallengeGroupForm(group: $0) }
         .sheet(item: $edited) { ChallengeForm(challenge: $0) }
         .sheet(item: $pendingDuration) { pending in
@@ -102,11 +129,9 @@ struct ChallengesView: View {
                 pendingDuration = nil
             }
         }
-        .sheet(item: $acceptedRecommendation) {
-            ChallengeForm(challenge: nil, recommendation: $0)
-        }
         .navigationDestination(isPresented: $showingShop) { ShopView() }
         .navigationDestination(isPresented: $showingWallet) { WalletView() }
+        .navigationDestination(isPresented: $showingHistory) { historyScreen }
         .appGlassCanvas()
         .alert(
             L("Gruppe löschen?", "Delete the group?"),
@@ -131,6 +156,7 @@ struct ChallengesView: View {
         .onChange(of: developerMode) { commitSimulatedDay() }
     }
 
+    /// Commits freezes and bonuses for the shown day.
     private func commitSimulatedDay() {
         ChallengeService.commitFreezes(for: challenges, completions: completions, events: calendarEvents, on: AppClock.now)
         AbstinenceService.settle(context: context)
@@ -175,6 +201,7 @@ struct ChallengesView: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
+    /// A round toolbar button.
     @ViewBuilder
     private func glassToolbarButton<Label: View>(
         action: @escaping () -> Void,
@@ -200,26 +227,24 @@ struct ChallengesView: View {
     }
 
     private var visibleChallengesEmpty: Bool {
-        if completedTab { return historyDays.isEmpty && abstinenceHistory.isEmpty }
-        switch filter {
-        case .groups:
-            return groups.isEmpty
-        case .single:
-            return filteredChallenges.isEmpty
-        case .all:
-            return groups.isEmpty && filteredChallenges.isEmpty
-        }
+        groups.isEmpty && filteredChallenges.isEmpty
+    }
+
+    /// The completions grouped by challenge for this render.
+    private var completionIndex: ChallengeCompletionIndex {
+        model.index(completions: completions, hasUnsavedChanges: context.hasChanges)
     }
 
     private var filteredChallenges: [ChallengeItem] {
-        challenges.filter { challenge in
+        let index = completionIndex
+        return challenges.filter { challenge in
             guard !challenge.isArchived else { return false }
-            guard EventChallengeLink.showsIndividual(inGroup: !challenge.groupIDs.isEmpty, singleFilter: filter == .single) else {
+            guard EventChallengeLink.showsIndividual(inGroup: !challenge.groupIDs.isEmpty, singleFilter: false) else {
                 return false
             }
             return ChallengeActivity.staysOnActiveList(
                 recurrence: challenge.recurrence,
-                hasCompletion: completions.contains { $0.challengeID == challenge.id }
+                hasCompletion: index.hasCompletion(challenge.id)
             )
         }
     }
@@ -228,14 +253,7 @@ struct ChallengesView: View {
         let _ = developerMode
         let _ = developerDay
         let shown = Set(ChallengePinLayout.below(ids: challenges.map(\.id), pinned: ChallengePinStore.ids()))
-        let allowed = challenges.filter { challenge in
-            guard shown.contains(challenge.id) else { return false }
-            switch filter {
-            case .all: return true
-            case .groups: return !challenge.groupIDs.isEmpty
-            case .single: return true
-            }
-        }
+        let allowed = challenges.filter { shown.contains($0.id) }
         let titles = Dictionary(uniqueKeysWithValues: allowed.map { ($0.id, $0.title) })
         return completions.compactMap { completion -> ChallengeHistoryCompletion? in
             guard let title = titles[completion.challengeID] else { return nil }
@@ -265,6 +283,7 @@ struct ChallengesView: View {
         )
     }
 
+    /// The title of a section.
     private func sectionTitle(_ section: ChallengeSections.Section) -> String {
         switch section.id {
         case "abstinence": return L("Abstinenz", "Abstinence")
@@ -274,45 +293,6 @@ struct ChallengesView: View {
             return ChallengeCategoryStore.all().first { $0.id.uuidString == section.id }?.name
                 ?? L("Weitere", "More")
         }
-    }
-
-    private var recommendationsCard: some View {
-        DisclosureGroup {
-            if recommendations.isEmpty {
-                Text(RecommendationCopy.empty)
-                    .foregroundStyle(.secondary)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(recommendations) { recommendation in
-                    HStack(alignment: .center, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(recommendation.title)
-                                .font(.subheadline)
-                                .lineLimit(2)
-                            Text(AppDate.numeric(recommendation.startDate))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 12)
-                        Button(L("Übernehmen", "Accept")) {
-                            acceptedRecommendation = recommendation
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .padding(.vertical, 12)
-                    if recommendation.id != recommendations.last?.id {
-                        Divider()
-                    }
-                }
-            }
-        } label: {
-            Label(
-                "\(RecommendationCopy.heading) (\(recommendations.count))",
-                systemImage: "lightbulb.fill"
-            )
-        }
-        .padding(14)
-        .appGlassCard(radius: 18)
     }
 
     private var pinnedChallenges: [ChallengeItem] {
@@ -336,29 +316,18 @@ struct ChallengesView: View {
     }
 
     private var showsPinnedBoard: Bool {
-        !pinnedChallenges.isEmpty || (filter != .single && !pinnedGroups.isEmpty)
+        !pinnedChallenges.isEmpty || !pinnedGroups.isEmpty
     }
 
     private var pinnedBoard: some View {
         let cards = pinnedChallenges
-        let pairCount = cards.count - cards.count % 2
         return VStack(alignment: .leading, spacing: 8) {
             Text(L("Angepinnt", "Pinned"))
                 .appText(.section)
             if !cards.isEmpty {
-                VStack(spacing: 10) {
-                    ForEach(Array(stride(from: 0, to: pairCount, by: 2)), id: \.self) { start in
-                        EqualHeightPair {
-                            challengeCard(cards[start])
-                            challengeCard(cards[start + 1])
-                        }
-                    }
-                    if cards.count % 2 == 1, let last = cards.last {
-                        challengeCard(last)
-                    }
-                }
+                PairedCards(items: cards) { challengeCard($0) }
             }
-            if filter != .single, !pinnedGroups.isEmpty {
+            if !pinnedGroups.isEmpty {
                 VStack(spacing: 10) {
                     ForEach(pinnedGroups) { group in
                         groupCard(group)
@@ -380,20 +349,22 @@ struct ChallengesView: View {
         }
     }
 
-    private var filterCard: some View {
-        VStack(spacing: 10) {
-            Picker(L("Status", "Status"), selection: $completedTab) {
-                Text(L("Aktiv", "Active")).tag(false)
-                Text(L("Abgeschlossen", "Completed")).tag(true)
+    /// The finished challenges by day and the abstinence runs, opened from the toolbar.
+    private var historyScreen: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                completedBoard
             }
-            .pickerStyle(.segmented)
-            Picker(L("Filter", "Filter"), selection: $filter) {
-                ForEach(ChallengeFilter.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            .padding(16)
         }
-        .padding(14)
-        .appGlassCard(radius: 18)
+        .overlay {
+            if historyDays.isEmpty && abstinenceHistory.isEmpty {
+                ContentUnavailableView(L("Noch nichts erledigt", "Nothing done yet"), systemImage: "clock.arrow.circlepath")
+            }
+        }
+        .appGlassCanvas()
+        .navigationTitle(L("Verlauf", "History"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder
@@ -411,15 +382,13 @@ struct ChallengesView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(AppDate.weekdayAndNumeric(day.day))
                     .appText(.section)
-                LazyVGrid(columns: CardBoard.challengeColumns(), spacing: 10) {
-                    ForEach(day.entries) { entry in
-                        historyRow(entry)
-                    }
-                }
+                // Two per row like the board; a lone check-off of a day fills the row.
+                PairedCards(items: day.entries) { historyRow($0) }
             }
         }
     }
 
+    /// A group with its members.
     private func groupCard(_ group: ChallengeGroup) -> some View {
         let _ = groupPinRevision
         let listed = listedGroupMembers(group)
@@ -500,6 +469,7 @@ struct ChallengesView: View {
         .appGlassCard(radius: 18)
     }
 
+    /// One member inside a group.
     @ViewBuilder
     private func groupMemberCard(_ challenge: ChallengeItem) -> some View {
         if isFinished(challenge), challenge.recurrence == .none {
@@ -528,17 +498,14 @@ struct ChallengesView: View {
                 } label: {
                     Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
                 }
-                Button(role: .destructive) {
-                    deleteChallenge(challenge)
-                } label: {
-                    Label(L("Löschen", "Delete"), systemImage: "trash")
-                }
+                deleteButton(challenge)
             }
         } else {
             challengeCard(challenge)
         }
     }
 
+    /// The group's pin button.
     private func groupPinButton(_ group: ChallengeGroup) -> some View {
         let pinned = ChallengeGroupPinStore.contains(group.id)
         return Button {
@@ -551,10 +518,12 @@ struct ChallengesView: View {
         }
     }
 
+    /// One category section.
     private func challengeSection(_ section: ChallengeSections.Section) -> some View {
         let pinned = Set(ChallengePinStore.ids())
+        let visible = Dictionary(uniqueKeysWithValues: filteredChallenges.map { ($0.id, $0) })
         let cards = section.challengeIDs.compactMap { id in
-            filteredChallenges.first { $0.id == id && !pinned.contains($0.id) }
+            pinned.contains(id) ? nil : visible[id]
         }
         return Group {
             if ChallengeBoard.showsCategory(unpinned: cards.count) {
@@ -563,23 +532,15 @@ struct ChallengesView: View {
         }
     }
 
+    /// The cards of a section in pairs.
     private func sectionStack(_ section: ChallengeSections.Section, cards: [ChallengeItem]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if section.showsTitle, !cards.isEmpty {
                 Text(sectionTitle(section))
                     .appText(.section)
             }
-            let pairCount = cards.count - cards.count % 2
             VStack(spacing: 10) {
-                ForEach(Array(stride(from: 0, to: pairCount, by: 2)), id: \.self) { start in
-                    EqualHeightPair {
-                        challengeCard(cards[start])
-                        challengeCard(cards[start + 1])
-                    }
-                }
-                if cards.count % 2 == 1, CardBoard.singleCardUsesFullWidth, let last = cards.last {
-                    challengeCard(last)
-                }
+                PairedCards(items: cards) { challengeCard($0) }
                 if section.id == "abstinence" {
                     createChallengeButton(.abstinence)
                 }
@@ -590,6 +551,7 @@ struct ChallengesView: View {
         }
     }
 
+    /// The button that creates a challenge in a section.
     private func createChallengeButton(_ category: ChallengeCategory) -> some View {
         Button {
             createCategory = category
@@ -605,6 +567,7 @@ struct ChallengesView: View {
         .buttonStyle(.plain)
     }
 
+    /// The card that fits a challenge's category.
     @ViewBuilder
     private func challengeCard(_ challenge: ChallengeItem) -> some View {
         if challenge.category == .abstinence {
@@ -614,6 +577,7 @@ struct ChallengesView: View {
         }
     }
 
+    /// One abstinence run in the history.
     private func abstinenceHistoryRow(_ span: AbstinenceHistorySpan) -> some View {
         let challenge = challenges.first { $0.id == span.challengeID }
         let range = span.dayCount <= 1
@@ -641,33 +605,43 @@ struct ChallengesView: View {
                 } label: {
                     Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
                 }
-                Button(role: .destructive) {
-                    deleteChallenge(challenge)
-                } label: {
-                    Label(L("Löschen", "Delete"), systemImage: "trash")
-                }
+                deleteButton(challenge)
             }
         }
     }
 
+    /// One finished challenge in the history, with the same lines as its tile: repetition, calendar
+    /// link, and the XP and coins of that check-off, without a streak.
     private func historyRow(_ entry: ChallengeHistoryEntry) -> some View {
         let challenge = challenges.first { $0.id == entry.challengeID }
         return Button {
             guard let challenge, !challenge.isReadOnly else { return }
             finish(challenge, on: entry.date)
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.secondary)
-                Text(entry.title)
-                    .lineLimit(2)
-                Text(L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 10) {
+                    AppSymbolImage(name: IconPreferenceStore.icon(for: entry.challengeID, fallback: "target"))
+                        .frame(width: 28, height: 28)
+                    Text(entry.title)
+                        .lineLimit(2)
+                    Spacer(minLength: 8)
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(themeAccent)
+                }
+                if let challenge {
+                    challengeMeta(
+                        challenge,
+                        doneNote: L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"),
+                        historyDate: entry.date
+                    )
+                } else {
+                    Text(L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-            .appGlassCard(radius: 18)
+            .equalPairCard(radius: 18)
         }
         .buttonStyle(.plain)
         .disabled(challenge?.isReadOnly == true)
@@ -678,26 +652,25 @@ struct ChallengesView: View {
                 } label: {
                     Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
                 }
-                Button(role: .destructive) {
-                    deleteChallenge(challenge)
-                } label: {
-                    Label(L("Löschen", "Delete"), systemImage: "trash")
-                }
+                deleteButton(challenge)
             }
         }
     }
 
-    private var recommendations: [ChallengeCalendarEvent] {
-        calendarEvents.filter(\.isReminderSuggestion)
+    /// The coins a check-off paid, for the history tile.
+    private func earnedCoins(_ challengeID: UUID, on date: Date) -> Int? {
+        completionIndex.completions(for: challengeID).first { $0.date == date }?.earnedCoins
     }
 
+    /// Says whether a one-time challenge is done.
     private func isFinished(_ challenge: ChallengeItem) -> Bool {
         !ChallengeActivity.staysOnActiveList(
             recurrence: challenge.recurrence,
-            hasCompletion: completions.contains { $0.challengeID == challenge.id }
+            hasCompletion: completionIndex.hasCompletion(challenge.id)
         )
     }
 
+    /// Lists a group's members, open ones first.
     private func listedGroupMembers(_ group: ChallengeGroup) -> [ChallengeItem] {
         challenges
             .filter { $0.belongs(to: group.id) && ChallengeGroupBoard.keepsFinishedMember(archived: $0.isArchived) }
@@ -709,10 +682,12 @@ struct ChallengesView: View {
             }
     }
 
+    /// Lists a group's open members.
     private func activeGroupMembers(_ group: ChallengeGroup) -> [ChallengeItem] {
         listedGroupMembers(group).filter { !isFinished($0) }
     }
 
+    /// The card that opens an abstinence challenge.
     private func abstinenceLink(_ challenge: ChallengeItem) -> some View {
         NavigationLink {
             AbstinenceDetailView(challengeID: challenge.id)
@@ -728,11 +703,7 @@ struct ChallengesView: View {
             } label: {
                 Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
             }
-            Button(role: .destructive) {
-                deleteChallenge(challenge)
-            } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
-            }
+            deleteButton(challenge)
             pinButton(challenge)
         }
         .overlay(alignment: .topTrailing) {
@@ -745,6 +716,7 @@ struct ChallengesView: View {
         }
     }
 
+    /// Checks a challenge off, asking for minutes when a slot finishes.
     private func finish(_ challenge: ChallengeItem, on date: Date) {
         if let minutes = ChallengeFinish.suggestedMinutes(
             challenge: challenge,
@@ -766,10 +738,12 @@ struct ChallengesView: View {
         )
     }
 
+    /// The pin button of a challenge.
     private func pinButton(_ challenge: ChallengeItem) -> some View {
         let pinned = ChallengePinStore.contains(challenge.id)
-        let full = ChallengePinStore.ids().count >= ChallengePinStore.limit
+        let full = pinnedChallenges.count >= ChallengePinStore.limit
         return Button {
+            ChallengePinStore.prune(keeping: Set(challenges.filter { !$0.isArchived }.map(\.id)))
             ChallengePinStore.toggle(challenge.id)
         } label: {
             Label(
@@ -780,20 +754,25 @@ struct ChallengesView: View {
         .disabled(!pinned && full)
     }
 
+    /// The card of a regular challenge.
     private func regularChallengeRow(_ challenge: ChallengeItem) -> some View {
         let _ = pinRevision
         let _ = workoutLinkRevision
-        let doneToday = ChallengeService.isCompleted(challenge, on: AppClock.now, completions: completions)
+        let doneToday = ChallengeService.isCompleted(
+            challenge,
+            on: AppClock.now,
+            completions: completionIndex.completions(for: challenge.id)
+        )
         let gray = ChallengeActivity.dimsActiveRow(recurrence: challenge.recurrence, completedToday: doneToday)
         let workouts = WorkoutLinkStore.planIDs(forChallenge: challenge.id).count
-        let followsNutrition = ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
+        let followsNutrition = ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
         let handLocked = !ChallengeCheckoff.allowsHand(
             category: challenge.category,
             linkedWorkouts: workouts,
             followsNutrition: followsNutrition
         )
         let pinned = ChallengePinStore.contains(challenge.id)
-        let note = ChallengeCheckoff.lockCaption(followsNutrition: followsNutrition, linkedWorkouts: workouts)
+        let note = ChallengeCheckoff.lockCaption(identifier: challenge.externalIdentifier, linkedWorkouts: workouts)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
                 AppSymbolImage(name: IconPreferenceStore.icon(for: challenge.id, fallback: "target"))
@@ -832,12 +811,27 @@ struct ChallengesView: View {
             } label: {
                 Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
             }
+            deleteButton(challenge)
+            pinButton(challenge)
+        }
+    }
+
+    /// Deletes a challenge with its completions and links.
+    /// Deletes a challenge, or for steps and nutrition points to the switch in the settings, because
+    /// those challenges come and go only with their switch.
+    @ViewBuilder
+    private func deleteButton(_ challenge: ChallengeItem) -> some View {
+        if ChallengeCheckoff.canDelete(challenge.externalIdentifier) {
             Button(role: .destructive) {
                 deleteChallenge(challenge)
             } label: {
                 Label(L("Löschen", "Delete"), systemImage: "trash")
             }
-            pinButton(challenge)
+        } else {
+            Button {} label: {
+                Label(L("Ausschalten in den Einstellungen", "Turn off in Settings"), systemImage: "gearshape")
+            }
+            .disabled(true)
         }
     }
 
@@ -855,12 +849,15 @@ struct ChallengesView: View {
         StreakSettings.remove(for: challenge.id)
         AbstinenceSettings.remove(for: challenge.id)
         ChallengeTimeStore.removeChallenge(challenge.id)
+        MilestoneStore.syncChallengeLadder(challengeID: challenge.id, title: challenge.title, enabled: false)
+        LinkTable.set(.challengeDifficulty, key: challenge.id.uuidString, value: nil)
         let challengeID = challenge.id.uuidString
         context.delete(challenge)
         try? context.save()
         Task { await LififyNotifications.cancel(idPrefix: challengeID) }
     }
 
+    /// Describes a group's linked event.
     private func groupCalendarCaption(_ group: ChallengeGroup) -> String? {
         let events = calendarEvents
             .filter { !$0.isReminderSuggestion && $0.linkedChallengeGroupID == group.id }
@@ -872,6 +869,7 @@ struct ChallengesView: View {
         )
     }
 
+    /// Explains what deleting a group does.
     private func groupDeleteMessage(_ group: ChallengeGroup) -> String {
         let calendar = calendarEvents.contains { !$0.isReminderSuggestion && $0.linkedChallengeGroupID == group.id }
         if calendar {
@@ -886,6 +884,7 @@ struct ChallengesView: View {
         )
     }
 
+    /// Deletes a group, optionally with its challenges.
     private func removeGroup(_ group: ChallengeGroup, challengesToo: Bool) {
         let members = challenges.filter { $0.belongs(to: group.id) }
         let memberIDs = Set(members.map(\.id))
@@ -899,7 +898,12 @@ struct ChallengesView: View {
         }
         if challengesToo {
             for member in members {
-                deleteChallenge(member)
+                // Steps and nutrition stay; only their switch in the settings removes them.
+                if ChallengeCheckoff.canDelete(member.externalIdentifier) {
+                    deleteChallenge(member)
+                } else {
+                    member.groupIDs = GroupRemoval.remaining(member.groupIDs, removing: group.id)
+                }
             }
         } else {
             for member in members {
@@ -913,75 +917,87 @@ struct ChallengesView: View {
         try? context.save()
     }
 
-    private func challengeMeta(_ challenge: ChallengeItem, note: String? = nil, doneNote: String? = nil) -> some View {
+    /// The lower part of a challenge tile: schedule, calendar link, and notes on the left, XP,
+    /// coins, and streak on the right.
+    ///
+    /// - Parameters:
+    ///   - challenge: The challenge of the tile.
+    ///   - note: Why the challenge cannot be checked by hand, if so.
+    ///   - doneNote: A note such as "Done today".
+    ///   - historyDate: For a tile in the history, the day of the check-off; the rewards are then
+    ///     what that check-off paid and the streak as it stood that day.
+    private func challengeMeta(_ challenge: ChallengeItem, note: String? = nil, doneNote: String? = nil, historyDate: Date? = nil) -> some View {
         let _ = streakRevision
         let _ = developerMode
         let _ = developerDay
-        let enabled = StreakSettings.isEnabled(for: challenge.id)
-        let streak = ChallengeService.status(
-            for: challenge,
-            endingOn: AppClock.now,
-            completions: completions,
-            events: calendarEvents
-        ).count
+        let own = completionIndex.completions(for: challenge.id)
         let linked = ChallengeTimeStore.linkedEvents(for: challenge.id, in: calendarEvents).filter { event in
             !GroupCalendarLine.belongsOnGroup(eventGroupID: event.linkedChallengeGroupID, membership: challenge.groupIDs)
         }
         let minutes = ChallengeTimeStore.minutes(for: challenge.id)
-        let schedule = ChallengeCardCopy.scheduleLine(recurrence: challenge.recurrence.label, minutes: minutes)
-        return HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                scheduleText(schedule, minutes: minutes)
-                if let caption = LinkCaption.calendar(
-                    titles: linked.map(\.title),
-                    count: linked.count,
-                    singleDate: linked.count == 1 ? linked.first?.startDate : nil
-                ) {
-                    Text(caption)
-                        .foregroundStyle(themeAccent)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let note {
-                    Text(note)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let doneNote {
-                    Text(doneNote)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+        let schedule = ChallengeCardCopy.scheduleLine(recurrence: RecurrenceText.describe(challenge) ?? challenge.recurrence.label, minutes: minutes)
+        let left = VStack(alignment: .leading, spacing: 2) {
+            scheduleText(schedule, minutes: minutes)
+            if let caption = LinkCaption.calendar(
+                titles: linked.map(\.title),
+                count: linked.count,
+                singleDate: linked.count == 1 ? linked.first?.startDate : nil
+            ) {
+                Text(caption)
+                    .foregroundStyle(themeAccent)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
-                CoinAmountView(
-                    amount: ChallengeService.projectedCoins(
-                        challenge: challenge,
-                        on: AppClock.now,
-                        completions: completions,
-                        events: calendarEvents
-                    ),
-                    showsPlus: true
-                )
-                if enabled {
-                    HStack(spacing: 2) {
-                        Image(systemName: "flame.fill")
-                        Text("\(streak)")
-                            .monospacedDigit()
-                    }
-                    .foregroundStyle(.orange)
-                }
+            if let note {
+                Text(note)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let doneNote {
+                Text(doneNote)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        let parts = rewardParts(challenge, own: own, historyDate: historyDate)
+        // Side by side only when everything fits on one line at its natural width; otherwise the
+        // rewards stack on the right and the text wraps, so nothing is cut off in a half-width tile.
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                left.fixedSize()
+                Spacer(minLength: 8)
+                HStack(spacing: 8) { parts }.fixedSize()
+            }
+            HStack(alignment: .top, spacing: 8) {
+                left
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 2) { parts }.fixedSize()
             }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
     }
 
+    /// XP, coins, and streak of a tile: what the next check-off pays, or for the history what one
+    /// check-off paid. The history leaves the streak out: next to an old check-off it reads like
+    /// today's streak, which may have run out or grown since.
+    private func rewardParts(_ challenge: ChallengeItem, own: [ChallengeCompletion], historyDate: Date?) -> ChallengeRewardParts {
+        let streak = historyDate == nil && StreakSettings.isEnabled(for: challenge.id)
+            ? ChallengeService.status(for: challenge, endingOn: AppClock.now, completions: own, events: calendarEvents).count
+            : nil
+        let xp: Int? = challenge.category == .abstinence ? nil : historyDate.map {
+            ExperienceRules.paidXP(of: challenge, on: $0, completions: own)
+        } ?? ExperienceRules.nextXP(of: challenge, completions: own)
+        let coins = historyDate.map { earnedCoins(challenge.id, on: $0) ?? 0 }
+            ?? ChallengeService.projectedCoins(challenge: challenge, on: AppClock.now, completions: own, events: calendarEvents)
+        return ChallengeRewardParts(xp: xp, coins: coins, streak: streak, accent: themeAccent)
+    }
+
     private var themeAccent: Color {
         AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
     }
 
+    /// The schedule line with its minutes highlighted.
     @ViewBuilder
     private func scheduleText(_ schedule: String, minutes: Int?) -> some View {
         let marker = " - "
@@ -999,20 +1015,35 @@ struct ChallengesView: View {
     }
 }
 
-private enum ChallengeFilter: String, CaseIterable, Identifiable {
-    case all
-    case groups
-    case single
-    var id: String { rawValue }
-    var label: String {
-        switch self {
-        case .all: L("Alle", "All")
-        case .groups: L("Gruppen", "Groups")
-        case .single: L("Einzeln", "Single")
+/// The rewards of a challenge tile: XP first, then coins, then the streak flame.
+private struct ChallengeRewardParts: View {
+    let xp: Int?
+    let coins: Int
+    let streak: Int?
+    let accent: Color
+
+    /// How many parts are shown.
+    var count: Int { 1 + (xp == nil ? 0 : 1) + (streak == nil ? 0 : 1) }
+
+    var body: some View {
+        if let xp {
+            Text("+\(xp) XP")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(accent)
+                .monospacedDigit()
+        }
+        CoinAmountView(amount: coins, showsPlus: true)
+        if let streak {
+            HStack(spacing: 2) {
+                Image(systemName: "flame.fill")
+                Text("\(streak)").monospacedDigit()
+            }
+            .foregroundStyle(.orange)
         }
     }
 }
 
+/// Creates or edits a challenge.
 struct ChallengeForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -1020,7 +1051,9 @@ struct ChallengeForm: View {
     @Query(sort: \ChallengeCalendarEvent.startDate) private var formEvents: [ChallengeCalendarEvent]
     @Query(sort: \ChallengeItem.createdAt) private var formChallenges: [ChallengeItem]
     private let existing: ChallengeItem?
-    private let sourceRecommendation: ChallengeCalendarEvent?
+    @State private var sourceRecommendation: ChallengeCalendarEvent?
+    @Query(sort: \ChallengeCalendarEvent.startDate) private var suggestionEvents: [ChallengeCalendarEvent]
+    @State private var rejectionRevision = 0
     @State private var title: String
     @State private var details: String
     @AppStorage(ChallengeCategoryStore.revisionKey) private var categoryRevision = 0
@@ -1034,6 +1067,8 @@ struct ChallengeForm: View {
     @State private var rewardCoins: Int
     @State private var streaksEnabled: Bool
     @State private var difficulty: AbstinenceDifficulty
+    @State private var challengeDifficulty: ChallengeDifficulty
+    @State private var createsMilestone: Bool
     @State private var durationText: String
     @State private var linkedEventID: UUID?
     @State private var groupID: UUID?
@@ -1051,7 +1086,7 @@ struct ChallengeForm: View {
             for: challenge?.externalIdentifier ?? recommendation?.externalIdentifier
         )
         existing = challenge
-        sourceRecommendation = recommendation
+        _sourceRecommendation = State(initialValue: recommendation)
         _title = State(initialValue: challenge?.title ?? recommendation?.title ?? "")
         _details = State(initialValue: challenge?.details ?? recommendation?.details ?? "")
         _categoryKey = State(initialValue: ChallengeCategoryStore.selectionKey(
@@ -1062,7 +1097,9 @@ struct ChallengeForm: View {
         _hasEndDate = State(initialValue: challenge?.endDate != nil || reminderMetadata?.endDate != nil)
         _endDate = State(initialValue: challenge?.endDate ?? reminderMetadata?.endDate ?? Calendar.current.date(byAdding: .month, value: 1, to: .now)!)
         _weekdays = State(initialValue: challenge?.weekdaySet ?? reminderMetadata?.weekdays ?? [])
-        _rewardCoins = State(initialValue: challenge?.rewardCoins ?? 10)
+        _rewardCoins = State(initialValue: challenge?.rewardCoins ?? ChallengeDifficulty.medium.suggestedCoins)
+        _challengeDifficulty = State(initialValue: challenge.map { ChallengeDifficultyStore.difficulty(for: $0.id) } ?? .medium)
+        _createsMilestone = State(initialValue: challenge.map { MilestoneStore.hasChallengeLadder($0.id) } ?? true)
         _streaksEnabled = State(initialValue: challenge.map { StreakSettings.isEnabled(for: $0.id) } ?? false)
         _difficulty = State(initialValue: challenge.map { AbstinenceSettings.difficulty(for: $0.id) } ?? .medium)
         _durationText = State(initialValue: challenge.flatMap { ChallengeTimeStore.minutes(for: $0.id).map(String.init) } ?? "")
@@ -1083,117 +1120,235 @@ struct ChallengeForm: View {
 
     @State private var showsMoreSettings: Bool
 
+    /// Suggestions from Reminders, offered while a new challenge is still empty.
+    private var openRecommendations: [ChallengeCalendarEvent] {
+        let _ = rejectionRevision
+        return suggestionEvents.filter { $0.isReminderSuggestion && !RecommendationRejection.isRejected($0) }
+    }
+
+    /// A folded card with the suggestions; taking one fills the form, dismissing hides it for good.
+    @ViewBuilder
+    private var recommendationsSection: some View {
+        if existing == nil, sourceRecommendation == nil, !openRecommendations.isEmpty {
+            Section {
+                DisclosureGroup {
+                    ForEach(openRecommendations) { recommendation in
+                        // Title above, buttons below on one line each, so a long title never stretches them.
+                        VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(recommendation.title).font(.subheadline)
+                                Text(AppDate.numeric(recommendation.startDate)).font(.caption2).foregroundStyle(.secondary)
+                            }
+                            HStack(spacing: 12) {
+                                Button(L("Übernehmen", "Accept")) { adopt(recommendation) }
+                                    .buttonStyle(.bordered)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                                Button(L("Ablehnen", "Dismiss"), role: .destructive) {
+                                    RecommendationRejection.reject(recommendation)
+                                    rejectionRevision += 1
+                                }
+                                .buttonStyle(.borderless)
+                                .lineLimit(1)
+                                .fixedSize()
+                                Spacer(minLength: 0)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                } label: {
+                    Label("\(RecommendationCopy.heading) (\(openRecommendations.count))", systemImage: "lightbulb.fill")
+                }
+            }
+        }
+    }
+
+    /// Fills the form with a suggestion; saving then replaces the suggestion with the challenge.
+    private func adopt(_ recommendation: ChallengeCalendarEvent) {
+        let metadata = ReminderLinkStore.metadata(for: recommendation.externalIdentifier)
+        sourceRecommendation = recommendation
+        title = recommendation.title
+        details = recommendation.details
+        startDate = recommendation.startDate
+        icon = "lightbulb"
+        if let metadata {
+            recurrence = metadata.recurrence
+            weekdays = metadata.weekdays
+            if let end = metadata.endDate {
+                hasEndDate = true
+                endDate = end
+            }
+        }
+    }
+
+    /// Difficulty and steps of an abstinence milestone, laid out like every other milestone's form.
+    @ViewBuilder
+    private var abstinenceMilestoneSections: some View {
+        Section {
+            Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
+                ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
+            }
+        } footer: {
+            Text(L(
+                "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
+                "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
+            ))
+        }
+        .appGlassRow()
+        Section {
+            ForEach(AbstinenceMilestone.allCases) { milestone in
+                HStack {
+                    Text(milestone.label)
+                    Spacer()
+                    Text("+\(MilestoneBonus.scaled(ExperienceRules.abstinenceStepXP(milestone), difficulty)) XP · \(MilestoneBonus.abstinenceCoins(milestone, difficulty)) Coins")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+        } header: {
+            Label(L("Stufen", "Steps"), systemImage: "hourglass")
+        }
+        .appGlassRow()
+    }
+
+    /// Difficulty, coins, the XP they bring, and the milestone switch of a recurring challenge.
+    /// A new difficulty suggests its coins; the coins stay editable.
+    @ViewBuilder
+    private var rewardFields: some View {
+        Picker(L("Schwierigkeit", "Difficulty"), selection: $challengeDifficulty) {
+            ForEach(ChallengeDifficulty.allCases) { Text($0.label).tag($0) }
+        }
+        .onChange(of: challengeDifficulty) { _, new in rewardCoins = new.suggestedCoins }
+        LabeledContent(L("Coins", "Coins")) {
+            TextField("0", value: $rewardCoins, format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+        }
+        let xp = ExperienceRules.xp(coins: max(rewardCoins, 0), difficulty: challengeDifficulty, index: 0, recurring: recurrence != .none)
+        Text(recurrence == .none
+             ? L("Bringt \(xp) XP.", "Pays \(xp) XP.")
+             : L("Bringt anfangs \(xp) XP; jeder weitere Haken 2 % weniger, mindestens 30 %. Die Coins steigen mit der Streak.",
+                 "Pays \(xp) XP at first; each further check-off 2 % less, at least 30 %. Coins rise with the streak."))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    /// Whether the form edits an abstinence challenge, which has its own fields.
+    private var isAbstinence: Bool { categoryKey == ChallengeCategory.abstinence.rawValue }
+
+    /// The start time and the coins per day of an abstinence challenge.
+    @ViewBuilder
+    private var abstinenceEssentials: some View {
+        AppDateField(title: L("Abstinent seit", "Abstinent since"), selection: $startDate, includesTime: true)
+        LabeledContent(L("Coins pro Tag", "Coins per day")) {
+            TextField("0", value: $rewardCoins, format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+        }
+        Text(L(
+            "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt diese Coins; die Zeitstufen sind die Meilensteine.",
+            "The timer runs from this moment. Each day pays these coins; the time steps are the milestones."
+        ))
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+
+    /// The streak switch: among the essentials for a repeating challenge, otherwise further down.
+    private var streakToggle: some View {
+        Toggle(L("Streaks aktivieren", "Enable streaks"), isOn: $streaksEnabled)
+    }
+
+    /// The settings most challenges never need: description, dates, category, time, group, and links.
+    @ViewBuilder
+    private var advancedFields: some View {
+        TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
+        if !isAbstinence && recurrence != .none {
+            AppDateField(title: L("Start", "Start"), selection: $startDate)
+            Toggle(L("Enddatum", "End date"), isOn: $hasEndDate)
+            if hasEndDate {
+                AppDateField(title: L("Ende", "End"), selection: $endDate, minimum: startDate)
+            }
+            Toggle(L("Als Meilenstein anlegen", "Add as milestone"), isOn: $createsMilestone)
+        }
+        Picker(L("Kategorie", "Category"), selection: $categoryKey) {
+            ForEach(ChallengeCategory.offered) { Text($0.label).tag($0.rawValue) }
+            ForEach(ChallengeCategoryStore.all()) { custom in
+                Text(custom.name).tag(ChallengeCategoryStore.raw(custom.id))
+            }
+        }
+        Button(L("Kategorie anlegen", "Add category")) { showingNewCategory = true }
+        if !isAbstinence && categoryKey != ChallengeCategory.sport.rawValue {
+            timeFields
+        }
+        if !isAbstinence {
+            if recurrence == .none { streakToggle }
+            if existing?.isReadOnly != true, !ChallengeTimeRules.isAdopted(existing?.externalIdentifier) {
+                Toggle(L("In Apple Erinnerungen sichern", "Save to Apple Reminders"), isOn: $syncToReminders)
+            }
+        }
+        Picker(L("Gruppe", "Group"), selection: $groupID) {
+            Text(L("Keine", "None")).tag(Optional<UUID>.none)
+            ForEach(groups) { Text($0.title).tag(Optional($0.id)) }
+        }
+        if ChallengeTimeRules.allowsTime(ChallengeCategory(rawValue: categoryKey) ?? .other) {
+            Toggle(L("Für Termine vorschlagen", "Suggest for events"), isOn: $offersEvents)
+        }
+        Text(L(
+            "Dauer und Termin legen die Challenge in einen Zeit-Slot. Die Gruppe gilt zusätzlich zu der, die ein Termin anlegt. „Für Termine vorschlagen“ zeigt sie beim Zuweisen zu einem Termin.",
+            "Duration and event put the challenge into a time slot. The group adds to the one an event creates. \"Suggest for events\" offers it when you assign work to an event."
+        ))
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+
+    /// The duration in minutes and the event the challenge sits in.
+    @ViewBuilder
+    private var timeFields: some View {
+        LabeledContent(L("Dauer in Minuten", "Duration in minutes")) {
+            TextField(L("Optional", "Optional"), text: $durationText)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+        }
+        NavigationLink {
+            ChallengeEventPicker(selection: $linkedEventID, events: linkableEvents)
+        } label: {
+            LabeledContent(L("Termin", "Event"), value: linkedEventTitle)
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
+                recommendationsSection
                 Section {
-                if existing?.isReadOnly == true {
-                    Text(L("Diese Challenge stammt aus Erinnerungen.", "This challenge comes from Reminders."))
-                        .foregroundStyle(.secondary)
-                }
-                TextField(L("Titel", "Title"), text: $title)
-                TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
-                SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
-                let _ = categoryRevision
-                if categoryKey == ChallengeCategory.abstinence.rawValue {
-                    AppDateField(title: L("Abstinent seit", "Abstinent since"), selection: $startDate, includesTime: true)
-                    Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
-                        ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
+                    if existing?.isReadOnly == true {
+                        Text(L("Diese Challenge stammt aus Erinnerungen.", "This challenge comes from Reminders."))
+                            .foregroundStyle(.secondary)
                     }
-                    LabeledContent(L("Coins pro Tag", "Coins per day")) {
-                        TextField("0", value: $rewardCoins, format: .number)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                    }
-                    Text(L(
-                        "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt diese Coins. Boni an den Zeitstufen sind ein Faktor mal diese Coins und hängen an leicht, mittel oder schwer. Die Faktoren stehen unter Einstellungen, Herausforderung.",
-                        "The timer runs from this moment. Each day pays these coins. Bonuses at the time steps are a factor times these coins and depend on easy, medium, or hard. The factors are in Settings, Challenges."
-                    ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                } else {
-                    Picker(L("Wiederholung", "Recurrence"), selection: $recurrence) {
-                        ForEach(ChallengeRecurrence.allCases) { Text($0.label).tag($0) }
-                    }
-                    if recurrence != .none {
-                        AppDateField(title: L("Start", "Start"), selection: $startDate)
-                        Toggle(L("Enddatum", "End date"), isOn: $hasEndDate)
-                        if hasEndDate {
-                            AppDateField(title: L("Ende", "End"), selection: $endDate, minimum: startDate)
+                    TextField(L("Titel", "Title"), text: $title)
+                    SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
+                    let _ = categoryRevision
+                    if isAbstinence {
+                        abstinenceEssentials
+                    } else {
+                        Picker(L("Wiederholung", "Recurrence"), selection: $recurrence) {
+                            ForEach(ChallengeRecurrence.allCases) { Text($0.label).tag($0) }
                         }
                         if recurrence == .weekly {
                             WeekdayPicker(selection: $weekdays)
                         }
+                        rewardFields
+                        if recurrence != .none { streakToggle }
                     }
-                    LabeledContent(L("Belohnung", "Reward")) {
-                        TextField("0", value: $rewardCoins, format: .number)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
                 }
                 .appGlassRow()
+                if isAbstinence {
+                    abstinenceMilestoneSections
+                }
                 Section {
                     MoreSettingsToggle(isExpanded: $showsMoreSettings)
-                    if showsMoreSettings {
-                    Picker(L("Kategorie", "Category"), selection: $categoryKey) {
-                        ForEach(ChallengeCategory.offered) { Text($0.label).tag($0.rawValue) }
-                        ForEach(ChallengeCategoryStore.all()) { custom in
-                            Text(custom.name).tag(ChallengeCategoryStore.raw(custom.id))
-                        }
-                    }
-                    Button(L("Kategorie anlegen", "Add category")) { showingNewCategory = true }
-                    if categoryKey != ChallengeCategory.abstinence.rawValue && categoryKey != ChallengeCategory.sport.rawValue {
-                        LabeledContent(L("Dauer in Minuten", "Duration in minutes")) {
-                            TextField(L("Optional", "Optional"), text: $durationText)
-                                .keyboardType(.numberPad)
-                                .multilineTextAlignment(.trailing)
-                        }
-                        NavigationLink {
-                            ChallengeEventPicker(selection: $linkedEventID, events: linkableEvents)
-                        } label: {
-                            LabeledContent(L("Termin", "Event"), value: linkedEventTitle)
-                        }
-                        Text(L(
-                            "Leer lassen, wenn die Challenge keine Dauer hat. In einem Termin zählen nur Challenges mit Dauer zur Zeit.",
-                            "Leave this empty when the challenge has no duration. In an event, only challenges with a duration count toward the time."
-                        ))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                    if categoryKey != ChallengeCategory.abstinence.rawValue {
-                        Toggle(L("Streaks aktivieren", "Enable streaks"), isOn: $streaksEnabled)
-                        Text(L(
-                            "Die Serie zählt jede Erledigung. Die Quote folgt der Frequenz, zum Beispiel dreimal in der Woche oder einmal im Monat, an beliebigen Tagen.",
-                            "The streak counts every completion. The quota follows the frequency, for example three times a week or once a month, on any days."
-                        ))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        if existing?.isReadOnly != true,
-                           !ChallengeTimeRules.isAdopted(existing?.externalIdentifier) {
-                            Toggle(L("In Apple Erinnerungen sichern", "Save to Apple Reminders"), isOn: $syncToReminders)
-                        }
-                    }
-                    Picker(L("Gruppe", "Group"), selection: $groupID) {
-                        Text(L("Keine", "None")).tag(Optional<UUID>.none)
-                        ForEach(groups) { Text($0.title).tag(Optional($0.id)) }
-                    }
-                    Text(L(
-                        "Diese Gruppe bleibt zusätzlich zur Gruppe, die ein Termin anlegt.",
-                        "This group stays in addition to the group an event creates."
-                    ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    if ChallengeTimeRules.allowsTime(ChallengeCategory(rawValue: categoryKey) ?? .other) {
-                        Toggle(L("Für Termine vorschlagen", "Suggest for events"), isOn: $offersEvents)
-                        Text(L(
-                            "Eingeschaltet heißt, die Challenge erscheint beim Zuweisen zu einem Termin. Die älteste steht oben.",
-                            "On means the challenge appears when you assign work to an event. The oldest one is listed first."
-                        ))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                    }
+                    if showsMoreSettings { advancedFields }
                 }
                 .appGlassRow()
                 if let saveMessage {
@@ -1286,6 +1441,7 @@ struct ChallengeForm: View {
         .sorted { $0.startDate < $1.startDate }
     }
 
+    /// Leaves the group that came from an event.
     private func separateEventGroup() {
         guard !separatedEventGroup, let existing else { return }
         guard let eventID = linkedEventID else {
@@ -1297,6 +1453,7 @@ struct ChallengeForm: View {
         groupID = existing.groupIDs.first { $0 != event.linkedChallengeGroupID }
     }
 
+    /// Places the challenge on the chosen event.
     private func assignEvent(_ challenge: ChallengeItem) {
         if let eventID = linkedEventID, let event = formEvents.first(where: { $0.id == eventID }) {
             let existingMembers = ChallengeTimeStore.memberIDs(for: eventID).filter { $0 != challenge.id }
@@ -1342,6 +1499,7 @@ struct ChallengeForm: View {
         }
     }
 
+    /// Validates and saves the challenge.
     @MainActor
     private func save() async {
         guard !title.isEmpty else { return }
@@ -1369,6 +1527,7 @@ struct ChallengeForm: View {
         } else {
             StreakSettings.setEnabled(streaksEnabled, for: challenge.id)
             AbstinenceSettings.remove(for: challenge.id)
+            ChallengeDifficultyStore.set(challengeDifficulty, for: challenge.id)
             let challengeID = challenge.id.uuidString
             Task { await LififyNotifications.cancel(idPrefix: challengeID) }
         }
@@ -1389,6 +1548,11 @@ struct ChallengeForm: View {
         }
         if abstinence { syncToReminders = false }
         IconPreferenceStore.set(icon, for: challenge.id)
+        MilestoneStore.syncChallengeLadder(
+            challengeID: challenge.id,
+            title: challenge.title,
+            enabled: !abstinence && challenge.recurrence != .none && createsMilestone
+        )
         ReminderSyncPreference.set(syncToReminders, for: challenge.id)
         EventOffer.set(offersEvents, for: challenge.id)
         try? context.save()
@@ -1454,6 +1618,7 @@ struct ChallengeForm: View {
     }
 }
 
+/// Picks the weekdays of a weekly challenge.
 private struct WeekdayPicker: View {
     @Binding var selection: Set<Int>
     private var labels: [String] { Calendar.current.shortWeekdaySymbols }
@@ -1476,6 +1641,7 @@ private struct WeekdayPicker: View {
     }
 }
 
+/// Creates or edits a group.
 private struct ChallengeGroupForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -1497,7 +1663,7 @@ private struct ChallengeGroupForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 Section {
                     TextField(L("Titel", "Title"), text: $title)
                     TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
@@ -1573,17 +1739,19 @@ private struct ChallengeGroupForm: View {
             if selected.contains(challenge.id) { return true }
             guard linkedEvent != nil else { return true }
             return ChallengeTimeRules.allowsTime(challenge.category)
-                && !ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
+                && !ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
                 && EventRewrite.acceptsSharedEvent(challenge.recurrence)
         }
     }
 
+    /// Loads the group's members.
     private func loadMembers() {
         guard !loadedMembers, let existingID, !challenges.isEmpty else { return }
         loadedMembers = true
         selected = Set(challenges.filter { $0.belongs(to: existingID) }.map(\.id))
     }
 
+    /// One selectable challenge.
     private func challengeToggle(_ challenge: ChallengeItem) -> some View {
         let minutes = ChallengeTimeStore.minutes(for: challenge.id)
         let chosen = selected.contains(challenge.id)
@@ -1623,6 +1791,7 @@ private struct ChallengeGroupForm: View {
         .disabled(!chosen && !canAdd)
     }
 
+    /// Saves the group and its members.
     private func save() async {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isSaving else { return }
@@ -1661,7 +1830,7 @@ private struct ChallengeGroupForm: View {
                 guard selected.contains(challenge.id) else { return false }
                 if already.contains(challenge.id) { return true }
                 return ChallengeTimeRules.allowsTime(challenge.category)
-                    && !ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
+                    && !ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
                     && EventRewrite.acceptsSharedEvent(challenge.recurrence)
             }
             ChallengeTimeStore.setMembers(timed.map(\.id), for: event.id)

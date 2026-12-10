@@ -1,0 +1,222 @@
+# Lifify – Overview, settings, and data
+
+[English](#english) · [Deutsch](#deutsch)
+
+## English
+
+Lifify 0.6.0 is a local iPhone app for money, challenges, and health. It needs no account and no server. The areas are explained in [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md), and [HEALTH.md](HEALTH.md); what changed per version is in the CHANGES files in this folder.
+
+### Home
+
+- The tab bar holds Home, Finance, Achievements (a trophy), Health (a heart
+  with a pulse line, drawn for the app), and Settings. Settings uses the same
+  two symbols for its Achievements and Health entries. Finance is built only while its tab is open, so it does no work in
+  the background.
+- A budget ring with the remaining budget of the period, the next payday, and
+  the daily budget. A negative remaining budget is shown as negative. Tapping
+  it opens the breakdown.
+- A calendar by day, week, or month with events and the day's challenges.
+  Linked events can be checked off in the morning.
+- Under the calendar: steps and planned workouts of the chosen day, week, or
+  month. Workouts come from calendar events with a linked plan and get a check
+  once that plan was trained that day.
+- The bookings of the shown period.
+
+### Widgets, Siri, and notifications
+
+- **Widgets:** one Home Screen widget "Lifify" in three sizes, each showing
+  what fits, most important first. Small: level with rank symbol, coins, and
+  the day's budget ring with the amount per day. Medium: the budget ring beside
+  the level with its progress bar, up to three of today's challenges (check off
+  right in the widget), coins, and streak. Large: adds the next workout (a tap
+  opens it), today's steps, up to six challenges, and the portfolio value with
+  its change. Three Lock Screen widgets stay. Finance amounts stay hidden while
+  the Finance lock is on, unless you allow them. The widgets carry a soft wash
+  of the chosen style.
+- **Loading:** a short start screen with the app name, and one loading
+  animation without a box on every screen that loads: three rings in the style
+  color turning at slightly different speeds.
+- **Siri and Shortcuts:** check off a challenge, log a meal, ask for the
+  remaining budget, and book a bank notice in the background. Triggers such as
+  Wallet transactions, messages, or emails can run these.
+- **Notifications:** a daily briefing per weekday, challenge reminders, streak
+  warnings, abstinence milestones, new levels, ranks, and milestone steps,
+  price rises of fixed costs, budget alerts at 80 % and 100 % and for the
+  daily budget, the calorie and step notes, and an optional note for the
+  period review.
+
+### Settings and data
+
+- Language (German, English), appearance (system, light, dark), and style
+  (green, blue, bordeaux, violet).
+- Profile (Settings › User settings): a large photo (tap for camera, library,
+  or remove), the name edited in place, rank with tier and level, and a level
+  bar. Below it a statistics grid (XP, coins, longest streak, trainings,
+  check-offs, member since the first account) with the highest walking badge
+  and the highest depot badge, each opening all its badges, then Personal
+  (birthday; age goes into the calorie target, the birthday still pays 500
+  coins) and Body (height, weight, sex, goal, with a short note on how they
+  make the calorie target).
+- Developer mode: a chosen current day, the Trade Republic sample, and "Clear
+  wallet", which after a confirmation deletes all coin bookings so the balance
+  is 0. Check-offs, purchases, levels, and milestones stay.
+- Home and calendar: past days show only the challenges that were done, so a
+  missed training does not stay in the history; today and later days show all
+  due ones. A check-off on a day the challenge was not planned for, such as a
+  training on a free Saturday, shows on that day too. Done challenges of today
+  and later days are faded. Each row names how it repeats, such as "Weekly ·
+  Mon, Wed". In the day and week views and on every day of the calendar,
+  challenges that repeat every day sit below the others in their own "Daily" tile with a done count, folded by
+  default; open, it shows one small tile each. The
+  step count stands on the line of its heading. Challenge rows have no check circle and share one layout of icon,
+  title, coins, and streak. Steps and trainings share one heading style; the
+  month view leaves out the training list. Coins of a check-off made later,
+  such as an entered training, are booked on the check-off's day.
+- Finance settings, top to bottom: accounts (tap to edit, swipe to delete,
+  "Add account"), bank import, Trade Republic, shortcuts and notices, the
+  portfolio, budget alerts and the period review notice, and the finance lock.
+- Backup as JSON for the whole app or one area (finance, challenges, health).
+  Photos, exercise pictures, price caches, and keychain items are not included.
+- Automatic backup (Data › Automatic backup): pick a folder once, such as one
+  in iCloud Drive. When the app opens and the last automatic backup is a week
+  old or older, Lifify writes a full backup "Lifify-Auto-YYYY-MM-DD.json"
+  there. The four newest automatic files stay, older ones are removed; other
+  files in the folder are never touched. The app has no iCloud entitlement, so
+  it remembers the folder as a bookmark from the Files picker; iOS uploads the
+  file like any file in iCloud Drive. Folder and last run stay on the device
+  and are not part of a backup.
+- "Delete all data" keeps accounts and settings; "Reset app" removes them too
+  and starts setup again.
+- Setup asks for language, new or restore, name and birthday, period, main
+  account, an optional bank file, an optional Trade Republic statement and
+  sign-in. Closing the app during setup starts it again.
+- A store that cannot be read is never moved away silently after setup; the
+  app offers to restore a full backup.
+
+### Privacy
+
+- No account, telemetry, or ads. Data stays on the device.
+- Each launch appends its timings (milestones since start and how long the
+  main thread was blocked) to `Library/Caches/launch-trace.log`, so the start
+  can be compared before and after a change. The file stays on the device,
+  starts over from 100 KB, and is not part of a backup.
+- External requests: Yahoo Finance (ISIN or symbol), Gemini (photo, only with
+  your key), Trade Republic (your sign-in), and the public ETF holdings files
+  of Xtrackers, VanEck, and iShares (fund identifiers only).
+- Calendar, reminders, and Apple Health are used only after you allow them.
+- The automatic backup writes only into the folder you pick. If it is in
+  iCloud Drive, iOS uploads it to your iCloud; Lifify itself sends nothing.
+
+## Deutsch
+
+Lifify 0.6.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Sie braucht kein Konto und keinen Server. Die Bereiche erklären [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md) und [HEALTH.md](HEALTH.md); was sich je Version geändert hat, steht in den CHANGES-Dateien in diesem Ordner.
+
+### Home
+
+- Die Tableiste enthält Home, Finanzen, Erfolge (eine Trophäe), Gesundheit
+  (ein Herz mit Pulslinie, für die App gezeichnet) und Einstellungen. Die
+  Einstellungen nutzen dieselben beiden Symbole für Erfolge und Gesundheit. Finanzen entsteht nur, solange sein Tab offen ist, und
+  arbeitet daher nicht im Hintergrund.
+- Ein Budgetring mit dem Restbudget des Zeitraums, dem nächsten Gehalt und dem
+  Tagesbudget. Ein negatives Restbudget wird negativ gezeigt. Ein Tipp öffnet
+  die Aufschlüsselung.
+- Ein Kalender nach Tag, Woche oder Monat mit Terminen und den Challenges des
+  Tages. Verknüpfte Termine lassen sich morgens abhaken.
+- Unter dem Kalender: Schritte und geplante Trainings des gewählten Tages, der
+  Woche oder des Monats. Trainings kommen aus Kalenderterminen mit verknüpftem
+  Plan und bekommen einen Haken, sobald dieser Plan am Tag trainiert wurde.
+- Die Buchungen des gezeigten Zeitraums.
+
+### Widgets, Siri und Mitteilungen
+
+- **Widgets:** ein Home-Bildschirm-Widget „Lifify“ in drei Größen, jede zeigt,
+  was hineinpasst, das Wichtigste zuerst. Klein: Level mit Rangsymbol, Coins
+  und der Budgetring des Tages mit dem Betrag pro Tag. Mittel: der Budgetring
+  neben dem Level mit Fortschrittsbalken, bis zu drei Challenges von heute
+  (direkt im Widget abhakbar), Coins und Streak. Groß: dazu das nächste
+  Training (ein Tipp öffnet es), die Schritte von heute, bis zu sechs
+  Challenges und der Depotwert mit Veränderung. Die drei Widgets für den
+  Sperrbildschirm bleiben. Finanzbeträge bleiben bei aktiver Finanzsperre
+  verborgen, außer du erlaubst sie. Die Widgets tragen einen leichten Verlauf
+  im gewählten Stil.
+- **Laden:** ein kurzer Startbildschirm mit dem App-Namen und eine
+  Ladeanimation ohne Box auf jedem Bildschirm, der lädt: drei Ringe in der
+  Stilfarbe, die sich unterschiedlich schnell drehen.
+- **Siri und Kurzbefehle:** Challenge abhaken, Mahlzeit eintragen, Restbudget
+  abfragen und eine Bankmitteilung im Hintergrund buchen. Auslöser wie
+  Wallet-Zahlungen, Nachrichten oder E-Mails können das starten.
+- **Mitteilungen:** ein Tagesbriefing je Wochentag, Challenge-Erinnerungen,
+  Streak-Warnungen, Abstinenz-Meilensteine, neue Level, Ränge und
+  Meilensteinstufen, Preiserhöhungen von Fixkosten, Budget-Warnungen bei 80 % und 100 %
+  und fürs Tagesbudget, die Kalorien- und Schritt-Mitteilungen und optional
+  eine Mitteilung zum Zeitraumsrückblick.
+
+### Einstellungen und Daten
+
+- Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
+  (Grün, Blau, Bordeaux, Violett).
+- Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für
+  Kamera, Galerie oder Entfernen), der Name direkt änderbar, Rang mit Stufe und
+  Level sowie ein Level-Balken. Darunter ein Statistik-Raster (XP, Coins,
+  längste Streak, Trainings, Haken, dabei seit dem ersten Konto) mit dem
+  höchsten Laufabzeichen und dem höchsten Depotabzeichen, die jeweils alle
+  Abzeichen öffnen, dann Persönlich (Geburtstag; das Alter fließt ins
+  Kalorienziel, der Geburtstag bringt weiter 500 Coins) und Körper (Größe,
+  Gewicht, Geschlecht, Ziel, mit einem kurzen Hinweis, wie sie das
+  Kalorienziel ergeben).
+- Entwicklermodus: ein gewählter aktueller Tag, das Trade-Republic-Beispiel
+  und „Wallet leeren“, das nach einer Rückfrage alle Coin-Buchungen löscht,
+  sodass der Stand 0 ist. Haken, Käufe, Level und Meilensteine bleiben.
+- Home und Kalender: Vergangene Tage zeigen nur erledigte Challenges, ein
+  verpasstes Training bleibt also nicht im Verlauf stehen; heute und künftige
+  Tage zeigen alle fälligen. Ein Haken an einem Tag, für den die Challenge
+  nicht geplant war, etwa ein Training an einem freien Samstag, steht auch an
+  diesem Tag. Erledigte Challenges von heute und künftigen Tagen sind
+  verblasst. Jede Zeile nennt ihre Wiederholung, etwa „Wöchentlich · Mo, Mi“.
+  In Tag und Woche und an jedem Tag im Kalender stehen täglich wiederkehrende Challenges unter den übrigen
+  in einer eigenen Kachel „Täglich“ mit Erledigt-Zähler, standardmäßig
+  eingeklappt; aufgeklappt zeigt sie jede als kleine Kachel. Die
+  Schrittzahl steht in der Zeile ihrer Überschrift. Challenge-Zeilen haben keinen Abhakkreis und
+  teilen ein Layout aus Symbol, Titel, Coins und Streak. Schritte und Trainings
+  haben dieselbe Überschrift; die Monatsansicht lässt die Trainingsliste weg.
+  Coins eines später gesetzten Hakens, etwa eines nachgetragenen Trainings,
+  werden auf den Tag des Hakens gebucht.
+- Finanz-Einstellungen von oben nach unten: Konten (Tippen bearbeitet,
+  Wischen löscht, „Konto anlegen“), Bankimport, Trade Republic, Kurzbefehle und
+  Mitteilungen, Depot, Budget-Warnungen und Mitteilung zum Zeitraumsrückblick,
+  Finanzsperre.
+- Sicherung als JSON für die ganze App oder einen Bereich (Finanzen,
+  Challenges, Gesundheit). Fotos, Übungsbilder, Kurs-Caches und Einträge im
+  Schlüsselbund sind nicht enthalten.
+- Automatische Sicherung (Daten › Automatische Sicherung): einmal einen Ordner
+  wählen, etwa in iCloud Drive. Öffnet man die App und ist die letzte
+  automatische Sicherung eine Woche oder älter, legt Lifify dort eine volle
+  Sicherung „Lifify-Auto-JJJJ-MM-TT.json“ ab. Die vier neuesten automatischen
+  Dateien bleiben, ältere werden entfernt; andere Dateien im Ordner bleiben
+  unberührt. Die App hat keine iCloud-Berechtigung, sie merkt sich den Ordner
+  deshalb als Lesezeichen aus der Dateien-Auswahl; iOS lädt die Datei wie jede
+  Datei in iCloud Drive hoch. Ordner und letzter Lauf bleiben auf dem Gerät und
+  gehören nicht zur Sicherung.
+- „Alle Daten löschen“ behält Konten und Einstellungen; „App zurücksetzen“
+  entfernt auch diese und startet die Einrichtung neu.
+- Die Einrichtung fragt Sprache, neu oder wiederherstellen, Name und Geburtstag,
+  Zeitraum, Hauptkonto, eine optionale Bankdatei sowie optional
+  Trade-Republic-Abrechnung und -Anmeldung ab. Wird die App dabei geschlossen,
+  beginnt sie von vorn.
+- Ein nicht lesbarer Datenspeicher wird nach der Einrichtung nie still
+  verschoben; die App bietet an, eine Gesamtsicherung wiederherzustellen.
+
+### Datenschutz
+
+- Kein Konto, keine Telemetrie, keine Werbung. Die Daten bleiben auf dem Gerät.
+- Jeder Start hängt seine Zeiten (Marken seit dem Start und wie lange der
+  Main-Thread blockiert war) an `Library/Caches/launch-trace.log` an, damit sich
+  der Start vor und nach einer Änderung vergleichen lässt. Die Datei bleibt auf
+  dem Gerät, beginnt ab 100 KB neu und gehört nicht zum Backup.
+- Externe Abrufe: Yahoo Finance (ISIN oder Symbol), Gemini (Foto, nur mit
+  deinem Schlüssel), Trade Republic (deine Anmeldung) und die öffentlichen
+  Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen).
+- Kalender, Erinnerungen und Apple Health werden nur nach deiner Freigabe
+  genutzt.
+- Die automatische Sicherung schreibt nur in den gewählten Ordner. Liegt er in
+  iCloud Drive, lädt iOS ihn in deine iCloud; Lifify selbst sendet nichts.

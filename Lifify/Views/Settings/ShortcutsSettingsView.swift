@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// The Shortcuts setup and notice templates.
 struct ShortcutsSettingsView: View {
     @Query(sort: \Account.createdAt) private var accounts: [Account]
     @State private var templates: [NoticeTemplate] = NoticeTemplateStore.all()
@@ -15,6 +16,7 @@ struct ShortcutsSettingsView: View {
         accounts.map { NamedAccount(id: $0.id, name: $0.name, kind: $0.kind, isMain: $0.isMain) }
     }
 
+    /// Turns a template on or off.
     private func setEnabled(_ enabled: Bool, for id: UUID) {
         guard let index = templates.firstIndex(where: { $0.id == id }) else { return }
         templates[index].isEnabled = enabled
@@ -35,6 +37,19 @@ struct ShortcutsSettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
+            .appGlassRow()
+            Section(L("PayPal", "PayPal")) {
+                Text(L(
+                    "Automation „E-Mail“ in der Kurzbefehle-App: Absender service@paypal.de, Betreff enthält „Zahlung“. Aktion Bankmitteilung buchen, Konto PayPal, Mitteilung der Inhalt der E-Mail. Die Zahlung landet auf dem Konto PayPal; die spätere Lastschrift vom Girokonto wird zur Umbuchung zu PayPal.",
+                    "Automation \"Email\" in the Shortcuts app: sender service@paypal.de, subject contains \"payment\". Run Record bank notice, account PayPal, notification as the email content. The payment lands on the PayPal account; the later direct debit from the checking account becomes a transfer to PayPal."
+                ))
+                Text(L(
+                    "Für ältere Zahlungen: Aktivitäten in PayPal als CSV herunterladen und unter Finanzen › Bankimport öffnen. Lifify erkennt die PayPal-Datei und bucht auf das Konto PayPal.",
+                    "For older payments: download your PayPal activity as CSV and open it under Finance › Bank import. Lifify recognizes the PayPal file and books onto the PayPal account."
+                ))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
             .appGlassRow()
             if checking.isEmpty {
                 Section {
@@ -145,6 +160,7 @@ struct ShortcutsSettingsView: View {
     }
 }
 
+/// Creates or edits a template.
 private struct NoticeTemplateForm: View {
     @Environment(\.dismiss) private var dismiss
     let accounts: [Account]
@@ -163,7 +179,7 @@ private struct NoticeTemplateForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 Section {
                     TextField(L("Name", "Name"), text: $template.name)
                     Picker(L("Konto", "Account"), selection: $template.accountID) {

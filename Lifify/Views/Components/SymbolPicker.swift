@@ -5,15 +5,31 @@ import LififyHealth
 import Foundation
 import SwiftUI
 
+/// One selectable symbol.
 struct SymbolChoice: Identifiable, Equatable {
     var name: String
     var title: String
     var id: String { name }
 }
 
+/// Resolves stored symbols.
 enum AppSymbol {
     static let assetPrefix = "symbol."
+    /// The heart with a pulse line that stands for Health in the tab bar and in Settings.
+    static let health = "symbol.heartPulse"
+    /// The trophy that stands for Achievements, the home of challenges and milestones.
+    static let achievements = "trophy.fill"
 
+    /// The image of a stored symbol at its natural size: an app asset as a template, so it takes
+    /// the surrounding color like a system symbol, or the system symbol itself.
+    static func image(_ stored: String) -> Image {
+        if let asset = assetName(in: stored) {
+            return Image(asset).renderingMode(.template)
+        }
+        return Image(systemName: stored)
+    }
+
+    /// Returns the asset name of a stored symbol.
     static func assetName(in stored: String) -> String? {
         guard stored.hasPrefix(assetPrefix) else { return nil }
         let name = String(stored.dropFirst(assetPrefix.count))
@@ -21,6 +37,7 @@ enum AppSymbol {
     }
 }
 
+/// Shows a stored symbol.
 struct AppSymbolImage: View {
     var name: String
 
@@ -37,9 +54,11 @@ struct AppSymbolImage: View {
     }
 }
 
+/// The available symbols.
 enum SymbolCatalog {
     static var names: [String] { choices().map(\.name) }
 
+    /// Lists the symbols.
     static func choices() -> [SymbolChoice] {
         let symbols = [
             "banknote", "eurosign.circle", "creditcard", "building.columns", "wallet.pass",
@@ -65,6 +84,7 @@ enum SymbolCatalog {
     }
 }
 
+/// Picks a symbol.
 struct SymbolPicker: View {
     let title: String
     @Binding var selection: String

@@ -6,6 +6,7 @@ import Combine
 import Foundation
 import SwiftData
 
+/// One editable part of a split booking.
 struct SplitDraft: Identifiable {
     let id: UUID
     var targetID: UUID?
@@ -18,6 +19,7 @@ struct SplitDraft: Identifiable {
     }
 }
 
+/// Holds and saves the values of the booking form.
 @MainActor
 final class TransactionFormViewModel: ObservableObject {
     let id: UUID
@@ -32,7 +34,6 @@ final class TransactionFormViewModel: ObservableObject {
     @Published var fromAccountID: UUID?
     @Published var toAccountID: UUID?
     @Published var fixedCostID: UUID?
-    @Published var variableBudgetID: UUID?
     @Published var shoppingItemID: UUID?
     @Published var refundOriginalID: UUID?
     @Published var transferForecastID: UUID?
@@ -56,7 +57,6 @@ final class TransactionFormViewModel: ObservableObject {
         fromAccountID = entry?.fromAccountID
         toAccountID = entry?.toAccountID
         fixedCostID = entry?.fixedCostID
-        variableBudgetID = entry?.variableBudgetID
         shoppingItemID = entry?.shoppingItemID
         refundOriginalID = entry.flatMap { RefundLinkStore.originalID(for: $0.id) }
         if entry == nil, let refundOriginal {
@@ -69,9 +69,10 @@ final class TransactionFormViewModel: ObservableObject {
             date = .now
         }
         transferForecastID = entry.flatMap { TransferForecastAssignmentStore.forecastID(for: $0.id) }
-        variableSplits = splits
-            .filter { $0.transactionID == entry?.id && $0.kind == .variableBudget }
-            .map { SplitDraft(targetID: $0.targetID, amountText: String(format: "%.2f", Double($0.amountCents) / 100)) }
+        variableSplits = entry.map { entry in
+            VariableShares.shares(of: entry, splits: splits)
+                .map { SplitDraft(targetID: $0.targetID, amountText: String(format: "%.2f", Double($0.amount) / 100)) }
+        } ?? []
         poolSplits = splits
             .filter { $0.transactionID == entry?.id && $0.kind == .budgetPool }
             .map { SplitDraft(targetID: $0.targetID, amountText: String(format: "%.2f", Double($0.amountCents) / 100)) }
@@ -89,6 +90,7 @@ final class TransactionFormViewModel: ObservableObject {
         !categoryLocked && (existing == nil || (didRefine && category.allowsManualEntry))
     }
 
+    /// Refines the category once the accounts are known.
     func refineIfNeeded(accounts: [Account]) {
         guard let existing else { return }
         let resolved = BookingClassification.category(of: existing, accounts: accounts, viewedAccountID: nil)
@@ -102,11 +104,13 @@ final class TransactionFormViewModel: ObservableObject {
         category = resolved
     }
 
+    /// Prepares the account fields.
     func prepareAccounts(_ accounts: [Account]) {
         guard existing == nil else { return }
         fillAccounts(for: category, accounts: accounts)
     }
 
+    /// Fills sensible accounts for a category.
     func fillAccounts(for category: BookingCategory, accounts: [Account]) {
         let portfolios = accounts.filter { $0.kind == .portfolio }
         let checking = accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }
@@ -142,6 +146,7 @@ final class TransactionFormViewModel: ObservableObject {
         }
     }
 
+    /// Validates the form and writes the booking with its links.
     func save(
         context: ModelContext,
         pools: [BudgetPool],
@@ -214,7 +219,7 @@ final class TransactionFormViewModel: ObservableObject {
                 return false
             }
         }
-        let variableValues: [(targetID: UUID, amount: Int)]?
+        var variableValues: [(targetID: UUID, amount: Int)]?
         let poolValues: [(targetID: UUID, amount: Int)]?
         if category == .expense {
             variableValues = splitValues(variableSplits)
@@ -229,6 +234,10 @@ final class TransactionFormViewModel: ObservableObject {
         }
         let previousShoppingID = existing?.shoppingItemID
         let absolute = abs(rawAmount)
+        // A single variable cost always takes the whole amount, also after the amount changed.
+        if variableSplits.count == 1, let only = variableValues?.first {
+            variableValues = [(only.targetID, absolute)]
+        }
         if let values = variableValues, !values.isEmpty, values.reduce(0, { $0 + $1.amount }) != absolute {
             errorMessage = L("Variable Splits müssen dem Gesamtbetrag entsprechen.", "Variable splits must equal the total.")
             return false
@@ -259,12 +268,13 @@ final class TransactionFormViewModel: ObservableObject {
         entry.fromAccountID = category.usesTwoAccounts ? fromAccountID : nil
         entry.toAccountID = category.usesTwoAccounts ? toAccountID : nil
         entry.fixedCostID = category == .expense ? fixedCostID : nil
-        entry.variableBudgetID = category == .expense && variableValues?.isEmpty != false ? variableBudgetID : nil
+        let shares = VariableShares.storage(variableValues ?? [])
+        entry.variableBudgetID = category == .expense ? shares.direct : nil
         entry.shoppingItemID = category == .expense ? shoppingItemID : nil
         if existing == nil { context.insert(entry) }
 
         allSplits.filter { $0.transactionID == id }.forEach { context.delete($0) }
-        variableValues?.forEach {
+        shares.splits.forEach {
             context.insert(TransactionSplit(transactionID: id, targetID: $0.targetID, kind: .variableBudget, periodKey: date.monthKey, amountCents: $0.amount))
         }
         poolValues?.forEach { value in
@@ -291,6 +301,7 @@ final class TransactionFormViewModel: ObservableObject {
         }
     }
 
+    /// Keeps a linked shopping item's state in step.
     private func syncShoppingPurchase(context: ModelContext, previousID: UUID?, currentID: UUID?) {
         let ids = Set([previousID, currentID].compactMap { $0 })
         guard !ids.isEmpty else { return }
@@ -313,6 +324,7 @@ final class TransactionFormViewModel: ObservableObject {
         if changed { try? context.save() }
     }
 
+    /// Reads the valid split amounts.
     private func splitValues(_ drafts: [SplitDraft]) -> [(targetID: UUID, amount: Int)]? {
         var result: [(UUID, Int)] = []
         for draft in drafts {

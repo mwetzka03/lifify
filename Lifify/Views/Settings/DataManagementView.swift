@@ -6,28 +6,9 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Backups, imports, and deletion.
 struct DataManagementView: View {
     @Environment(\.modelContext) private var context
-    @Query(sort: \Account.name) private var accounts: [Account]
-    @Query private var entries: [LedgerEntry]
-    @Query private var splits: [TransactionSplit]
-    @Query private var fixedCosts: [FixedCost]
-    @Query private var variableBudgets: [VariableBudget]
-    @Query private var pools: [BudgetPool]
-    @Query private var forecasts: [IncomeForecast]
-    @Query private var shopping: [ShoppingItem]
-    @Query private var debts: [DebtEntry]
-    @Query private var groups: [ExpenseGroup]
-    @Query private var lines: [ExpenseGroupLine]
-    @Query private var holdings: [PortfolioHolding]
-    @Query private var calendarEvents: [ChallengeCalendarEvent]
-    @Query private var challenges: [ChallengeItem]
-    @Query private var completions: [ChallengeCompletion]
-    @Query private var challengeGroups: [ChallengeGroup]
-    @Query private var coinTransactions: [CoinTransaction]
-    @Query private var rewards: [RewardItem]
-    @Query private var purchases: [RewardPurchase]
-    @Query private var bucketItems: [BucketListItem]
     @StateObject private var viewModel = DataImportViewModel()
     @EnvironmentObject private var workouts: WorkoutStore
     @State private var importingBackup = false
@@ -47,7 +28,7 @@ struct DataManagementView: View {
     @AppStorage(TradeAccountPreference.storageKey) private var defaultCheckingAccountID = ""
 
     var body: some View {
-        Form {
+        AppForm {
             Section(L("JSON-Sicherung", "JSON backup")) {
                 Button {
                     createBackup(.all)
@@ -80,6 +61,17 @@ struct DataManagementView: View {
                 ))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            }
+            .appGlassRow()
+
+            Section {
+                NavigationLink {
+                    AutoBackupSettingsView()
+                } label: {
+                    Label(L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath")
+                }
+            } footer: {
+                Text(AutoBackup.statusText())
             }
             .appGlassRow()
 
@@ -169,32 +161,13 @@ struct DataManagementView: View {
         }
     }
 
+    /// Reads the data only when a backup is made, so this screen stays light, and opens the exporter.
     private func createBackup(_ scope: BackupScope) {
         do {
-            let snapshot = try workouts.exportSnapshotData()
-            backupDocument = BackupDocument(data: try BackupService.exportData(
-                accounts: accounts,
-                entries: entries,
-                splits: splits,
-                fixedCosts: fixedCosts,
-                variableBudgets: variableBudgets,
-                pools: pools,
-                forecasts: forecasts,
-                shopping: shopping,
-                debts: debts,
-                groups: groups,
-                lines: lines,
-                holdings: holdings,
-                calendarEvents: calendarEvents,
-                challenges: challenges,
-                completions: completions,
-                challengeGroups: challengeGroups,
-                coinTransactions: coinTransactions,
-                rewards: rewards,
-                purchases: purchases,
-                bucketItems: bucketItems,
+            backupDocument = BackupDocument(data: try BackupService.exportAll(
+                context: context,
                 scope: scope,
-                workoutSnapshot: snapshot
+                workoutSnapshot: try workouts.exportSnapshotData()
             ))
             exportFilename = "\(scope.exportFilenamePrefix)-\(Date.now.dayKey)"
             exportingBackup = true
@@ -203,6 +176,7 @@ struct DataManagementView: View {
         }
     }
 
+    /// Runs the confirmed deletion.
     private func runDestructiveAction() {
         do {
             switch destructiveAction {
@@ -239,6 +213,7 @@ struct DataManagementView: View {
 
 }
 
+/// The bank import section.
 struct FinanceImportSettings: View {
     @ObservedObject var viewModel: DataImportViewModel
     @Binding var importingBank: Bool
@@ -277,8 +252,8 @@ struct FinanceImportSettings: View {
                 }
             }
             Text(L(
-                "CSV oder CAMT aufs gewählte Konto. Tage, deren Anzahl schon stimmt, werden übersprungen. Am letzten Buchungstag und bei fehlenden Zeilen kannst du übernehmen. Du gibst den aktuellen Kontostand an.",
-                "CSV or CAMT onto the chosen account. Days whose count already matches are skipped. On the last booking day and for missing rows you can import. You enter the current balance."
+                "CSV oder CAMT. Schon importierte Tage werden übersprungen; zum Schluss gibst du den Kontostand an.",
+                "CSV or CAMT. Days already imported are skipped; at the end you enter the balance."
             ))
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -300,6 +275,7 @@ struct FinanceImportSettings: View {
     }
 }
 
+/// The deletions that need confirmation.
 enum DestructiveAction {
     case deleteFinance
     case deleteHealth

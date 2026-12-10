@@ -25,8 +25,17 @@ extension LififyRuleTests {
             let schema = Schema(LififySchemaV2.models)
             let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
             container.mainContext.insert(Account(id: accountID, name: "Giro", isMain: true))
-            container.mainContext.insert(ChallengeItem(title: "Lesen"))
+            container.mainContext.insert(LififySchemaV3.ChallengeItem(title: "Lesen"))
             try container.mainContext.save()
+        }
+
+        @Test func theStoreStaysInTheAppFolderNotTheAppGroup() async throws {
+            try await withTestStore { _ in
+                let url = try storeURL()
+                #expect(StoreRecoveryService.storeURL == url)
+                let container = try StoreRecoveryService.makeContainer()
+                #expect(container.configurations.first?.url.standardizedFileURL == url.standardizedFileURL)
+            }
         }
 
         @Test func storeFromVersionTwoOpensWithItsData() async throws {

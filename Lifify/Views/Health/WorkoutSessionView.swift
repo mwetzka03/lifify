@@ -6,6 +6,7 @@ import SwiftData
 import SwiftUI
 import UIKit
 
+/// A running training session.
 struct WorkoutSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -21,6 +22,7 @@ struct WorkoutSessionView: View {
     @State private var showDiscard = false
     @State private var didApplyFrequent = false
     @State private var finishSummary: WorkoutFinishSummary?
+    @State private var liveActivity = WorkoutActivityController()
 
     init(plan: WorkoutPlan) {
         self.plan = plan
@@ -80,6 +82,12 @@ struct WorkoutSessionView: View {
                         exerciseCode: exercise.code
                     ) {
                         suggestion(index: index, exercise: exercise)
+                    } else if let next = ProgressiveOverload.suggestion(
+                        sessions: store.sessions,
+                        exerciseCode: exercise.code,
+                        step: ProgressiveOverload.stepKg
+                    ) {
+                        overloadRow(next, index: index)
                     }
                     columnHeader
                     ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { setIndex, set in
@@ -109,12 +117,23 @@ struct WorkoutSessionView: View {
                 .accessibilityHidden(true)
         }
         .onAppear {
+            WorkoutRunState.isRunning = true
             UIApplication.shared.isIdleTimerDisabled = true
+            ExerciseActivityImage.prepare(code: activityState.exerciseCode)
+            liveActivity.start(planName: plan.name, startedAt: draft.startedAt, state: activityState)
             guard !didApplyFrequent else { return }
             didApplyFrequent = true
             applyFrequentWeights()
         }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            WorkoutRunState.isRunning = false
+            UIApplication.shared.isIdleTimerDisabled = false
+            if finishSummary == nil { liveActivity.end() }
+        }
+        .onChange(of: activityState) {
+            ExerciseActivityImage.prepare(code: activityState.exerciseCode)
+            liveActivity.update(activityState)
+        }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button { requestClose() } label: { Image(systemName: "xmark") }
@@ -147,10 +166,16 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// What the Live Activity shows right now.
+    private var activityState: WorkoutActivityAttributes.ContentState {
+        WorkoutActivityProgress.state(of: draft, restEndsAt: restEndsAt)
+    }
+
     private var hasCompletedSet: Bool {
         draft.exercises.contains { exercise in exercise.sets.contains(where: \.completed) }
     }
 
+    /// An exercise's header.
     private func exerciseHeader(_ exercise: WorkoutSessionExercise) -> some View {
         HStack(alignment: .center, spacing: 12) {
             ExerciseArtwork(code: exercise.code, name: exercise.name)
@@ -165,6 +190,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// The suggested weight.
     private func suggestion(index: Int, exercise: WorkoutSessionExercise) -> some View {
         let baseWeight = exercise.sets.first?.targetWeightKg ?? 0
         let baseReps = exercise.sets.first?.targetReps ?? 0
@@ -191,6 +217,27 @@ struct WorkoutSessionView: View {
         .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
     }
 
+    /// The weight suggested from the last session, applied with one tap.
+    private func overloadRow(_ next: ProgressiveOverload.Suggestion, index: Int) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(L("Vorschlag", "Suggestion")): \(WorkoutFormat.weight(next.weightKg)) kg")
+                    .font(.subheadline.weight(.semibold))
+                Text(next.raised
+                    ? L("Letztes Mal alle Wiederholungen geschafft.", "You reached every rep last time.")
+                    : L("Gewicht halten, bis alle Wiederholungen sitzen.", "Hold the weight until every rep is there."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            Button(L("Übernehmen", "Apply")) {
+                applyWeight(next.weightKg, exerciseIndex: index)
+            }
+            .buttonStyle(.bordered)
+            .appAccentTint()
+        }
+    }
+
     private var columnHeader: some View {
         HStack(spacing: 8) {
             Text(L("Satz", "Set")).frame(width: 36, alignment: .leading)
@@ -203,6 +250,7 @@ struct WorkoutSessionView: View {
         .foregroundStyle(.secondary)
     }
 
+    /// One set row.
     private func setRow(
         exerciseIndex: Int,
         exercise: WorkoutSessionExercise,
@@ -267,6 +315,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// The rest line between sets.
     private func restDivider(_ seconds: Int) -> some View {
         HStack(spacing: 8) {
             Rectangle().fill(Color.accentColor.opacity(0.45)).frame(height: 2)
@@ -278,6 +327,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Binds a set's weight text.
     private func weightBinding(_ id: UUID) -> Binding<String> {
         Binding(get: { weightText[id] ?? "" }, set: { newValue in
             weightText[id] = newValue
@@ -289,10 +339,12 @@ struct WorkoutSessionView: View {
         })
     }
 
+    /// Binds a set's repetitions text.
     private func repsBinding(_ id: UUID) -> Binding<String> {
         Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0.filter(\.isNumber) })
     }
 
+    /// Prefills the weights used most.
     private func applyFrequentWeights() {
         for exerciseIndex in draft.exercises.indices {
             let code = draft.exercises[exerciseIndex].code
@@ -309,6 +361,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Deletes an exercise.
     private func deleteExercise(_ id: UUID) {
         if let exercise = draft.exercises.first(where: { $0.id == id }) {
             for set in exercise.sets {
@@ -323,6 +376,7 @@ struct WorkoutSessionView: View {
         draft.exercises.removeAll { $0.id == id }
     }
 
+    /// Deletes a set.
     private func deleteSet(exerciseID: UUID, setID: UUID) {
         guard let exerciseIndex = draft.exercises.firstIndex(where: { $0.id == exerciseID }) else { return }
         draft.exercises[exerciseIndex].sets.removeAll { $0.id == setID }
@@ -334,6 +388,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Applies a weight to the following sets.
     private func applyWeight(_ weightKg: Double, exerciseIndex: Int) {
         for setIndex in draft.exercises[exerciseIndex].sets.indices {
             guard !draft.exercises[exerciseIndex].sets[setIndex].completed else { continue }
@@ -342,6 +397,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Applies repetitions to the following sets.
     private func applyReps(_ reps: Int, exerciseIndex: Int) {
         for setIndex in draft.exercises[exerciseIndex].sets.indices {
             guard !draft.exercises[exerciseIndex].sets[setIndex].completed else { continue }
@@ -350,6 +406,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Toggles a set and starts its rest.
     private func toggle(exerciseIndex: Int, setIndex: Int) {
         commitTexts()
         draft.exercises[exerciseIndex].sets[setIndex].completed.toggle()
@@ -362,6 +419,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Starts the rest timer.
     private func startRest(setID: UUID, seconds: Int) {
         guard seconds > 0 else {
             restEndsAt = nil
@@ -374,6 +432,7 @@ struct WorkoutSessionView: View {
         restToken = UUID()
     }
 
+    /// Plays the chime when the rest ends.
     private func chimeWhenRestEnds() async {
         guard let end = restEndsAt else { return }
         let delay = end.timeIntervalSinceNow
@@ -384,6 +443,7 @@ struct WorkoutSessionView: View {
         RestChime.play()
     }
 
+    /// Stores typed values.
     private func commitTexts() {
         for exerciseIndex in draft.exercises.indices {
             for setIndex in draft.exercises[exerciseIndex].sets.indices {
@@ -398,6 +458,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Asks before leaving a running session.
     private func requestClose() {
         commitTexts()
         if hasCompletedSet {
@@ -407,6 +468,7 @@ struct WorkoutSessionView: View {
         }
     }
 
+    /// Saves the session and updates the calendar.
     private func finish() {
         commitTexts()
         guard hasCompletedSet else { return }
@@ -416,10 +478,12 @@ struct WorkoutSessionView: View {
         let records = WorkoutProgress.personalRecords(in: draft, sessions: store.sessions)
         let phrase = WorkoutProgress.motivation(for: grade, seed: draft.id.hashValue)
         store.save(session: draft)
+        liveActivity.end()
         let finished = draft
         let sessions = store.sessions
         Task {
             await WorkoutCalendarSync.apply(session: finished, context: context, sessions: sessions)
+            await AppleHealthSync.export(finished)
         }
         finishSummary = WorkoutFinishSummary(
             phrase: phrase,
@@ -430,6 +494,7 @@ struct WorkoutSessionView: View {
     }
 }
 
+/// The result shown after a session.
 private struct WorkoutFinishSummary: Identifiable {
     let id = UUID()
     let phrase: String
@@ -438,6 +503,7 @@ private struct WorkoutFinishSummary: Identifiable {
     let records: [WorkoutPersonalRecord]
 }
 
+/// The sheet after a session.
 private struct WorkoutFinishSheet: View {
     @Environment(\.dismiss) private var dismiss
     let summary: WorkoutFinishSummary
@@ -488,10 +554,12 @@ private struct WorkoutFinishSheet: View {
     }
 }
 
+/// Blocks the swipe back during a session.
 private struct WorkoutSwipeBackLock: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> Controller { Controller() }
     func updateUIViewController(_ controller: Controller, context: Context) {}
 
+    /// Turns the back gesture off while visible.
     final class Controller: UIViewController {
         override func loadView() {
             let view = UIView()
@@ -518,6 +586,7 @@ private struct WorkoutSwipeBackLock: UIViewControllerRepresentable {
     }
 }
 
+/// The running rest timer.
 private struct RestCountdown: View {
     let endsAt: Date
     let total: Int

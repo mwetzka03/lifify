@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// The Home tab.
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Query private var variableBudgets: [VariableBudget]
@@ -25,6 +26,7 @@ struct HomeView: View {
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @State private var expandedWeekday: Date?
+    @State private var popupMemo = RenderMemo<PopupKey, [HomePopup]>()
     @AppStorage("userName") private var userName = ""
     @AppStorage(UserProfile.birthKey) private var birthRaw = ""
     @AppStorage("dashboardPeriodMode") private var dashboardPeriod = DashboardPeriodMode.calendarMonth.rawValue
@@ -35,6 +37,23 @@ struct HomeView: View {
 
     private var paletteAccent: Color {
         AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+    }
+
+    /// The level in the style color with its rank symbol in the rank's color, next to the name.
+    private var levelBadge: some View {
+        let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions))
+        return Label {
+            Text("Lvl \(progress.level)")
+        } icon: {
+            Image(systemName: progress.rank.symbol).foregroundStyle(progress.rank.color)
+        }
+            .font(.subheadline.weight(.bold))
+            .monospacedDigit()
+            .foregroundStyle(paletteAccent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(paletteAccent.opacity(0.15), in: Capsule())
+            .accessibilityLabel("\(progress.rankLabel), Level \(progress.level)")
     }
 
     var body: some View {
@@ -49,6 +68,7 @@ struct HomeView: View {
                             .foregroundStyle(AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color())
                         Text("\(L("Willkommen zurück", "Welcome back")), \(userName)")
                             .appText(.screenTitle)
+                        levelBadge
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 14)
@@ -78,16 +98,17 @@ struct HomeView: View {
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                noticeSection
+                noticeSection(homePopups)
+                let snapshot = budget
                 NavigationLink {
                     BudgetBreakdownView()
                 } label: {
                     BudgetSummaryCard(
-                        planned: budget.planned,
-                        spent: budget.spent,
-                        nextSalary: budget.nextSalary,
-                        daysUntilSalary: daysUntilSalary,
-                        dailyAllowance: dailyAllowance
+                        planned: snapshot.planned,
+                        spent: snapshot.spent,
+                        nextSalary: snapshot.nextSalary,
+                        daysUntilSalary: snapshot.daysUntilSalary(),
+                        dailyAllowance: snapshot.dailyAllowance()
                     )
                 }
                 .buttonStyle(.plain)
@@ -123,6 +144,8 @@ struct HomeView: View {
                         monthView
                     }
                 }
+
+                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode == .day, showsTrainings: mode != .month)
 
                 periodBookings
             }
@@ -162,6 +185,7 @@ struct HomeView: View {
         }
     }
 
+    /// Checks a challenge off, asking for minutes when a slot finishes.
     private func finish(_ challenge: ChallengeItem, on date: Date) {
         if let minutes = ChallengeFinish.suggestedMinutes(
             challenge: challenge,
@@ -231,33 +255,7 @@ struct HomeView: View {
                         }
                     }
                     agendaSection(L("Challenges", "Challenges"), systemImage: "target", isEmpty: dayChallenges.isEmpty) {
-                        ForEach(dayChallenges.prefix(5)) { challenge in
-                            HStack {
-                                AppSymbolImage(name: IconPreferenceStore.icon(for: challenge.id, fallback: "target"))
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(challenge.title)
-                                    if let caption = homeCalendarCaption(challenge) {
-                                        Text(caption)
-                                            .font(.caption2)
-                                            .appAccentForeground()
-                                    }
-                                }
-                                Spacer()
-                                CoinAmountView(amount: challenge.rewardCoins, showsPlus: true)
-                                    .font(.caption)
-                                let followsNutrition = ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
-                                let allowsHand = ChallengeCheckoff.allowsHand(
-                                    category: challenge.category,
-                                    linkedWorkouts: WorkoutLinkStore.planIDs(forChallenge: challenge.id).count,
-                                    followsNutrition: followsNutrition
-                                )
-                                if ChallengeBoard.showsCheckCircle(allowsHand: allowsHand) {
-                                    let done = ChallengeService.isCompleted(challenge, on: selectedDate, completions: completions)
-                                    Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(done ? paletteAccent : Color.secondary)
-                                }
-                            }
-                        }
+                        challengeList(dayChallenges, on: selectedDate)
                     }
                 }
                 Spacer(minLength: 0)
@@ -286,6 +284,38 @@ struct HomeView: View {
         }
     }
 
+    /// A day's challenges: the ordinary ones with how they repeat, then those that repeat every day
+    /// in their own folded tile below.
+    @ViewBuilder
+    private func challengeList(_ challenges: [ChallengeItem], on day: Date) -> some View {
+        let split = RecurrenceText.splitDailyQuests(challenges)
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(split.others) { challengeRow($0, on: day) }
+            if !split.daily.isEmpty {
+                DailyChallengeTile(
+                    challenges: split.daily,
+                    doneCount: split.daily.filter { ChallengeService.isCompleted($0, on: day, completions: completions) }.count
+                ) { challengeRow($0, on: day) }
+            }
+        }
+    }
+
+    /// One challenge of a day with its repetition, link caption, coins, and streak.
+    private func challengeRow(_ challenge: ChallengeItem, on day: Date) -> some View {
+        AgendaChallengeRow(
+            icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
+            title: challenge.title,
+            caption: homeCalendarCaption(challenge),
+            recurrence: challenge.recurrence == .daily ? nil : RecurrenceText.describe(challenge),
+            coins: challenge.rewardCoins,
+            streak: StreakSettings.isEnabled(for: challenge.id)
+                ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: calendarEvents).count
+                : nil,
+            isDone: !AppClock.isPast(day) && ChallengeService.isCompleted(challenge, on: day, completions: completions)
+        )
+    }
+
+    /// Expands or collapses a weekday.
     private func toggleWeekday(_ day: Date) {
         let start = Calendar.current.startOfDay(for: day)
         if let expandedWeekday, Calendar.current.isDate(expandedWeekday, inSameDayAs: start) {
@@ -295,11 +325,13 @@ struct HomeView: View {
         }
     }
 
+    /// Says whether a weekday is expanded.
     private func isExpanded(_ day: Date) -> Bool {
         guard let expandedWeekday else { return false }
         return Calendar.current.isDate(expandedWeekday, inSameDayAs: day)
     }
 
+    /// A weekday's details.
     private func dayDetails(_ day: Date) -> some View {
         let dayEvents = events(on: day)
         let dayChallenges = dueChallenges(on: day)
@@ -329,15 +361,8 @@ struct HomeView: View {
                 Text(L("Challenges", "Challenges"))
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
-                ForEach(dayChallenges) { challenge in
-                    HStack {
-                        Text(challenge.title)
-                        Spacer()
-                        CoinAmountView(amount: challenge.rewardCoins, showsPlus: true)
-                            .font(.caption)
-                    }
+                challengeList(dayChallenges, on: day)
                     .font(.subheadline)
-                }
             }
         }
     }
@@ -388,22 +413,25 @@ struct HomeView: View {
         .appGlassCard(radius: 16)
     }
 
+    /// The notices on top, combined into one card from three on. The caller builds the list once
+    /// per drawing, since each build checks every challenge's streak.
     @ViewBuilder
-    private var noticeSection: some View {
-        if homePopups.count >= 3 {
-            combinedNoticeCard
+    private func noticeSection(_ popups: [HomePopup]) -> some View {
+        if popups.count >= 3 {
+            combinedNoticeCard(popups)
         } else {
-            ForEach(homePopups) { popup in
+            ForEach(popups) { popup in
                 popupCard(popup)
             }
         }
     }
 
-    private var combinedNoticeCard: some View {
+    /// All notices in one card.
+    private func combinedNoticeCard(_ popups: [HomePopup]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(L("Hinweise", "Notices"), systemImage: "bell.fill")
                 .font(.headline)
-            ForEach(homePopups) { popup in
+            ForEach(popups) { popup in
                 popupRows(popup)
             }
         }
@@ -411,6 +439,7 @@ struct HomeView: View {
         .appGlassCard(radius: 18)
     }
 
+    /// The popup card.
     private func popupCard(_ popup: HomePopup) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             switch popup.kind {
@@ -434,6 +463,7 @@ struct HomeView: View {
         .appGlassCard(radius: 18)
     }
 
+    /// The popup's rows.
     @ViewBuilder
     private func popupRows(_ popup: HomePopup) -> some View {
         switch popup.kind {
@@ -532,11 +562,13 @@ struct HomeView: View {
         }
     }
 
+    /// Describes an abstinence notice.
     private func abstinenceNoticeLine(_ notice: AbstinenceNotice) -> String {
         guard let milestone = AbstinenceMilestone(rawValue: notice.milestone) else { return notice.milestone }
         return "\(milestone.label). \(AbstinenceCheer.line(for: milestone))"
     }
 
+    /// Warns that a streak has no freeze left.
     private func freezeWarning(done: Int, required: Int, recurrence: ChallengeRecurrence) -> String {
         let when: String
         switch recurrence {
@@ -549,6 +581,7 @@ struct HomeView: View {
         return "\(done)/\(required) \(when). \(L("Keine Streak-Freeze mehr. Kauf eine im Shop, sonst fällt die Serie am Ende auf 0.", "No streak freeze left. Buy one in the shop, or the streak drops to 0 at the end."))"
     }
 
+    /// Describes a challenge's linked events.
     private func homeCalendarCaption(_ challenge: ChallengeItem) -> String? {
         let linked = ChallengeTimeStore.linkedEvents(for: challenge.id, in: calendarEvents)
         return LinkCaption.calendar(
@@ -558,13 +591,39 @@ struct HomeView: View {
         )
     }
 
+    /// Describes the days until a reward.
     private func rewardDaysText(_ days: Int) -> String {
         if days == 0 { return L("Heute", "Today") }
         if days == 1 { return L("in 1 Tag", "in 1 day") }
         return "\(L("in", "in")) \(days) \(L("Tagen", "days"))"
     }
 
+    /// What the notices depend on: the saved data, the list sizes, the streak and abstinence
+    /// settings, and the minute, since morning checks and abstinence steps follow the clock.
+    private struct PopupKey: Equatable {
+        var changes: Int
+        var counts: [Int]
+        var streakRevision: Int
+        var abstinenceRevision: Int
+        var developerDay: Double
+        var minute: Int
+    }
+
+    /// The notices, built once per data state: each build checks every challenge's streak.
     private var homePopups: [HomePopup] {
+        let key = PopupKey(
+            changes: ModelChangeCounter.value,
+            counts: [challenges.count, completions.count, calendarEvents.count, rewards.count],
+            streakRevision: streakRevision,
+            abstinenceRevision: abstinenceRevision,
+            developerDay: developerDay,
+            minute: Int(AppClock.now.timeIntervalSinceReferenceDate / 60)
+        )
+        return popupMemo.value(for: key) { buildPopups() }
+    }
+
+    /// Collects morning checks, reward reminders, freeze warnings, and abstinence steps.
+    private func buildPopups() -> [HomePopup] {
         var popups: [HomePopup] = []
         if !morningChecks.isEmpty {
             popups.append(HomePopup(id: "morning", kind: .morning(morningChecks)))
@@ -634,7 +693,7 @@ struct HomeView: View {
                       ChallengeCheckoff.allowsHand(
                           category: challenge.category,
                           linkedWorkouts: WorkoutLinkStore.planIDs(forChallenge: challenge.id).count,
-                          followsNutrition: ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
+                          followsNutrition: ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
                       ),
                       !ChallengeService.isCompleted(challenge, on: AppClock.now, completions: completions)
                 else { return nil }
@@ -643,6 +702,7 @@ struct HomeView: View {
         }
     }
 
+    /// Describes an event's challenges.
     private func eventChallengeCaption(_ event: ChallengeCalendarEvent) -> String? {
         let memberTitles = ChallengeTimeStore.memberIDs(for: event.id).compactMap { id in
             challenges.first(where: { $0.id == id })?.title
@@ -654,7 +714,7 @@ struct HomeView: View {
     }
 
     private var budget: HomeBudgetSnapshot {
-        HomeBudget.make(
+        HomeBudget.cached(
             entries: entries,
             accounts: accounts,
             forecasts: forecasts,
@@ -665,22 +725,9 @@ struct HomeView: View {
         )
     }
 
-    private var daysUntilSalary: Int? {
-        guard let nextSalary = budget.nextSalary else { return nil }
-        return Calendar.current.dateComponents(
-            [.day],
-            from: Calendar.current.startOfDay(for: .now),
-            to: Calendar.current.startOfDay(for: nextSalary)
-        ).day
-    }
-
-    private var dailyAllowance: Int? {
-        let remaining = budget.remaining
-        guard remaining > 0, let daysUntilSalary else { return nil }
-        return remaining / max(daysUntilSalary, 1)
-    }
-
+    /// The newest bookings of the period with a link to all of them.
     private var periodBookings: some View {
+        let periodEntries = periodEntries
         let visible = Array(periodEntries.prefix(5))
         return VStack(alignment: .leading, spacing: 8) {
             Text(L("Buchungen", "Transactions"))
@@ -716,9 +763,12 @@ struct HomeView: View {
         .appGlassCard(radius: 18)
     }
 
+    /// The bookings of the shown day, week, or month, newest first.
     private var periodEntries: [LedgerEntry] {
-        entries
-            .filter { $0.date >= periodRange.start && $0.date < periodRange.end }
+        // The range is read once: computed per booking it was the slowest part of Home.
+        let range = periodRange
+        return entries
+            .filter { $0.date >= range.start && $0.date < range.end }
             .sorted { $0.date > $1.date }
     }
 
@@ -763,6 +813,7 @@ struct HomeView: View {
         }
     }
 
+    /// One titled agenda section.
     private func agendaSection<Content: View>(
         _ title: String,
         systemImage: String,
@@ -784,6 +835,7 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Lists a day's events.
     private func events(on day: Date) -> [ChallengeCalendarEvent] {
         let start = Calendar.current.startOfDay(for: day)
         let end = Calendar.current.date(byAdding: .day, value: 1, to: start)!
@@ -792,10 +844,13 @@ struct HomeView: View {
         }
     }
 
+    /// Lists a day's due challenges.
+    /// The challenges of a day without abstinence; a past day only shows those that were done.
     private func dueChallenges(on day: Date) -> [ChallengeItem] {
-        challenges.filter { $0.category != .abstinence && ChallengeService.isDue($0, on: day) }
+        ChallengeService.agenda(challenges.filter { $0.category != .abstinence }, on: day, completions: completions)
     }
 
+    /// Moves the shown week.
     private func move(by value: Int) {
         let component: Calendar.Component = mode == .day ? .day : (mode == .week ? .weekOfYear : .month)
         if let date = Calendar.current.date(byAdding: component, value: value, to: selectedDate) {
@@ -804,6 +859,7 @@ struct HomeView: View {
     }
 }
 
+/// The budget card.
 private struct BudgetSummaryCard: View {
     let planned: Int
     let spent: Int
@@ -830,7 +886,7 @@ private struct BudgetSummaryCard: View {
                         .foregroundStyle(remaining < 0 ? .red : .primary)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                    Text(remaining < 0 ? L("überzogen", "over") : L("offen", "left"))
+                    Text(remaining < 0 ? L("überzogen", "over") : L("verbleibend", "left"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -841,7 +897,7 @@ private struct BudgetSummaryCard: View {
                 Text(L("Budget", "Budget")).font(.headline)
                 LabeledContent(L("Gesamt", "Total"), value: Money.string(cents: planned))
                 LabeledContent(L("Verbraucht", "Spent"), value: Money.string(cents: spent))
-                LabeledContent(L("Offen", "Remaining"), value: Money.string(cents: remaining))
+                LabeledContent(L("Verbleibend", "Remaining"), value: Money.string(cents: remaining))
                 if let nextSalary, let daysUntilSalary {
                     Text(salaryText(date: nextSalary, days: daysUntilSalary))
                         .font(.caption)
@@ -862,6 +918,7 @@ private struct BudgetSummaryCard: View {
         return min(Double(spent) / Double(planned), 1)
     }
 
+    /// Describes the next salary.
     private func salaryText(date: Date, days: Int) -> String {
         let day = Calendar.current.component(.day, from: date)
         let month = Calendar.current.component(.month, from: date)
@@ -873,7 +930,9 @@ private struct BudgetSummaryCard: View {
     }
 }
 
+/// The content of a popup.
 private struct HomePopup: Identifiable {
+    /// The kinds of popup.
     enum Kind {
         case morning([(event: ChallengeCalendarEvent, challenge: ChallengeItem)])
         case reward(ChallengeCalendarEvent, RewardItem, Int)
@@ -885,6 +944,7 @@ private struct HomePopup: Identifiable {
     let kind: Kind
 }
 
+/// One booking on Home.
 private struct HomeTransactionRow: View {
     let entry: LedgerEntry
     var accounts: [Account] = []
@@ -904,7 +964,7 @@ private struct HomeTransactionRow: View {
             differenceCents: difference
         )
         HStack(spacing: 10) {
-            Image(systemName: category.systemImage)
+            AppSymbolImage(name: BookingSymbol.name(for: entry, category: category))
                 .frame(width: 22)
                 .foregroundStyle(paint.iconColor)
             VStack(alignment: .leading, spacing: 2) {
@@ -928,6 +988,7 @@ private struct HomeTransactionRow: View {
     }
 }
 
+/// The bookings of a period.
 private struct PeriodTransactionsView: View {
     let title: String
     let entries: [LedgerEntry]
@@ -946,6 +1007,7 @@ private struct PeriodTransactionsView: View {
     }
 }
 
+/// String list helpers.
 private extension Array where Element == String {
     var shiftedForMonday: [String] {
         guard count == 7 else { return self }
@@ -953,6 +1015,7 @@ private extension Array where Element == String {
     }
 }
 
+/// One day of the week board.
 private struct WeekDayCard<Details: View>: View {
     let day: Date
     let expanded: Bool
@@ -1001,6 +1064,7 @@ private struct WeekDayCard<Details: View>: View {
     }
 }
 
+/// The press style of a weekday.
 private struct WeekToggleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

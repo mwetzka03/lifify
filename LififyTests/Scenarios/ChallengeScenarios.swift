@@ -691,8 +691,9 @@ enum ChallengeScenarios {
             && StreakFreeze.countsDay(followsNutrition: false, confirmedMeals: 0)
             && quiet.freezeKeys.isEmpty
             && leftQuiet == 2
-            && attempted.freezeKeys.count == 2
-            && leftAttempted == 0
+            // Missed days at streak 0 protect nothing, so no freeze is spent either way.
+            && attempted.freezeKeys.isEmpty
+            && leftAttempted == 2
         let reading = "ohne \(leftQuiet), mit \(leftAttempted)"
         return result("Ein Tag ohne Mahlzeiten lässt die zwei Freezes", .streak, .unit, passed, reading)
     }
@@ -758,7 +759,6 @@ enum ChallengeScenarios {
             events: [DailyBriefingLine(title: "Fokus", detail: "10:00")],
             challenges: [DailyBriefingLine(title: "Lesen", detail: "+10")],
             rewards: [DailyBriefingLine(title: "Kino", detail: "200 · 3d")],
-            salary: "25.11.",
             expenses: [DailyBriefingLine(title: "Miete", detail: "800 €")]
         )
         let early = DailyBriefing.shouldDeliverBonusNow(
@@ -777,9 +777,9 @@ enum ChallengeScenarios {
             alreadyQueued: false
         )
         let passed = text.contains("Fokus") && text.contains("Lesen") && text.contains("Kino")
-            && text.contains("25.11.") && text.contains("Miete")
+            && !text.contains("Gehalt") && !text.contains("Salary") && text.contains("Miete")
             && early && !queued && missed
-        return result("Das Tagesbriefing nennt Termine, Coins, Belohnung, Gehalt und Ausgaben", .challenge, .unit, passed, text)
+        return result("Das Tagesbriefing nennt Termine, Coins, Belohnung und Ausgaben, aber kein Gehalt", .challenge, .unit, passed, text)
     }
 
     static func todaysAbstinenceNoticeOnly() -> RuleScenario {

@@ -58,6 +58,32 @@ extension LififyRuleTests {
             })
         }
 
+        @Test func knockOutTermsSurviveAFinanceBackup() async throws {
+            try await withTestStore { store in
+                let terms = DerivativeTerms(direction: .short, strike: 116.4816, ratio: 1, underlyingCurrency: "USD", underlyingISIN: "US03703U1079", underlyingName: "Anthropic")
+                DerivativeTermsStore.replace(with: [TradeRepublicPosition(isin: "DE000AB12345", name: "Short 116,4816 $", quantity: 60, derivative: terms)])
+                let data = try export(store, scope: .finance)
+                LinkTable.replace(.derivativeTerms, with: [:])
+                #expect(DerivativeTermsStore.terms(for: "DE000AB12345") == nil)
+                try BackupService.restore(data: data, into: store.context)
+                #expect(DerivativeTermsStore.terms(for: "DE000AB12345") == terms)
+            }
+        }
+
+        @Test func earnedWalkingBadgesSurviveAChallengeBackup() async throws {
+            try await withTestStore { store in
+                let day = date(2026, 12, 5)
+                StepBadgeStore.record(values: MilestoneValues(depotCents: 0, workouts: 0, checkOffs: 0, streak: 0, monthSteps: 65_000, now: day), now: day)
+                let before = StepBadgeStore.earned()
+                #expect(before.count == 2)
+                let data = try export(store, scope: .challenges)
+                LinkTable.replace(.stepBadges, with: [:])
+                #expect(StepBadgeStore.earned().isEmpty)
+                try BackupService.restore(data: data, into: store.context)
+                #expect(StepBadgeStore.earned() == before)
+            }
+        }
+
         @Test func entireAppSurvivesResetAndRestore() async throws {
             try await withTestStore { store in
                 let keys = financeValues + challengeValues + Array(BackupDefaults.appKeys)

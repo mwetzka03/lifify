@@ -7,6 +7,7 @@ import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// A broker offered in setup.
 struct OnboardingBroker: Identifiable {
     var id: String { name }
     var name: String
@@ -26,6 +27,7 @@ struct OnboardingBroker: Identifiable {
     }
 }
 
+/// The setup steps.
 enum OnboardingSteps {
     static var title: String { L("Lifify einrichten", "Set up Lifify") }
     static var start: String { L("Wie möchtest du starten?", "How would you like to start?") }
@@ -33,8 +35,8 @@ enum OnboardingSteps {
     static var restore: String { L("JSON-Sicherung oder Teile laden", "Restore a JSON backup or parts") }
     static var restoreNote: String {
         L(
-            "Die ganze App, oder nur einzelne Bereiche: nur Finanzen, nur Challenges oder nur Training. Mehrere Dateien auf einmal gehen.",
-            "The entire app, or only one area: Finance only, Challenges only, or Training only. You can pick several files at once."
+            "Die ganze App, oder nur einzelne Bereiche: nur Finanzen, nur Challenges oder nur Gesundheit (Trainings und Mahlzeiten). Mehrere Dateien auf einmal gehen.",
+            "The entire app, or only one area: Finance only, Challenges only, or Health only (workouts and meals). You can pick several files at once."
         )
     }
     static var welcome: String { L("Willkommen", "Welcome") }
@@ -50,6 +52,7 @@ enum OnboardingSteps {
     static var secondaryIncome: String { L("Nebeneinnahmen (optional)", "Secondary income (optional)") }
 }
 
+/// Decides where setup resumes.
 enum OnboardingResume {
     /// Unfinished setup always opens on the first step after a relaunch or update.
     static func launchStep(isComplete: Bool, savedStep: Int) -> Int {
@@ -59,6 +62,7 @@ enum OnboardingResume {
     }
 }
 
+/// A secondary income being entered.
 private struct SecondaryIncomeDraft: Identifiable {
     let id = UUID()
     var rowID: UUID?
@@ -70,6 +74,7 @@ private struct SecondaryIncomeDraft: Identifiable {
     var dueDay = 1
 }
 
+/// The first-time setup.
 struct OnboardingView: View {
     @Environment(\.modelContext) private var context
     @Query private var accounts: [Account]
@@ -125,7 +130,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 ProgressView(value: Double(step + 1), total: Double(OnboardingSteps.count))
                     .padding()
-                Form {
+                AppForm {
                     switch step {
                     case 0: languageStep
                     case 1: startStep
@@ -262,12 +267,13 @@ struct OnboardingView: View {
             Picker(L("Ziel", "Goal"), selection: $goal) {
                 ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
             }
+            StepGoalField()
         } header: {
             Text(OnboardingSteps.welcome)
         } footer: {
             Text(L(
-                "Der Name wird nur lokal für deine Begrüßung verwendet. Stell das Geburtsdatum auf deinen Tag, dann geht es weiter. Größe, Gewicht und Ziel kannst du auch später unter Nutzereinstellungen setzen. Sie bestimmen das Kalorienziel. Am Geburtstag gibt es einmal im Jahr 500 Coins.",
-                "The name is stored locally only for your greeting. Set the date of birth to your day, then you can continue. Height, weight, and the goal can also be set later under User settings. They set the calorie target. Your birthday pays 500 coins once each year."
+                "Der Name wird nur lokal für deine Begrüßung verwendet. Stell das Geburtsdatum auf deinen Tag, dann geht es weiter. Größe, Gewicht und Ziel kannst du auch später unter Nutzereinstellungen setzen. Sie bestimmen das Kalorienziel. Das Schrittziel wird zur Challenge, sobald Apple Health unter Einstellungen, Gesundheit an ist. Am Geburtstag gibt es einmal im Jahr 500 Coins.",
+                "The name is stored locally only for your greeting. Set the date of birth to your day, then you can continue. Height, weight, and the goal can also be set later under User settings. They set the calorie target. The step goal becomes a challenge once Apple Health is on under Settings, Health. Your birthday pays 500 coins once each year."
             ))
         }
         .appGlassRow()
@@ -627,6 +633,7 @@ struct OnboardingView: View {
             && (Money.cents(from: primaryAmount) ?? 0) > 0
     }
 
+    /// The next button.
     private func nextButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
@@ -637,6 +644,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// The back button.
     private func backButton() -> some View {
         Button {
             step = max(step - 1, 0)
@@ -649,6 +657,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// Creates the Trade Republic accounts.
     private func createTradeRepublicAccounts() {
         let checking: Account
         if let existing = accounts.first(where: {
@@ -669,6 +678,7 @@ struct OnboardingView: View {
         try? context.save()
     }
 
+    /// Saves the main account.
     private func saveMainAccount() -> Bool {
         let account = accounts.first(where: \.isMain) ?? Account(name: accountName, isMain: true)
         accounts.forEach { $0.isMain = false }
@@ -688,6 +698,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// Reads the chosen bank file.
     private func importBankFile(_ result: Result<[URL], Error>) {
         guard case let .success(urls) = result, let url = urls.first else {
             if case let .failure(error) = result { message = error.localizedDescription }
@@ -711,6 +722,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// Reads the chosen Trade Republic file.
     private func importTradeRepublicFile(_ result: Result<[URL], Error>) {
         guard case let .success(urls) = result, let url = urls.first else {
             if case let .failure(error) = result { message = error.localizedDescription }
@@ -731,6 +743,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// Books the Trade Republic statement.
     private func commitTradeRepublicImport() {
         guard let document = pendingDocument else { return }
         do {
@@ -755,6 +768,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// Books the bank file with the entered balance.
     private func commitBankImport() {
         guard let accountID = mainAccountID ?? accounts.first(where: \.isMain)?.id,
               let account = accounts.first(where: { $0.id == accountID }),
@@ -828,6 +842,7 @@ struct OnboardingView: View {
         }
     }
 
+    /// Fills the primary income from a booking.
     private func fillPrimaryIncome() {
         guard let row = positiveRows.first(where: { $0.id == primaryRowID }) else { return }
         primaryName = row.title
@@ -837,6 +852,7 @@ struct OnboardingView: View {
         dueDay = Calendar.current.component(.day, from: row.date)
     }
 
+    /// Fills a secondary income from a booking.
     private func fillSecondaryIncome(_ draftID: UUID) {
         guard let index = secondaryDrafts.firstIndex(where: { $0.id == draftID }),
               let row = positiveRows.first(where: { $0.id == secondaryDrafts[index].rowID })
@@ -850,6 +866,7 @@ struct OnboardingView: View {
         secondaryDrafts[index].dueDay = Calendar.current.component(.day, from: row.date)
     }
 
+    /// Saves all entries and finishes setup.
     private func finishSetup() {
         guard !isFinishing,
               let amount = Money.cents(from: primaryAmount),
@@ -927,6 +944,7 @@ struct OnboardingView: View {
         BirthdayBonusService.settle(context: context)
     }
 
+    /// Restores a backup during setup.
     private func restoreBackup(_ result: Result<[URL], Error>) {
         guard case let .success(urls) = result, !urls.isEmpty else {
             if case let .failure(error) = result { message = error.localizedDescription }

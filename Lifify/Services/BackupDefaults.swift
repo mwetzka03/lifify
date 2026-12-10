@@ -7,9 +7,10 @@ import Foundation
 /// UserDefaults values the backup carries as they are, sorted by backup area.
 ///
 /// Left out on purpose:
-/// - caches: `lifify.historicalPrices`
+/// - caches: `lifify.historicalPrices` (since 0.6.0 files under `PriceHistory`, also left out)
 /// - UI refresh counters: every `…Revision` key
-/// - device and setup state: developer day, onboarding, store generation
+/// - device and setup state: developer day, onboarding, store generation, the automatic backup's
+///   folder bookmark and last run (`AutoBackup`), which only work on this device
 /// - Trade Republic extract and everything in the Keychain, such as the Gemini key
 /// `market.*`, `icon.*`, and the other stores with their own record types are exported separately.
 @MainActor
@@ -33,6 +34,23 @@ enum BackupDefaults {
         "lifify.briefingHour",
         "lifify.briefingMinute",
         "restChimeSoundID",
+        ProgressiveOverload.stepKey,
+        AppleHealthSync.exportedKey,
+        PeriodReviewNotifier.enabledKey,
+        ReturnScenario.enabledKey,
+        DividendReportBuilder.incomeKey,
+        CashInterest.enabledKey,
+        CashInterest.rateKey,
+        StepChallenge.goalKey,
+        "lifify.milestoneMultiplier.easy",
+        "lifify.milestoneMultiplier.medium",
+        "lifify.milestoneMultiplier.hard",
+        ReminderListChoice.storageKey,
+        BudgetAlertSettings.enabledKey,
+        BudgetAlertSettings.budgetsKey,
+        BudgetAlertSettings.dailyKey,
+        BudgetAlertSettings.firstKey,
+        BudgetAlertSettings.secondKey,
         "portfolioSort",
         "portfolioPerformanceBasis",
         "portfolioPerformanceUnit"
@@ -43,6 +61,7 @@ enum BackupDefaults {
         ChallengeGroupPinStore.revisionKey
     ]
 
+    /// Says whether a preference belongs to a backup scope.
     static func belongs(_ key: String, to scope: BackupScope) -> Bool {
         let finance = financeKeys.contains(key) || financePrefixes.contains { key.hasPrefix($0) }
         let challenges = challengeKeys.contains(key) || challengePrefixes.contains { key.hasPrefix($0) }

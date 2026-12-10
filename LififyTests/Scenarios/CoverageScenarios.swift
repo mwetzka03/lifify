@@ -524,11 +524,11 @@ enum CoverageScenarios {
             startDate: berlin(2026, 11, 8),
             endDate: berlin(2026, 11, 8)
         )
-        let passed = tabs.map(\.symbol) == ["house", "eurosign.circle", "target", "leaf.fill", "gear"]
+        let passed = tabs.map(\.symbol) == ["house", "eurosign.circle", "trophy.fill", "symbol.heartPulse", "gear"]
             && tabs.map(\.title) == [
                 L("Home", "Home"),
                 L("Finanzen", "Finance"),
-                L("Challenges", "Challenges"),
+                L("Erfolge", "Achievements"),
                 L("Gesundheit", "Health"),
                 L("Einstellungen", "Settings")
             ]
@@ -537,7 +537,7 @@ enum CoverageScenarios {
             && OnboardingResume.launchStep(isComplete: false, savedStep: 8) == 0
             && OnboardingResume.launchStep(isComplete: false, savedStep: 4) == 0
             && OnboardingResume.launchStep(isComplete: true, savedStep: 8) == 0
-            && more.map(\.route) == [.budgetPools, .expenseGroups, .debts]
+            && more.map(\.route) == [.budgetPools, .expenseGroups, .debts, .periodReview]
             && FinanceMoreDirectory.rowFontName == "body"
             && FinanceMoreDirectory.sectionFontName == "headline"
             && FinanceMoreDirectory.rowVerticalPadding == 14

@@ -8,6 +8,7 @@ import SwiftData
 /// Builds the next daily pushes from the current challenges, events, and forecasts.
 @MainActor
 enum DailyBriefingService {
+    /// Schedules the morning briefings of the coming days.
     static func refresh(context: ModelContext) async {
         guard LififyNotifications.briefingEnabled else {
             await LififyNotifications.cancelBriefings()
@@ -38,7 +39,7 @@ enum DailyBriefingService {
 
     /// Evening nudges, clock-time nudges, streak warnings, and the birthday note.
     /// These follow the real clock, so a developer day does not move Notification Center.
-    static func scheduleFollowUps(context: ModelContext) async {
+    static func scheduleFollowUps(context: ModelContext, sessions: [WorkoutSession] = []) async {
         guard await LififyNotifications.requestAccess() else { return }
         let calendar = Calendar.autoupdatingCurrent
         let now = Date()
@@ -52,7 +53,11 @@ enum DailyBriefingService {
         for day in days {
             var items: [ChallengeNudgeItem] = []
             for challenge in challenges where !challenge.isArchived {
-                if challenge.category != .abstinence {
+                if ChallengeCheckoff.followsNutrition(challenge.externalIdentifier) {
+                    if let item = nutritionItem(challenge, on: day, sessions: sessions, calendar: calendar) { items.append(item) }
+                } else if ChallengeCheckoff.followsSteps(challenge.externalIdentifier) {
+                    if let item = stepItem(challenge, on: day, calendar: calendar) { items.append(item) }
+                } else if challenge.category != .abstinence {
                     let due = ChallengeService.isDue(challenge, on: day)
                     let done = ChallengeService.isCompleted(challenge, on: day, completions: completions)
                     if due && !done {
@@ -116,10 +121,62 @@ enum DailyBriefingService {
         )
     }
 
+    /// The evening note of the calorie challenge with the day's numbers instead of a plain reminder.
+    ///
+    /// It comes on every day of the challenge, also when the goal is already met, because it reports
+    /// how the day stands. Future days know no meals yet and say the target.
+    ///
+    /// - Parameters:
+    ///   - challenge: The calorie challenge.
+    ///   - day: The day of the note.
+    ///   - sessions: The finished workouts, which raise the target.
+    ///   - calendar: The calendar of the day.
+    /// - Returns: The note, or `nil` without body data or on a day the challenge does not run.
+    private static func nutritionItem(
+        _ challenge: ChallengeItem,
+        on day: Date,
+        sessions: [WorkoutSession],
+        calendar: Calendar
+    ) -> ChallengeNudgeItem? {
+        guard ChallengeService.isDue(challenge, on: day) else { return nil }
+        let measures = UserBody.current()
+        let target = NutritionPlan.dayTarget(
+            measures: measures,
+            birth: UserProfile.birth(),
+            on: day,
+            trained: NutritionPlan.trained(on: day, sessions: sessions, calendar: calendar),
+            calendar: calendar
+        )
+        let key = NutritionPlan.dayKey(day, calendar: calendar)
+        let eaten = NutritionPlan.rounded(.calories, meals: NutritionPlan.onDay(key, meals: MealLog.all()).filter { $0.status == .confirmed })
+        guard let note = CalorieNudge.note(goal: measures.goal, target: target, eaten: eaten) else { return nil }
+        return ChallengeNudgeItem(id: challenge.id, title: challenge.title, clocks: [], eveningTitle: note.title, eveningBody: note.body)
+    }
+
+    /// The evening note of the step challenge with the steps read last on that day.
+    ///
+    /// - Parameters:
+    ///   - challenge: The step challenge.
+    ///   - day: The day of the note.
+    ///   - calendar: The calendar of the day.
+    /// - Returns: The note, or `nil` without a goal.
+    private static func stepItem(_ challenge: ChallengeItem, on day: Date, calendar: Calendar) -> ChallengeNudgeItem? {
+        let cached = AppleHealthSync.cachedTodaySteps(now: day)
+        guard let note = StepChallenge.note(steps: cached?.count, readAt: cached?.readAt) else { return nil }
+        return ChallengeNudgeItem(id: challenge.id, title: challenge.title, clocks: [], eveningTitle: note.title, eveningBody: note.body)
+    }
+
+    /// Schedules the upcoming abstinence milestones and drops every planned one that no longer
+    /// belongs to a running abstinence challenge.
+    ///
+    /// A deleted challenge or a restarted run left its planned notices in iOS, which then arrived
+    /// with coins that were never paid.
     static func scheduleAbstinence(context: ModelContext) async {
         guard await LififyNotifications.requestAccess() else { return }
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         let now = Date()
+        let wanted = AbstinenceNoticePlan.ids(for: challenges, now: now)
+        await LififyNotifications.cancel(matching: AbstinenceNoticePlan.isAbstinenceNotice, keeping: wanted)
         for challenge in challenges where challenge.category == .abstinence && !challenge.isArchived {
             let start = challenge.startDate ?? challenge.createdAt
             let awarded = AbstinenceSettings.awarded(for: challenge.id)
@@ -127,13 +184,7 @@ enum DailyBriefingService {
                 let due = milestone.due(from: start)
                 let id = "\(challenge.id.uuidString)|\(milestone.rawValue)|\(start.timeIntervalSince1970)"
                 guard due > now else { continue }
-                let coins = AbstinenceRules.bonusCoins(
-                    base: challenge.rewardCoins,
-                    multiplier: AbstinenceSettings.multiplier(
-                        for: AbstinenceSettings.difficulty(for: challenge.id),
-                        milestone: milestone
-                    )
-                )
+                let coins = MilestoneBonus.abstinenceCoins(milestone, AbstinenceSettings.difficulty(for: challenge.id))
                 LififyNotifications.schedule(
                     id: id,
                     title: AbstinenceCheer.title(for: milestone),
@@ -144,6 +195,7 @@ enum DailyBriefingService {
         }
     }
 
+    /// Builds one day's briefing text.
     private static func body(for day: Date, context: ModelContext, calendar: Calendar) -> String {
         let storedEvents = (try? context.fetch(FetchDescriptor<ChallengeCalendarEvent>())) ?? []
         let events = storedEvents
@@ -164,8 +216,6 @@ enum DailyBriefingService {
             else { return nil }
             return DailyBriefingLine(title: reward.title, detail: "\(reward.price) · \(days)d")
         }.prefix(3)
-        let forecasts = (try? context.fetch(FetchDescriptor<IncomeForecast>())) ?? []
-        let salary = nextSalary(in: forecasts, after: day, calendar: calendar).map(AppDate.numeric)
         let costs = ((try? context.fetch(FetchDescriptor<FixedCost>())) ?? [])
             .filter { $0.isActive && occurs($0, on: day, calendar: calendar) }
             .prefix(4)
@@ -174,27 +224,11 @@ enum DailyBriefingService {
             events: events,
             challenges: Array(challenges),
             rewards: Array(rewards),
-            salary: salary,
             expenses: Array(costs)
         )
     }
 
-    private static func nextSalary(in forecasts: [IncomeForecast], after day: Date, calendar: Calendar) -> Date? {
-        guard let limit = calendar.date(byAdding: .year, value: 1, to: day) else { return nil }
-        let active = forecasts.filter(\.isActive)
-        let primaryID = IncomeAssignmentStore.primaryForecastID
-        let chosen = active.first { $0.id == primaryID } ?? active.first
-        guard let chosen else { return nil }
-        return CalendarService.nextOccurrences(
-            firstDate: chosen.firstPaymentDate,
-            cadence: chosen.cadence,
-            rule: chosen.dueRule,
-            day: chosen.dayOfMonth,
-            endDate: chosen.endPaymentDate,
-            through: limit
-        ).first { calendar.startOfDay(for: $0) >= calendar.startOfDay(for: day) }
-    }
-
+    /// Says whether a fixed cost falls on a day.
     private static func occurs(_ cost: FixedCost, on day: Date, calendar: Calendar) -> Bool {
         guard let limit = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) else { return false }
         return CalendarService.nextOccurrences(
@@ -207,6 +241,7 @@ enum DailyBriefingService {
         ).contains { calendar.isDate($0, inSameDayAs: day) }
     }
 
+    /// Formats a day for notification IDs.
     private static func dayStamp(_ day: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)

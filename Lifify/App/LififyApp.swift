@@ -6,20 +6,25 @@ import SwiftData
 import SwiftUI
 import UserNotifications
 
+/// The app entry point. It opens the database before the first screen.
 @main
 struct LififyApp: App {
     @State private var containerResult: Result<ModelContainer, Error>
 
     init() {
+        LaunchTrace.mark("app init")
         UNUserNotificationCenter.current().delegate = NotificationCenterDelegate.shared
         LififyAssembly.install()
         AppClock.resetSimulatedDay()
-        let result = StoreRecoveryService.openContainer()
+        let result = LaunchTrace.measure("open database") { StoreRecoveryService.openContainer() }
         _containerResult = State(initialValue: result)
         if case .success(let container) = result {
             LififyDatabase.container = container
-            LegacyDataMigration.run()
+            LaunchTrace.measure("legacy migration") { LegacyDataMigration.run() }
+            SimulatedDayLedger.rollbackIfOnRealDay(context: container.mainContext)
+            StepUpdates.install()
         }
+        LaunchTrace.mark("app init done")
     }
 
     var body: some Scene {

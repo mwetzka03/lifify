@@ -17,6 +17,7 @@ final class DataMigrationRecord {
     }
 }
 
+/// The first stored schema, with finance only.
 enum LififySchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
     static var models: [any PersistentModel.Type] {
@@ -38,12 +39,13 @@ enum LififySchemaV1: VersionedSchema {
     }
 }
 
+/// Adds challenges, coins, and rewards.
 enum LififySchemaV2: VersionedSchema {
     static let versionIdentifier = Schema.Version(2, 0, 0)
     static var models: [any PersistentModel.Type] {
         LififySchemaV1.models + [
             ChallengeCalendarEvent.self,
-            ChallengeItem.self,
+            LififySchemaV3.ChallengeItem.self,
             ChallengeCompletion.self,
             ChallengeGroup.self,
             CoinTransaction.self,
@@ -54,6 +56,7 @@ enum LififySchemaV2: VersionedSchema {
     }
 }
 
+/// Moves side data from UserDefaults into the database.
 enum LififySchemaV3: VersionedSchema {
     static let versionIdentifier = Schema.Version(3, 0, 0)
     static var models: [any PersistentModel.Type] {
@@ -72,17 +75,81 @@ enum LififySchemaV3: VersionedSchema {
             StoredMeal.self
         ]
     }
+
+    /// The challenge as stored up to 0.5.5, frozen so those stores can still be opened.
+    /// Versions 2 and 3 share it. `groupID` is the column that version 4 removes.
+    @Model
+    final class ChallengeItem {
+        @Attribute(.unique) var id: UUID
+        var title: String
+        var details: String
+        var categoryRaw: String
+        var recurrenceRaw: String
+        var startDate: Date?
+        var endDate: Date?
+        var weeklyDays: String
+        var rewardCoins: Int
+        var streakTarget: Int
+        var groupID: UUID?
+        var groupIDsRaw: String = ""
+        var isArchived: Bool
+        var externalIdentifier: String?
+        var isReadOnly: Bool
+        var createdAt: Date
+
+        /// Creates a stored challenge with the defaults of 0.5.5.
+        init(id: UUID = UUID(), title: String, groupID: UUID? = nil, createdAt: Date = .now) {
+            self.id = id
+            self.title = title
+            details = ""
+            categoryRaw = ChallengeCategory.other.rawValue
+            recurrenceRaw = ChallengeRecurrence.none.rawValue
+            weeklyDays = ""
+            rewardCoins = 10
+            streakTarget = 0
+            self.groupID = groupID
+            groupIDsRaw = groupID?.uuidString ?? ""
+            isArchived = false
+            isReadOnly = false
+            self.createdAt = createdAt
+        }
+    }
 }
 
+/// Version 4 removes the single-group column. `groupIDsRaw` holds all memberships.
+enum LififySchemaV4: VersionedSchema {
+    static let versionIdentifier = Schema.Version(4, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        let frozen = ObjectIdentifier(LififySchemaV3.ChallengeItem.self)
+        return LififySchemaV3.models.filter { ObjectIdentifier($0) != frozen } + [LififyCore.ChallengeItem.self]
+    }
+}
+
+/// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self]
     }
 
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: LififySchemaV1.self, toVersion: LififySchemaV2.self),
-            .lightweight(fromVersion: LififySchemaV2.self, toVersion: LififySchemaV3.self)
+            .lightweight(fromVersion: LififySchemaV2.self, toVersion: LififySchemaV3.self),
+            .custom(
+                fromVersion: LififySchemaV3.self,
+                toVersion: LififySchemaV4.self,
+                willMigrate: { try keepSingleGroups(in: $0) },
+                didMigrate: nil
+            )
         ]
+    }
+
+    /// Copies a group that exists only in the old column, before that column is dropped.
+    private static func keepSingleGroups(in context: ModelContext) throws {
+        for challenge in try context.fetch(FetchDescriptor<LififySchemaV3.ChallengeItem>())
+        where challenge.groupIDsRaw.isEmpty {
+            if let group = challenge.groupID { challenge.groupIDsRaw = group.uuidString }
+        }
+        try context.save()
     }
 }

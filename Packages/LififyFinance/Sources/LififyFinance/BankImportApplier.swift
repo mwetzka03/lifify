@@ -2,6 +2,7 @@ import Foundation
 import LififyCore
 import SwiftData
 
+/// The outcome of a bank import.
 public struct BankImportResult {
     public var importedCount: Int
     public var holdingCount: Int
@@ -12,8 +13,10 @@ public struct BankImportResult {
     public var selectableRows: [ImportedTransaction]
     public var skippedBeforeStart: Int = 0
     public var review: ImportReview = ImportReview()
+    /// New bookings the payee rules gave a fixed cost or a variable cost, for the person to check.
+    public var autoAssignedIDs: [UUID] = []
 
-    public init(importedCount: Int, holdingCount: Int, accountName: String, checkingAccountID: UUID, createdSeparateChecking: Bool, entryIDs: [String: UUID], selectableRows: [ImportedTransaction], skippedBeforeStart: Int = 0, review: ImportReview = ImportReview()) {
+    public init(importedCount: Int, holdingCount: Int, accountName: String, checkingAccountID: UUID, createdSeparateChecking: Bool, entryIDs: [String: UUID], selectableRows: [ImportedTransaction], skippedBeforeStart: Int = 0, review: ImportReview = ImportReview(), autoAssignedIDs: [UUID] = []) {
         self.importedCount = importedCount
         self.holdingCount = holdingCount
         self.accountName = accountName
@@ -23,25 +26,31 @@ public struct BankImportResult {
         self.selectableRows = selectableRows
         self.skippedBeforeStart = skippedBeforeStart
         self.review = review
+        self.autoAssignedIDs = autoAssignedIDs
     }
 }
 
+/// Calculates and repairs opening balances around an import.
 @MainActor
 public enum ImportBalance {
     public static let currentFingerprint = "saldo-korrektur"
 
+    /// The opening balance that leads to the current balance after the rows.
     public static func openingCents(current: Int, rowAmounts: [Int]) -> Int {
         current - rowAmounts.reduce(0, +)
     }
 
+    /// The correction between the entered and the calculated balance.
     public static func correctionCents(current: Int, computed: Int) -> Int {
         current - computed
     }
 
+    /// The opening balance that fits the current balance and later bookings.
     public static func fittedOpeningCents(current: Int, laterEffect: Int) -> Int {
         current - laterEffect
     }
 
+    /// Says whether a booking is the stored current-balance pin of an account.
     public static func isCurrentPin(_ entry: LedgerEntry, accountID: UUID) -> Bool {
         guard entry.accountID == accountID, entry.kind == .adjustment else { return false }
         if entry.importFingerprint == currentFingerprint { return true }
@@ -123,7 +132,10 @@ public enum ImportBalance {
         return changed
     }
 
-    /// Absolute pin for callers that still need today's stand as the last adjustment.
+    /// Absolute pin of a stand read live, dated at the moment of reading.
+    ///
+    /// The stand already contains everything booked before that moment, so only later bookings
+    /// may change it. A pin at midnight counted the same day's trades a second time.
     @discardableResult
     public static func correction(
         account: Account,
@@ -132,14 +144,13 @@ public enum ImportBalance {
         date: Date,
         context: ModelContext
     ) -> LedgerEntry? {
-        let day = Calendar.current.startOfDay(for: date)
         let stale = entries.filter { isCurrentPin($0, accountID: account.id) }
         if let existing = stale.max(by: { $0.createdAt < $1.createdAt }) {
             for entry in stale where entry.id != existing.id {
                 context.delete(entry)
             }
             entries.removeAll { isCurrentPin($0, accountID: account.id) && $0.id != existing.id }
-            existing.date = day
+            existing.date = date
             existing.amountCents = currentCents
             existing.kind = .adjustment
             existing.title = L("Saldo-Korrektur", "Balance adjustment")
@@ -149,7 +160,7 @@ public enum ImportBalance {
             return existing
         }
         let entry = LedgerEntry(
-            date: day,
+            date: date,
             title: L("Saldo-Korrektur", "Balance adjustment"),
             notes: "Typ: Saldo-Korrektur",
             amountCents: currentCents,
@@ -162,6 +173,7 @@ public enum ImportBalance {
         return entry
     }
 
+    /// Removes older current-balance pins of an account.
     private static func removeAbsolutePins(
         accountID: UUID,
         entries: inout [LedgerEntry],
@@ -174,6 +186,7 @@ public enum ImportBalance {
         entries.removeAll { isCurrentPin($0, accountID: accountID) }
     }
 
+    /// Finds the account's earliest opening balance.
     private static func firstOpening(accountID: UUID, in entries: [LedgerEntry]) -> LedgerEntry? {
         entries
             .filter { $0.kind == .adjustment && $0.accountID == accountID && !isCurrentPin($0, accountID: accountID) }
@@ -183,6 +196,47 @@ public enum ImportBalance {
             .first
     }
 
+    /// Moves each touched account's opening back before newly imported older bookings.
+    ///
+    /// The opening drops by exactly what those bookings add, so every later balance and today's
+    /// stand stay the same. Bookings after the opening are not affected.
+    ///
+    /// - Parameters:
+    ///   - inserted: The bookings this import added.
+    ///   - accounts: All accounts.
+    ///   - entries: The ledger, already containing the new bookings.
+    ///   - context: The database context.
+    /// - Returns: Whether an opening moved.
+    @discardableResult
+    public static func moveOpeningsBack(
+        before inserted: [LedgerEntry],
+        accounts: [Account],
+        entries: inout [LedgerEntry],
+        context: ModelContext
+    ) -> Bool {
+        var moved = false
+        for account in accounts where account.kind != .portfolio && account.kind != .savingsGroup {
+            guard let opening = firstOpening(accountID: account.id, in: entries) else { continue }
+            let start = Calendar.current.startOfDay(for: opening.date)
+            let older = inserted.filter { entry in
+                entry.date < start && entry.kind != .adjustment
+                    && (entry.accountID == account.id || entry.fromAccountID == account.id || entry.toAccountID == account.id)
+            }
+            guard let earliest = older.map(\.date).min() else { continue }
+            let olderIDs = Set(older.map(\.id))
+            let day = Calendar.current.startOfDay(for: earliest)
+            // The balance starts at the opening, so it moves first and then both sums see the older bookings.
+            opening.date = day
+            opening.createdAt = day
+            let effect = FinanceService.currentBalance(for: account, entries: entries)
+                - FinanceService.currentBalance(for: account, entries: entries.filter { !olderIDs.contains($0.id) })
+            opening.amountCents -= effect
+            moved = true
+        }
+        return moved
+    }
+
+    /// Creates an opening balance booking.
     private static func makeOpening(
         account: Account,
         entries: inout [LedgerEntry],
@@ -191,7 +245,7 @@ public enum ImportBalance {
         let first = entries
             .filter { $0.accountID == account.id || $0.fromAccountID == account.id || $0.toAccountID == account.id }
             .map(\.date)
-            .min() ?? Date()
+            .min() ?? FinanceClock.now
         let day = Calendar.current.startOfDay(for: first)
         let opening = LedgerEntry(
             date: day,
@@ -206,6 +260,7 @@ public enum ImportBalance {
         return opening
     }
 
+    /// Inserts a correction booking.
     private static func insertDelta(
         account: Account,
         entries: inout [LedgerEntry],
@@ -215,7 +270,7 @@ public enum ImportBalance {
         let computed = FinanceService.currentBalance(for: account, entries: entries)
         let delta = correctionCents(current: currentCents, computed: computed)
         guard delta != 0 else { return nil }
-        let last = BankImportCursor.date(for: account.id) ?? Date()
+        let last = BankImportCursor.date(for: account.id) ?? FinanceClock.now
         let entry = LedgerEntry(
             date: Calendar.current.startOfDay(for: last),
             title: L("Saldo-Korrektur", "Balance adjustment"),
@@ -229,6 +284,7 @@ public enum ImportBalance {
         return entry
     }
 
+    /// Moves an opening balance so the account reaches the entered amount.
     @discardableResult
     private static func anchorOpening(
         _ opening: LedgerEntry,
@@ -262,6 +318,7 @@ public enum ImportBalance {
         return changed
     }
 
+    /// Says whether the booking is titled as an opening balance.
     private static func isOpeningTitle(_ entry: LedgerEntry) -> Bool {
         entry.title == L("Eröffnungssaldo", "Opening balance")
             || entry.title == L("Startsaldo", "Opening balance")
@@ -270,6 +327,7 @@ public enum ImportBalance {
             || entry.title == "Opening balance"
     }
 
+    /// Says whether the account holds Trade Republic bookings.
     private static func isTradeRepublicChecking(_ account: Account, entries: [LedgerEntry]) -> Bool {
         entries.contains {
             $0.accountID == account.id
@@ -279,66 +337,80 @@ public enum ImportBalance {
     }
 }
 
+/// Remembers when an account was last imported and its balance then.
 @MainActor
 public enum BankImportCursor {
+    /// Returns the last import date.
     public static func date(for accountID: UUID) -> Date? {
         guard let stored = LinkTable.map(.bankCursor)[accountID.uuidString].flatMap(Double.init), stored > 0 else { return nil }
         return Date(timeIntervalSince1970: stored)
     }
 
+    /// Returns the balance entered at the last import.
     public static func currentCents(for accountID: UUID) -> Int? {
         LinkTable.map(.bankCurrent)[accountID.uuidString].flatMap(Int.init)
     }
 
-    public static func mark(_ accountID: UUID, at date: Date = Date(), currentCents: Int? = nil) {
+    /// Stores the import date and balance.
+    public static func mark(_ accountID: UUID, at date: Date = FinanceClock.now, currentCents: Int? = nil) {
         LinkTable.set(.bankCursor, key: accountID.uuidString, value: String(date.timeIntervalSince1970))
         if let currentCents {
             LinkTable.set(.bankCurrent, key: accountID.uuidString, value: String(currentCents))
         }
     }
 
+    /// Forgets all import dates and balances.
     public static func reset() {
         LinkTable.clear(.bankCursor)
         LinkTable.clear(.bankCurrent)
     }
 }
 
+/// Links each checking account to its depot.
 @MainActor
 public enum PortfolioLinkStore {
     private static var cached: [UUID: UUID]?
 
+    /// Drops the in-memory copy.
     public static func clearCache() {
         cached = nil
     }
 
+    /// Returns the depot of a checking account.
     public static func portfolioID(for checkingID: UUID) -> UUID? {
         snapshot()[checkingID]
     }
 
+    /// Links a depot to one checking account.
     public static func link(portfolio portfolioID: UUID, to checkingID: UUID) {
         var map = snapshot().filter { $0.value != portfolioID }
         map[checkingID] = portfolioID
         save(map)
     }
 
+    /// Returns the checking account of a depot.
     public static func checkingID(for portfolioID: UUID) -> UUID? {
         snapshot().first { $0.value == portfolioID }?.key
     }
 
+    /// Removes the link of a checking account.
     public static func unlink(checkingID: UUID) {
         var map = snapshot()
         map.removeValue(forKey: checkingID)
         save(map)
     }
 
+    /// Removes the link of a depot.
     public static func unlink(portfolio portfolioID: UUID) {
         save(snapshot().filter { $0.value != portfolioID })
     }
 
+    /// Lists all links.
     public static func allLinks() -> [(checkingID: UUID, portfolioID: UUID)] {
         snapshot().map { (checkingID: $0.key, portfolioID: $0.value) }
     }
 
+    /// Reads the links.
     private static func snapshot() -> [UUID: UUID] {
         if let cached { return cached }
         let rows = LififyDatabase.rows(FetchDescriptor<StoredPortfolioLink>())
@@ -347,6 +419,7 @@ public enum PortfolioLinkStore {
         return map
     }
 
+    /// Writes the links when they changed.
     private static func save(_ map: [UUID: UUID]) {
         guard map != snapshot() else { return }
         if let context = LififyDatabase.sideContext {
@@ -361,8 +434,10 @@ public enum PortfolioLinkStore {
     }
 }
 
+/// Merges depots that an import created twice.
 @MainActor
 public enum PortfolioConsolidation {
+    /// Merges generated depot accounts into one per checking account.
     public static func consolidate(context: ModelContext) {
         let accounts = (try? context.fetch(FetchDescriptor<Account>())) ?? []
         let portfolios = accounts.filter { $0.kind == .portfolio }
@@ -379,14 +454,26 @@ public enum PortfolioConsolidation {
         if changed { try? context.save() }
     }
 
+    /// Says whether a depot name was generated by an import.
     public static func isGeneratedName(_ name: String) -> Bool {
         let folded = name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "de_DE"))
         return folded.hasPrefix("depot ·") || folded.hasPrefix("portfolio ·")
     }
 }
 
+/// Books an imported statement into the ledger.
 @MainActor
 public enum BankImportApplier {
+    /// Applies a parsed statement to the chosen account.
+    ///
+    /// - Parameters:
+    ///   - document: The parsed statement.
+    ///   - destination: The account to import into.
+    ///   - currentBalanceCents: The balance the person entered, if any.
+    ///   - detectDuplicates: Whether known and similar rows are recognized.
+    ///   - context: The database context.
+    /// - Returns: What was imported and which questions remain.
+    /// - Throws: An error when the import cannot be saved. Inserted rows are then removed again.
     public static func apply(
         document: BankImportDocument,
         to destination: BankImportDestination,
@@ -398,210 +485,264 @@ public enum BankImportApplier {
             PortfolioConsolidation.consolidate(context: context)
         }
         let accounts = try context.fetch(FetchDescriptor<Account>())
-        var entries = try context.fetch(FetchDescriptor<LedgerEntry>())
-        var holdings = try context.fetch(FetchDescriptor<PortfolioHolding>())
-        let checking = try checkingAccount(for: document, destination: destination, accounts: accounts, context: context)
+        var run = ImportRun(
+            entries: try context.fetch(FetchDescriptor<LedgerEntry>()),
+            holdings: try context.fetch(FetchDescriptor<PortfolioHolding>())
+        )
+        // A PayPal export always goes to the PayPal account, whatever was picked.
+        let target = document.isPayPal ? .account(PayPalAccount.ensure(context: context).id) : destination
+        let checking = try checkingAccount(for: document, destination: target, accounts: try context.fetch(FetchDescriptor<Account>()), context: context)
         let portfolio = portfolioAccount(for: checking.account, document: document, context: context)
-        var insertedEntries: [LedgerEntry] = []
-        var insertedHoldings: [PortfolioHolding] = []
-        let insertedAccounts = checking.created + (portfolio?.created ?? [])
+        var carried: [String: ImportCarryOver.Kept] = [:]
         if document.tradeRepublic != nil {
-            replacePreviousStatement(
+            carried = replacePreviousStatement(
                 on: checking.account.id,
                 portfolioID: portfolio?.account.id,
-                entries: &entries,
-                holdings: &holdings,
+                entries: &run.entries,
+                holdings: &run.holdings,
                 context: context
             )
         }
         let period = document.tradeRepublic == nil
             ? nil
-            : firstMainAccountPeriod(entries: entries, accounts: accounts, context: context)
+            : firstMainAccountPeriod(entries: run.entries, accounts: accounts, context: context)
+        insertOpeningBalance(document, accountID: checking.account.id, current: currentBalanceCents, period: period, run: &run, context: context)
+        run.known = Set(run.entries.compactMap(\.importFingerprint))
+        let duplicates: BankImportDuplicates.Plan? = detectDuplicates && document.tradeRepublic == nil
+            ? BankImportDuplicates.plan(rows: document.rows, entries: run.entries, accountID: checking.account.id)
+            : nil
+        for row in document.rows {
+            if row.trade != nil {
+                ingestTradeRow(row, checkingID: checking.account.id, portfolio: portfolio?.account, run: &run, context: context)
+            } else if let entry = ingestCashRow(
+                row,
+                checking: checking.account,
+                accounts: accounts + checking.created,
+                entries: &run.entries,
+                known: &run.known,
+                review: &run.review,
+                detectDuplicates: detectDuplicates,
+                duplicates: duplicates,
+                context: context
+            ) {
+                run.insertedEntries.append(entry)
+                run.selectable.append(row)
+                run.entryIDs[row.fingerprint] = entry.id
+                run.imported += 1
+            }
+        }
+        if document.tradeRepublic == nil {
+            ImportBalance.moveOpeningsBack(
+                before: run.insertedEntries,
+                accounts: accounts + checking.created,
+                entries: &run.entries,
+                context: context
+            )
+        }
+        if checking.account.iban.isEmpty, let iban = document.tradeRepublic?.iban, !iban.isEmpty {
+            checking.account.iban = iban
+        }
+        if let portfolio {
+            finishPortfolio(portfolio.account, checkingID: checking.account.id, rows: document.rows, run: &run, context: context)
+        }
+        let holdingCount = run.holdings.filter { holding in
+            holding.accountID == portfolio?.account.id && holding.quantity > 0.0000005
+        }.count
+        let fitted = document.tradeRepublic == nil
+            ? fitBalance(of: checking.account, current: currentBalanceCents, run: &run, context: context)
+            : false
+        do {
+            try context.save()
+            if fitted, let currentBalanceCents {
+                BankImportCursor.mark(checking.account.id, currentCents: currentBalanceCents)
+            }
+        } catch {
+            run.insertedEntries.forEach(context.delete)
+            run.insertedHoldings.forEach(context.delete)
+            (checking.created + (portfolio?.created ?? [])).forEach(context.delete)
+            throw error
+        }
+        relinkOwnAccounts(context: context)
+        ImportCarryOver.restore(carried, into: run.entries + run.insertedEntries, context: context)
+        try? context.save()
+        // Rebuilt bookings keep the person's choice, so only truly new ones follow the payee rules.
+        let assigned = BookingAutoAssign.apply(to: run.insertedEntries.filter { carried[$0.importFingerprint ?? ""] == nil }, context: context)
+        if !assigned.isEmpty { try? context.save() }
+        AssignmentInbox.add(assigned.map(\.id), source: .bankImport)
+        PayPalAccount.pairDebits(context: context)
+        FixedCostPriceWatch.warn(about: run.insertedEntries, context: context)
+        return BankImportResult(
+            importedCount: run.imported,
+            holdingCount: holdingCount,
+            accountName: checking.account.name,
+            checkingAccountID: checking.account.id,
+            createdSeparateChecking: checking.createdSeparate,
+            entryIDs: run.entryIDs,
+            selectableRows: run.selectable,
+            skippedBeforeStart: 0,
+            review: run.review,
+            autoAssignedIDs: assigned.map(\.id)
+        )
+    }
 
-        if document.tradeRepublic == nil, let currentBalanceCents,
-           !entries.contains(where: {
-               $0.kind == .adjustment
-                   && $0.accountID == checking.account.id
-                   && !ImportBalance.isCurrentPin($0, accountID: checking.account.id)
+    /// The working state of one import.
+    private struct ImportRun {
+        var entries: [LedgerEntry]
+        var holdings: [PortfolioHolding]
+        var insertedEntries: [LedgerEntry] = []
+        var insertedHoldings: [PortfolioHolding] = []
+        var known = Set<String>()
+        var entryIDs: [String: UUID] = [:]
+        var selectable: [ImportedTransaction] = []
+        var imported = 0
+        var review = ImportReview()
+    }
+
+    /// Adds the opening balance that fits the statement, when the account still needs one.
+    ///
+    /// - Parameters:
+    ///   - document: The parsed statement.
+    ///   - accountID: The checking account.
+    ///   - current: The balance the person entered, if any.
+    ///   - period: The first period of a Trade Republic statement.
+    ///   - run: The import's working state.
+    ///   - context: The database context.
+    private static func insertOpeningBalance(
+        _ document: BankImportDocument,
+        accountID: UUID,
+        current: Int?,
+        period: ForecastPeriod?,
+        run: inout ImportRun,
+        context: ModelContext
+    ) {
+        if document.tradeRepublic == nil, let current,
+           !run.entries.contains(where: {
+               $0.kind == .adjustment && $0.accountID == accountID && !ImportBalance.isCurrentPin($0, accountID: accountID)
            }),
            let firstDate = document.rows.map(\.date).min() {
-            let opening = ImportBalance.openingCents(
-                current: currentBalanceCents,
-                rowAmounts: document.rows.map(\.amountCents)
-            )
             let day = Calendar.current.startOfDay(for: firstDate)
             let adjustment = LedgerEntry(
                 date: day,
                 title: L("Eröffnungssaldo", "Opening balance"),
-                amountCents: opening,
+                amountCents: ImportBalance.openingCents(current: current, rowAmounts: document.rows.map(\.amountCents)),
                 kind: .adjustment,
-                accountID: checking.account.id,
+                accountID: accountID,
                 createdAt: day
             )
             context.insert(adjustment)
-            insertedEntries.append(adjustment)
-            entries.append(adjustment)
+            run.insertedEntries.append(adjustment)
+            run.entries.append(adjustment)
         } else if let statement = document.tradeRepublic, let period {
-            let saldo = statementBalance(
-                before: period.start,
-                rows: document.rows,
-                opening: statement.openingBalanceCents
-            )
             let adjustment = LedgerEntry(
                 date: Calendar.current.startOfDay(for: period.start),
                 title: L("Startsaldo", "Opening balance"),
                 notes: "Typ: Startsaldo",
-                amountCents: saldo,
+                amountCents: statementBalance(before: period.start, rows: document.rows, opening: statement.openingBalanceCents),
                 kind: .adjustment,
-                accountID: checking.account.id,
+                accountID: accountID,
                 importFingerprint: "tr-startsaldo"
             )
             context.insert(adjustment)
-            insertedEntries.append(adjustment)
-            entries.append(adjustment)
+            run.insertedEntries.append(adjustment)
+            run.entries.append(adjustment)
         } else if let statement = document.tradeRepublic, statement.openingBalanceCents != 0,
-                  !entries.contains(where: { entryTouches($0, accountID: checking.account.id) }),
+                  !run.entries.contains(where: { entryTouches($0, accountID: accountID) }),
                   let firstDate = document.rows.map(\.date).min() {
             let adjustment = LedgerEntry(
                 date: Calendar.current.date(byAdding: .day, value: -1, to: firstDate) ?? firstDate,
                 title: L("Eröffnungssaldo", "Opening balance"),
                 amountCents: statement.openingBalanceCents,
                 kind: .adjustment,
-                accountID: checking.account.id
+                accountID: accountID
             )
             context.insert(adjustment)
-            insertedEntries.append(adjustment)
+            run.insertedEntries.append(adjustment)
         }
-
-        var known = Set(entries.compactMap(\.importFingerprint))
-        var entryIDs: [String: UUID] = [:]
-        var selectable: [ImportedTransaction] = []
-        var imported = 0
-        var review = ImportReview()
-        let duplicates: BankImportDuplicates.Plan? =
-            detectDuplicates && document.tradeRepublic == nil
-            ? BankImportDuplicates.plan(rows: document.rows, entries: entries, accountID: checking.account.id)
-            : nil
-        let directory = accounts + checking.created
-        for row in document.rows {
-            if row.trade != nil {
-                let fingerprints = [row.fingerprint, row.legacyFingerprint].compactMap { $0 }
-                if entries.contains(where: { entry in
-                    guard let fingerprint = entry.importFingerprint else { return false }
-                    return fingerprints.contains(fingerprint)
-                }) || !known.isDisjoint(with: fingerprints) {
-                    known.formUnion(fingerprints)
-                    continue
-                }
-                let entry = ledgerEntry(for: row, checkingID: checking.account.id, portfolioID: portfolio?.account.id)
-                context.insert(entry)
-                insertedEntries.append(entry)
-                entries.append(entry)
-                if let trade = row.trade, let portfolio {
-                    apply(
-                        trade,
-                        cashCents: row.amountCents,
-                        date: row.date,
-                        portfolio: portfolio.account,
-                        context: context,
-                        holdings: &holdings,
-                        insertedHoldings: &insertedHoldings,
-                        ledgerEntryID: entry.id
-                    )
-                }
-                known.formUnion(fingerprints)
-                imported += 1
-                continue
-            }
-            if let entry = ingestCashRow(
-                row,
-                checking: checking.account,
-                accounts: directory,
-                entries: &entries,
-                known: &known,
-                review: &review,
-                detectDuplicates: detectDuplicates,
-                duplicates: duplicates,
-                context: context
-            ) {
-                insertedEntries.append(entry)
-                selectable.append(row)
-                entryIDs[row.fingerprint] = entry.id
-                imported += 1
-            }
-        }
-        if checking.account.iban.isEmpty, let iban = document.tradeRepublic?.iban, !iban.isEmpty {
-            checking.account.iban = iban
-        }
-        if let portfolio {
-            let closed = holdings.filter { $0.accountID == portfolio.account.id && $0.quantity < 0.0000005 }
-            for holding in closed {
-                HoldingMaintenance.retire(holding, context: context)
-            }
-            let closedIDs = Set(closed.map(\.id))
-            holdings.removeAll { closedIDs.contains($0.id) }
-            insertedHoldings.removeAll { closedIDs.contains($0.id) }
-            for holding in holdings where holding.accountID == portfolio.account.id {
-                if let position = HoldingMaintenance.averagePurchaseCents(for: HoldingLotStore.lots(for: holding.id)) {
-                    holding.purchasePriceCents = position.priceCents
-                }
-            }
-            let plans = SavingsPlanBuilder.build(
-                rows: document.rows,
-                checkingID: checking.account.id,
-                portfolioID: portfolio.account.id,
-                holdings: holdings
-            )
-            SavingsPlanStore.replace(plans, portfolioID: portfolio.account.id)
-            SavingsPlanFixedCosts.sync(context: context)
-        }
-        let portfolioID = portfolio?.account.id
-        let holdingCount = holdings.filter { holding in
-            holding.accountID == portfolioID && holding.quantity > 0.0000005
-        }.count
-        var fittedAccountID: UUID?
-        if document.tradeRepublic == nil, let currentBalanceCents {
-            if review.isEmpty {
-                let knownIDs = Set(insertedEntries.map(\.id))
-                if let extra = ImportBalance.fitToCurrent(
-                    account: checking.account,
-                    entries: &entries,
-                    currentCents: currentBalanceCents,
-                    context: context
-                ), !knownIDs.contains(extra.id) {
-                    insertedEntries.append(extra)
-                }
-                fittedAccountID = checking.account.id
-            } else {
-                review.accountID = checking.account.id
-                review.currentCents = currentBalanceCents
-            }
-        }
-        do {
-            try context.save()
-            if let fittedAccountID, let currentBalanceCents {
-                BankImportCursor.mark(fittedAccountID, currentCents: currentBalanceCents)
-            }
-        } catch {
-            insertedEntries.forEach(context.delete)
-            insertedHoldings.forEach(context.delete)
-            insertedAccounts.forEach(context.delete)
-            throw error
-        }
-        relinkOwnAccounts(context: context)
-        return BankImportResult(
-            importedCount: imported,
-            holdingCount: holdingCount,
-            accountName: checking.account.name,
-            checkingAccountID: checking.account.id,
-            createdSeparateChecking: checking.createdSeparate,
-            entryIDs: entryIDs,
-            selectableRows: selectable,
-            skippedBeforeStart: 0,
-            review: review
-        )
     }
 
+    /// Books one security trade unless its fingerprint is already known.
+    private static func ingestTradeRow(
+        _ row: ImportedTransaction,
+        checkingID: UUID,
+        portfolio: Account?,
+        run: inout ImportRun,
+        context: ModelContext
+    ) {
+        let fingerprints = [row.fingerprint, row.legacyFingerprint].compactMap { $0 }
+        let booked = run.entries.contains { entry in
+            entry.importFingerprint.map(fingerprints.contains) ?? false
+        }
+        guard !booked, run.known.isDisjoint(with: fingerprints) else {
+            run.known.formUnion(fingerprints)
+            return
+        }
+        let entry = ledgerEntry(for: row, checkingID: checkingID, portfolioID: portfolio?.id)
+        context.insert(entry)
+        run.insertedEntries.append(entry)
+        run.entries.append(entry)
+        if let trade = row.trade, let portfolio {
+            apply(
+                trade,
+                cashCents: row.amountCents,
+                date: row.date,
+                portfolio: portfolio,
+                context: context,
+                holdings: &run.holdings,
+                insertedHoldings: &run.insertedHoldings,
+                ledgerEntryID: entry.id
+            )
+        }
+        run.known.formUnion(fingerprints)
+        run.imported += 1
+    }
+
+    /// Retires sold-out positions, refreshes average prices, and rebuilds the savings plans.
+    private static func finishPortfolio(
+        _ portfolio: Account,
+        checkingID: UUID,
+        rows: [ImportedTransaction],
+        run: inout ImportRun,
+        context: ModelContext
+    ) {
+        let closed = run.holdings.filter { $0.accountID == portfolio.id && $0.quantity < 0.0000005 }
+        closed.forEach { HoldingMaintenance.retire($0, context: context) }
+        let closedIDs = Set(closed.map(\.id))
+        run.holdings.removeAll { closedIDs.contains($0.id) }
+        run.insertedHoldings.removeAll { closedIDs.contains($0.id) }
+        for holding in run.holdings where holding.accountID == portfolio.id {
+            if let position = HoldingMaintenance.averagePurchaseCents(for: HoldingLotStore.lots(for: holding.id)) {
+                holding.purchasePriceCents = position.priceCents
+            }
+        }
+        let plans = SavingsPlanBuilder.build(rows: rows, checkingID: checkingID, portfolioID: portfolio.id, holdings: run.holdings)
+        SavingsPlanStore.replace(plans, portfolioID: portfolio.id)
+        SavingsPlanFixedCosts.sync(context: context)
+    }
+
+    /// Fits the account to the entered balance, or keeps it for after the open questions.
+    ///
+    /// - Returns: `true` when the balance was fitted now.
+    private static func fitBalance(
+        of account: Account,
+        current: Int?,
+        run: inout ImportRun,
+        context: ModelContext
+    ) -> Bool {
+        guard let current else { return false }
+        guard run.review.isEmpty else {
+            run.review.accountID = account.id
+            run.review.currentCents = current
+            return false
+        }
+        let knownIDs = Set(run.insertedEntries.map(\.id))
+        if let extra = ImportBalance.fitToCurrent(account: account, entries: &run.entries, currentCents: current, context: context),
+           !knownIDs.contains(extra.id) {
+            run.insertedEntries.append(extra)
+        }
+        return true
+    }
+
+    /// Finds the first period of the main account.
     public static func firstMainAccountPeriod(
         entries: [LedgerEntry],
         accounts: [Account],
@@ -619,6 +760,7 @@ public enum BankImportApplier {
         return FinanceService.forecastPeriods(primary: primary, earliest: earliest, latest: earliest).first
     }
 
+    /// Calculates the statement balance before a day.
     private static func statementBalance(before day: Date, rows: [ImportedTransaction], opening: Int) -> Int {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: day)
@@ -632,6 +774,7 @@ public enum BankImportApplier {
         return saldo
     }
 
+    /// Finds or creates the checking account of a statement.
     private static func checkingAccount(
         for document: BankImportDocument,
         destination: BankImportDestination,
@@ -671,6 +814,7 @@ public enum BankImportApplier {
         }
     }
 
+    /// Finds or creates the linked depot.
     private static func portfolioAccount(
         for checking: Account,
         document: BankImportDocument,
@@ -695,29 +839,29 @@ public enum BankImportApplier {
         return (account, [account])
     }
 
+    /// Removes bookings of an earlier import of the same statement.
+    ///
+    /// - Returns: The person's assignments of the removed bookings, by fingerprint, for the rebuilt ones.
     private static func replacePreviousStatement(
         on checkingID: UUID,
         portfolioID: UUID?,
         entries: inout [LedgerEntry],
         holdings: inout [PortfolioHolding],
         context: ModelContext
-    ) {
+    ) -> [String: ImportCarryOver.Kept] {
         let doomed = entries.filter { entry in
             entry.importFingerprint != nil
                 && entryTouches(entry, accountID: checkingID)
                 && (entry.notes.localizedCaseInsensitiveContains("Typ: ")
                     || entry.notes.localizedCaseInsensitiveContains("Type: "))
         }
-        guard !doomed.isEmpty else { return }
+        guard !doomed.isEmpty else { return [:] }
         let doomedIDs = Set(doomed.map(\.id))
-        if let splits = try? context.fetch(FetchDescriptor<TransactionSplit>()) {
-            for split in splits where doomedIDs.contains(split.transactionID) {
-                context.delete(split)
-            }
-        }
+        // Splits and links stay until the rebuilt bookings take them over (ImportCarryOver.restore).
+        let kept = ImportCarryOver.capture(doomed)
         doomed.forEach(context.delete)
         entries.removeAll { doomedIDs.contains($0.id) }
-        guard let portfolioID else { return }
+        guard let portfolioID else { return kept }
         let reset = holdings.filter { $0.accountID == portfolioID }
         for holding in reset {
             ClosedPositionStore.remove(isin: holding.symbol)
@@ -730,8 +874,10 @@ public enum BankImportApplier {
         let resetIDs = Set(reset.map(\.id))
         holdings.removeAll { resetIDs.contains($0.id) }
         SavingsPlanStore.removeAll(portfolioID: portfolioID)
+        return kept
     }
 
+    /// Finds the person's own account on the other side of a row.
     private static func counterpartyAccount(
         for row: ImportedTransaction,
         checking: Account,
@@ -750,10 +896,12 @@ public enum BankImportApplier {
         }
     }
 
+    /// Normalizes an IBAN for comparison.
     private static func normalizedIBAN(_ value: String) -> String {
         value.replacingOccurrences(of: " ", with: "").uppercased()
     }
 
+    /// Says whether the transfer is already booked.
     private static func transferExists(
         on date: Date,
         amount: Int,
@@ -771,6 +919,7 @@ public enum BankImportApplier {
         ) != nil
     }
 
+    /// Turns a booking into a transfer between two own accounts.
     private static func bookTransfer(
         _ entry: LedgerEntry,
         row: ImportedTransaction,
@@ -793,6 +942,7 @@ public enum BankImportApplier {
         }
     }
 
+    /// Removes the mirrored row of a transfer.
     @discardableResult
     private static func removeMirror(
         of row: ImportedTransaction,
@@ -819,6 +969,7 @@ public enum BankImportApplier {
         return date
     }
 
+    /// Builds the ledger booking of a row.
     private static func ledgerEntry(for row: ImportedTransaction, checkingID: UUID, portfolioID: UUID?) -> LedgerEntry {
         if row.trade != nil, let portfolioID {
             let amount = abs(row.amountCents)
@@ -847,7 +998,7 @@ public enum BankImportApplier {
         }
         return LedgerEntry(
             date: row.date,
-            title: row.title,
+            title: PayPalBookings.title(for: row.title, notes: row.notes),
             notes: row.notes,
             amountCents: row.amountCents,
             kind: row.amountCents < 0 ? .expense : .income,
@@ -856,6 +1007,7 @@ public enum BankImportApplier {
         )
     }
 
+    /// Applies a security trade to its holding.
     private static func apply(
         _ trade: ImportedSecurityTrade,
         cashCents: Int,
@@ -881,7 +1033,7 @@ public enum BankImportApplier {
             HoldingLotStore.add(lot, holdingID: holding.id)
             holding.quantity = max(0, holding.quantity - trade.quantity)
             holding.currentPriceCents = max(price, 0)
-            holding.updatedAt = .now
+            holding.updatedAt = FinanceClock.now
             return
         }
         if let holding = holdings.first(where: { $0.accountID == portfolio.id && $0.symbol.caseInsensitiveCompare(trade.isin) == .orderedSame }) {
@@ -891,7 +1043,7 @@ public enum BankImportApplier {
             holding.quantity = next
             holding.currentPriceCents = max(price, 0)
             holding.name = trade.name
-            holding.updatedAt = .now
+            holding.updatedAt = FinanceClock.now
             HoldingLotStore.add(lot, holdingID: holding.id)
             rememberPurchase(date, holdingID: holding.id)
             return
@@ -912,16 +1064,30 @@ public enum BankImportApplier {
         HoldingPurchaseDateStore.set(date, for: holding.id)
     }
 
+    /// Keeps the earliest purchase date of a holding.
     private static func rememberPurchase(_ date: Date, holdingID: UUID) {
         if let existing = HoldingPurchaseDateStore.date(for: holdingID), existing <= date { return }
         HoldingPurchaseDateStore.set(date, for: holdingID)
     }
 
+    /// Says whether a booking touches the account.
     private static func entryTouches(_ entry: LedgerEntry, accountID: UUID) -> Bool {
         entry.accountID == accountID || entry.fromAccountID == accountID || entry.toAccountID == accountID
     }
 
-    @discardableResult
+    /// Books one cash row, or queues a question about it.
+    ///
+    /// - Parameters:
+    ///   - row: The imported row.
+    ///   - checking: The account being imported into.
+    ///   - accounts: All accounts, used to recognize own transfers.
+    ///   - entries: The ledger, updated with the result.
+    ///   - known: The fingerprints already handled.
+    ///   - review: Collects open questions.
+    ///   - detectDuplicates: Whether known and similar rows are recognized.
+    ///   - duplicates: The prepared decisions of the import, if any.
+    ///   - context: The database context.
+    /// - Returns: The new booking, or `nil` when the row was skipped or queued.
     public static func ingestCashRow(
         _ row: ImportedTransaction,
         checking: Account,
@@ -933,72 +1099,25 @@ public enum BankImportApplier {
         duplicates: BankImportDuplicates.Plan? = nil,
         context: ModelContext
     ) -> LedgerEntry? {
-        if known.contains(row.fingerprint) {
+        if known.contains(row.fingerprint) { return nil }
+        if detectDuplicates, isAlreadyBooked(row, entries: entries) {
+            known.insert(row.fingerprint)
             return nil
         }
-        if detectDuplicates {
-            if entries.contains(where: { $0.importFingerprint == row.fingerprint }) {
-                known.insert(row.fingerprint)
-                return nil
-            }
-            if let legacy = row.legacyFingerprint,
-               let existing = entries.first(where: { $0.importFingerprint == legacy }) {
-                let purpose = BankImportService.purposeMark(notes: row.notes)
-                if purpose.isEmpty || existing.notes.contains(purpose) {
-                    existing.importFingerprint = row.fingerprint
-                    known.insert(row.fingerprint)
-                    return nil
-                }
-            }
-        }
-
         if let other = counterpartyAccount(for: row, checking: checking, accounts: accounts) {
-            if transferExists(on: row.date, amount: row.amountCents, first: checking.id, second: other.id, entries: entries)
-                || existingTransfer(
-                    on: row.date,
-                    amount: row.amountCents,
-                    first: checking.id,
-                    second: other.id,
-                    entries: entries,
-                    windowDays: 3
-                ) != nil {
-                known.insert(row.fingerprint)
-                return nil
-            }
-            let entry = ledgerEntry(for: row, checkingID: checking.id, portfolioID: nil)
-            context.insert(entry)
-            entries.append(entry)
-            known.insert(row.fingerprint)
-            bookTransfer(entry, row: row, checkingID: checking.id, otherID: other.id, entries: &entries)
-            if let mirrorDate = removeMirror(of: row, on: other.id, checking: checking, entries: &entries, context: context, windowDays: 3),
-               mirrorDate < entry.date {
-                entry.date = mirrorDate
-            }
-            return entry
+            return ingestOwnTransfer(row, checking: checking, other: other, entries: &entries, known: &known, context: context)
         }
-
-        if detectDuplicates, let duplicates {
-            if duplicates.shouldSkip(row.fingerprint) {
-                known.insert(row.fingerprint)
-                return nil
-            }
-            if let choice = duplicates.reviewChoice(for: row.fingerprint) {
-                review.similar.append(choice)
-                known.insert(row.fingerprint)
-                return nil
-            }
-        } else if detectDuplicates, let existing = similarMatch(row: row, entries: entries, accountID: checking.id) {
-            let rowPurpose = BankImportService.purposeMark(notes: row.notes)
-            if !rowPurpose.isEmpty, existing.notes.contains(rowPurpose) {
-                existing.importFingerprint = row.fingerprint
-                known.insert(row.fingerprint)
-                return nil
-            }
-            review.similar.append(similarChoice(row: row, existing: existing, accountID: checking.id))
+        // A booking from a notice is filled in, not booked twice; its assignments stay with its ID.
+        if let notice = NoticeBookings.match(row, accountID: checking.id, in: entries) {
+            NoticeBookings.fill(notice, with: row)
             known.insert(row.fingerprint)
             return nil
         }
-
+        if detectDuplicates,
+           holdsBack(row, accountID: checking.id, duplicates: duplicates, entries: entries, review: &review) {
+            known.insert(row.fingerprint)
+            return nil
+        }
         let entry = ledgerEntry(for: row, checkingID: checking.id, portfolioID: nil)
         context.insert(entry)
         entries.append(entry)
@@ -1006,62 +1125,75 @@ public enum BankImportApplier {
         return entry
     }
 
+    /// Says whether the row is booked. A booking with the older fingerprint gets the current one.
+    private static func isAlreadyBooked(_ row: ImportedTransaction, entries: [LedgerEntry]) -> Bool {
+        if entries.contains(where: { $0.importFingerprint == row.fingerprint }) { return true }
+        guard let legacy = row.legacyFingerprint,
+              let existing = entries.first(where: { $0.importFingerprint == legacy })
+        else { return false }
+        let purpose = BankImportService.purposeMark(notes: row.notes)
+        guard purpose.isEmpty || existing.notes.contains(purpose) else { return false }
+        existing.importFingerprint = row.fingerprint
+        return true
+    }
+
+    /// Books a row between two own accounts once and removes its mirrored booking.
+    private static func ingestOwnTransfer(
+        _ row: ImportedTransaction,
+        checking: Account,
+        other: Account,
+        entries: inout [LedgerEntry],
+        known: inout Set<String>,
+        context: ModelContext
+    ) -> LedgerEntry? {
+        known.insert(row.fingerprint)
+        let exists = transferExists(on: row.date, amount: row.amountCents, first: checking.id, second: other.id, entries: entries)
+            || existingTransfer(on: row.date, amount: row.amountCents, first: checking.id, second: other.id, entries: entries, windowDays: 3) != nil
+        guard !exists else { return nil }
+        let entry = ledgerEntry(for: row, checkingID: checking.id, portfolioID: nil)
+        context.insert(entry)
+        entries.append(entry)
+        bookTransfer(entry, row: row, checkingID: checking.id, otherID: other.id, entries: &entries)
+        if let mirrorDate = removeMirror(of: row, on: other.id, checking: checking, entries: &entries, context: context, windowDays: 3),
+           mirrorDate < entry.date {
+            entry.date = mirrorDate
+        }
+        return entry
+    }
+
+    /// Says whether a row is skipped or waits for an answer instead of being booked.
+    private static func holdsBack(
+        _ row: ImportedTransaction,
+        accountID: UUID,
+        duplicates: BankImportDuplicates.Plan?,
+        entries: [LedgerEntry],
+        review: inout ImportReview
+    ) -> Bool {
+        if let duplicates {
+            if duplicates.shouldSkip(row.fingerprint) { return true }
+            guard let choice = duplicates.reviewChoice(for: row.fingerprint) else { return false }
+            review.similar.append(choice)
+            return true
+        }
+        guard let existing = similarMatch(row: row, entries: entries, accountID: accountID) else { return false }
+        let purpose = BankImportService.purposeMark(notes: row.notes)
+        if !purpose.isEmpty, existing.notes.contains(purpose) {
+            existing.importFingerprint = row.fingerprint
+        } else {
+            review.similar.append(similarChoice(row: row, existing: existing, accountID: accountID))
+        }
+        return true
+    }
+
+    /// Books the answers from the import review.
+    ///
+    /// - Parameters:
+    ///   - review: The questions with their answers.
+    ///   - context: The database context.
+    /// - Throws: An error when the result cannot be saved.
     public static func commitReview(_ review: ImportReview, context: ModelContext) throws {
         var entries = try context.fetch(FetchDescriptor<LedgerEntry>())
         let accounts = try context.fetch(FetchDescriptor<Account>())
-        for choice in review.transfers where choice.accept {
-            guard let entry = entries.first(where: { $0.id == choice.entryID }),
-                  let checking = accounts.first(where: { $0.id == choice.checkingAccountID })
-            else { continue }
-            let inbound = choice.signedAmountCents >= 0
-            let row = ImportedTransaction(
-                date: choice.date,
-                title: choice.title,
-                notes: choice.notes,
-                amountCents: choice.signedAmountCents,
-                iban: choice.iban,
-                senderIBAN: inbound ? choice.iban : "",
-                recipientIBAN: inbound ? "" : choice.iban,
-                fingerprint: entry.importFingerprint ?? choice.entryID.uuidString
-            )
-            if transferExists(
-                on: choice.date,
-                amount: choice.signedAmountCents,
-                first: choice.checkingAccountID,
-                second: choice.otherAccountID,
-                entries: entries
-            ) {
-                context.delete(entry)
-                entries.removeAll { $0.id == entry.id }
-                continue
-            }
-            bookTransfer(
-                entry,
-                row: row,
-                checkingID: choice.checkingAccountID,
-                otherID: choice.otherAccountID,
-                entries: &entries
-            )
-            var earliest = choice.date
-            if let mirror = entries.first(where: { $0.id == choice.matchedEntryID }),
-               mirror.id != entry.id,
-               mirror.kind == .income || mirror.kind == .expense {
-                earliest = min(earliest, mirror.date)
-                context.delete(mirror)
-                entries.removeAll { $0.id == mirror.id }
-            }
-            if let mirrorDate = removeMirror(
-                of: row,
-                on: choice.otherAccountID,
-                checking: checking,
-                entries: &entries,
-                context: context,
-                windowDays: 3
-            ) {
-                earliest = min(earliest, mirrorDate)
-            }
-            entry.date = earliest
-        }
         for choice in review.similar where choice.include {
             let entry = LedgerEntry(
                 date: choice.date,
@@ -1078,12 +1210,7 @@ public enum BankImportApplier {
         if let accountID = review.accountID,
            let cents = review.currentCents,
            let account = accounts.first(where: { $0.id == accountID }) {
-            _ = ImportBalance.fitToCurrent(
-                account: account,
-                entries: &entries,
-                currentCents: cents,
-                context: context
-            )
+            _ = ImportBalance.fitToCurrent(account: account, entries: &entries, currentCents: cents, context: context)
         }
         try context.save()
         relinkOwnAccounts(context: context)
@@ -1103,53 +1230,8 @@ public enum BankImportApplier {
         let accounts = (try? context.fetch(FetchDescriptor<Account>())) ?? []
         rememberTradeRepublicIBAN(entries: entries, accounts: accounts)
         let checking = accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }
-        let checkingIDs = Set(checking.map(\.id))
-        let withIBAN = checking.filter { !normalizedIBAN($0.iban).isEmpty }
-        var changed = false
-        if withIBAN.count > 1 {
-            for entry in entries where entry.kind == .income || entry.kind == .expense {
-                guard let accountID = entry.accountID else { continue }
-                let parsed = BankImportService.ibans(from: entry.notes, amountCents: entry.amountCents)
-                let counterparty = normalizedIBAN(entry.amountCents >= 0 ? parsed.sender : parsed.recipient)
-                guard !counterparty.isEmpty,
-                      let other = withIBAN.first(where: { $0.id != accountID && normalizedIBAN($0.iban) == counterparty })
-                else { continue }
-                if let existing = existingTransfer(
-                    on: entry.date,
-                    amount: entry.amountCents,
-                    first: accountID,
-                    second: other.id,
-                    entries: entries,
-                    windowDays: ownAccountWindowDays
-                ) {
-                    if entry.date < existing.date { existing.date = entry.date }
-                    context.delete(entry)
-                    entries.removeAll { $0.id == entry.id }
-                    changed = true
-                    continue
-                }
-                let inbound = entry.amountCents >= 0
-                let row = ImportedTransaction(
-                    date: entry.date,
-                    title: entry.title,
-                    notes: entry.notes,
-                    amountCents: entry.amountCents,
-                    iban: counterparty,
-                    senderIBAN: inbound ? counterparty : "",
-                    recipientIBAN: inbound ? "" : counterparty,
-                    fingerprint: entry.importFingerprint ?? entry.id.uuidString
-                )
-                bookTransfer(entry, row: row, checkingID: accountID, otherID: other.id, entries: &entries)
-                if let source = accounts.first(where: { $0.id == accountID }) {
-                    if let mirrorDate = removeMirror(of: row, on: other.id, checking: source, entries: &entries, context: context, windowDays: 3),
-                       mirrorDate < entry.date {
-                        entry.date = mirrorDate
-                    }
-                }
-                changed = true
-            }
-        }
-        if collapseTransferMirrors(entries: &entries, checkingIDs: checkingIDs, context: context) {
+        var changed = linkByIBAN(accounts: accounts, checking: checking, entries: &entries, context: context)
+        if collapseTransferMirrors(entries: &entries, checkingIDs: Set(checking.map(\.id)), context: context) {
             changed = true
         }
         if mergeNamedTradeRepublicMoves(entries: &entries, accounts: checking, context: context) {
@@ -1157,6 +1239,73 @@ public enum BankImportApplier {
         }
         guard changed else { return }
         try? context.save()
+    }
+
+    /// Turns bookings whose counterparty IBAN is an own account into transfers.
+    ///
+    /// - Returns: `true` when a booking changed.
+    private static func linkByIBAN(
+        accounts: [Account],
+        checking: [Account],
+        entries: inout [LedgerEntry],
+        context: ModelContext
+    ) -> Bool {
+        let withIBAN = checking.filter { !normalizedIBAN($0.iban).isEmpty }
+        guard withIBAN.count > 1 else { return false }
+        var changed = false
+        for entry in entries where entry.kind == .income || entry.kind == .expense {
+            guard let accountID = entry.accountID else { continue }
+            let parsed = BankImportService.ibans(from: entry.notes, amountCents: entry.amountCents)
+            let counterparty = normalizedIBAN(entry.amountCents >= 0 ? parsed.sender : parsed.recipient)
+            guard !counterparty.isEmpty,
+                  let other = withIBAN.first(where: { $0.id != accountID && normalizedIBAN($0.iban) == counterparty })
+            else { continue }
+            linkEntry(entry, accountID: accountID, other: other, counterparty: counterparty, accounts: accounts, entries: &entries, context: context)
+            changed = true
+        }
+        return changed
+    }
+
+    /// Merges a booking into its existing transfer, or turns it into one.
+    private static func linkEntry(
+        _ entry: LedgerEntry,
+        accountID: UUID,
+        other: Account,
+        counterparty: String,
+        accounts: [Account],
+        entries: inout [LedgerEntry],
+        context: ModelContext
+    ) {
+        if let existing = existingTransfer(
+            on: entry.date,
+            amount: entry.amountCents,
+            first: accountID,
+            second: other.id,
+            entries: entries,
+            windowDays: ownAccountWindowDays
+        ) {
+            if entry.date < existing.date { existing.date = entry.date }
+            context.delete(entry)
+            entries.removeAll { $0.id == entry.id }
+            return
+        }
+        let inbound = entry.amountCents >= 0
+        let row = ImportedTransaction(
+            date: entry.date,
+            title: entry.title,
+            notes: entry.notes,
+            amountCents: entry.amountCents,
+            iban: counterparty,
+            senderIBAN: inbound ? counterparty : "",
+            recipientIBAN: inbound ? "" : counterparty,
+            fingerprint: entry.importFingerprint ?? entry.id.uuidString
+        )
+        bookTransfer(entry, row: row, checkingID: accountID, otherID: other.id, entries: &entries)
+        if let source = accounts.first(where: { $0.id == accountID }),
+           let mirrorDate = removeMirror(of: row, on: other.id, checking: source, entries: &entries, context: context, windowDays: 3),
+           mirrorDate < entry.date {
+            entry.date = mirrorDate
+        }
     }
 
     /// An income or expense that already has a matching own-account transfer is the same payment twice.
@@ -1199,35 +1348,41 @@ public enum BankImportApplier {
         }) else { return false }
         var changed = false
         for entry in entries where entry.kind == .income || entry.kind == .expense {
-            guard let accountID = entry.accountID, accountID != tradeRepublic.id else { continue }
-            guard mentionsTradeRepublic(entry) else { continue }
-            let matches = entries.filter { other in
-                guard other.id != entry.id else { return false }
-                guard other.accountID == tradeRepublic.id, other.kind == .income || other.kind == .expense else {
-                    return false
-                }
-                guard abs(other.amountCents) == abs(entry.amountCents) else { return false }
-                return withinDays(other.date, of: entry.date, days: ownAccountWindowDays)
-            }
-            if let existing = existingTransfer(
-                on: entry.date,
-                amount: entry.amountCents,
-                first: accountID,
-                second: tradeRepublic.id,
-                entries: entries,
-                windowDays: ownAccountWindowDays
-            ) {
-                let earliest = ([entry.date, existing.date] + matches.map(\.date)).min() ?? entry.date
-                existing.date = earliest
-                context.delete(entry)
-                entries.removeAll { $0.id == entry.id }
-                for match in matches {
-                    context.delete(match)
-                    entries.removeAll { $0.id == match.id }
-                }
-                changed = true
-                continue
-            }
+            guard let accountID = entry.accountID, accountID != tradeRepublic.id, mentionsTradeRepublic(entry) else { continue }
+            mergeNamedMove(entry, accountID: accountID, tradeRepublic: tradeRepublic, entries: &entries, context: context)
+            changed = true
+        }
+        return changed
+    }
+
+    /// Replaces a payment and its cash arrival on Trade Republic with one transfer.
+    private static func mergeNamedMove(
+        _ entry: LedgerEntry,
+        accountID: UUID,
+        tradeRepublic: Account,
+        entries: inout [LedgerEntry],
+        context: ModelContext
+    ) {
+        let matches = entries.filter { other in
+            other.id != entry.id
+                && other.accountID == tradeRepublic.id
+                && (other.kind == .income || other.kind == .expense)
+                && abs(other.amountCents) == abs(entry.amountCents)
+                && withinDays(other.date, of: entry.date, days: ownAccountWindowDays)
+        }
+        let existing = existingTransfer(
+            on: entry.date,
+            amount: entry.amountCents,
+            first: accountID,
+            second: tradeRepublic.id,
+            entries: entries,
+            windowDays: ownAccountWindowDays
+        )
+        if let existing {
+            existing.date = ([entry.date, existing.date] + matches.map(\.date)).min() ?? entry.date
+            context.delete(entry)
+            entries.removeAll { $0.id == entry.id }
+        } else {
             let earliest = ([entry.date] + matches.map(\.date)).min() ?? entry.date
             let row = ImportedTransaction(
                 date: earliest,
@@ -1241,15 +1396,14 @@ public enum BankImportApplier {
             )
             bookTransfer(entry, row: row, checkingID: accountID, otherID: tradeRepublic.id, entries: &entries)
             entry.date = earliest
-            for match in matches {
-                context.delete(match)
-                entries.removeAll { $0.id == match.id }
-            }
-            changed = true
         }
-        return changed
+        for match in matches {
+            context.delete(match)
+            entries.removeAll { $0.id == match.id }
+        }
     }
 
+    /// Says whether a booking mentions Trade Republic.
     private static func mentionsTradeRepublic(_ entry: LedgerEntry) -> Bool {
         "\(entry.title)\n\(entry.notes)"
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
@@ -1289,31 +1443,7 @@ public enum BankImportApplier {
         }
     }
 
-    private static func transferChoice(
-        entry: LedgerEntry,
-        row: ImportedTransaction,
-        checking: Account,
-        other: Account,
-        match: LedgerEntry
-    ) -> ImportTransferChoice {
-        let iban = normalizedIBAN(row.amountCents >= 0 ? row.senderIBAN : row.recipientIBAN)
-        return ImportTransferChoice(
-            entryID: entry.id,
-            signedAmountCents: row.amountCents,
-            date: row.date,
-            title: row.title,
-            notes: row.notes,
-            checkingAccountID: checking.id,
-            otherAccountID: other.id,
-            otherAccountName: other.name,
-            iban: iban,
-            matchedEntryID: match.id,
-            matchedTitle: match.title,
-            matchedDate: match.date,
-            matchedAmountCents: match.amountCents
-        )
-    }
-
+    /// Builds a question about a similar booking.
     private static func similarChoice(
         row: ImportedTransaction,
         existing: LedgerEntry,
@@ -1333,22 +1463,7 @@ public enum BankImportApplier {
         )
     }
 
-    private static func transferMatch(
-        row: ImportedTransaction,
-        other: Account,
-        entries: [LedgerEntry]
-    ) -> LedgerEntry? {
-        let amount = abs(row.amountCents)
-        return entries.first { entry in
-            guard abs(entry.amountCents) == amount else { return false }
-            guard withinDays(entry.date, of: row.date, days: 3) else { return false }
-            if entry.accountID == other.id || entry.fromAccountID == other.id || entry.toAccountID == other.id {
-                return true
-            }
-            return sharesIBAN(row, entry: entry)
-        }
-    }
-
+    /// Finds a booking similar to the row.
     private static func similarMatch(
         row: ImportedTransaction,
         entries: [LedgerEntry],
@@ -1378,12 +1493,14 @@ public enum BankImportApplier {
         return shorter.count >= 8 && longer.hasPrefix(shorter)
     }
 
+    /// Reduces a title to its main payee.
     private static func payeeKey(_ title: String) -> String {
         let head = title.split(whereSeparator: { $0 == "/" || $0 == "|" }).first.map(String.init) ?? title
         let folded = head.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de_DE"))
         return String(folded.filter { $0.isLetter || $0.isNumber })
     }
 
+    /// Finds an existing transfer on that day.
     private static func existingTransfer(
         on date: Date,
         amount: Int,
@@ -1401,6 +1518,7 @@ public enum BankImportApplier {
         }
     }
 
+    /// Says whether two dates lie within a number of days.
     private static func withinDays(_ date: Date, of other: Date, days: Int) -> Bool {
         let calendar = Calendar.current
         let delta = abs(calendar.dateComponents(
@@ -1411,6 +1529,7 @@ public enum BankImportApplier {
         return delta <= days
     }
 
+    /// Says whether the row and booking share an IBAN.
     private static func sharesIBAN(_ row: ImportedTransaction, entry: LedgerEntry) -> Bool {
         let candidates = [row.senderIBAN, row.recipientIBAN, row.iban]
             .map(normalizedIBAN)

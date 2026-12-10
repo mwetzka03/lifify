@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// Shows setup first and the main app afterward.
 struct AppEntryView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var accounts: [Account]
@@ -17,7 +18,7 @@ struct AppEntryView: View {
     var body: some View {
         Group {
             if !didCheckExistingInstallation {
-                ProgressView()
+                LaunchScreen()
             } else if hasCompletedOnboarding {
                 RootView()
             } else {
@@ -37,14 +38,20 @@ struct AppEntryView: View {
                     hasCompletedOnboarding = true
                 }
             }
-            PortfolioConsolidation.consolidate(context: modelContext)
+            LaunchTrace.mark("entry check")
+            LaunchTrace.measure("portfolio consolidation") { PortfolioConsolidation.consolidate(context: modelContext) }
+            LaunchTrace.measure("saveback repair") { SavebackRepair.run(context: modelContext) }
             TradeRepublicSample.purgeLegacyPreferences()
             didCheckExistingInstallation = true
         }
         .environment(\.locale, AppDate.locale)
         .id(language)
         .onOpenURL { url in
-            BankNoticeIntake.open(url, context: modelContext)
+            if let route = WidgetRoute.route(from: url) {
+                NotificationRoute.open(route)
+            } else {
+                BankNoticeIntake.open(url, context: modelContext)
+            }
         }
     }
 }

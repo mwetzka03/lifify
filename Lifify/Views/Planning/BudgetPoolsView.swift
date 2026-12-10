@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// The budget pools.
 struct BudgetPoolsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \BudgetPool.name) private var pools: [BudgetPool]
@@ -40,6 +41,7 @@ struct BudgetPoolsView: View {
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
+                        BudgetPayeeRules.remove(for: pool.id, owner: .budgetPool)
                         context.delete(pool)
                         try? context.save()
                     } label: {
@@ -68,12 +70,14 @@ struct BudgetPoolsView: View {
     }
 }
 
+/// Details of a pool.
 private struct BudgetPoolDetailView: View {
     @Environment(\.modelContext) private var context
     @Query private var splits: [TransactionSplit]
     @Query(sort: \LedgerEntry.date, order: .reverse) private var entries: [LedgerEntry]
     let pool: BudgetPool
     @State private var showingBooking = false
+    @State private var editedEntry: LedgerEntry?
 
     var body: some View {
         let key = CalendarService.periodKey(for: .now, pool: pool)
@@ -109,23 +113,23 @@ private struct BudgetPoolDetailView: View {
                         Spacer()
                         Text(Money.string(cents: assignedAmount(entry)))
                     }
-                    .swipeActions(edge: .trailing) {
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
                             unlink(entry)
                         } label: {
-                            Text(L("Lösen", "Unlink"))
+                            Label(L("Lösen", "Unlink"), systemImage: "link.badge.minus")
                         }
                     }
+                    .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                        Button { editedEntry = entry } label: {
+                            Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        }
+                        .appAccentTint()
+                    }
                 }
-                Button {
-                    showingBooking = true
-                } label: {
-                    Label(L("Buchung zuordnen", "Assign transaction"), systemImage: "plus")
-                }
-                .buttonStyle(.borderless)
                 Text(L(
-                    "Eine bestehende Buchung wird verknüpft. Es entsteht keine neue Buchung.",
-                    "An existing transaction is linked. No new booking is created."
+                    "Plus oben rechts verknüpft eine bestehende Buchung. Es entsteht keine neue Buchung.",
+                    "The plus at the top right links an existing transaction. No new booking is created."
                 ))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -135,11 +139,19 @@ private struct BudgetPoolDetailView: View {
         .appGlassList()
         .navigationTitle(pool.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { showingBooking = true } label: { Image(systemName: "plus") }
+                    .accessibilityLabel(L("Buchung zuordnen", "Assign transaction"))
+            }
+        }
         .sheet(isPresented: $showingBooking) {
             PoolBookingPicker(pool: pool)
         }
+        .sheet(item: $editedEntry) { TransactionFormView(entry: $0, splits: splits) }
     }
 
+    /// Removes a booking from the pool.
     private func unlink(_ entry: LedgerEntry) {
         splits
             .filter { $0.transactionID == entry.id && $0.kind == .budgetPool && $0.targetID == pool.id }
@@ -161,11 +173,13 @@ private struct BudgetPoolDetailView: View {
         return entries.filter { ids.contains($0.id) }
     }
 
+    /// Returns a booking's amount in the pool.
     private func assignedAmount(_ entry: LedgerEntry) -> Int {
         periodSplits.filter { $0.transactionID == entry.id }.reduce(0) { $0 + $1.amountCents }
     }
 }
 
+/// Creates or edits a pool.
 private struct BudgetPoolForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -174,6 +188,9 @@ private struct BudgetPoolForm: View {
     @State private var amount: String
     @State private var mode: BudgetPeriodMode
     @State private var scalable: Bool
+    @State private var rules: [String]
+    @State private var newRule = ""
+    @State private var showingPayeePicker = false
 
     init(pool: BudgetPool?) {
         existing = pool
@@ -181,11 +198,12 @@ private struct BudgetPoolForm: View {
         _amount = State(initialValue: pool.map { String(format: "%.2f", Double($0.amountCents) / 100) } ?? "")
         _mode = State(initialValue: pool?.periodMode ?? .salaryPeriod)
         _scalable = State(initialValue: pool?.isScalable ?? false)
+        _rules = State(initialValue: pool.map { BudgetPayeeRules.rules(for: $0.id, owner: .budgetPool) } ?? [])
     }
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 TextField(L("Name", "Name"), text: $name)
                 TextField(L("Budget", "Budget"), text: $amount).keyboardType(.decimalPad)
                 Picker(L("Zeitraum", "Period"), selection: $mode) {
@@ -198,7 +216,9 @@ private struct BudgetPoolForm: View {
                 ))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                PayeeRulesSection(rules: $rules, newRule: $newRule, showingPicker: $showingPayeePicker, isExclusive: false)
             }
+            .payeeRulePicker(isPresented: $showingPayeePicker, rules: $rules)
             .appGlassList()
             .navigationTitle(existing == nil ? L("Neuer Pool", "New pool") : L("Pool bearbeiten", "Edit pool"))
             .toolbar {
@@ -210,29 +230,38 @@ private struct BudgetPoolForm: View {
         }
     }
 
+    /// Saves the pool.
     private func save() {
         guard let cents = Money.cents(from: amount), !name.isEmpty else { return }
+        let pool: BudgetPool
         if let existing {
             existing.name = name
             existing.amountCents = abs(cents)
             existing.accountID = nil
             existing.periodMode = mode
             existing.isScalable = scalable
+            pool = existing
         } else {
-            context.insert(BudgetPool(
+            pool = BudgetPool(
                 name: name,
                 amountCents: abs(cents),
                 accountID: nil,
                 periodMode: mode,
                 salaryStartDay: 1,
                 isScalable: scalable
-            ))
+            )
+            context.insert(pool)
         }
+        // A rule still typed in the field counts too, and rules cover the past as well.
+        BudgetPayeeRules.set(rules + [newRule], for: pool.id, owner: .budgetPool)
+        let entries = (try? context.fetch(FetchDescriptor<LedgerEntry>())) ?? []
+        PoolPayeeRules.applyToExisting(pool, entries: entries, context: context)
         try? context.save()
         dismiss()
     }
 }
 
+/// Assigns bookings to a pool.
 private struct PoolBookingPicker: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -320,6 +349,7 @@ private struct PoolBookingPicker: View {
         }
     }
 
+    /// Saves the assignments.
     private func save() {
         for entry in entries where selected.contains(entry.id) {
             let absolute = abs(entry.amountCents)

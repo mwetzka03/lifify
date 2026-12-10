@@ -1,8 +1,10 @@
 import Foundation
 import LififyCore
 
+/// The core finance calculations.
 @MainActor
 public enum FinanceService {
+    /// Calculates an account's balance.
     public static func balance(
         for account: Account,
         entries: [LedgerEntry],
@@ -36,6 +38,7 @@ public enum FinanceService {
         return value
     }
 
+    /// Sums the balances of the accounts.
     public static func totalBalance(
         accounts: [Account],
         entries: [LedgerEntry],
@@ -47,6 +50,7 @@ public enum FinanceService {
             .reduce(0) { $0 + balance(for: $1, entries: entries, holdings: holdings) }
     }
 
+    /// Sums what was spent from a budget in a period.
     public static func variableSpent(
         budgetID: UUID,
         from: Date,
@@ -84,6 +88,7 @@ public enum FinanceService {
         return direct + split
     }
 
+    /// Sums what was spent from a budget, based on stored bookings.
     public static func variableSpent(
         budgetID: UUID,
         monthKey: String,
@@ -98,11 +103,13 @@ public enum FinanceService {
             }
         let splitTransactionIDs = Set(splits.filter { $0.kind == .variableBudget }.map(\.transactionID))
         let directWithoutSplit = entries
-            .filter { $0.variableBudgetID == budgetID && $0.date.monthKey == monthKey && !splitTransactionIDs.contains($0.id) }
+            // The budget check comes first: it is a plain comparison, while the month key formats a date.
+            .filter { $0.variableBudgetID == budgetID && !splitTransactionIDs.contains($0.id) && $0.date.monthKey == monthKey }
             .reduce(0) { $0 + countedSlice($1, entries: entries, amount: $1.amountCents) }
         return directWithoutSplit + split
     }
 
+    /// Sums what was spent from a pool in a period.
     public static func poolSpent(
         pool: BudgetPool,
         periodKey: String,
@@ -117,13 +124,14 @@ public enum FinanceService {
             .reduce(0) { $0 + $1.amountCents }
     }
 
+    /// Calculates what a pool carries into a period.
     public static func poolCarry(
         pool: BudgetPool,
         currentPeriodKey: String,
         splits: [TransactionSplit]
     ) -> Int {
         guard pool.isScalable else { return 0 }
-        let keys = CalendarService.periodKeys(from: pool.createdAt, through: .now, pool: pool)
+        let keys = CalendarService.periodKeys(from: pool.createdAt, through: FinanceClock.now, pool: pool)
         var carry = 0
         for key in keys {
             if key == currentPeriodKey { return carry }
@@ -132,12 +140,14 @@ public enum FinanceService {
         return carry
     }
 
+    /// Says whether a booking comes after the opening anchor.
     private static func isAfter(_ entry: LedgerEntry, anchor: LedgerEntry?) -> Bool {
         guard let anchor else { return entry.kind != .adjustment }
         if entry.date != anchor.date { return entry.date > anchor.date }
         return entry.createdAt > anchor.createdAt
     }
 
+    /// Calculates the liquid cash of the accounts.
     public static func cashBalance(
         accounts: [Account],
         entries: [LedgerEntry],
@@ -154,7 +164,7 @@ public enum FinanceService {
         entries: [LedgerEntry],
         holdings: [PortfolioHolding] = []
     ) -> Int {
-        balance(for: account, entries: entries, holdings: holdings, through: endOfDay(Date()))
+        balance(for: account, entries: entries, holdings: holdings, through: endOfDay(FinanceClock.now))
     }
 
     /// Cash at the end of the previous period. Adjustments dated on the period
@@ -173,6 +183,7 @@ public enum FinanceService {
         return cashBalance(accounts: accounts, entries: kept, through: endOfDay(day))
     }
 
+    /// Sums the savings plan executions in a range.
     public static func savingsPlanBookedCents(
         entries: [LedgerEntry],
         from: Date,
@@ -192,6 +203,7 @@ public enum FinanceService {
         }
     }
 
+    /// Builds the finance periods from the primary income or calendar months.
     public static func forecastPeriods(
         primary: IncomeForecast?,
         earliest: Date,
@@ -231,6 +243,26 @@ public enum FinanceService {
         return periods.isEmpty ? monthPeriods(from: floor, through: horizon) : periods
     }
 
+    /// Calculates all figures of one period.
+    ///
+    /// - Parameters:
+    ///   - period: The period to calculate.
+    ///   - periods: All periods, used to project future balances.
+    ///   - accounts: The accounts in scope.
+    ///   - entries: The bookings in scope.
+    ///   - holdings: The depot positions in scope.
+    ///   - fixedCosts: The fixed costs in scope.
+    ///   - variableBudgets: The variable budgets in scope.
+    ///   - splits: The booking splits.
+    ///   - forecasts: The income forecasts in scope.
+    ///   - shopping: The shopping items in scope.
+    ///   - now: The current time.
+    ///   - incomePredicate: Limits which income bookings count, if set.
+    ///   - includePortfolioValue: Whether balances contain the depot's market value.
+    ///   - countSavingsPlansInCash: Whether savings plans reduce projected cash.
+    ///   - scopedCashAccountIDs: The cash accounts a view is limited to.
+    ///   - householdCashAccountIDs: All cash accounts of the household.
+    /// - Returns: Booked, open, and projected figures with the period's events.
     public static func periodForecast(
         period: ForecastPeriod,
         periods: [ForecastPeriod],
@@ -242,45 +274,51 @@ public enum FinanceService {
         splits: [TransactionSplit],
         forecasts: [IncomeForecast],
         shopping: [ShoppingItem],
-        now: Date = .now,
+        now: Date = FinanceClock.now,
         incomePredicate: ((LedgerEntry) -> Bool)? = nil,
         includePortfolioValue: Bool = false,
         countSavingsPlansInCash: Bool = true,
         scopedCashAccountIDs: Set<UUID>? = nil,
         householdCashAccountIDs: [UUID] = []
     ) -> PeriodForecast {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-        let holdingsValue = holdings.reduce(0) {
-            $0 + Int(($1.quantity * Double($1.currentPriceCents)).rounded())
-        }
         let cashIDs = householdCashAccountIDs.isEmpty
             ? accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }.map(\.id)
             : householdCashAccountIDs
-        let variablePlan = VariableBudgetAccounts.planCents(
-            budgets: variableBudgets,
-            scopedAccountIDs: scopedCashAccountIDs,
-            cashAccountIDs: cashIDs
-        )
         let activeFixed = fixedCosts.filter(\.isActive)
-        let cashFixed = countSavingsPlansInCash
-            ? activeFixed
-            : activeFixed.filter { !SavingsPlanFixedCosts.isSavingsCost($0) }
-        let incomeDates = incomeOccurrences(forecasts: forecasts, from: period.start, through: period.end)
-            .filter { item in
-                if ForecastSkipStore.isSkipped(.income, id: item.forecastID, on: item.date) { return false }
-                return !ForecastPeriodLinkStore.covers(.income, id: item.forecastID, entries: entries, period: period)
-            }
-        let plannedIncome = incomeDates.reduce(0) { $0 + $1.amount }
-        let incomeSource = incomePredicate.map { predicate in
-            entries.filter { $0.kind != .income || predicate($0) }
-        } ?? entries
-        let bookedIncome = signedSum(entries: incomeSource, kind: .income, from: period.start, through: period.end)
-        let income = max(plannedIncome, bookedIncome)
-        let openIncome = max(0, plannedIncome - bookedIncome)
+        var scope = ForecastScope(
+            period: period,
+            periods: periods,
+            accounts: accounts,
+            entries: entries,
+            holdings: holdings,
+            activeFixed: activeFixed,
+            cashFixed: countSavingsPlansInCash ? activeFixed : activeFixed.filter { !SavingsPlanFixedCosts.isSavingsCost($0) },
+            budgets: variableBudgets,
+            splits: splits,
+            forecasts: forecasts,
+            shopping: shopping,
+            now: now,
+            today: Calendar.current.startOfDay(for: now),
+            includePortfolioValue: includePortfolioValue,
+            scopedCashAccountIDs: scopedCashAccountIDs,
+            cashIDs: cashIDs,
+            variablePlan: VariableBudgetAccounts.planCents(
+                budgets: variableBudgets,
+                scopedAccountIDs: scopedCashAccountIDs,
+                cashAccountIDs: cashIDs
+            ),
+            dividends: DividendReportBuilder.plannedIncome(
+                entries: entries,
+                holdings: holdings,
+                accountIDs: Set(accounts.map(\.id)),
+                now: now
+            )
+        )
+        let interest = interestIncome(scope)
+        scope.dividends += interest
+        let income = incomeFigures(scope, predicate: incomePredicate)
         let bookedExpenses = signedSum(entries: entries, kind: .expense, from: period.start, through: period.end)
         let fixedDates = fixedOccurrences(costs: activeFixed, from: period.start, through: period.end)
-        let bookedFixed = bookedFixedAmount(occurrences: fixedDates, entries: entries, from: period.start, through: period.end)
         let bookedVariable = variableSpent(
             in: period,
             budgets: variableBudgets,
@@ -288,118 +326,175 @@ public enum FinanceService {
             splits: splits,
             through: min(now, period.end)
         )
-        let remainingFixed = fixedDates
-            .filter { occurrence in
-                if ForecastSkipStore.isSkipped(.fixed, id: occurrence.costID, on: occurrence.date) { return false }
-                if ForecastPeriodLinkStore.covers(.fixed, id: occurrence.costID, entries: entries, period: period) { return false }
-                guard let match = matchingExpense(occurrence, entries: entries) else { return true }
-                return match.date > now
-            }
-            .reduce(0) { $0 + $1.amount }
-        let suppressedVariable = variableBudgets.reduce(0) { partial, budget in
-            let skipped = ForecastSkipStore.isSkipped(.variable, id: budget.id, on: period.end)
-            guard skipped else { return partial }
-            let plan = VariableBudgetAccounts.planCents(
-                budget: budget,
-                scopedAccountIDs: scopedCashAccountIDs,
-                cashAccountIDs: cashIDs
-            )
-            let spent = variableSpent(
-                budgetID: budget.id,
-                from: period.start,
-                through: min(now, period.end),
-                entries: entries,
-                splits: splits
-            )
-            return partial + max(plan - spent, 0)
-        }
-        let remainingVariable = period.end < today ? 0 : max(variablePlan - bookedVariable - suppressedVariable, 0)
+        let remainingFixed = remainingFixedCents(fixedDates, scope: scope)
+        let remainingVariable = remainingVariableCents(scope, booked: bookedVariable)
         let bias = shoppingBias(shopping: shopping, entries: entries, period: period)
-        let outstandingBias = period.end < today ? 0 : bias.planned
-        let periodStart = calendar.startOfDay(for: period.start)
-        let dayBefore = calendar.date(byAdding: .day, value: -1, to: periodStart) ?? periodStart
-        let openingHoldings = includePortfolioValue
-            ? HoldingMaintenance.marketValue(of: holdings, through: dayBefore)
-            : 0
-        let closingHoldings = includePortfolioValue
-            ? HoldingMaintenance.marketValue(of: holdings, through: period.end)
-            : 0
-        let startCash: Int
-        if periodStart <= today {
-            startCash = cashBalanceBeforePeriod(accounts: accounts, entries: entries, start: periodStart)
-        } else {
-            startCash = projectedCash(
-                on: dayBefore,
-                chargeVariableThroughEnd: true,
-                today: today,
-                now: now,
-                periods: periods,
-                accounts: accounts,
-                entries: entries,
-                fixedCosts: cashFixed,
-                forecasts: forecasts,
-                shopping: shopping,
-                variablePlan: variablePlan,
-                budgets: variableBudgets,
-                splits: splits
-            )
-        }
-        let startBalance = startCash + openingHoldings
-        let endBalance = projectedCash(
-            on: period.end,
-            chargeVariableThroughEnd: true,
-            today: today,
-            now: now,
-            periods: periods,
-            accounts: accounts,
-            entries: entries,
-            fixedCosts: cashFixed,
-            forecasts: forecasts,
-            shopping: shopping,
-            variablePlan: variablePlan,
-            budgets: variableBudgets,
-            splits: splits
-        ) + closingHoldings
-        let portfolioNow = includePortfolioValue
-            ? HoldingMaintenance.marketValue(of: holdings, through: now)
-            : holdingsValue
-        let netWorth: Int
-        if period.contains(today) {
-            netWorth = cashBalance(accounts: accounts, entries: entries, through: endOfDay(now)) + portfolioNow
-        } else if period.end < today {
-            netWorth = cashBalance(accounts: accounts, entries: entries, through: endOfDay(period.end)) + closingHoldings
-        } else {
-            netWorth = endBalance + (includePortfolioValue ? 0 : holdingsValue)
-        }
-        let openExpenses = period.end < today ? 0 : remainingFixed + remainingVariable + outstandingBias
-        let events = eventLines(
-            period: period,
-            entries: entries,
-            accounts: accounts,
-            fixedCosts: activeFixed,
-            forecasts: forecasts,
-            shopping: shopping
-        )
-        return PeriodForecast(
-            netWorth: netWorth,
-            income: income,
+        let balances = periodBalances(scope)
+        let isPast = period.end < scope.today
+        var result = PeriodForecast(
+            netWorth: netWorth(scope, balances: balances),
+            income: income.total,
             expenses: bookedExpenses,
-            startBalance: startBalance,
-            endBalance: endBalance,
+            startBalance: balances.start,
+            endBalance: balances.end,
             remainingFixed: remainingFixed,
             remainingVariable: remainingVariable,
             biasApplied: bias.applied,
             biasPlanned: bias.planned,
-            bookedIncome: bookedIncome,
+            bookedIncome: income.booked,
             bookedExpenses: bookedExpenses,
-            bookedFixed: bookedFixed,
+            bookedFixed: bookedFixedAmount(occurrences: fixedDates, entries: entries, from: period.start, through: period.end),
             bookedVariable: bookedVariable,
-            openIncome: openIncome,
-            openExpenses: openExpenses,
-            events: events
+            openIncome: income.open,
+            openExpenses: isPast ? 0 : remainingFixed + remainingVariable + bias.planned,
+            events: eventLines(
+                period: period,
+                entries: entries,
+                accounts: accounts,
+                fixedCosts: activeFixed,
+                forecasts: forecasts,
+                shopping: shopping,
+                dividends: scope.dividends
+            )
+        )
+        result.interest = interest.filter { period.contains(Calendar.current.startOfDay(for: $0.date)) }
+        return result
+    }
+
+    /// The prepared inputs of one period's calculation.
+    private struct ForecastScope {
+        let period: ForecastPeriod
+        let periods: [ForecastPeriod]
+        var accounts: [Account]
+        let entries: [LedgerEntry]
+        let holdings: [PortfolioHolding]
+        var activeFixed: [FixedCost]
+        var cashFixed: [FixedCost]
+        var budgets: [VariableBudget]
+        let splits: [TransactionSplit]
+        var forecasts: [IncomeForecast]
+        var shopping: [ShoppingItem]
+        let now: Date
+        let today: Date
+        let includePortfolioValue: Bool
+        var scopedCashAccountIDs: Set<UUID>?
+        var cashIDs: [UUID]
+        var variablePlan: Int
+        /// Expected dividends and interest that count as income while their switches are on.
+        var dividends: [DividendForecastPayment]
+
+        /// The depot at its current prices.
+        var holdingsValue: Int {
+            holdings.reduce(0) { $0 + Int(($1.quantity * Double($1.currentPriceCents)).rounded()) }
+        }
+    }
+
+    /// Compares planned and booked income. Skipped and already covered forecasts do not count.
+    private static func incomeFigures(
+        _ scope: ForecastScope,
+        predicate: ((LedgerEntry) -> Bool)?
+    ) -> (total: Int, booked: Int, open: Int) {
+        let period = scope.period
+        let planned = (incomeOccurrences(forecasts: scope.forecasts, from: period.start, through: period.end)
+            + dividendOccurrences(scope.dividends, from: period.start, through: period.end))
+            .filter { item in
+                if ForecastSkipStore.isSkipped(.income, id: item.forecastID, on: item.date) { return false }
+                return !ForecastPeriodLinkStore.covers(.income, id: item.forecastID, entries: scope.entries, period: period)
+            }
+            .reduce(0) { $0 + $1.amount }
+        let source = predicate.map { test in scope.entries.filter { $0.kind != .income || test($0) } } ?? scope.entries
+        let booked = signedSum(entries: source, kind: .income, from: period.start, through: period.end)
+        return (max(planned, booked), booked, max(0, planned - booked))
+    }
+
+    /// Sums the fixed costs not yet paid, skipped, or covered.
+    private static func remainingFixedCents(
+        _ occurrences: [(date: Date, amount: Int, title: String, costID: UUID)],
+        scope: ForecastScope
+    ) -> Int {
+        occurrences
+            .filter { occurrence in
+                if ForecastSkipStore.isSkipped(.fixed, id: occurrence.costID, on: occurrence.date) { return false }
+                if ForecastPeriodLinkStore.covers(.fixed, id: occurrence.costID, entries: scope.entries, period: scope.period) {
+                    return false
+                }
+                guard let match = matchingExpense(occurrence, entries: scope.entries) else { return true }
+                return match.date > scope.now
+            }
+            .reduce(0) { $0 + $1.amount }
+    }
+
+    /// Returns the variable budget still open. A finished period has none.
+    private static func remainingVariableCents(_ scope: ForecastScope, booked: Int) -> Int {
+        guard scope.period.end >= scope.today else { return 0 }
+        let suppressed = scope.budgets.reduce(0) { partial, budget in
+            guard ForecastSkipStore.isSkipped(.variable, id: budget.id, on: scope.period.end) else { return partial }
+            let plan = VariableBudgetAccounts.planCents(
+                budget: budget,
+                scopedAccountIDs: scope.scopedCashAccountIDs,
+                cashAccountIDs: scope.cashIDs
+            )
+            let spent = variableSpent(
+                budgetID: budget.id,
+                from: scope.period.start,
+                through: min(scope.now, scope.period.end),
+                entries: scope.entries,
+                splits: scope.splits
+            )
+            return partial + max(plan - spent, 0)
+        }
+        return max(scope.variablePlan - booked - suppressed, 0)
+    }
+
+    /// Calculates the opening and closing balance of the period.
+    private static func periodBalances(_ scope: ForecastScope) -> (start: Int, end: Int, closingHoldings: Int) {
+        let calendar = Calendar.current
+        let periodStart = calendar.startOfDay(for: scope.period.start)
+        let dayBefore = calendar.date(byAdding: .day, value: -1, to: periodStart) ?? periodStart
+        let opening = scope.includePortfolioValue ? HoldingMaintenance.marketValue(of: scope.holdings, through: dayBefore) : 0
+        let closing = scope.includePortfolioValue ? HoldingMaintenance.marketValue(of: scope.holdings, through: scope.period.end) : 0
+        let startCash = periodStart <= scope.today
+            ? cashBalanceBeforePeriod(accounts: scope.accounts, entries: scope.entries, start: periodStart)
+            : projectedCash(on: dayBefore, scope: scope)
+        return (startCash + opening, projectedCash(on: scope.period.end, scope: scope) + closing, closing)
+    }
+
+    /// Projects cash with the scope's plans.
+    private static func projectedCash(on day: Date, scope: ForecastScope) -> Int {
+        projectedCash(
+            on: day,
+            chargeVariableThroughEnd: true,
+            today: scope.today,
+            now: scope.now,
+            periods: scope.periods,
+            accounts: scope.accounts,
+            entries: scope.entries,
+            fixedCosts: scope.cashFixed,
+            forecasts: scope.forecasts,
+            shopping: scope.shopping,
+            variablePlan: scope.variablePlan,
+            budgets: scope.budgets,
+            splits: scope.splits,
+            dividends: scope.dividends
         )
     }
 
+    /// Returns live net worth now, the closing value of a past period, or the forecast of a future one.
+    private static func netWorth(_ scope: ForecastScope, balances: (start: Int, end: Int, closingHoldings: Int)) -> Int {
+        if scope.period.contains(scope.today) {
+            let depot = scope.includePortfolioValue
+                ? HoldingMaintenance.marketValue(of: scope.holdings, through: scope.now)
+                : scope.holdingsValue
+            return cashBalance(accounts: scope.accounts, entries: scope.entries, through: endOfDay(scope.now)) + depot
+        }
+        if scope.period.end < scope.today {
+            return cashBalance(accounts: scope.accounts, entries: scope.entries, through: endOfDay(scope.period.end))
+                + balances.closingHoldings
+        }
+        return balances.end + (scope.includePortfolioValue ? 0 : scope.holdingsValue)
+    }
+
+    /// Builds calendar month periods.
     private static func monthPeriods(from floor: Date, through horizon: Date) -> [ForecastPeriod] {
         let calendar = Calendar.current
         var periods: [ForecastPeriod] = []
@@ -427,6 +522,7 @@ public enum FinanceService {
         return ForecastPeriod(start: start, end: end)
     }
 
+    /// Projects the cash balance on a future day.
     private static func projectedCash(
         on day: Date,
         chargeVariableThroughEnd: Bool,
@@ -440,7 +536,8 @@ public enum FinanceService {
         shopping: [ShoppingItem],
         variablePlan: Int,
         budgets: [VariableBudget],
-        splits: [TransactionSplit]
+        splits: [TransactionSplit],
+        dividends: [DividendForecastPayment] = []
     ) -> Int {
         let calendar = Calendar.current
         let target = calendar.startOfDay(for: day)
@@ -454,7 +551,8 @@ public enum FinanceService {
             from: today,
             through: target,
             now: now,
-            periods: periods
+            periods: periods,
+            dividends: dividends
         )
         let fixed = fixedStillToPay(
             costs: fixedCosts,
@@ -511,15 +609,18 @@ public enum FinanceService {
         return actual + income - fixed - shoppingCost - variable - otherFutureExpenses + futureRefunds + transfers
     }
 
+    /// Sums income still expected before a day.
     private static func incomeStillToReceive(
         forecasts: [IncomeForecast],
         entries: [LedgerEntry],
         from: Date,
         through: Date,
         now: Date,
-        periods: [ForecastPeriod]
+        periods: [ForecastPeriod],
+        dividends: [DividendForecastPayment] = []
     ) -> Int {
-        let forecast = incomeOccurrences(forecasts: forecasts, from: from, through: through)
+        let forecast = (incomeOccurrences(forecasts: forecasts, from: from, through: through)
+            + dividendOccurrences(dividends, from: from, through: through))
             .filter { !forecastHidden(.income, id: $0.forecastID, on: $0.date, entries: entries, periods: periods) }
             .reduce(0) { $0 + $1.amount }
         let bookedThroughTarget = signedSum(entries: entries, kind: .income, from: from, through: through)
@@ -534,6 +635,7 @@ public enum FinanceService {
         return max(0, max(forecast, bookedThroughTarget) - bookedInCash)
     }
 
+    /// Sums fixed costs still to pay before a day.
     private static func fixedStillToPay(
         costs: [FixedCost],
         entries: [LedgerEntry],
@@ -553,6 +655,7 @@ public enum FinanceService {
         }
     }
 
+    /// Sums shopping items still to pay before a day.
     private static func shoppingStillToPay(
         shopping: [ShoppingItem],
         entries: [LedgerEntry],
@@ -573,6 +676,7 @@ public enum FinanceService {
         }
     }
 
+    /// Says whether a forecast is skipped or already covered.
     private static func forecastHidden(
         _ kind: ForecastRefKind,
         id: UUID,
@@ -585,6 +689,7 @@ public enum FinanceService {
         return ForecastPeriodLinkStore.covers(kind, id: id, entries: entries, period: period)
     }
 
+    /// Sums variable budget still to spend before a day.
     private static func variableStillToPay(
         through target: Date,
         chargeThroughEnd: Bool,
@@ -611,6 +716,78 @@ public enum FinanceService {
             let suppressed = full > 0 ? Int((Double(variablePlan) * Double(suppressedFull) / Double(full)).rounded()) : 0
             return partial + max(variablePlan - spent - suppressed, 0)
         }
+    }
+
+    /// Lists income due dates in a period.
+    /// Forecast interest on the depot's cash account, compounded monthly.
+    ///
+    /// Each month end's projected balance of that account earns a twelfth of the yearly rate,
+    /// paid on the next first. Earlier payouts are part of later balances, so interest earns
+    /// interest. Only payouts after today count.
+    ///
+    /// - Parameter scope: The period's inputs.
+    /// - Returns: The payouts through the period end, or none while the switch is off.
+    private static func interestIncome(_ scope: ForecastScope) -> [DividendForecastPayment] {
+        guard CashInterest.isEnabled,
+              let accountID = CashInterest.accountID(in: scope.accounts),
+              let account = scope.accounts.first(where: { $0.id == accountID }) else { return [] }
+        var own = accountScope(scope, account: account)
+        var paid: [DividendForecastPayment] = []
+        for month in CashInterest.payouts(after: scope.now, through: scope.period.end) {
+            let balance = projectedCash(on: month.monthEnd, scope: own)
+            let cents = CashInterest.monthlyCents(on: balance, percent: CashInterest.annualPercent)
+            guard cents > 0 else { continue }
+            let payout = DividendForecastPayment(
+                key: account.id.uuidString,
+                name: L("Zinsen (Prognose)", "Interest (forecast)"),
+                date: month.payout,
+                cents: cents,
+                accountID: account.id
+            )
+            paid.append(payout)
+            own.dividends.append(payout)
+        }
+        return paid
+    }
+
+    /// The same inputs, narrowed to one cash account.
+    private static func accountScope(_ scope: ForecastScope, account: Account) -> ForecastScope {
+        var own = scope
+        own.accounts = [account]
+        own.activeFixed = scope.activeFixed.filter { $0.accountID == account.id }
+        own.cashFixed = scope.cashFixed.filter { $0.accountID == account.id }
+        own.budgets = scope.budgets.filter { $0.accountID == account.id }
+        own.forecasts = scope.forecasts.filter { $0.accountID == account.id }
+        own.shopping = []
+        own.scopedCashAccountIDs = [account.id]
+        own.cashIDs = [account.id]
+        own.variablePlan = VariableBudgetAccounts.planCents(budgets: own.budgets, scopedAccountIDs: [account.id], cashAccountIDs: [account.id])
+        own.dividends = scope.dividends.filter { $0.accountID == account.id }
+        return own
+    }
+
+    /// Expected dividends in a range, shaped like income forecast dates.
+    ///
+    /// A projection always belongs to a held position, so its key is that position's identifier.
+    ///
+    /// - Parameters:
+    ///   - dividends: The expected payments.
+    ///   - from: The first day.
+    ///   - through: The last day.
+    /// - Returns: The payments inside the range.
+    private static func dividendOccurrences(
+        _ dividends: [DividendForecastPayment],
+        from: Date,
+        through: Date
+    ) -> [(date: Date, amount: Int, title: String, forecastID: UUID)] {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: from)
+        let end = calendar.startOfDay(for: through)
+        return dividends
+            .filter { calendar.startOfDay(for: $0.date) >= start && calendar.startOfDay(for: $0.date) <= end }
+            .compactMap { item in
+                UUID(uuidString: item.key).map { (item.date, item.cents, item.name, $0) }
+            }
     }
 
     private static func incomeOccurrences(
@@ -646,6 +823,7 @@ public enum FinanceService {
         return result
     }
 
+    /// Lists charges of fixed costs with their paid state.
     public static func scheduledCharges(
         costs: [FixedCost],
         entries: [LedgerEntry],
@@ -670,7 +848,7 @@ public enum FinanceService {
     /// Bookings tied to a fixed cost: stored link, fixed-cost id, or the same-day automatic match.
     public static func assignedBookings(for cost: FixedCost, entries: [LedgerEntry]) -> [LedgerEntry] {
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: FinanceClock.now)
         var matched: [UUID: LedgerEntry] = [:]
         for entry in entries {
             if ForecastMatchRejectionStore.isRejected(costID: cost.id, entryID: entry.id) { continue }
@@ -698,7 +876,7 @@ public enum FinanceService {
     public static func upcomingCharges(for cost: FixedCost, entries: [LedgerEntry], limit: Int = 3) -> [ScheduledCharge] {
         guard cost.isActive, limit > 0 else { return [] }
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: FinanceClock.now)
         guard let horizon = calendar.date(byAdding: .year, value: 2, to: today) else { return [] }
         return Array(
             scheduledCharges(costs: [cost], entries: entries, from: today, through: horizon)
@@ -707,16 +885,18 @@ public enum FinanceService {
         )
     }
 
+    /// Returns the next open charge of a cost.
     public static func nextChargeDate(for cost: FixedCost, entries: [LedgerEntry]) -> Date? {
         guard cost.isActive else { return nil }
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: FinanceClock.now)
         guard let horizon = calendar.date(byAdding: .year, value: 2, to: today) else { return nil }
         return scheduledCharges(costs: [cost], entries: entries, from: today, through: horizon)
             .first { !$0.isPaid }?
             .date
     }
 
+    /// Counts the open charges of a cost.
     public static func openChargeCount(
         for cost: FixedCost,
         entries: [LedgerEntry],
@@ -729,6 +909,7 @@ public enum FinanceService {
             .count
     }
 
+    /// Lists fixed cost due dates in a period.
     private static func fixedOccurrences(
         costs: [FixedCost],
         from: Date,
@@ -754,6 +935,7 @@ public enum FinanceService {
         return result
     }
 
+    /// Lists the due dates of one cost.
     private static func occurrenceDates(for cost: FixedCost, from: Date, through: Date) -> [Date] {
         let calendar = Calendar.current
         if SavingsPlanFixedCosts.isSavingsCost(cost) {
@@ -778,6 +960,7 @@ public enum FinanceService {
         )
     }
 
+    /// Finds the booking that pays a charge.
     private static func matchingExpense(
         _ occurrence: (date: Date, amount: Int, title: String, costID: UUID),
         entries: [LedgerEntry]
@@ -800,6 +983,7 @@ public enum FinanceService {
         }
     }
 
+    /// Sums bookings of a kind in a range.
     private static func signedSum(entries: [LedgerEntry], kind: LedgerKind, from: Date, through: Date) -> Int {
         let start = Calendar.current.startOfDay(for: from)
         let end = endOfDay(through)
@@ -872,6 +1056,7 @@ public enum FinanceService {
         return net
     }
 
+    /// Says whether a real booking replaced a planned transfer.
     private static func transferForecastIsReplaced(
         _ forecastID: UUID,
         on day: Date,
@@ -895,6 +1080,7 @@ public enum FinanceService {
         }
     }
 
+    /// Returns a transfer's net effect on the accounts in scope.
     private static func scopedTransferCents(amount: Int, from: UUID?, to: UUID?, scope: Set<UUID>) -> Int {
         var net = 0
         if let from, scope.contains(from) { net -= amount }
@@ -902,6 +1088,7 @@ public enum FinanceService {
         return net
     }
 
+    /// Says whether the booking moves money into or out of a depot.
     private static func isPortfolioMovement(_ entry: LedgerEntry) -> Bool {
         if BookingClassification.isSavingsPlan(entry) { return true }
         let prefixes = [
@@ -912,6 +1099,7 @@ public enum FinanceService {
         return prefixes.contains { entry.title.hasPrefix($0) }
     }
 
+    /// Sums the booked amounts of fixed cost occurrences.
     private static func bookedFixedAmount(
         occurrences: [(date: Date, amount: Int, title: String, costID: UUID)],
         entries: [LedgerEntry],
@@ -938,13 +1126,15 @@ public enum FinanceService {
         return total
     }
 
+    /// Builds the forecast lines of a period.
     private static func eventLines(
         period: ForecastPeriod,
         entries: [LedgerEntry],
         accounts: [Account],
         fixedCosts: [FixedCost],
         forecasts: [IncomeForecast],
-        shopping: [ShoppingItem]
+        shopping: [ShoppingItem],
+        dividends: [DividendForecastPayment] = []
     ) -> [ForecastLine] {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: period.start)
@@ -968,7 +1158,8 @@ public enum FinanceService {
             lines.append(ForecastLine(id: entry.id.uuidString, date: entry.date, title: entry.title, amountCents: amount))
         }
         let bookedIncomeDays = Set(periodEntries.filter { $0.kind == .income }.map { calendar.startOfDay(for: $0.date) })
-        for item in incomeOccurrences(forecasts: forecasts, from: period.start, through: period.end) {
+        for item in incomeOccurrences(forecasts: forecasts, from: period.start, through: period.end)
+            + dividendOccurrences(dividends, from: period.start, through: period.end) {
             let day = calendar.startOfDay(for: item.date)
             if bookedIncomeDays.contains(day) { continue }
             lines.append(ForecastLine(
@@ -1017,6 +1208,7 @@ public enum FinanceService {
         }
     }
 
+    /// Sums spending of budgets in a period.
     private static func variableSpent(
         in period: ForecastPeriod,
         budgets: [VariableBudget],
@@ -1072,6 +1264,7 @@ public enum FinanceService {
         return (applied, planned)
     }
 
+    /// Lists the bookings of a shopping item.
     public static func shoppingBookings(for itemID: UUID, entries: [LedgerEntry], period: ForecastPeriod? = nil) -> [LedgerEntry] {
         entries.filter { entry in
             if let period, !period.contains(entry.date) { return false }
@@ -1082,17 +1275,20 @@ public enum FinanceService {
         .sorted { $0.date > $1.date }
     }
 
+    /// Says whether a booking counts toward a budget.
     private static func countsTowardVariable(_ entry: LedgerEntry, budgetID: UUID) -> Bool {
         if entry.variableBudgetID == budgetID { return true }
         guard let link = ForecastPeriodLinkStore.link(for: entry.id) else { return false }
         return link.kind == .variable && link.id == budgetID
     }
 
+    /// Says whether a booking touches the account.
     private static func entryTouches(_ entry: LedgerEntry, accountID: UUID?) -> Bool {
         guard let accountID else { return true }
         return entry.accountID == accountID || entry.fromAccountID == accountID || entry.toAccountID == accountID
     }
 
+    /// Returns the start of the next day.
     private static func endOfDay(_ date: Date) -> Date {
         Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: date))?.addingTimeInterval(-1) ?? date
     }
@@ -1106,6 +1302,7 @@ public enum ExpenseDayIndex {
     private static var generation = -1
     private static var byDay: [Date: [LedgerEntry]] = [:]
 
+    /// Returns the bookings of a day from an index.
     public static func candidates(on date: Date, in entries: [LedgerEntry]) -> [LedgerEntry] {
         let calendar = Calendar.current
         if entries.first?.modelContext?.hasChanges == true {
@@ -1125,6 +1322,7 @@ public enum ExpenseDayIndex {
         return byDay[calendar.startOfDay(for: date)] ?? []
     }
 
+    /// Compares two booking lists by identity.
     private static func sameArray(_ lhs: [LedgerEntry], _ rhs: [LedgerEntry]) -> Bool {
         guard lhs.count == rhs.count else { return false }
         return lhs.withUnsafeBufferPointer { left in
@@ -1133,11 +1331,26 @@ public enum ExpenseDayIndex {
     }
 }
 
+/// One finance period.
 public struct ForecastPeriod: Equatable, Identifiable {
     public var start: Date
     public var end: Date
     public var id: String { "\(start.dayKey)|\(end.dayKey)" }
 
+    /// The day the depot is valued on for this period: today in the running period, so planned
+    /// savings-plan buys still ahead are listed but not counted; the last day otherwise, so a
+    /// future period counts every forecast and a past one its closing state.
+    public func depotValuationDay(now: Date = FinanceClock.now) -> Date {
+        contains(now) ? now : end
+    }
+
+    /// Says whether the period ended before today. Such a period has no forecasts left, so the
+    /// finance view leaves out its forecast section.
+    public func isPast(now: Date = FinanceClock.now) -> Bool {
+        Calendar.current.startOfDay(for: end) < Calendar.current.startOfDay(for: now)
+    }
+
+    /// Says whether the date lies in the period.
     public func contains(_ date: Date) -> Bool {
         let day = Calendar.current.startOfDay(for: date)
         return day >= Calendar.current.startOfDay(for: start) && day <= Calendar.current.startOfDay(for: end)
@@ -1149,6 +1362,7 @@ public struct ForecastPeriod: Equatable, Identifiable {
     }
 }
 
+/// All calculated figures of one period.
 public struct PeriodForecast {
     public var netWorth: Int
     public var income: Int
@@ -1166,6 +1380,8 @@ public struct PeriodForecast {
     public var openIncome: Int
     public var openExpenses: Int
     public var events: [ForecastLine]
+    /// The forecast interest payouts inside the period, empty while the switch is off.
+    public var interest: [DividendForecastPayment] = []
     public var realDifference: Int { bookedIncome - bookedExpenses }
     public var balanceChange: Int { endBalance - startBalance }
 
@@ -1189,6 +1405,7 @@ public struct PeriodForecast {
     }
 }
 
+/// One planned or booked line of a period.
 public struct ForecastLine: Identifiable {
     public var id: String
     public var date: Date
@@ -1203,6 +1420,7 @@ public struct ForecastLine: Identifiable {
     }
 }
 
+/// One due charge of a fixed cost.
 public struct ScheduledCharge: Identifiable {
     public var id: String
     public var date: Date
@@ -1221,7 +1439,9 @@ public struct ScheduledCharge: Identifiable {
     }
 }
 
+/// One entry of a forecast list.
 public struct ForecastListItem: Identifiable {
+    /// The source of a forecast entry.
     public enum Kind {
         case income(IncomeForecast)
         case expense(UUID)
@@ -1274,6 +1494,7 @@ public struct ForecastListItem: Identifiable {
 /// Open income, expense, and transfer forecasts for the selected account and period.
 @MainActor
 public enum ForecastSchedule {
+    /// Lists income forecasts for the income view.
     public static func incomeView(
         forecasts: [IncomeForecast],
         entries: [LedgerEntry],
@@ -1288,6 +1509,7 @@ public enum ForecastSchedule {
         .sorted { $0.date < $1.date }
     }
 
+    /// Lists expense forecasts for the expense view.
     public static func expenseView(
         costs: [FixedCost],
         entries: [LedgerEntry],
@@ -1316,6 +1538,7 @@ public enum ForecastSchedule {
         .sorted { $0.date < $1.date }
     }
 
+    /// Lists all forecasts for the finance view.
     public static func financeView(
         forecasts: [IncomeForecast],
         costs: [FixedCost],
@@ -1346,12 +1569,14 @@ public enum ForecastSchedule {
         .sorted { $0.date < $1.date }
     }
 
+    /// Whether a transfer comes in or goes out.
     private enum TransferDirection {
         case incoming
         case outgoing
         case both
     }
 
+    /// Builds the income entries.
     private static func incomeItems(
         forecasts: [IncomeForecast],
         entries: [LedgerEntry],
@@ -1361,7 +1586,7 @@ public enum ForecastSchedule {
     ) -> [ForecastListItem] {
         guard !showsDepot else { return [] }
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: FinanceClock.now)
         guard period.end >= today else { return [] }
         let chosen = forecasts.filter { forecast in
             guard forecast.isActive else { return false }
@@ -1397,6 +1622,7 @@ public enum ForecastSchedule {
         return items.sorted { $0.date < $1.date }
     }
 
+    /// Builds the fixed cost entries.
     private static func expenseItems(
         costs: [FixedCost],
         entries: [LedgerEntry],
@@ -1405,7 +1631,7 @@ public enum ForecastSchedule {
         showsDepot: Bool
     ) -> [ForecastListItem] {
         guard !showsDepot else { return [] }
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: FinanceClock.now)
         guard period.end >= today else { return [] }
         let chosen = FixedCostScope.applicable(
             costs: costs.filter(\.isActive),
@@ -1435,6 +1661,7 @@ public enum ForecastSchedule {
         }
     }
 
+    /// Builds the variable budget entries.
     private static func variableItems(
         budgets: [VariableBudget],
         entries: [LedgerEntry],
@@ -1445,10 +1672,10 @@ public enum ForecastSchedule {
         cashAccountIDs: [UUID]
     ) -> [ForecastListItem] {
         guard !showsDepot else { return [] }
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: FinanceClock.now)
         guard period.end >= today else { return [] }
         let scope = account.map { Set([$0.id]) }
-        let spentThrough = min(Date(), period.end)
+        let spentThrough = min(FinanceClock.now, period.end)
         return budgets.compactMap { budget in
             let plan = VariableBudgetAccounts.planCents(
                 budget: budget,
@@ -1479,6 +1706,7 @@ public enum ForecastSchedule {
         }
     }
 
+    /// Builds the shopping entries.
     private static func shoppingItems(
         shopping: [ShoppingItem],
         entries: [LedgerEntry],
@@ -1488,7 +1716,7 @@ public enum ForecastSchedule {
     ) -> [ForecastListItem] {
         guard !showsDepot else { return [] }
         guard account == nil || account?.isMain == true else { return [] }
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: FinanceClock.now)
         guard period.end >= today else { return [] }
         let calendar = Calendar.current
         return shopping.compactMap { item in
@@ -1511,6 +1739,7 @@ public enum ForecastSchedule {
         }
     }
 
+    /// Builds the planned transfer entries.
     private static func transferItems(
         entries: [LedgerEntry],
         period: ForecastPeriod,
@@ -1520,7 +1749,7 @@ public enum ForecastSchedule {
     ) -> [ForecastListItem] {
         guard !showsDepot, let account else { return [] }
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
+        let today = calendar.startOfDay(for: FinanceClock.now)
         guard period.end >= today else { return [] }
         var items: [ForecastListItem] = []
         for forecast in TransferForecastStore.all() where forecast.active {
@@ -1568,6 +1797,7 @@ public enum ForecastSchedule {
         return items.sorted { $0.date < $1.date }
     }
 
+    /// Says whether the income is already booked.
     private static func incomeIsBooked(_ forecast: IncomeForecast, entries: [LedgerEntry], period: ForecastPeriod) -> Bool {
         let ibans = IncomeAssignmentStore.ibans(for: forecast.id)
         return entries.contains { entry in
@@ -1579,6 +1809,7 @@ public enum ForecastSchedule {
         }
     }
 
+    /// Says whether the planned transfer is booked.
     private static func transferIsBooked(_ forecastID: UUID, entries: [LedgerEntry], period: ForecastPeriod) -> Bool {
         if ForecastPeriodLinkStore.covers(.transfer, id: forecastID, entries: entries, period: period) { return true }
         return entries.contains { entry in
@@ -1587,8 +1818,10 @@ public enum ForecastSchedule {
     }
 }
 
+/// Decides which fixed costs apply to a view.
 @MainActor
 public enum FixedCostScope {
+    /// Filters fixed costs by account and view.
     public static func applicable(
         costs: [FixedCost],
         account: Account?,
@@ -1605,14 +1838,17 @@ public enum FixedCostScope {
     }
 }
 
+/// Assigns variable budgets to accounts.
 @MainActor
 public enum VariableBudgetAccounts {
+    /// Returns the stored accounts of a budget.
     public static func storedIDs(for budgetID: UUID) -> [UUID]? {
         let map = all()
         guard map.keys.contains(budgetID.uuidString) else { return nil }
         return map[budgetID.uuidString]
     }
 
+    /// Stores the accounts of a budget.
     public static func set(_ ids: [UUID], for budgetID: UUID) {
         var map = all()
         if ids.isEmpty {
@@ -1623,10 +1859,27 @@ public enum VariableBudgetAccounts {
         save(map)
     }
 
+    /// Removes the assignment of a budget.
     public static func remove(for budgetID: UUID) {
         var map = all()
         map.removeValue(forKey: budgetID.uuidString)
         save(map)
+    }
+
+    /// Adds a booking's account to a variable cost that is limited to other accounts, so an
+    /// assignment by rule, which ignores accounts, also counts in that account's plan.
+    ///
+    /// - Parameters:
+    ///   - accountID: The account of the assigned booking.
+    ///   - budget: The variable cost.
+    public static func include(_ accountID: UUID?, in budget: VariableBudget) {
+        guard let accountID else { return }
+        if let stored = storedIDs(for: budget.id), !stored.isEmpty {
+            if !stored.contains(accountID) { set(stored + [accountID], for: budget.id) }
+        } else if storedIDs(for: budget.id) == nil, let single = budget.accountID, single != accountID {
+            set([single, accountID], for: budget.id)
+            budget.accountID = nil
+        }
     }
 
     /// Chosen cash accounts. An empty result means every cash account.
@@ -1641,6 +1894,7 @@ public enum VariableBudgetAccounts {
         return cashAccountIDs
     }
 
+    /// Sums the budgets' plan for an account.
     public static func planCents(
         budgets: [VariableBudget],
         scopedAccountIDs: Set<UUID>?,
@@ -1651,6 +1905,7 @@ public enum VariableBudgetAccounts {
         }
     }
 
+    /// Returns one budget's plan for an account.
     public static func planCents(
         budget: VariableBudget,
         scopedAccountIDs: Set<UUID>?,
@@ -1664,6 +1919,7 @@ public enum VariableBudgetAccounts {
         }
     }
 
+    /// Splits a total evenly, and gives the remainder to the first accounts.
     public static func share(total: Int, accountID: UUID, targets: [UUID]) -> Int {
         guard let index = targets.firstIndex(of: accountID), !targets.isEmpty else { return 0 }
         let base = total / targets.count
@@ -1671,6 +1927,7 @@ public enum VariableBudgetAccounts {
         return base + (index < remainder ? 1 : 0)
     }
 
+    /// Hashes the assignments, so views notice a change.
     public static func fingerprint() -> Int {
         var hasher = Hasher()
         for pair in all().sorted(by: { $0.key < $1.key }) {
@@ -1682,16 +1939,19 @@ public enum VariableBudgetAccounts {
         return hasher.finalize()
     }
 
+    /// Removes all assignments.
     public static func reset() {
         LinkTable.clear(.budgetAccounts)
     }
 
+    /// Reads the assignments.
     private static func all() -> [String: [UUID]] {
         LinkTable.map(.budgetAccounts).mapValues { raw in
             raw.split(separator: ",").compactMap { UUID(uuidString: String($0)) }
         }
     }
 
+    /// Writes the assignments.
     private static func save(_ map: [String: [UUID]]) {
         LinkTable.replace(.budgetAccounts, with: map.mapValues { ids in
             ids.map(\.uuidString).joined(separator: ",")

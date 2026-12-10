@@ -9,6 +9,7 @@ public final class StoredLink {
     public var key: String
     public var value: String
 
+    /// Creates a row. Its identifier combines kind and key.
     public init(kind: LinkKind, key: String, value: String) {
         rowID = "\(kind.rawValue)|\(key)"
         kindRaw = kind.rawValue
@@ -17,6 +18,7 @@ public final class StoredLink {
     }
 }
 
+/// The kinds of relations stored in the link table.
 public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case refund
     case transferAssignment
@@ -50,13 +52,60 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case pinnedChallenges
     case pinnedGroups
     case eventOffer
+    /// Cached yearly returns of ETFs. They are loaded again, so no backup carries them.
+    case etfReturn
+    /// Manual corrections of the ETF detection.
+    case etfOverride
+    /// Payees whose subscription suggestion was dismissed.
+    case subscriptionRejection
+    /// Favorite meals. The Health backup carries them as one record.
+    case mealFavorites
+    /// Reminders whose challenge suggestion was dismissed.
+    case recommendationRejection
+    /// The milestone ladders the person keeps, by ID.
+    case milestoneLadders
+    /// When each milestone step was reached, keyed "ladder|threshold".
+    case milestoneReached
+    /// The last higher price a fixed cost was warned about, keyed by fixed cost.
+    case priceIncreaseNotice
+    /// The challenges that earn double XP in a week, keyed by week.
+    case weeklyBonus
+    /// The difficulty of a challenge, keyed by challenge.
+    case challengeDifficulty
+    /// Earned walking badges by id, with the time each was first reached.
+    case stepBadges
+    /// The terms of each knock-out in the depot, by the product's ISIN, to value it from its underlying.
+    case derivativeTerms
+    /// The target share of a depot position in basis points, keyed by ISIN.
+    case rebalanceTarget
+    /// Bookkeeping of the level system: the highest level paid, and one-time marks.
+    case levelRewarded
+    /// The payee or IBAN whose new bookings belong to a fixed cost.
+    case fixedCostPayee
+    /// The IBANs and payee names whose bookings belong to a variable cost.
+    case variableBudgetPayees
+    /// The IBANs and payee names whose bookings belong to a budget pool.
+    case budgetPoolPayees
+    /// Bookings that came from a bank notice and wait for their bank import to fill them in.
+    case noticeBooking
+    /// A checking-account debit that funds a PayPal payment, keyed by debit, valued by payment.
+    case payPalPairing
+    /// Bookings from an import or a notice the person has not looked at yet.
+    case assignmentInbox
+    /// Changes made on a simulated day. Never part of a backup.
+    case simulatedEffects
     case fastFoodReward
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
-        .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates
+        .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
+        .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
+        .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms
     ]
-    public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward]
+    public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
+        .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges]
+    /// Temporary developer data that a backup must never carry.
+    public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }
 
 /// Reads and writes the finance relations. Reads come from memory after the first load.
@@ -68,11 +117,13 @@ public enum LinkTable {
     /// Changes with every write, so derived lookups know when to rebuild.
     public private(set) static var revision = 0
 
+    /// Drops the in-memory copy.
     public static func clearCache() {
         cached = [:]
         revision &+= 1
     }
 
+    /// Returns all entries of a kind.
     public static func map(_ kind: LinkKind) -> [String: String] {
         if let values = cached[kind] { return values }
         let raw = kind.rawValue
@@ -82,6 +133,7 @@ public enum LinkTable {
         return values
     }
 
+    /// Replaces all entries of a kind and writes only what changed.
     public static func replace(_ kind: LinkKind, with values: [String: String]) {
         let current = map(kind)
         guard current != values else { return }
@@ -105,20 +157,24 @@ public enum LinkTable {
         LififyDatabase.saveSide()
     }
 
+    /// Sets or removes one entry.
     public static func set(_ kind: LinkKind, key: String, value: String?) {
         var values = map(kind)
         values[key] = value
         replace(kind, with: values)
     }
 
+    /// Removes all entries of a kind.
     public static func clear(_ kind: LinkKind) {
         replace(kind, with: [:])
     }
 
+    /// Exports the entries that belong in a backup.
     public static func exportRecords() -> [BackupRecord] {
         records(LinkKind.financeRecords, type: backupType) + records(LinkKind.challengeRecords, type: challengeBackupType)
     }
 
+    /// Builds backup records for the given kinds.
     private static func records(_ kinds: [LinkKind], type: String) -> [BackupRecord] {
         kinds.flatMap { kind in
             map(kind).map { key, value in
@@ -127,20 +183,24 @@ public enum LinkTable {
         }
     }
 
+    /// Decodes all entries of a kind from JSON.
     public static func decoded<T: Decodable>(_ kind: LinkKind, as type: T.Type) -> [String: T] {
         map(kind).compactMapValues { try? JSONDecoder().decode(T.self, from: Data($0.utf8)) }
     }
 
+    /// Encodes values as JSON text.
     public static func encoded<T: Encodable>(_ values: [String: T]) -> [String: String] {
         values.compactMapValues { value in
             (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) }
         }
     }
 
+    /// Encodes and stores all entries of a kind.
     public static func replaceEncoded<T: Encodable>(_ kind: LinkKind, with values: [String: T]) {
         replace(kind, with: encoded(values))
     }
 
+    /// Restores one entry from a backup.
     public static func restore(_ record: BackupRecord) {
         guard record.strings.count == 3, let kind = LinkKind(rawValue: record.strings[0]) else { return }
         set(kind, key: record.strings[1], value: record.strings[2])

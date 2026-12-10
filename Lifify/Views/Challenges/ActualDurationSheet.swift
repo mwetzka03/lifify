@@ -4,6 +4,7 @@ import LififyChallenges
 import LififyHealth
 import SwiftUI
 
+/// A check-off waiting for its actual minutes.
 struct PendingDuration: Identifiable {
     let id = UUID()
     let challenge: ChallengeItem
@@ -27,7 +28,7 @@ struct ActualDurationSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 Section {
                     LabeledContent(L("Minuten", "Minutes")) {
                         TextField("30", text: $text)

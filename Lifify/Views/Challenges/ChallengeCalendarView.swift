@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// The calendar of events and challenges.
 struct ChallengeCalendarView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ChallengeCalendarEvent.startDate) private var events: [ChallengeCalendarEvent]
@@ -115,6 +116,7 @@ struct ChallengeCalendarView: View {
         }
     }
 
+    /// Checks a challenge off, asking for minutes when a slot finishes.
     private func finish(_ challenge: ChallengeItem, on date: Date) {
         if let minutes = ChallengeFinish.suggestedMinutes(
             challenge: challenge,
@@ -136,6 +138,7 @@ struct ChallengeCalendarView: View {
         )
     }
 
+    /// Lists a day's events.
     private func eventsForDay(_ day: Date) -> [ChallengeCalendarEvent] {
         let start = Calendar.current.startOfDay(for: day)
         let end = Calendar.current.date(byAdding: .day, value: 1, to: start)!
@@ -144,11 +147,13 @@ struct ChallengeCalendarView: View {
         }
     }
 
+    /// Lists a day's challenges; a past day only shows those that were done.
     private func challengesForDay(_ day: Date) -> [ChallengeItem] {
-        challenges.filter { ChallengeService.isDue($0, on: day) }
+        ChallengeService.agenda(challenges, on: day, completions: completions)
     }
 }
 
+/// The agenda of one day.
 private struct DayAgendaCard: View {
     let day: Date
     let events: [ChallengeCalendarEvent]
@@ -190,9 +195,10 @@ private struct DayAgendaCard: View {
             }
             ForEach(events) { event in
                 Button { onEvent(event) } label: {
-                    HStack {
+                    HStack(spacing: AgendaRowMetrics.spacing) {
                         AppSymbolImage(name: event.icon)
-                        VStack(alignment: .leading) {
+                            .frame(width: AgendaRowMetrics.icon, height: AgendaRowMetrics.icon)
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(event.title)
                             if !event.isAllDay {
                                 Text(AppDate.time(event.startDate))
@@ -219,65 +225,44 @@ private struct DayAgendaCard: View {
             if challenges.isEmpty && !events.isEmpty {
                 Text(L("Keine Challenges", "No challenges")).font(.caption2).foregroundStyle(.tertiary)
             }
-            ForEach(challenges) { challenge in
-                let completed = ChallengeService.isCompleted(challenge, on: day, completions: completions)
-                Button { onChallenge(challenge) } label: {
-                    HStack {
-                        AppSymbolImage(name: IconPreferenceStore.icon(for: challenge.id, fallback: "target"))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(challenge.title)
-                            if let caption = challengeCalendarCaption(challenge) {
-                                Text(caption)
-                                    .font(.caption2)
-                                    .appAccentForeground()
-                            }
-                        }
-                        Spacer()
-                        CoinAmountView(
-                            amount: ChallengeService.projectedCoins(
-                                challenge: challenge,
-                                on: day,
-                                completions: completions,
-                                events: scheduleEvents
-                            ),
-                            showsPlus: true
-                        )
-                        .font(.caption)
-                        if StreakSettings.isEnabled(for: challenge.id) {
-                            let streak = ChallengeService.status(
-                                for: challenge,
-                                endingOn: day,
-                                completions: completions,
-                                events: scheduleEvents
-                            ).count
-                            HStack(spacing: 2) {
-                                Image(systemName: "flame.fill")
-                                Text("\(streak)")
-                                    .monospacedDigit()
-                            }
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                        }
-                        let followsNutrition = ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
-                        let allowsHand = ChallengeCheckoff.allowsHand(
-                            category: challenge.category,
-                            linkedWorkouts: WorkoutLinkStore.planIDs(forChallenge: challenge.id).count,
-                            followsNutrition: followsNutrition
-                        )
-                        if ChallengeBoard.showsCheckCircle(allowsHand: allowsHand) {
-                            Image(systemName: completed ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(completed ? styleAccent : Color.secondary)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .disabled(challenge.isReadOnly)
+            let split = RecurrenceText.splitDailyQuests(challenges)
+            ForEach(split.others) { challengeButton($0) }
+            if !split.daily.isEmpty {
+                DailyChallengeTile(
+                    challenges: split.daily,
+                    doneCount: split.daily.filter { ChallengeService.isCompleted($0, on: day, completions: completions) }.count
+                ) { challengeButton($0) }
             }
         }
         .padding()
         .appGlassCard(radius: 16)
     }
 
+    /// One challenge of the day as a button that checks it off.
+    private func challengeButton(_ challenge: ChallengeItem) -> some View {
+        Button { onChallenge(challenge) } label: {
+            AgendaChallengeRow(
+                icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
+                title: challenge.title,
+                caption: challengeCalendarCaption(challenge),
+                recurrence: challenge.recurrence == .daily ? nil : RecurrenceText.describe(challenge),
+                coins: ChallengeService.projectedCoins(
+                    challenge: challenge,
+                    on: day,
+                    completions: completions,
+                    events: scheduleEvents
+                ),
+                streak: StreakSettings.isEnabled(for: challenge.id)
+                    ? ChallengeService.status(for: challenge, endingOn: day, completions: completions, events: scheduleEvents).count
+                    : nil,
+                isDone: !AppClock.isPast(day) && ChallengeService.isCompleted(challenge, on: day, completions: completions)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(challenge.isReadOnly)
+    }
+
+    /// Describes what an event is linked to.
     private func eventLinkCaption(_ event: ChallengeCalendarEvent) -> EventLinkCaption? {
         let memberTitles = ChallengeTimeStore.memberIDs(for: event.id).compactMap { id in
             allChallenges.first(where: { $0.id == id })?.title
@@ -297,6 +282,7 @@ private struct DayAgendaCard: View {
         return nil
     }
 
+    /// Describes a challenge's linked events.
     private func challengeCalendarCaption(_ challenge: ChallengeItem) -> String? {
         let linked = ChallengeTimeStore.linkedEvents(for: challenge.id, in: scheduleEvents)
         return LinkCaption.calendar(
@@ -307,12 +293,14 @@ private struct DayAgendaCard: View {
     }
 }
 
+/// An event's link text.
 private struct EventLinkCaption {
     var text: String
     var symbol: String
     var followsStyle: Bool
 }
 
+/// Creates or edits an event.
 private struct ChallengeEventForm: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -330,6 +318,8 @@ private struct ChallengeEventForm: View {
     @State private var linkedGroupID: UUID?
     @State private var linkedRewardID: UUID?
     @State private var adoptedChallengeID: UUID?
+    /// The challenge just made from the event, opened in the full form for coins, category, and streak.
+    @State private var adoptedForEditing: ChallengeItem?
     @State private var isSaving = false
     @State private var statusMessage: String?
     @State private var showsMoreSettings: Bool
@@ -383,7 +373,7 @@ private struct ChallengeEventForm: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 Section {
                     Text(L(
                         "Änderungen und neue Termine werden in den Systemkalender geschrieben.",
@@ -484,6 +474,7 @@ private struct ChallengeEventForm: View {
                 memberIDs.append(linked)
                 linkedChallengeID = nil
             }
+            .sheet(item: $adoptedForEditing) { ChallengeForm(challenge: $0) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Schließen", "Close")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -510,11 +501,12 @@ private struct ChallengeEventForm: View {
             )
         }
         return L(
-            "Das legt eine Challenge aus diesem Termin an. Eine Wiederholung verknüpft die Serie. Danach lassen sich keine vorhandenen Challenges mehr zuweisen.",
-            "This creates a challenge from this event. A repeat links the series. Existing challenges cannot be assigned after that."
+            "Das legt eine Challenge aus diesem Termin an und öffnet sie zum Einstellen von Coins, Kategorie und Streak. Eine Wiederholung verknüpft die Serie. Danach lassen sich keine vorhandenen Challenges mehr zuweisen.",
+            "This creates a challenge from this event and opens it to set coins, category, and streak. A repeat links the series. Existing challenges cannot be assigned after that."
         )
     }
 
+    /// A picker with an empty choice.
     private func optionalPicker(_ title: String, selection: Binding<UUID?>, values: [(UUID, String)]) -> some View {
         Picker(title, selection: selection) {
             Text(L("Keine", "None")).tag(Optional<UUID>.none)
@@ -522,6 +514,7 @@ private struct ChallengeEventForm: View {
         }
     }
 
+    /// Saves the event and closes the form.
     @MainActor
     private func saveAndClose() async {
         guard !isSaving else { return }
@@ -531,6 +524,7 @@ private struct ChallengeEventForm: View {
         if statusMessage == nil { dismiss() }
     }
 
+    /// Writes the event to the store and the system calendar.
     @MainActor
     private func writeEvent() async -> ChallengeCalendarEvent? {
         guard !title.isEmpty else { return nil }
@@ -604,6 +598,7 @@ private struct ChallengeEventForm: View {
         return event
     }
 
+    /// Lists the challenges that stay on the event.
     private func assignedChallengeIDs(timed: [UUID]) -> [UUID] {
         var ids = timed
         if let linkedChallengeID, !ids.contains(linkedChallengeID) {
@@ -612,6 +607,7 @@ private struct ChallengeEventForm: View {
         return ids
     }
 
+    /// Places the linked challenges on the event.
     private func placeLinkedChallenges(_ ids: [UUID], on event: ChallengeCalendarEvent) async {
         let people = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? challenges
         for challenge in people where ids.contains(challenge.id) {
@@ -636,6 +632,7 @@ private struct ChallengeEventForm: View {
         }
     }
 
+    /// Stores the event's workout links.
     private func syncWorkoutLinks() {
         let stored = (try? context.fetch(FetchDescriptor<ChallengeCalendarEvent>())) ?? []
         WorkoutLinkStore.reconcile(calendar: stored.filter { !$0.isReminderSuggestion }.map {
@@ -643,6 +640,7 @@ private struct ChallengeEventForm: View {
         })
     }
 
+    /// Turns the event into a challenge.
     @MainActor
     private func adoptAsChallenge() async {
         guard !title.isEmpty, !isSaving, memberIDs.isEmpty, !sportLocked else { return }
@@ -714,8 +712,10 @@ private struct ChallengeEventForm: View {
         } else {
             statusMessage = L("Wiederkehrende Challenge angelegt.", "Recurring challenge created.")
         }
+        adoptedForEditing = challenge
     }
 
+    /// Deletes the event here and in the system calendar.
     @MainActor
     private func deleteEvent() async {
         guard !isSaving, let event = existing ?? savedEvent else { return }

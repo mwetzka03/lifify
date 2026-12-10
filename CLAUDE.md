@@ -1,464 +1,483 @@
-# CLAUDE.md – Arbeitsanweisung für Lifify
+# Lifify – Rules
 
-Diese Datei liest Claude Code bei jedem Start. Sie hält fest, was mit dem
-Eigentümer (mwetzka03) vereinbart wurde.
+[English](#english) · [Deutsch](#deutsch)
 
-Stand: 23.11.2026. Version 0.5.5 ist fertig und in `main` gemergt. Als
-Nächstes kommt **Version 0.6.0** auf dem Branch `version0.6.0`. Er wird von
-`main` abgezweigt.
+These rules apply to every change in Lifify. Claude Code reads this file at the start of every session.
 
-Die erste Code-Analyse liegt als Claude Doc im Projekt „Lifify“:
-„Lifify 0.5.0 – Code-Analyse und Rückfragen“. Was in 0.5.5 umgesetzt wurde,
-steht in `Changes Documentation/CHANGES-0.5.5.md`.
+## English
 
----
+### Working together
 
-## 1. Zusammenarbeit
+- Check ideas, assumptions, and instructions critically. Name weak spots,
+  trade-offs, and risks plainly.
+- Ask before building when a central requirement is unclear; do not guess it.
+- Own ideas are welcome, but are proposed first (benefit, effort) and built
+  only after the owner agrees.
+- Document every change: what, why, effect, and side effects.
+- Answers to the owner are in German: factual, direct, honest, constructive.
+- Do not remove working behavior. Much that looks tangled is intended (see
+  Confirmed rules). When in doubt, ask.
 
-- Ideen, Annahmen und Anweisungen kritisch prüfen. Nichts beschönigen,
-  Schwachstellen, Trade-offs und Risiken klar benennen.
-- Bei Unklarheiten vor der Umsetzung gezielt nachfragen. Zentrale
-  Anforderungen nicht raten. **Alle Punkte, die in Abschnitt 4 mit „Vorher
-  klären“ markiert sind, werden vor der Umsetzung mit dem Eigentümer
-  geklärt.**
-- Eigene Ideen sind erwünscht, werden aber **erst vorgeschlagen** (Nutzen,
-  Aufwand) und nur nach Zustimmung umgesetzt.
-- Jede Änderung nachvollziehbar dokumentieren: was, warum, Auswirkungen und
-  Nebenwirkungen.
-- Ton: sachlich, direkt, ehrlich, konstruktiv. Antworten auf Deutsch.
-- **Funktionierendes Verhalten nicht entfernen.** Vieles wirkt verschachtelt,
-  ist aber gewollt (siehe Abschnitt 3). Im Zweifel fragen.
+### Repository and workflow
 
-## 2. Arbeitsweise im Repo
+- Work on the version branch. One commit per finished step, with a clear
+  message. Push only to the version branch, never to `main`.
+- Before each commit, build and run all tests. A step is finished only when
+  both are green.
+- Push and delete files outside the agreed work only after asking.
+- A new version sets the version everywhere: `MARKETING_VERSION` of both
+  targets, `AppVersion.current`, README, and GENERAL.md.
+- Each version has its changelog in Documentation: a short overview, then
+  one list of all changes, largest first, each with what, why, and effect.
+  It names only what changed: no work-plan labels, feedback rounds, or open
+  items. A later change to the same topic updates its entry.
+- Update README, this file, and the area documents (FINANCE, CHALLENGES,
+  HEALTH, GENERAL) with every change that affects them. New calculation rules
+  belong in FINANCE.md.
+- Business logic lives in the packages (`LififyCore`, `LififyFinance`,
+  `LififyChallenges`, `LififyHealth`), never in views. Extensions such as the
+  widgets use the same packages.
+- The local signing team in the project file is the owner's and is never
+  committed.
 
-- Branch: `version0.6.0`, abgezweigt von `main`. **Ein Commit pro
-  abgeschlossenem Schritt**, mit aussagekräftiger Commit-Message.
-- Vor jedem Commit: bauen und testen (siehe unten). Ein Schritt ist erst
-  fertig, wenn Build und Tests grün sind.
-- Pushen und Löschen von Dateien außerhalb des vereinbarten Umbaus nur nach
-  Rückfrage.
-- Version überall auf **0.6.0** setzen (`MARKETING_VERSION` im Projekt,
-  angezeigte Version in den Einstellungen, README, FEATURES).
-- Changelog: neue Datei `Changes Documentation/CHANGES-0.6.0.md`, gegliedert
-  wie `CHANGES-0.5.5.md`: Überblick, dann ein Abschnitt pro Bereich, kurze
-  Aufzählungen statt langer Absätze. Englisch zuerst, dann Deutsch
-  (RULES.md). Pro Änderung: was, warum, Auswirkung.
-- README, FEATURES, FINANZEN, ERNAEHRUNG und RULES bei jeder betroffenen
-  Änderung anpassen. Neue Rechenregeln (Renditeszenario, Tiefenanalyse,
-  Dividendenprognose) gehören nach FINANZEN.md.
-- Modular bauen: Fachlogik in die Packages (`LififyCore`, `LififyFinance`,
-  `LififyChallenges`, `LififyHealth`), keine Fachlogik in Views. Neue Targets
-  (Widget-Extension) nutzen dieselben Packages.
-- **Code-Regeln aus RULES.md, Abschnitt „Code“, gelten für jede Zeile:**
-  kleine Methoden, keine Doppelungen, Wiederverwendung über Protokolle,
-  `///`-Doku über jedem Typ und jeder Methode, bei längeren Methoden mit
-  Eingabe und Ausgabe.
-
-### Bauen und testen (macOS, Xcode)
+Build and test (macOS, Xcode):
 
 ```bash
-# Simulator-Namen ermitteln
 xcrun simctl list devices available | grep iPhone
-
-# Build
-xcodebuild -project Lifify.xcodeproj -scheme Lifify \
-  -destination 'platform=iOS Simulator,name=<iPhone-Name>' build
-
-# Tests
-xcodebuild -project Lifify.xcodeproj -scheme Lifify \
-  -destination 'platform=iOS Simulator,name=<iPhone-Name>' test
+xcodebuild -project Lifify.xcodeproj -scheme Lifify -destination 'platform=iOS Simulator,name=<iPhone>' build
+xcodebuild -project Lifify.xcodeproj -scheme Lifify -destination 'platform=iOS Simulator,name=<iPhone>' test
 ```
 
-Für den Simulator ist keine Signatur nötig. Für das echte iPhone wählt der
-Eigentümer sein Team selbst in Xcode. Widgets, App Groups, HealthKit und
-Live Activities brauchen Entitlements. Die dafür nötigen Schritte im
-Apple-Developer-Konto beschreibt Claude dem Eigentümer, statt sie zu
-raten.
+The Simulator needs no signing. For the owner's iPhone, the owner's team is
+chosen in Xcode. Widgets, the App Group, HealthKit, and Live Activities need
+entitlements. The owner's account is a free personal team: profiles last 7
+days, and capabilities such as Family Controls are not available. Steps in the
+Apple developer account are described to the owner, never guessed.
 
-## 3. Bestätigte Fachregeln (nicht ändern)
+### Technical guardrails
 
-### Challenges, Zeit-Slots und Gruppen
+- iOS 17 or newer, SwiftUI, SwiftData, Swift 6.
+- No third-party dependencies and no secrets in the repository.
+- Amounts are whole cents.
+- Texts in both languages through `L("Deutsch", "English")`.
+- Network only where needed: Yahoo Finance, Gemini with the person's key,
+  Trade Republic, and the ETF holdings files of Xtrackers, VanEck, and
+  iShares. Every external source is named in the README under privacy.
+- The database stays in the app's own folder. Widgets read a snapshot in the
+  App Group; only the app books.
 
-- Challenges können eine geschätzte Dauer in Minuten haben.
-- Ein Kalendertermin ist ein Zeit-Slot. Ihm werden Challenges zugewiesen,
-  bis die Minuten aufgebraucht sind (`ChallengeTimeRules.fitCount`,
-  `remaining`).
-- Ab zwei Challenges an einem Termin entsteht eine Gruppe. Ihr Name ist
-  „Termin – Tag“. Gruppen lassen sich auch manuell anlegen und befüllen.
-- **Sport und Abstinenz haben keine Minuten und belegen einen Termin immer
-  exklusiv.**
-- **Einen Termin teilen können sich nur einmalige Challenges.** Eine
+### Confirmed rules (do not change)
+
+**Challenges, time slots, and groups**
+
+- A challenge can have an estimated duration in minutes.
+- A calendar event is a time slot. Challenges are assigned to it until its
+  minutes are used up (`ChallengeTimeRules.fitCount`, `remaining`).
+- Two or more challenges on one event form a group named "Event – Day".
+  Groups can also be made and filled by hand.
+- Sport and abstinence have no minutes and always take an event alone.
+- Only one-time challenges can share an event. A recurring challenge may only
+  take an empty event alone.
+- When all challenges of an event are checked, the event moves to the real
+  duration (end = last check, start = end minus the actual minutes). In the
+  iOS calendar the old event is deleted and created anew
+  (`ChallengeTimeService.resize`).
+- Past days can be checked afterward.
+- The direct event link and the event's member list stay separate; only the
+  direct link sets the streak target.
+- Automatic challenges (calories, steps) cannot be checked by hand or placed
+  in a time slot.
+
+**Training, challenge, and event**
+
+- The link is many-to-many on purpose. Several training plans can hang on one
+  recurring event; finishing one of them checks the challenge.
+- After training, the event is set to the real training time, rounded to five
+  minutes (`WorkoutCalendarSync`).
+- Past training events without a matching training are deleted, also in the
+  iOS calendar (`WorkoutCalendarSync.cleanup`). Intended.
+- A sport challenge with a linked training finishes only when the training
+  ends, not by hand. Streaks apply.
+
+**Coins and shop**
+
+- Coins are pure gamification.
+- The wallet may go below zero. With a negative balance the shop is locked
+  until the balance is back at zero or above.
+- The automatic fast-food purchase books even while the shop is locked.
+
+**Depot forecast**
+
+- Each future savings plan execution buys amount ÷ today's price. Without the
+  return scenario there is no price movement; that stays the default view. The
+  return scenario is an extra switch (FINANCE.md).
+
+**Trade Republic**
+
+- The live sign-in through the unofficial web API stays; its risks are known
+  and accepted. The PIN and the session are not stored, and nothing is fetched
+  automatically. The PDF import stays.
+
+**Shortcuts and URL scheme**
+
+- `lifify://notice?account=…&text=…` and `RecordBankNoticeIntent` stay open on
+  purpose, so Apple Shortcuts can turn a bank notice into a booking.
+
+**Setup**
+
+- Closing the app during setup starts setup again and drops the partial data.
+  Intended. After setup, all data stays.
+
+### Decisions
+
+- **Not wanted:** savings goals, the saver's allowance, a weight history next
+  to the calorie balance, challenge statistics, a weekly review, an automatic
+  test run (CI), and the app lock with Screen Time (dropped 24 Nov 2026).
+- **Not decided, do not build:** checking a challenge off from its
+  notification, and sleep from Apple Health.
+- **Proposals first:** more automatic challenges from Health values beyond
+  steps, a desktop version, a local dashboard over localhost.
+- **Open work:** rebuild `DashboardView` and `TransactionsView` into screen
+  models and split the remaining long methods (code rules); add a 0.6.0 store
+  and backup as test fixtures before the next release.
+
+### Language
+
+Document a change in English and in German. English comes first. Each version
+has its own changelog, as [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md) does for 0.6.0.
+Only README.md and CLAUDE.md stay at the top. Every other document lives in
+the Documentation folder and has an English name: the changelogs, and one file
+per area that explains what it can do and how it works: FINANCE.md,
+CHALLENGES.md, HEALTH.md (training, steps, and nutrition), and GENERAL.md (home,
+widgets, Siri, notifications, settings, data, privacy). All of them are
+bilingual in the same way.
+
+### Tests
+
+New behavior gets automated tests in `LififyTests`, written with Swift Testing
+and grouped by topic. Test real rules, not constants or UI text against
+themselves. Tests run through `withTestStore`, which provides an in-memory
+database and a private UserDefaults suite, so they never write user data.
+Services read UserDefaults through `AppDefaults.store`, never directly. A step
+is finished when the build and all tests pass.
+
+### Code
+
+**Small methods, no duplication**
+
+- A method does one thing. Guideline: at most about 30 lines. A longer
+  method is split into helpers whose names say what they do, so the outer
+  method reads like a short list of steps.
+- Logic that appears a second time moves into one shared function or type in
+  the right package. Copies are not allowed, including copied view code.
+- Reuse goes through **protocols with default implementations** (protocol
+  extensions), generics, and composition. This is Swift's form of
+  inheritance and works for structs, enums, and classes alike.
+- Class inheritance only where it really models an “is a” relationship or a
+  framework requires it. SwiftData model inheritance needs iOS 26 and is not
+  used while the app supports iOS 17.
+- SwiftUI: shared look and behavior go into `ViewModifier`s and small
+  subviews, not into repeated modifier chains.
+- An `enum` with only static functions is fine as a namespace. Data with
+  behavior is a `struct` (or a class where reference semantics are needed)
+  that conforms to the right protocols.
+
+**Documentation in the code**
+
+- Every type (struct, class, enum, protocol, extension with its own purpose)
+  and every method or property that is not trivially private gets a `///`
+  comment above it: one or two sentences on what it does, and why when that
+  is not obvious.
+- Longer methods (more than about 15 lines) or methods with parameters whose
+  meaning is not obvious also list their input and output in DocC form:
+
+  ```swift
+  /// Builds the forecast for one finance period.
+  ///
+  /// - Parameters:
+  ///   - period: The salary or calendar period to forecast.
+  ///   - entries: All bookings of the selected accounts.
+  /// - Returns: Booked and open income and expenses of the period.
+  func forecast(for period: FinancePeriod, entries: [LedgerEntry]) -> PeriodForecast
+  ```
+
+- Short, self-explanatory methods only get the summary line.
+- Comments inside a method explain why, not what. Code comments are in
+  English, like the rest of the code.
+- Code that is touched for any reason is brought up to these rules in the
+  same change.
+
+### Compatibility from 0.6.0
+
+Version 0.6.0 is the base the owner sets up anew. From then on, no version may
+damage or lose data, on update or through a backup.
+
+- **Database:** Every change to a stored model gets a new `VersionedSchema`
+  and a migration stage. The previous schema is kept as a frozen copy. A store
+  file written by the last released version is added as a test fixture and must
+  open with all its data.
+- **New fields** get a default value, so old stores and old backups fill them.
+  Fields are not renamed or reused for another meaning. A field that is no
+  longer used is removed only through a migration with a test.
+- **Backup format:** A newer app reads every backup written since 0.6.0. New
+  entries in a backup are optional when reading; a missing entry keeps today's
+  behavior. Existing record layouts, keys, and meanings stay as they are.
+- **Round trip:** Export and import of every scope (all, finance, challenges,
+  health) must give back the same data. A test covers each new stored value
+  in the round trip.
+- **Settings and side files:** A new `AppStorage` key or file has a default
+  that matches the behavior without it, and goes into the backup when the
+  person sets it.
+- **Changelog:** Every change to storage or backup names its migration and its
+  test in the changelog.
+
+### Design
+
+The selected style is Green, Blue, Bordeaux, or Violet, and Appearance is
+still System, Light, or Dark. The tab bar, the Home period control, settings
+icons, links, highlighted rows, cards, and list or form rows use that style.
+Do not leave system blue, or a plain black or white list background, on those
+surfaces. Positive amounts stay green and negative amounts stay red. Symbols
+the user picked for a challenge, and the icons on finance entries, keep their
+own colors.
+
+## Deutsch
+
+### Zusammenarbeit
+
+- Ideen, Annahmen und Anweisungen kritisch prüfen. Schwachstellen, Trade-offs
+  und Risiken klar benennen.
+- Ist eine zentrale Anforderung unklar, vor dem Bauen fragen, nicht raten.
+- Eigene Ideen sind erwünscht, werden aber erst vorgeschlagen (Nutzen,
+  Aufwand) und nur nach Zustimmung des Eigentümers gebaut.
+- Jede Änderung dokumentieren: was, warum, Auswirkung und Nebenwirkungen.
+- Antworten an den Eigentümer auf Deutsch: sachlich, direkt, ehrlich,
+  konstruktiv.
+- Funktionierendes Verhalten nicht entfernen. Vieles wirkt verschachtelt, ist
+  aber gewollt (siehe Bestätigte Regeln). Im Zweifel fragen.
+
+### Repository und Arbeitsweise
+
+- Gearbeitet wird auf dem Versions-Branch. Ein Commit pro abgeschlossenem
+  Schritt, mit klarer Nachricht. Gepusht wird nur auf den Versions-Branch, nie
+  auf `main`.
+- Vor jedem Commit bauen und alle Tests laufen lassen. Ein Schritt ist erst
+  fertig, wenn beides grün ist.
+- Pushen und Löschen von Dateien außerhalb der vereinbarten Arbeit nur nach
+  Rückfrage.
+- Eine neue Version setzt die Version überall: `MARKETING_VERSION` beider
+  Targets, `AppVersion.current`, README und GENERAL.md.
+- Jede Version hat ihren Changelog in Documentation: kurzer Überblick, dann
+  eine Liste aller Änderungen, die größte zuerst, je mit was, warum und
+  Auswirkung. Er nennt nur, was geändert wurde: keine Arbeitsplan-Kürzel,
+  keine Rückmeldungsrunden, nichts Offenes. Eine spätere Änderung am selben
+  Thema ergänzt dessen Eintrag.
+- README, diese Datei und die Bereichsdokumente (FINANCE, CHALLENGES, HEALTH,
+  GENERAL) bei jeder betroffenen Änderung anpassen. Neue Rechenregeln gehören
+  nach FINANCE.md.
+- Fachlogik liegt in den Packages (`LififyCore`, `LififyFinance`,
+  `LififyChallenges`, `LififyHealth`), nie in Views. Erweiterungen wie die
+  Widgets nutzen dieselben Packages.
+- Das lokale Signier-Team in der Projektdatei gehört dem Eigentümer und wird
+  nie committet.
+
+Bauen und testen: die Befehle im englischen Abschnitt oben.
+
+Der Simulator braucht keine Signatur. Fürs iPhone wählt der Eigentümer sein
+Team in Xcode. Widgets, App Group, HealthKit und Live Activities brauchen
+Entitlements. Das Konto des Eigentümers ist ein kostenloses persönliches Team:
+Profile gelten 7 Tage, Berechtigungen wie Family Controls gibt es nicht.
+Schritte im Apple-Entwicklerkonto werden dem Eigentümer beschrieben, nie
+geraten.
+
+### Technische Leitplanken
+
+- iOS 17 oder neuer, SwiftUI, SwiftData, Swift 6.
+- Keine Drittanbieter-Abhängigkeiten und keine Secrets im Repository.
+- Beträge sind ganze Cent.
+- Texte in beiden Sprachen über `L("Deutsch", "English")`.
+- Netzwerk nur, wo nötig: Yahoo Finance, Gemini mit dem Schlüssel der Person,
+  Trade Republic und die Bestandslisten von Xtrackers, VanEck und iShares.
+  Jede externe Quelle steht in der README unter Datenschutz.
+- Die Datenbank bleibt im App-Ordner. Widgets lesen einen Schnappschuss in der
+  App Group; nur die App bucht.
+
+### Bestätigte Regeln (nicht ändern)
+
+**Challenges, Zeit-Slots und Gruppen**
+
+- Eine Challenge kann eine geschätzte Dauer in Minuten haben.
+- Ein Kalendertermin ist ein Zeit-Slot. Ihm werden Challenges zugewiesen, bis
+  seine Minuten aufgebraucht sind (`ChallengeTimeRules.fitCount`, `remaining`).
+- Ab zwei Challenges an einem Termin entsteht eine Gruppe „Termin – Tag“.
+  Gruppen lassen sich auch von Hand anlegen und füllen.
+- Sport und Abstinenz haben keine Minuten und belegen einen Termin immer
+  allein.
+- Einen Termin teilen können sich nur einmalige Challenges. Eine
   wiederkehrende Challenge darf nur einen leeren Termin allein belegen.
-- **Sind alle Challenges eines Termins abgehakt, wird der Termin auf die
-  tatsächliche Dauer verschoben** (Ende = letzter Haken, Start = Ende minus
-  Ist-Minuten). Im iOS-Kalender wird der alte Termin gelöscht und neu
-  angelegt (`ChallengeTimeService.resize`).
+- Sind alle Challenges eines Termins abgehakt, rückt der Termin auf die echte
+  Dauer (Ende = letzter Haken, Start = Ende minus Ist-Minuten). Im
+  iOS-Kalender wird der alte Termin gelöscht und neu angelegt
+  (`ChallengeTimeService.resize`).
 - Vergangene Tage sind nachträglich abhakbar.
-- Die direkte Terminverknüpfung und die Mitgliederliste des Termins bleiben
-  getrennt: Nur die direkte Verknüpfung bestimmt das Streak-Soll.
+- Direkte Terminverknüpfung und Mitgliederliste des Termins bleiben getrennt;
+  nur die direkte Verknüpfung bestimmt das Streak-Soll.
+- Automatische Challenges (Kalorien, Schritte) sind weder von Hand abhakbar
+  noch in einen Termin legbar.
 
-### Training ↔ Challenge ↔ Termin
+**Training, Challenge und Termin**
 
-- Die Verknüpfung ist **n:m und gewollt**. An einem wiederkehrenden
-  Apple-Termin (z. B. Sport) können mehrere Trainingspläne hängen. Wird
-  **einer** davon absolviert, gilt die Challenge als abgehakt.
-- Nach dem Training wird der Termin auf die echte Trainingszeit gesetzt
-  (auf 5 Minuten gerundet, `WorkoutCalendarSync`).
-- **Vergangene Trainingstermine ohne passendes Training werden gelöscht**,
-  auch im iOS-Kalender (`WorkoutCalendarSync.cleanup`). Gewollt.
-- Eine Sport-Challenge mit verknüpftem Training wird nur durch das Beenden
-  des Trainings erledigt, nicht von Hand.
-- Streaks gelten auch hier.
+- Die Verknüpfung ist bewusst n:m. An einem wiederkehrenden Termin können
+  mehrere Trainingspläne hängen; wird einer absolviert, ist die Challenge
+  abgehakt.
+- Nach dem Training wird der Termin auf die echte Trainingszeit gesetzt, auf
+  fünf Minuten gerundet (`WorkoutCalendarSync`).
+- Vergangene Trainingstermine ohne passendes Training werden gelöscht, auch im
+  iOS-Kalender (`WorkoutCalendarSync.cleanup`). Gewollt.
+- Eine Sport-Challenge mit verknüpftem Training ist nur durch das Beenden des
+  Trainings erledigt, nicht von Hand. Streaks gelten.
 
-### Coins und Shop
+**Coins und Shop**
 
 - Coins sind reine Gamification.
-- **Das Wallet darf ins Minus gehen.** Bei negativem Guthaben ist der Shop
-  gesperrt, bis das Guthaben wieder bei 0 oder darüber liegt (umgesetzt in
-  0.5.5).
+- Das Wallet darf ins Minus gehen. Bei negativem Guthaben ist der Shop
+  gesperrt, bis es wieder bei null oder darüber liegt.
 - Der automatische Fast-Food-Kauf bucht auch bei gesperrtem Shop.
 
-### Depot und Sparplan-Prognose
+**Depot-Prognose**
 
-- Die Prognose existiert (`PortfolioActivity.futureShares`). Jede künftige
-  Sparplan-Ausführung kauft Betrag ÷ **aktueller Kurs** Stücke. Ohne
-  Renditeszenario gibt es keine Kursentwicklung. Das bleibt die
-  Standardansicht. Das Renditeszenario (Abschnitt 4, B7) ist ein
-  zusätzlicher Schalter.
+- Jede künftige Sparplan-Ausführung kauft Betrag ÷ heutiger Kurs. Ohne
+  Renditeszenario gibt es keine Kursentwicklung; das bleibt die
+  Standardansicht. Das Renditeszenario ist ein zusätzlicher Schalter
+  (FINANCE.md).
 
-### Trade Republic
+**Trade Republic**
 
-- Der Live-Login über die inoffizielle Web-API **bleibt**. Die Risiken sind
-  bekannt und akzeptiert.
-- PIN wird nicht gespeichert, Sitzung wird nicht gespeichert, kein
-  automatischer Abruf. Der PDF-Import bleibt.
+- Der Live-Login über die inoffizielle Web-API bleibt; die Risiken sind
+  bekannt und akzeptiert. PIN und Sitzung werden nicht gespeichert, nichts wird
+  automatisch abgerufen. Der PDF-Import bleibt.
 
-### Kurzbefehle und URL-Schema
+**Kurzbefehle und URL-Schema**
 
-- `lifify://notice?account=…&text=…` und der AppIntent
-  `RecordBankNoticeIntent` bleiben offen. Das ist für Apple Kurzbefehle
-  gewollt (Bankmitteilung → Buchung).
+- `lifify://notice?account=…&text=…` und `RecordBankNoticeIntent` bleiben
+  bewusst offen, damit Apple Kurzbefehle aus einer Bankmitteilung eine Buchung
+  machen.
 
-### Onboarding
+**Einrichtung**
 
-- Wird die App während der Ersteinrichtung geschlossen, beginnt die
-  Einrichtung von vorn. Dabei gehen die Teildaten verloren. Gewollt.
-- Nach abgeschlossener Einrichtung bleiben alle Daten erhalten.
+- Wird die App während der Einrichtung geschlossen, beginnt sie von vorn und
+  verwirft die Teildaten. Gewollt. Nach der Einrichtung bleiben alle Daten.
 
-## 4. Plan für 0.6.0
+### Entscheidungen
 
-Jeder Schritt: (falls markiert) vorher klären → umsetzen → bauen → testen →
-Doku anpassen → committen. Teil A zuerst, weil er die Grundlage für Teil B
-verbessert. Innerhalb von Teil B ist die Reihenfolge ein Vorschlag; der
-Eigentümer darf umsortieren.
+- **Nicht gewünscht:** Sparziele, Sparerpauschbetrag, Gewichtsverlauf neben
+  der Kalorienbilanz, Challenge-Statistik, Wochen-Review, automatischer
+  Testlauf (CI) und die App-Sperre über Bildschirmzeit (verworfen am
+  24.11.2026).
+- **Nicht entschieden, nicht bauen:** Abhaken aus der Mitteilung und Schlaf
+  aus Apple Health.
+- **Erst vorschlagen:** weitere automatische Challenges aus Health-Werten über
+  Schritte hinaus, eine Desktop-Version, ein lokales Dashboard über localhost.
+- **Offene Arbeit:** `DashboardView` und `TransactionsView` auf Screen-Modelle
+  umbauen und die übrigen langen Methoden zerlegen (Code-Regeln); vor dem
+  nächsten Release einen Store und ein Backup von 0.6.0 als Test-Fixtures
+  ablegen.
 
-### Teil A – Verbesserungen am Code (alle freigegeben)
+### Sprache
 
-**A1 – EventKit testbar machen**
-- EventKit-Zugriffe (`EventKitSyncService`) hinter ein Protokoll legen. Die
-  App nutzt die echte Implementierung, Tests eine Attrappe, die Aufrufe
-  aufzeichnet.
-- Tests für die Pfade, die heute ungetestet sind und echte Kalenderdaten
-  löschen: Termin-Umschreiben nach dem Abhaken (`ChallengeTimeService`),
-  `WorkoutCalendarSync.apply` und `cleanup`, Abstinenz-Boni über `settle`
-  und Rückfall. Dazu die Wiederherstellung von Gesamt- und
-  Gesundheits-Backup.
-- Verhalten unverändert.
+Eine Änderung wird auf Englisch und auf Deutsch dokumentiert. Englisch steht
+zuerst. Jede Version hat ihr eigenes Änderungsprotokoll, so wie
+[CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md) für 0.6.0. Nur README.md und
+CLAUDE.md bleiben oben. Alle übrigen Dokumente liegen im Ordner Documentation
+und haben englische Namen: die Changelogs und je Bereich eine Datei, die
+erklärt, was er kann und wie er funktioniert: FINANCE.md, CHALLENGES.md,
+HEALTH.md (Training, Schritte und Ernährung) und GENERAL.md (Home, Widgets,
+Siri, Mitteilungen, Einstellungen, Daten, Datenschutz). Alle sind auf dieselbe
+Weise zweisprachig.
 
-**A2 – Views verschlanken**
-- Ein `@Observable`-Modell pro großem Screen, das Abfragen und Berechnungen
-  hält. Zuerst `PortfolioView` (≈1.700 Zeilen), `ChallengesView` (≈1.700),
-  `DashboardView` (≈1.300), `TransactionsView` (22 `@Query`) und
-  `DataManagementView` (22 `@Query`).
-- Ungefilterte `@Query` durch gefilterte Abfragen oder das Screen-Modell
-  ersetzen.
-- Verhalten und Aussehen unverändert. Performance vorher und nachher messen,
-  wie in 0.5.5.
+### Tests
 
-**A3 – V2-Altspalten entfernen**
-- `ChallengeItem.groupID`, `groupIDsRaw` und andere Spalten, die nach dem
-  Umzug in 0.5.5 nicht mehr gelesen werden, über eingefrorene V2- und
-  V3-Modellkopien und ein neues Schema V4 entfernen.
-- Migrationstest: Ein Store aus 0.5.5 öffnet mit 0.6.0 und behält alle
-  Daten.
+Neues Verhalten bekommt automatische Tests in `LififyTests`, geschrieben mit
+Swift Testing und nach Thema gruppiert. Getestet werden echte Regeln, nicht
+Konstanten oder UI-Texte gegen sich selbst. Tests laufen über `withTestStore`,
+das eine In-Memory-Datenbank und eine eigene UserDefaults-Suite bereitstellt.
+Sie schreiben also nie Nutzerdaten. Services lesen UserDefaults über
+`AppDefaults.store`, nie direkt. Ein Schritt ist fertig, wenn Build und alle
+Tests grün sind.
 
-**A4 – Automatischer Testlauf (CI)**
-- GitHub Actions: Build und Tests auf einem macOS-Runner bei jedem Push auf
-  `main` und `version*`-Branches sowie bei Pull Requests.
-- Das App-Icon liegt im `.icon`-Format; prüfen, welche Xcode-Version der
-  Runner braucht. Den Workflow-Stand im README erwähnen.
+### Code
 
-**A5 – Doku lesbar halten**
-- Der Changelog 0.5.5 ist aufgeräumt. In FINANZEN.md lange Fließtext-Absätze
-  ebenso in Aufzählungen gliedern, ohne Regeln zu verlieren.
-- Einrichtungstext angleichen: `OnboardingView` spricht beim Wiederherstellen
-  noch von „nur Training“. Der Bereich heißt seit 0.5.5 Gesundheit
-  (Trainings und Mahlzeiten).
+**Kleine Methoden, keine Doppelungen**
 
-**A6 – Entwicklermodus: Coins aus simulierten Tagen**
-- Heute zahlt `AbstinenceService` Coins für simulierte Tage dauerhaft aus.
-- Lösung: Jede Coin-Buchung, die entsteht, während ein simulierter Tag aktiv
-  ist, wird markiert. Beim Zurücksetzen auf den echten Tag (und beim Start,
-  wo `AppClock.resetSimulatedDay()` schon läuft) werden markierte Buchungen
-  und die zugehörigen Auszahlungs-Merker entfernt. So bleibt der
-  Entwicklermodus zum Testen nutzbar, ohne echte Coins zu verfälschen.
-- Gemischte Nutzung von `Date.now` und `AppClock.now` prüfen und
-  vereinheitlichen, wo es fachlich um „heute“ geht.
+- Eine Methode erledigt eine Aufgabe. Richtwert: höchstens etwa 30 Zeilen.
+  Eine längere Methode wird in Hilfsmethoden zerlegt, deren Namen sagen, was
+  sie tun, so dass die äußere Methode wie eine kurze Liste von Schritten
+  lesbar ist.
+- Logik, die ein zweites Mal vorkommt, wandert in eine gemeinsame Funktion
+  oder einen gemeinsamen Typ im passenden Package. Kopien sind nicht erlaubt,
+  auch kein kopierter View-Code.
+- Wiederverwendung läuft über **Protokolle mit Standard-Implementierungen**
+  (Protocol Extensions), Generics und Komposition. Das ist die Swift-Form der
+  Vererbung und funktioniert für Structs, Enums und Klassen gleichermaßen.
+- Klassenvererbung nur, wo sie wirklich eine „ist ein“-Beziehung abbildet
+  oder ein Framework sie verlangt. Vererbung bei SwiftData-Modellen braucht
+  iOS 26 und wird nicht genutzt, solange die App iOS 17 unterstützt.
+- SwiftUI: Gemeinsames Aussehen und Verhalten gehört in `ViewModifier` und
+  kleine Unter-Views, nicht in wiederholte Modifier-Ketten.
+- Ein `enum` nur mit statischen Funktionen ist als Namensraum in Ordnung.
+  Daten mit Verhalten sind ein `struct` (oder eine Klasse, wo
+  Referenzsemantik nötig ist), das die passenden Protokolle erfüllt.
 
-**A7 – Face ID nur für Finanzen**
-- Beim Wechsel in den Finanzen-Tab wird mit Face ID (Fallback: Gerätecode)
-  entsperrt. Der Rest der App bleibt ohne Sperre.
-- Schalter in Einstellungen, Finanzen (Standard: an).
-- Entsperrt bleibt Finanzen, bis die App in den Hintergrund geht.
-- Widgets (B1): Solange die Face-ID-Sperre an ist, zeigen Finanz-Widgets
-  ihre Beträge nur, wenn in Einstellungen, Finanzen der Schalter
-  „Finanzwerte in Widgets zeigen“ an ist (Standard: aus). Sonst steht dort
-  „Gesperrt“ mit einem Schloss.
+**Dokumentation im Code**
 
-**A8 – Code kompakter und dokumentiert (Wunsch des Eigentümers)**
-- Regeln: RULES.md, Abschnitt „Code“. Sie gelten ab sofort für jede
-  Änderung.
-- Bestandsaufnahme: Der Code hat heute **kein einziges Protokoll**, rund
-  260 Enums (meist Namensräume mit statischen Funktionen) und nur rund 370
-  `///`-Zeilen bei rund 1.700 Funktionen.
-- Durchgang Package für Package (Core, Finance, Challenges, Health, dann
-  App-Target), je ein Commit:
-  1. Doppelte Logik finden und in gemeinsame Funktionen, Typen oder
-     Protokolle mit Standard-Implementierung zusammenführen.
-  2. Methoden über etwa 30 Zeilen in benannte Hilfsmethoden zerlegen.
-  3. `///`-Kommentare für alle Typen und nicht trivialen Methoden; bei
-     Methoden über etwa 15 Zeilen zusätzlich `- Parameters:` und
-     `- Returns:`.
-- Verhalten unverändert; die Tests müssen ohne Anpassung grün bleiben. Wo
-  ein Test angepasst werden muss, im Changelog begründen.
-- Mit A2 (Views verschlanken) verzahnen: Was A2 ohnehin umbaut, wird dort
-  gleich nach diesen Regeln gebaut.
+- Jeder Typ (Struct, Klasse, Enum, Protokoll, Extension mit eigenem Zweck)
+  und jede Methode oder Eigenschaft, die nicht trivial privat ist, bekommt
+  darüber einen `///`-Kommentar: ein bis zwei Sätze, was sie tut, und warum,
+  wenn das nicht offensichtlich ist.
+- Längere Methoden (mehr als etwa 15 Zeilen) oder Methoden mit Parametern,
+  deren Bedeutung nicht offensichtlich ist, nennen zusätzlich Eingabe und
+  Ausgabe im DocC-Format (`- Parameters:`, `- Returns:`, ggf. `- Throws:`),
+  wie im englischen Beispiel oben.
+- Kurze, selbsterklärende Methoden bekommen nur die Zusammenfassung.
+- Kommentare innerhalb einer Methode erklären das Warum, nicht das Was.
+  Code-Kommentare sind wie der übrige Code auf Englisch.
+- Code, der aus irgendeinem Grund angefasst wird, wird in derselben Änderung
+  auf diese Regeln gebracht.
 
-### Teil B – Neue Features (freigegeben)
+### Kompatibilität ab 0.6.0
 
-**B1 – Widgets (Home- und Sperrbildschirm)**
-- Der Eigentümer hat die Auswahl freigegeben („kreativ werden“). Umfang:
-  - **Tagesbudget** (klein): Restbudget heute und Tagesbudget als Ring in
-    Budgetfarben; rot, wenn überschritten.
-  - **Heute** (mittel): die nächsten 3–4 offenen Challenges des Tages,
-    **interaktiv abhakbar** (AppIntent, iOS 17), dazu der nächste
-    Termin-Slot. Sport-Challenges mit verknüpftem Training sind nicht
-    abhakbar (Regel aus Abschnitt 3); stattdessen öffnet ein Tipp das
-    Training.
-  - **Coins & Streak** (klein): Wallet-Stand; bei Minus rot mit Hinweis
-    „Shop gesperrt“; dazu der längste laufende Streak.
-  - **Depot** (klein/mittel): Depotwert und Veränderung zum Vortag.
-  - **Nächstes Training** (klein): Plan und Termin; ein Tipp öffnet die
-    Session.
-  - **Überblick** (groß): Budgetring, Challenges von heute, nächstes
-    Training.
-  - **Sperrbildschirm:** rund (Budget-Ring in %), rechteckig (nächste offene
-    Challenge), Zeile (Coins).
-- Finanz-Widgets folgen der Regel aus A7.
-- Widgets aktualisieren sich nach jeder relevanten Änderung in der App
-  (`WidgetCenter.reloadTimelines`) und zum Tageswechsel.
-- Voraussetzung: Der SwiftData-Store zieht in einen App-Group-Container um,
-  damit App und Widget dieselben Daten lesen. Das ist eine Migration des
-  Speicherorts. Sie muss mit Test und Rückfallweg gebaut werden und darf
-  keine Daten verlieren.
-- Die Schritte im Apple-Developer-Konto (App Group, Widget-Extension)
-  beschreibt Claude dem Eigentümer.
+Version 0.6.0 ist die Grundlage, die der Eigentümer neu einrichtet. Ab dann
+darf keine Version Daten beschädigen oder verlieren, weder beim Update noch
+über ein Backup.
 
-**B2 – Siri und Kurzbefehle**
-- Neue AppIntents neben `RecordBankNoticeIntent`: Challenge abhaken,
-  Mahlzeit eintragen, Restbudget abfragen.
-- Sport-Challenges mit verknüpftem Training sind über den Intent nicht
-  abhakbar (Regel aus Abschnitt 3).
+- **Datenbank:** Jede Änderung an einem gespeicherten Modell bekommt ein neues
+  `VersionedSchema` und eine Migrationsstufe. Das vorige Schema bleibt als
+  eingefrorene Kopie erhalten. Eine Store-Datei der zuletzt ausgelieferten
+  Version kommt als Test-Fixture dazu und muss mit allen Daten öffnen.
+- **Neue Felder** bekommen einen Standardwert, damit alte Stores und alte
+  Backups sie füllen. Felder werden nicht umbenannt und nicht für eine andere
+  Bedeutung wiederverwendet. Ein nicht mehr genutztes Feld entfällt nur über
+  eine Migration mit Test.
+- **Backup-Format:** Eine neuere App liest jedes Backup seit 0.6.0. Neue
+  Einträge im Backup sind beim Lesen optional; fehlt einer, bleibt das heutige
+  Verhalten. Bestehende Satzaufbauten, Schlüssel und Bedeutungen bleiben, wie
+  sie sind.
+- **Hin und zurück:** Export und Import jedes Bereichs (alles, Finanzen,
+  Challenges, Gesundheit) müssen dieselben Daten ergeben. Ein Test deckt jeden
+  neuen gespeicherten Wert in diesem Kreislauf ab.
+- **Einstellungen und Nebendateien:** Ein neuer `AppStorage`-Schlüssel oder eine
+  neue Datei hat einen Standard, der dem Verhalten ohne ihn entspricht, und
+  kommt ins Backup, sobald die Person ihn setzt.
+- **Changelog:** Jede Änderung an Speicher oder Backup nennt im Changelog ihre
+  Migration und ihren Test.
 
-**B3 – Budget-Warnungen**
-- Lokale Mitteilung, wenn eine variable Kostenposition bzw. ein Budgetpool
-  80 % und 100 % erreicht, und wenn das Tagesbudget überschritten ist.
-- Prüfung bei jeder neuen Buchung, auch aus Kurzbefehlen und Importen. Pro
-  Schwelle und Zeitraum nur eine Mitteilung.
-- Schwellen und Schalter in Einstellungen, Finanzen.
-- Ein Bankimport mit vielen Altbuchungen löst keine Flut aus: Warnungen nur
-  für den laufenden Zeitraum, gebündelt.
+### Design
 
-**B4 – Monatsrückblick**
-- Ausgaben je Kategorie im abgelaufenen Zeitraum, verglichen mit dem
-  Durchschnitt der letzten 3 bis 6 Zeiträume; die größten Abweichungen
-  zuerst.
-- Optional als Mitteilung zum Zeitraumwechsel.
-- Zeitraum: folgt der Einstellung aus der Einrichtung
-  (`dashboardPeriodMode`: Kalendermonat oder Gehaltszeitraum), wie der Rest
-  der Finanzen. Ändert der Nutzer die Einstellung, folgt der Rückblick.
-- Platz: als Eintrag unter Finanzen, Weitere Bereiche. Zum Zeitraumwechsel
-  optional eine Mitteilung, die den Rückblick öffnet.
-
-**B5 – Abo-Erkennung**
-- Wiederkehrende Buchungen finden, die noch keine Fixkosten sind: derselbe
-  Empfänger, ähnlicher Betrag (Toleranz z. B. ±10 %), regelmäßiger Abstand
-  (wöchentlich, monatlich, jährlich), mindestens drei Vorkommen.
-- Als Vorschlag anzeigen; mit einem Tipp als Fixkosten anlegen. Abgelehnte
-  Vorschläge werden gemerkt und kommen nicht wieder. Die Ablehnungen kommen
-  ins Backup.
-
-**B6 – Dividenden-Übersicht und -Prognose**
-- Übersicht der erhaltenen Dividenden je Position und je Monat bzw. Jahr,
-  aus den bestehenden Ertrag-Buchungen.
-- Prognose der nächsten 12 Monate: Dividende je Stück der letzten 12 Monate
-  × heutige Stückzahl, inklusive künftiger Sparplan-Stücke, mit den
-  bisherigen Zahlmonaten.
-- Thesaurierende ETFs zahlen nichts und erscheinen nicht.
-
-**B7 – Optionales Renditeszenario**
-- Schalter in **Einstellungen → Finanzen → Depot**: „Renditeszenario“.
-  Standard: aus. Kein Button in den Ansichten.
-- Ist er an, wachsen in allen **künftigen** Prognosezeiträumen die
-  **ETF-Bestände** mit einer jährlichen Rendite. Das betrifft das Depot und
-  damit alle Ansichten, die den Depotwert enthalten (Gesamtvermögen, alle
-  Konten). Vergangene und der laufende Zeitraum bleiben unverändert.
-- **Nur ETFs.** Einzelaktien, Krypto und Sonstiges bleiben beim aktuellen
-  Kurs.
-- **Jeder ETF bekommt seine eigene Rendite** (entschieden):
-  1. Gibt es mindestens 10 Jahre Kurshistorie: jährliche
-     Durchschnittsrendite (CAGR) über 10 Jahre.
-  2. Sonst, bei mindestens 5 Jahren: CAGR über 5 Jahre.
-  3. Sonst: **3 % pro Jahr**.
-- Kursquelle: Yahoo Finance (`range=10y`, Monatswerte). Die Rendite gilt für
-  bestehende Stücke und für künftige Sparplan-Stücke dieses ETFs; monatlich
-  zinseszinsartig gerechnet.
-- In den Einstellungen steht pro ETF der verwendete Prozentsatz und seine
-  Grundlage (10 J., 5 J. oder Standard 3 %). Er wird zwischengespeichert und
-  mit der Kursaktualisierung erneuert.
-- Prognosewerte mit Szenario sind in der Oberfläche als Szenario erkennbar
-  (z. B. ein Hinweis unter dem Wert).
-- Hebel-ETFs (z. B. Amundi MSCI USA Daily 2x Leveraged) bekommen ihre eigene
-  historische Rendite wie jeder andere ETF; keine Sonderrechnung.
-- **Vorher prüfen:** wie ein ETF zuverlässig erkannt wird (Yahoo
-  `quoteType == "ETF"`, Typ aus Trade Republic oder beides). Erkennung im
-  Depot sichtbar machen und von Hand korrigierbar.
-
-**B8 – Depot-Anteile: Design und Tiefenanalyse**
-- Die Anteile-Ansicht (Liste und Grafik) bekommt das Design der App: die
-  Stile und Farbflächen wie die übrigen Screens, kein schlichtes Schwarz.
-- Zwischen Grafik und Liste ein Umschalter: **Normal** | **Tiefenanalyse**.
-  - Normal: wie heute.
-  - Tiefenanalyse: ETFs werden in ihre Einzelwerte aufgebrochen. Für jede
-    Aktie zählt der direkte Bestand plus der Anteil aus jedem ETF
-    (ETF-Positionswert × Gewicht der Aktie im ETF). Ergebnis: Anteil jeder
-    Aktie am gesamten Depot in Prozent. Grafik und Liste nutzen diese Werte.
-  - **Nur Einträge mit mindestens 0,1 % Depotanteil** stehen einzeln in der
-    Liste. Alles darunter wird zu **einer Zeile „Sonstige“** zusammengefasst
-    (entschieden).
-  - Hebel-ETFs zählen mit ihrem Hebel: Ein 2x-ETF trägt 2 × Positionswert
-    × Gewicht bei. Die Summe kann dann über 100 % liegen; das wird unter der
-    Liste erklärt.
-- **ETFs des Eigentümers** (Stand 23.11.2026; Liste kann wachsen):
-  - Xtrackers MSCI World (USD)
-  - iShares Core MSCI World (USD)
-  - iShares MSCI USA (USD)
-  - Xtrackers MSCI World ex USA (USD)
-  - Xtrackers Artificial Intelligence & Big Data (USD)
-  - Amundi MSCI Emerging Markets (EUR)
-  - iShares MSCI World Small Cap
-  - Amundi MSCI USA Daily 2x Leveraged (EUR)
-  - VanEck Rare Earth and Strategic Metals (USD)
-  - iShares Space Technologies (USD; Name prüfen)
-  - VanEck Space Innovators (USD)
-  - VanEck Quantum Computing (USD)
-  - ein MSCI World Consumer Staples (Anbieter noch unbekannt)
-- **Datenquelle – Vorschlag, vor der Umsetzung mit dem Eigentümer
-  bestätigen:**
-  1. **Adapter pro Anbieter**, automatisch abgerufen und zwischengespeichert:
-     - iShares: Holdings-CSV der Fondsseite (`…ajax?fileType=csv…` bzw.
-       `latest-holdings.csv`). Für UCITS-Fonds die deutsche oder britische
-       Seite nutzen; die URL pro Fonds ermitteln und testen.
-     - Xtrackers (DWS): Holdings-Download auf etf.dws.com, Excel.
-     - VanEck: vollständige Holdings auf vaneck.com, Download prüfen.
-     - Amundi: Zusammensetzung auf amundietf.com prüfen.
-  2. **Index-Stellvertreter:** Fonds, die denselben Index abbilden, haben
-     dieselben Gewichte. Ein synthetischer oder schwer abrufbarer Fonds
-     (z. B. Amundi MSCI Emerging Markets, Amundi MSCI USA 2x als
-     Swap-Konstruktion, deren Fondsbestand ein Ersatzkorb ist) nutzt die
-     Gewichte eines iShares-Fonds auf denselben Index. Bei Swap-ETFs ist
-     **nur der Index aussagekräftig, nicht der Fondsbestand.**
-  3. **Manueller Import als Rückfall:** Der Eigentümer lädt eine
-     Holdings-Datei (CSV oder Excel) über die Dateien-App, wenn ein Abruf
-     scheitert oder ein Anbieter nicht unterstützt ist.
-  - Excel-Dateien (`.xlsx`) sind ZIP-Archive mit XML. Ohne
-    Drittanbieter-Bibliothek muss ein kleiner Leser gebaut werden
-    (Entpacken über das `Compression`-Framework). Aufwand vorher nennen.
-  - Keine Inhalte von Drittportalen wie justETF, Lightyear oder
-    stockanalysis abgreifen (Nutzungsbedingungen, instabil).
-- Zusammenführen derselben Unternehmen: zuerst über ISIN, sonst über
-  Ticker und Börse, zuletzt über normalisierten Namen. Mehrere Aktiengattungen
-  (z. B. Alphabet A und C) zu einem Unternehmen zusammenfassen.
-- Aktualisierung: Zusammensetzungen ändern sich monatlich bis quartalsweise.
-  Abruf höchstens einmal pro Woche oder von Hand; Stand-Datum pro ETF
-  anzeigen.
-- Neue externe Quellen im README unter Datenschutz nennen (es werden nur
-  Fonds-IDs abgefragt, keine Nutzerdaten).
-
-**B9 – Live Activity**
-- **Nur** für den Trainings-Timer einer laufenden Session, auf
-  Sperrbildschirm und Dynamic Island: Plan, aktuelle Übung, Satz, Zeit und
-  Pausen-Timer. Keine Live Activities für Challenges (entschieden).
-
-**B10 – Apple Health**
-- Gewicht aus Apple Health lesen und die Körperdaten in den Einstellungen
-  aktuell halten. Abgeschlossene Trainings als Workouts nach Apple Health
-  schreiben.
-- Nur nach ausdrücklicher Freigabe, Texte für die Berechtigungen in
-  Info.plist. Ohne Freigabe funktioniert alles wie bisher.
-- Zusätzlich lesen (entschieden): **Schritte**, **aktive Energie** und
-  **Ruhepuls**. Anzeige im Gesundheit-Tab, Tageswerte und kurzer Verlauf als
-  Zahlen (kein Diagramm-Zwang).
-- **Schlaf** (`sleepAnalysis`) ist noch nicht entschieden, siehe unten.
-
-**B11 – Progressive Overload**
-- Pro Übung ein Gewichtsvorschlag für die nächste Session: Wurden in der
-  letzten Session alle Zielwiederholungen geschafft, steigt das Gewicht um
-  eine einstellbare Stufe (Standard 2,5 kg), sonst bleibt es gleich.
-- Verlauf von Volumen (Sätze × Wiederholungen × Gewicht) pro Übung.
-  Bestleistungen gibt es schon; darauf aufbauen.
-
-**B12 – Mahlzeiten: Favoriten und „zuletzt gegessen“**
-- Mahlzeiten mit einem Herz als Favorit markieren. Favoriten und die zuletzt
-  gegessenen Mahlzeiten lassen sich mit einem Tipp erneut eintragen.
-- Favoriten kommen ins Gesundheits-Backup.
-- Kein Gewichts- oder Kalorien-Diagramm (ausdrücklich nicht gewünscht).
-
-### Nicht gewünscht (nicht umsetzen)
-
-- Sparziele, Sparerpauschbetrag, Gewichtsverlauf neben Kalorienbilanz,
-  Challenge-Statistik und Wochen-Review.
-
-### Noch nicht entschieden
-
-- **Abhaken aus der Benachrichtigung:** Erinnerungen an Challenges
-  bekommen Knöpfe wie „Erledigt“, mit denen man direkt in der Mitteilung
-  abhakt, ohne die App zu öffnen. Der Eigentümer hat das noch nicht
-  entschieden; nicht umsetzen, bis er zustimmt.
-- **Schlaf aus Apple Health:** Der Eigentümer möchte wissen, wie das
-  funktioniert, und hat noch nicht entschieden. Nicht umsetzen, bis er
-  zustimmt.
-- **Vorschläge, nicht freigegeben:** automatische Challenges aus
-  Health-Werten (z. B. „10.000 Schritte“ hakt sich selbst ab). Erst
-  vorschlagen.
-- Spätere Ideen des Eigentümers: Desktop-Version oder ein lokales Dashboard
-  über localhost.
-
-## 5. Bekannte Widersprüche zwischen Doku und Code
-
-- `MealRecognition.send(thinking: true)` setzt `thinkingBudget: 0`, schaltet
-  das Nachdenken also gerade aus. Die Benennung ist irreführend und wird in
-  A2 oder bei passender Gelegenheit bereinigt.
-- `OnboardingView`: „nur Training“ statt Gesundheit (siehe A5).
-
-## 6. Technische Leitplanken
-
-- iOS 17+, SwiftUI, SwiftData, Swift 6.
-- Keine Drittanbieter-Abhängigkeiten, keine Secrets im Repo.
-- Beträge als ganzzahlige Cent.
-- Zweisprachige Texte über `L("Deutsch", "English")`.
-- Stil: Grün, Blau, Bordeaux und Violett; kein Systemblau auf gestylten
-  Flächen; positive Beträge grün, negative rot (RULES.md).
-- Netzwerk nur, wo nötig (Yahoo Finance, Gemini mit Schlüssel, Trade
-  Republic, ggf. ETF-Zusammensetzungen nach B8). Jede neue externe Quelle
-  steht im README unter Datenschutz.
+Der gewählte Stil ist Grün, Blau, Bordeaux oder Violett, und das
+Erscheinungsbild bleibt System, Hell oder Dunkel. Die Tableiste, die
+Zeitraumwahl auf Home, die Symbole in den Einstellungen, Links, hervorgehobene
+Zeilen, Karten und die Zeilen von Listen oder Formularen nutzen diesen Stil.
+Auf diesen Flächen bleibt kein Systemblau und kein schwarz-weißer
+Listenhintergrund übrig. Positive Beträge bleiben grün, negative rot. Symbole,
+die man für eine Challenge gewählt hat, und die Symbole an Finanzbuchungen
+behalten ihre eigene Farbe.

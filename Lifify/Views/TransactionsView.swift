@@ -5,6 +5,7 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
+/// All bookings of the selected scope.
 struct TransactionsView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var filters: FinanceFilterStore
@@ -117,6 +118,7 @@ struct TransactionsView: View {
         }
     }
 
+    /// Deletes a booking with its links.
     private func delete(_ entry: LedgerEntry) {
         splits.filter { $0.transactionID == entry.id }.forEach { context.delete($0) }
         IconPreferenceStore.remove(for: entry.id)
@@ -129,6 +131,7 @@ struct TransactionsView: View {
     }
 }
 
+/// One booking row.
 struct TransactionRow: View {
     let entry: LedgerEntry
     var accounts: [Account] = []
@@ -138,8 +141,12 @@ struct TransactionRow: View {
     var scope: BookingScope = .combined
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: category.systemImage)
+        // Classification and sale lookups are costly, so each row resolves them once.
+        let category = category
+        let amount = displayAmount(for: category)
+        let paint = paint(category: category, amount: amount)
+        return HStack(spacing: 12) {
+            AppSymbolImage(name: BookingSymbol.name(for: entry, category: category))
                 .frame(width: 28)
                 .foregroundStyle(paint.iconColor)
             VStack(alignment: .leading, spacing: 3) {
@@ -151,7 +158,7 @@ struct TransactionRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            BookingAmountStack(amount: displayAmount, amountColor: paint.amountColor, difference: paint.differenceCents)
+            BookingAmountStack(amount: amount, amountColor: paint.amountColor, difference: paint.differenceCents)
         }
     }
 
@@ -159,39 +166,43 @@ struct TransactionRow: View {
         BookingClassification.category(of: entry, accounts: accounts, viewedAccountID: viewedAccountID)
     }
 
-    private var signedAmount: Int {
-        BookingClassification.signedAmount(of: entry, category: category, viewedAccountID: viewedAccountID)
+    /// The amount shown for the booking in the current scope.
+    private func displayAmount(for category: BookingCategory) -> Int {
+        let signed = BookingClassification.signedAmount(of: entry, category: category, viewedAccountID: viewedAccountID)
+        return BookingClassification.displayedAmount(signed, category: category, scope: scope)
     }
 
-    private var displayAmount: Int {
-        BookingClassification.displayedAmount(signedAmount, category: category, scope: scope)
-    }
-
-    private var paint: BookingPaint {
+    /// The colors and the difference line of the booking.
+    private func paint(category: BookingCategory, amount: Int) -> BookingPaint {
         BookingClassification.paint(
             category: category,
-            signed: displayAmount,
+            signed: amount,
             scope: scope,
-            differenceCents: category == .portfolioSale ? saleDifference : expenseRemainder
+            differenceCents: difference(for: category)
         )
     }
 
-    private var expenseRemainder: Int? {
-        guard category == .expense else { return nil }
-        return RefundLinkStore.realExpenseCents(of: entry, entries: ledgerEntries)
-    }
-
-    private var saleDifference: Int? {
-        HoldingMaintenance.saleEconomics(for: entry, holdings: holdings)?.differenceCents
+    /// The realized sale result, or what remains of an expense after refunds.
+    private func difference(for category: BookingCategory) -> Int? {
+        switch category {
+        case .portfolioSale:
+            return HoldingMaintenance.saleEconomics(for: entry, holdings: holdings)?.differenceCents
+        case .expense:
+            return RefundLinkStore.realExpenseCents(of: entry, entries: ledgerEntries)
+        default:
+            return nil
+        }
     }
 }
 
+/// One assignment shown on a booking.
 private struct AssignmentLine: Identifiable {
     var id: String
     var title: String
     var value: String
 }
 
+/// An amount with its difference line.
 struct BookingAmountStack: View {
     let amount: Int
     let amountColor: Color
@@ -216,6 +227,7 @@ struct BookingAmountStack: View {
     }
 }
 
+/// Details of a booking.
 struct TransactionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var accounts: [Account]
@@ -232,6 +244,8 @@ struct TransactionDetailView: View {
     @Query(sort: \IncomeForecast.name) private var incomeForecasts: [IncomeForecast]
     @AppStorage(ExpenseGroupAssignmentStore.revisionKey) private var expenseGroupRevision = 0
     @State private var showingRefund = false
+    @State private var showingFixedCost = false
+    @State private var showingRefundLink = false
 
     var body: some View {
         Group {
@@ -244,7 +258,7 @@ struct TransactionDetailView: View {
     }
 
     private var formContent: some View {
-        Form {
+        AppForm {
                 Section {
                     LabeledContent(L("Kategorie", "Category"), value: category.label)
                     HStack {
@@ -274,6 +288,23 @@ struct TransactionDetailView: View {
                         } label: {
                             Label(L("Rückerstattung anlegen", "Add refund"), systemImage: "arrow.uturn.backward.circle")
                         }
+                        if entry.fixedCostID == nil {
+                            Button {
+                                showingFixedCost = true
+                            } label: {
+                                Label(L("Als Fixkosten anlegen", "Add as fixed cost"), systemImage: "repeat")
+                            }
+                        }
+                    }
+                    .appGlassRow()
+                }
+                if category == .income {
+                    Section {
+                        Button {
+                            showingRefundLink = true
+                        } label: {
+                            Label(L("Als Rückerstattung verknüpfen", "Link as refund"), systemImage: "arrow.uturn.backward.circle")
+                        }
                     }
                     .appGlassRow()
                 }
@@ -288,6 +319,13 @@ struct TransactionDetailView: View {
                         } else {
                             Text(L("Die ursprüngliche Buchung fehlt.", "The original transaction is missing."))
                                 .foregroundStyle(.secondary)
+                        }
+                        if entry.kind == .income {
+                            Button(L("Verknüpfung lösen", "Remove link"), role: .destructive) {
+                                RefundLinkStore.unlink(refundID: entry.id)
+                                // The category depends on the link, so the screen closes instead of showing stale data.
+                                dismiss()
+                            }
                         }
                     }
                     .appGlassRow()
@@ -380,6 +418,12 @@ struct TransactionDetailView: View {
             .sheet(isPresented: $showingRefund) {
                 TransactionFormView(entry: nil, splits: splits, refundOriginal: entry)
             }
+            .sheet(isPresented: $showingFixedCost) {
+                FixedCostFromBookingView(source: entry)
+            }
+            .sheet(isPresented: $showingRefundLink) {
+                RefundLinkPicker(income: entry)
+            }
     }
 
     private var assignmentRows: [AssignmentLine] {
@@ -469,6 +513,7 @@ struct TransactionDetailView: View {
         return entries.filter { ids.contains($0.id) }.sorted { $0.date > $1.date }
     }
 
+    /// A linked booking.
     private func linkedBookingLine(_ linked: LedgerEntry) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
@@ -483,10 +528,12 @@ struct TransactionDetailView: View {
         }
     }
 
+    /// Finds an account.
     private func account(_ id: UUID?) -> Account? {
         accounts.first { $0.id == id }
     }
 
+    /// One account with its signed amount.
     private func accountLine(_ account: Account, signed: Int) -> some View {
         HStack(spacing: 12) {
             Image(systemName: signed < 0 ? "arrow.up.circle" : "arrow.down.circle")
@@ -552,6 +599,7 @@ struct TransactionDetailView: View {
     }
 }
 
+/// Creates or edits a booking.
 struct TransactionFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -576,7 +624,7 @@ struct TransactionFormView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 Section {
                     if viewModel.allowsCategoryChange {
                         Picker(L("Kategorie", "Category"), selection: $viewModel.category) {
@@ -641,14 +689,14 @@ struct TransactionFormView: View {
                 }
 
                 if viewModel.category == .expense {
-                    Section(L("Zuordnung", "Assignment")) {
+                    Section(L("Direkte Zuordnung", "Direct assignment")) {
                         optionalPicker(L("Fixkosten", "Fixed cost"), selection: $viewModel.fixedCostID, values: fixedCosts.map { ($0.id, $0.name) })
-                        optionalPicker(L("Variable Kosten", "Variable cost"), selection: $viewModel.variableBudgetID, values: variableBudgets.map { ($0.id, $0.name) })
                         optionalPicker(L("Einkauf", "Shopping"), selection: $viewModel.shoppingItemID, values: shopping.map { ($0.id, $0.name) })
                     }
                     .appGlassRow()
+                    // A variable cost always shows as a split: one with the full amount, or several shares.
                     SplitSection(
-                        title: L("Variable Kosten aufteilen", "Split variable costs"),
+                        title: L("Variable Kosten", "Variable costs"),
                         drafts: $viewModel.variableSplits,
                         values: variableBudgets.map { ($0.id, $0.name) }
                     )
@@ -696,10 +744,12 @@ struct TransactionFormView: View {
         entries.filter { $0.kind == .expense && $0.id != viewModel.id }
     }
 
+    /// Labels an expense choice.
     private func expenseChoiceLabel(_ entry: LedgerEntry) -> String {
         "\(entry.title) · \(AppDate.numeric(entry.date)) · \(Money.string(cents: abs(entry.amountCents)))"
     }
 
+    /// An account picker.
     private func accountPicker(
         _ title: String,
         selection: Binding<UUID?>,
@@ -720,6 +770,7 @@ struct TransactionFormView: View {
         }
     }
 
+    /// A picker with an empty choice.
     private func optionalPicker(_ title: String, selection: Binding<UUID?>, values: [(UUID, String)]) -> some View {
         Picker(title, selection: selection) {
             Text(L("Keine", "None")).tag(Optional<UUID>.none)
@@ -730,6 +781,7 @@ struct TransactionFormView: View {
     }
 }
 
+/// Splits a booking across budgets and pools.
 private struct SplitSection: View {
     let title: String
     @Binding var drafts: [SplitDraft]

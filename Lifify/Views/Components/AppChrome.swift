@@ -13,11 +13,13 @@ enum AppTextRole: String, Equatable, CaseIterable {
     case value
 }
 
+/// Shared layout values.
 enum AppChrome {
     static let version = AppVersion.current
 
     /// Screens that use the painted canvas. Finance keeps its own card arrangement.
 
+    /// The font of a text role.
     static func font(_ role: AppTextRole) -> Font {
         switch role {
         case .screenTitle: .title2.weight(.semibold)
@@ -29,25 +31,30 @@ enum AppChrome {
     }
 }
 
+/// One tab of the app.
 struct AppTab: Equatable {
     var title: String
     var symbol: String
     var tag: Int
 }
 
+/// The app's tabs.
 enum AppTabs {
+    /// Lists the tabs.
     static func items() -> [AppTab] {
         [
             AppTab(title: L("Home", "Home"), symbol: "house", tag: 0),
             AppTab(title: L("Finanzen", "Finance"), symbol: "eurosign.circle", tag: 1),
-            AppTab(title: L("Challenges", "Challenges"), symbol: "target", tag: 2),
-            AppTab(title: L("Gesundheit", "Health"), symbol: "leaf.fill", tag: 3),
+            AppTab(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements, tag: 2),
+            AppTab(title: L("Gesundheit", "Health"), symbol: AppSymbol.health, tag: 3),
             AppTab(title: L("Einstellungen", "Settings"), symbol: "gear", tag: 4)
         ]
     }
 }
 
+/// The sections of the Health tab.
 enum HealthScreen {
+    /// Lists the section titles.
     static func sectionTitles() -> [String] {
         [L("Training", "Training"), L("Ernährung", "Nutrition")]
     }
@@ -63,6 +70,7 @@ enum DepotLoad {
     }
 }
 
+/// Labels for creating challenges.
 enum ChallengeCreateCopy {
     static var abstinence: String { L("Abstinenz anlegen", "Create abstinence") }
     static var sport: String { L("Sport anlegen", "Create sport") }
@@ -70,11 +78,17 @@ enum ChallengeCreateCopy {
 
 /// The plus menu on the challenges page.
 enum ChallengeCreateMenu {
-    static var abstinence: String { L("Abstinenz-Challenge", "Abstinence challenge") }
+    static var challenge: String { L("Challenge", "Challenge") }
     static var sport: String { L("Sport-Challenge", "Sport challenge") }
     static var other: String { L("Sonstige Challenge", "Other challenge") }
+    static var milestone: String { L("Meilenstein", "Milestone") }
+    /// An abstinence timer, offered as a kind of milestone.
+    static var abstinence: String { L("Abstinenz", "Abstinence") }
+    /// A milestone with a value the person keeps up to date.
+    static var ownMilestone: String { L("Sonstiger Meilenstein", "Other milestone") }
     static var group: String { L("Gruppe", "Group") }
-    static var labels: [String] { [abstinence, sport, other, group] }
+    /// The top level of the plus menu, in its order.
+    static var labels: [String] { [challenge, milestone, group] }
 }
 
 /// A category with nothing left unpinned is not shown. A workout-locked card has no check circle.
@@ -92,6 +106,7 @@ enum CardBoard {
     static let toolbarMinHeight: CGFloat = 36
     static let toolbarVerticalPadding: CGFloat = 3
 
+    /// The columns of the challenge grid.
     static func challengeColumns() -> [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: 10, alignment: .top),
@@ -106,25 +121,31 @@ enum CardBoard {
         return count % challengeColumnCount != 0 && index == count - 1
     }
 
+    /// Finds the symbol of a Health title.
     static func healthSymbol(matching title: String) -> String {
         let titles = HealthScreen.sectionTitles()
         if titles.count > 1, title == titles[1] { return "fork.knife" }
-        return "figure.run"
+        return "dumbbell.fill"
     }
 }
 
+/// Texts on challenge cards.
 enum ChallengeCardCopy {
+    /// Formats minutes.
     static func minutesLabel(_ minutes: Int) -> String {
         L("\(minutes) Minuten", "\(minutes) minutes")
     }
 
+    /// Builds the schedule line.
     static func scheduleLine(recurrence: String, minutes: Int?) -> String {
         guard let minutes, minutes > 0 else { return recurrence }
         return "\(recurrence) - \(minutesLabel(minutes))"
     }
 }
 
+/// The titles of the account filter.
 enum AccountBubbleBar {
+    /// Lists the account filter's titles.
     static func titles(accountNames: [String], includesDepot: Bool) -> [String] {
         var titles = [L("Alle Konten", "All accounts")]
         titles.append(contentsOf: accountNames)
@@ -133,12 +154,16 @@ enum AccountBubbleBar {
     }
 }
 
+/// The streak thresholds shown as bubbles.
 enum FactorBoard {
+    /// Lists the bubble labels.
     static func streakBubbles() -> [String] {
         StreakSettings.thresholds.map { "\($0)×" }
     }
 }
 
+/// A selectable bubble. The chosen one shows the style color as text on a light tint of it with an
+/// outline, which stays readable in every style and appearance (a full accent fill did not in Violet).
 struct ChoiceBubble: View {
     let title: String
     let selected: Bool
@@ -154,8 +179,15 @@ struct ChoiceBubble: View {
             .lineLimit(1)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .foregroundStyle(selected ? (scheme == .dark ? Color.black : Color.white) : Color.primary)
-            .background(selected ? accent : fill, in: Capsule())
+            .foregroundStyle(selected ? accent : Color.primary)
+            .background {
+                // The tint lies over the card fill, so it shows the same on every canvas.
+                ZStack {
+                    Capsule().fill(fill)
+                    Capsule().fill(selected ? accent.opacity(0.22) : Color.clear)
+                }
+            }
+            .overlay(Capsule().strokeBorder(selected ? accent.opacity(0.8) : Color.clear, lineWidth: 1.5))
     }
 }
 
@@ -195,12 +227,14 @@ struct EvenBubbleRow: Layout {
         }
     }
 
+    /// One line of the flow layout.
     private struct Line {
         var indexes: [Int] = []
         var used: CGFloat = 0
         var height: CGFloat = 0
     }
 
+    /// Breaks the subviews into lines.
     private func lines(in width: CGFloat, subviews: Subviews) -> [Line] {
         var lines: [Line] = []
         var line = Line()
@@ -221,6 +255,7 @@ struct EvenBubbleRow: Layout {
     }
 }
 
+/// A toggle row in More.
 struct MoreSettingsToggle: View {
     @Binding var isExpanded: Bool
 
@@ -241,21 +276,64 @@ struct MoreSettingsToggle: View {
     }
 }
 
+/// One entry of the settings list.
 struct SettingsDirectoryRow: Identifiable, Equatable {
     var title: String
     var symbol: String
     var id: String { symbol }
 }
 
+/// The entries of the settings list.
 enum SettingsDirectory {
+    /// Lists the entries.
     static func rows() -> [SettingsDirectoryRow] {
         [
             SettingsDirectoryRow(title: L("Nutzereinstellungen", "User settings"), symbol: "person.fill"),
             SettingsDirectoryRow(title: L("Allgemein", "General"), symbol: "gearshape.fill"),
             SettingsDirectoryRow(title: L("Finanzen", "Finance"), symbol: "eurosign"),
-            SettingsDirectoryRow(title: L("Herausforderung", "Challenges"), symbol: "flame.fill"),
-            SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: "heart.fill"),
+            SettingsDirectoryRow(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements),
+            SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: AppSymbol.health),
             SettingsDirectoryRow(title: L("Daten", "Data"), symbol: "externaldrive.fill")
         ]
     }
 }
+
+/// A row of capsule tabs with a symbol each, the selected one in the style color; used where a screen
+/// switches between two or three boards, such as Health and Achievements.
+struct CapsuleSwitch: View {
+    let items: [(title: String, symbol: String)]
+    @Binding var selection: Int
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+
+    var body: some View {
+        let appearance = AppAppearance(scheme)
+        let palette = AppPalette.resolved(paletteRaw)
+        let accent = AppLook.accent(appearance, palette: palette).color()
+        HStack(spacing: 4) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                let selected = selection == index
+                Button {
+                    selection = index
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: item.symbol)
+                        Text(item.title)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .foregroundStyle(selected ? accent : Color.secondary)
+                    .background(selected ? accent.opacity(0.18) : Color.clear, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(AppLook.cardFill(appearance, palette: palette).color(), in: Capsule())
+        .overlay(Capsule().strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+    }
+}
+

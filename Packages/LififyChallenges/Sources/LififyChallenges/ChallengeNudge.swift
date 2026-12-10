@@ -1,6 +1,7 @@
 import Foundation
 import LififyCore
 
+/// A time of day for a reminder.
 public struct NudgeClock: Equatable, Hashable, Sendable {
     public var hour: Int
     public var minute: Int
@@ -11,6 +12,7 @@ public struct NudgeClock: Equatable, Hashable, Sendable {
     }
 }
 
+/// One reminder to schedule.
 public struct ChallengeNudgeRequest: Equatable, Identifiable {
     public var id: String
     public var title: String
@@ -25,6 +27,7 @@ public struct ChallengeNudgeRequest: Equatable, Identifiable {
     }
 }
 
+/// The challenges of one day.
 public struct ChallengeNudgeDay: Equatable {
     public var day: Date
     public var items: [ChallengeNudgeItem]
@@ -35,15 +38,22 @@ public struct ChallengeNudgeDay: Equatable {
     }
 }
 
+/// A challenge, reduced for planning reminders.
 public struct ChallengeNudgeItem: Equatable, Identifiable {
     public var id: UUID
     public var title: String
     public var clocks: [NudgeClock]
+    /// Replaces the plain evening reminder, for example with the day's calories.
+    public var eveningTitle: String?
+    public var eveningBody: String?
 
-    public init(id: UUID, title: String, clocks: [NudgeClock]) {
+    /// Creates an item. Without an own evening text the reminder says the challenge is open.
+    public init(id: UUID, title: String, clocks: [NudgeClock], eveningTitle: String? = nil, eveningBody: String? = nil) {
         self.id = id
         self.title = title
         self.clocks = clocks
+        self.eveningTitle = eveningTitle
+        self.eveningBody = eveningBody
     }
 }
 
@@ -55,6 +65,7 @@ public enum ChallengeNudgePlan {
     public static let evening = NudgeClock(hour: 20, minute: 0)
     public static let streakHour = 18
 
+    /// Lists the distinct times of the given starts.
     public static func clocks(from starts: [Date], calendar: Calendar) -> [NudgeClock] {
         var seen: [NudgeClock] = []
         for start in starts {
@@ -76,8 +87,8 @@ public enum ChallengeNudgePlan {
                 if let fire = fire(on: plan.day, clock: evening, calendar: calendar), fire > now {
                     result.append(ChallengeNudgeRequest(
                         id: "\(nudgePrefix)evening.\(item.id.uuidString).\(stamp)",
-                        title: L("Noch offen", "Still open"),
-                        body: L(
+                        title: item.eveningTitle ?? L("Noch offen", "Still open"),
+                        body: item.eveningBody ?? L(
                             "\(item.title) wartet noch auf den Haken.",
                             "\(item.title) is still waiting for a check."
                         ),
@@ -122,6 +133,7 @@ public enum ChallengeNudgePlan {
         }
     }
 
+    /// Builds the warning before a streak breaks.
     public static func streakWarning(
         id: UUID,
         title: String,
@@ -146,22 +158,27 @@ public enum ChallengeNudgePlan {
         )
     }
 
+    /// Combines a day with a time.
     private static func fire(on day: Date, clock: NudgeClock, calendar: Calendar) -> Date? {
         calendar.date(bySettingHour: clock.hour, minute: clock.minute, second: 0, of: day)
     }
 
+    /// Formats a day for reminder IDs.
     private static func dayStamp(_ day: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 }
 
+/// The birthday notification.
 public enum BirthdayCheer {
     public static let fireHour = 9
     public static let fireMinute = 0
 
+    /// The notification title.
     public static func title() -> String { L("Alles Gute!", "Happy birthday!") }
 
+    /// The notification text.
     public static func body() -> String {
         L("500 Coins liegen für dich bereit.", "500 coins are waiting for you.")
     }

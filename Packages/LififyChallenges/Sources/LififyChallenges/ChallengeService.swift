@@ -2,8 +2,10 @@ import Foundation
 import LififyCore
 import SwiftData
 
+/// The rules for due days, streaks, coins, and purchases.
 @MainActor
 public enum ChallengeService {
+    /// Says whether a challenge is due on a day.
     public static func isDue(_ challenge: ChallengeItem, on date: Date) -> Bool {
         guard !challenge.isArchived else { return false }
         let calendar = Calendar.current
@@ -69,10 +71,30 @@ public enum ChallengeService {
         }
     }
 
+    /// Says whether the challenge was done on that day.
     public static func isCompleted(_ challenge: ChallengeItem, on date: Date, completions: [ChallengeCompletion]) -> Bool {
         completions.contains { $0.challengeID == challenge.id && Calendar.current.isDate($0.date, inSameDayAs: date) }
     }
 
+    /// The challenges a day's agenda shows: those due or done that day, and on a past day only those
+    /// that were done, so a missed training does not linger. A check-off on a day the challenge was
+    /// not planned for, such as a training on a free Saturday, still shows on that day.
+    ///
+    /// - Parameters:
+    ///   - challenges: The challenges to look at.
+    ///   - day: The shown day.
+    ///   - completions: All check-offs.
+    ///   - now: Today, which is still open.
+    /// - Returns: The challenges in their given order.
+    public static func agenda(_ challenges: [ChallengeItem], on day: Date, completions: [ChallengeCompletion], now: Date = AppClock.now) -> [ChallengeItem] {
+        let done = { (challenge: ChallengeItem) in isCompleted(challenge, on: day, completions: completions) }
+        guard Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: now) else {
+            return challenges.filter { isDue($0, on: day) || done($0) }
+        }
+        return challenges.filter(done)
+    }
+
+    /// A streak with the current period's progress.
     public struct StreakStatus: Equatable {
         public var count: Int
         public var required: Int
@@ -176,7 +198,8 @@ public enum ChallengeService {
             }
             if done >= required {
                 streak += done
-            } else if freezesLeft > 0 {
+            } else if streak + done > 0, freezesLeft > 0 {
+                // A freeze protects a running or started streak; with nothing to protect it is kept.
                 freezesLeft -= 1
                 used.append(period.key)
                 streak += done
@@ -195,6 +218,7 @@ public enum ChallengeService {
         )
     }
 
+    /// Returns the coins a check-off would pay, including the streak multiplier.
     public static func projectedCoins(
         challenge: ChallengeItem,
         on date: Date,
@@ -214,6 +238,7 @@ public enum ChallengeService {
         return Int((Double(base) * StreakSettings.multiplier(forStreak: count)).rounded())
     }
 
+    /// Returns the streak freezes left.
     public static func freezeBalance(
         for challenge: ChallengeItem,
         completions: [ChallengeCompletion],
@@ -225,6 +250,7 @@ public enum ChallengeService {
         return max(0, StreakFreeze.startingCount + state.purchased - used)
     }
 
+    /// Stores the periods that used a freeze.
     public static func commitFreezes(
         for challenges: [ChallengeItem],
         completions: [ChallengeCompletion],
@@ -237,6 +263,7 @@ public enum ChallengeService {
         }
     }
 
+    /// Buys a streak freeze, unless the shop is locked.
     public static func purchaseFreeze(
         challenge: ChallengeItem,
         transactions: [CoinTransaction],
@@ -245,16 +272,18 @@ public enum ChallengeService {
         guard StreakSettings.isEnabled(for: challenge.id) else { return false }
         let price = StreakSettings.price(for: challenge)
         guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: price) == .open else { return false }
-        context.insert(CoinTransaction(
+        SimulatedDayLedger.book(CoinTransaction(
             title: "\(L("Streak-Freeze", "Streak freeze")): \(challenge.title)",
             amount: -price,
             referenceID: challenge.id
-        ))
+        ), in: context)
         StreakSettings.addPurchasedFreeze(for: challenge.id)
+        SimulatedDayLedger.record(.freeze(challengeID: challenge.id))
         try? context.save()
         return true
     }
 
+    /// Checks a challenge off, or takes the check back with its coins.
     public static func toggleCompletion(
         challenge: ChallengeItem,
         date: Date,
@@ -267,7 +296,7 @@ public enum ChallengeService {
         guard ChallengeCheckoff.allowsHand(
             category: challenge.category,
             linkedWorkouts: WorkoutLinkStore.planIDs(forChallenge: challenge.id).count,
-            followsNutrition: ChallengeCheckoff.followsNutrition(challenge.externalIdentifier)
+            followsNutrition: ChallengeCheckoff.isAutomatic(challenge.externalIdentifier)
         ) else { return }
         let isNowCompleted: Bool
         let tracked: [ChallengeCompletion]
@@ -282,8 +311,9 @@ public enum ChallengeService {
         } else {
             let earned = projectedCoins(challenge: challenge, on: date, completions: completions, events: events)
             let completion = ChallengeCompletion(challengeID: challenge.id, date: date, earnedCoins: earned)
-            context.insert(completion)
-            context.insert(CoinTransaction(title: challenge.title, amount: earned, referenceID: completion.id))
+            SimulatedDayLedger.insert(completion, in: context)
+            // The coins carry the day of the check-off, so a training entered later shows on its own day.
+            SimulatedDayLedger.book(CoinTransaction(date: date, title: challenge.title, amount: earned, referenceID: completion.id), in: context)
             tracked = completions + [completion]
             isNowCompleted = true
         }
@@ -322,8 +352,9 @@ public enum ChallengeService {
             baseCoins: baseCoins
         )
         let completion = ChallengeCompletion(challengeID: challenge.id, date: date, earnedCoins: earned)
-        context.insert(completion)
-        context.insert(CoinTransaction(title: challenge.title, amount: earned, referenceID: completion.id))
+        SimulatedDayLedger.insert(completion, in: context)
+        // The coins carry the day of the check-off, so a training entered later shows on its own day.
+        SimulatedDayLedger.book(CoinTransaction(date: date, title: challenge.title, amount: earned, referenceID: completion.id), in: context)
         try? context.save()
         commitFreezes(for: [challenge], completions: completions + [completion], events: events, on: date)
         if ChallengeTimeRules.allowsTime(challenge.category) {
@@ -340,21 +371,25 @@ public enum ChallengeService {
         return true
     }
 
+    /// One streak period.
     private struct StreakPeriod {
         let key: String
         let start: Date
         let end: Date
     }
 
+    /// The length of a streak period.
     private enum PeriodKind {
         case day, week, month, year
     }
 
+    /// The calendar events that schedule a challenge.
     private struct EventSchedule {
         var usesCalendar: Bool
         var events: [ChallengeCalendarEvent]
     }
 
+    /// Maps a recurrence to its period length.
     private static func periodKind(for recurrence: ChallengeRecurrence) -> PeriodKind? {
         switch recurrence {
         case .daily: return .day
@@ -365,22 +400,26 @@ public enum ChallengeService {
         }
     }
 
+    /// Finds the events that schedule a challenge.
     private static func scheduleEvents(for challenge: ChallengeItem, events: [ChallengeCalendarEvent]) -> EventSchedule {
-        let own = events.filter { !$0.isReminderSuggestion && $0.linkedChallengeID == challenge.id }
+        // The link checks come first: they compare IDs, while the reminder check reads a string.
+        let own = events.filter { $0.linkedChallengeID == challenge.id && !$0.isReminderSuggestion }
         if !own.isEmpty { return EventSchedule(usesCalendar: true, events: own) }
         let memberships = challenge.groupIDs
         if !memberships.isEmpty {
             let grouped = events.filter {
-                guard !$0.isReminderSuggestion, $0.linkedChallengeID == nil, let groupID = $0.linkedChallengeGroupID else {
+                guard $0.linkedChallengeID == nil, let groupID = $0.linkedChallengeGroupID,
+                      memberships.contains(groupID) else {
                     return false
                 }
-                return memberships.contains(groupID)
+                return !$0.isReminderSuggestion
             }
             if !grouped.isEmpty { return EventSchedule(usesCalendar: true, events: grouped) }
         }
         return EventSchedule(usesCalendar: false, events: [])
     }
 
+    /// Lists the periods between two dates.
     private static func periods(from origin: Date, through horizon: Date, kind: PeriodKind, calendar: Calendar) -> [StreakPeriod] {
         var start = periodStart(origin, kind: kind, calendar: calendar)
         let last = periodStart(horizon, kind: kind, calendar: calendar)
@@ -396,6 +435,7 @@ public enum ChallengeService {
         return result
     }
 
+    /// Returns how many completions a period requires.
     private static func quota(
         challenge: ChallengeItem,
         period: StreakPeriod,
@@ -435,6 +475,7 @@ public enum ChallengeService {
         }
     }
 
+    /// Says whether the interval includes this week.
     private static func weekIsScheduled(_ weekStart: Date, rangeStart: Date, interval: Int, calendar: Calendar) -> Bool {
         let origin = periodStart(rangeStart, kind: .week, calendar: calendar)
         let days = calendar.dateComponents([.day], from: origin, to: weekStart).day ?? 0
@@ -442,6 +483,7 @@ public enum ChallengeService {
         return weeks >= 0 && weeks.isMultiple(of: interval)
     }
 
+    /// Says whether the interval includes this month.
     private static func monthIsScheduled(_ monthStart: Date, rangeStart: Date, interval: Int, calendar: Calendar) -> Bool {
         let start = calendar.dateComponents([.year, .month], from: rangeStart)
         let month = calendar.dateComponents([.year, .month], from: monthStart)
@@ -449,11 +491,13 @@ public enum ChallengeService {
         return delta >= 0 && delta.isMultiple(of: interval)
     }
 
+    /// Says whether the interval includes this year.
     private static func yearIsScheduled(_ yearStart: Date, rangeStart: Date, interval: Int, calendar: Calendar) -> Bool {
         let delta = calendar.component(.year, from: yearStart) - calendar.component(.year, from: rangeStart)
         return delta >= 0 && delta.isMultiple(of: interval)
     }
 
+    /// Returns the start of a period.
     private static func periodStart(_ date: Date, kind: PeriodKind, calendar: Calendar) -> Date {
         let day = calendar.startOfDay(for: date)
         switch kind {
@@ -472,6 +516,7 @@ public enum ChallengeService {
         }
     }
 
+    /// Returns the end of a period.
     private static func periodEnd(_ start: Date, kind: PeriodKind, calendar: Calendar) -> Date {
         switch kind {
         case .day:
@@ -485,6 +530,7 @@ public enum ChallengeService {
         }
     }
 
+    /// Builds the key of a period.
     private static func periodKey(_ start: Date, kind: PeriodKind, calendar: Calendar) -> String {
         let components = calendar.dateComponents([.year, .month, .day], from: start)
         let year = components.year ?? 0
@@ -500,10 +546,12 @@ public enum ChallengeService {
         }
     }
 
+    /// Sums the wallet.
     public static func walletBalance(transactions: [CoinTransaction]) -> Int {
         transactions.reduce(0) { $0 + $1.amount }
     }
 
+    /// Buys a reward, unless the shop is locked.
     public static func purchase(
         reward: RewardItem,
         transactions: [CoinTransaction],
@@ -512,20 +560,21 @@ public enum ChallengeService {
         guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: reward.price) == .open else { return false }
         let purchase = RewardPurchase(rewardID: reward.id, title: reward.title, price: reward.price)
         context.insert(purchase)
-        context.insert(CoinTransaction(title: reward.title, amount: -reward.price, referenceID: purchase.id))
+        SimulatedDayLedger.record(.purchase(id: purchase.id, rewardID: reward.id, rewardWasActive: reward.isActive))
+        SimulatedDayLedger.book(CoinTransaction(title: reward.title, amount: -reward.price, referenceID: purchase.id), in: context)
         if !RewardPolicyStore.allowsMultiplePurchases(for: reward.id) {
             reward.isActive = false
         }
         if let challengeID = AbstinenceSettings.rewardLink(for: reward.id) {
-            AbstinenceSettings.recordException(
-                AbstinenceException(id: UUID(), date: AppClock.now, rewardID: reward.id, rewardTitle: reward.title),
-                for: challengeID
-            )
+            let exception = AbstinenceException(id: UUID(), date: AppClock.now, rewardID: reward.id, rewardTitle: reward.title)
+            AbstinenceSettings.recordException(exception, for: challengeID)
+            SimulatedDayLedger.record(.exception(challengeID: challengeID, id: exception.id))
         }
         try? context.save()
         return true
     }
 
+    /// Lists the days of a calendar view.
     public static func days(for mode: ChallengeCalendarViewMode, around selectedDate: Date) -> [Date] {
         let calendar = Calendar.current
         switch mode {
@@ -550,6 +599,7 @@ public enum ChallengeService {
 /// A timed challenge on an event asks for the real minutes before it is marked done.
 @MainActor
 public enum ChallengeFinish {
+    /// Suggests the actual minutes when a time slot finishes.
     public static func suggestedMinutes(
         challenge: ChallengeItem,
         on date: Date,
@@ -570,6 +620,7 @@ public enum ChallengeFinish {
         return minutes
     }
 
+    /// Stores the actual minutes and checks the challenge off.
     public static func commit(
         challenge: ChallengeItem,
         date: Date,
@@ -597,6 +648,7 @@ public enum ChallengeFinish {
 /// Two or more challenges on one event share its group. A later link joins the same group.
 @MainActor
 public enum EventGroupSync {
+    /// Places challenges on an event and forms its group.
     public static func join(
         event: ChallengeCalendarEvent,
         challengeIDs: [UUID],
@@ -623,6 +675,7 @@ public enum EventGroupSync {
         return group.id
     }
 
+    /// Links a challenge to an event, if its category allows that.
     public static func place(_ challenge: ChallengeItem, on event: ChallengeCalendarEvent) {
         guard challenge.category != .abstinence else { return }
         let placed = EventChallengeLink.placement(
@@ -634,5 +687,21 @@ public enum EventGroupSync {
         challenge.startDate = placed.start
         challenge.weekdaySet = placed.weekdays
         challenge.endDate = placed.end
+    }
+}
+
+/// Empties the wallet for testing in the developer mode.
+@MainActor
+public enum WalletReset {
+    /// Deletes every coin booking, so the history is empty and the balance is zero.
+    ///
+    /// Check-offs, purchases, levels, and milestones stay; their coins are not booked again.
+    /// - Returns: How many bookings were removed.
+    @discardableResult
+    public static func clear(context: ModelContext) -> Int {
+        let all = (try? context.fetch(FetchDescriptor<CoinTransaction>())) ?? []
+        all.forEach(context.delete)
+        try? context.save()
+        return all.count
     }
 }

@@ -7,6 +7,7 @@ import SwiftData
 import SwiftUI
 import UIKit
 
+/// The daily nutrition board.
 struct NutritionBoard: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var store: WorkoutStore
@@ -51,6 +52,7 @@ struct NutritionBoard: View {
             dayBar(today: today, calendar: calendar)
             targetCard(target: target, meals: dayMeals, trained: trained, measures: measures)
             addRow
+            quickAddRow(dayKey: key)
             mealCard(dayMeals)
         }
         .onAppear(perform: reload)
@@ -109,6 +111,7 @@ struct NutritionBoard: View {
         }
     }
 
+    /// The day switcher.
     private func dayBar(today: Date, calendar: Calendar) -> some View {
         HStack {
             Button {
@@ -147,6 +150,7 @@ struct NutritionBoard: View {
         .appGlassCard(radius: 18)
     }
 
+    /// The calorie target card.
     private func targetCard(target: Int?, meals: [MealRecord], trained: Bool, measures: BodyMeasures) -> some View {
         let eaten = NutritionPlan.rounded(.calories, meals: meals)
         let goal = BodyGoal.resolved(goalRaw)
@@ -193,6 +197,7 @@ struct NutritionBoard: View {
         .appGlassCard(radius: 18)
     }
 
+    /// One nutrient line.
     private func nutrientLine(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
@@ -203,6 +208,7 @@ struct NutritionBoard: View {
         }
     }
 
+    /// The nutrient overview.
     private func nutrientBoard(
         meals: [MealRecord],
         measures: BodyMeasures,
@@ -227,6 +233,7 @@ struct NutritionBoard: View {
         }
     }
 
+    /// One nutrient figure.
     private func nutrientFigure(
         _ nutrient: Nutrient,
         meals: [MealRecord],
@@ -296,6 +303,46 @@ struct NutritionBoard: View {
         }
     }
 
+    /// Favorites and recent meals, entered again with one tap.
+    @ViewBuilder
+    private func quickAddRow(dayKey: String) -> some View {
+        let favorites = MealFavorites.all()
+        let recent = MealFavorites.recent(in: meals)
+        if !favorites.isEmpty || !recent.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(favorites) { quickAddChip($0, symbol: "heart.fill", dayKey: dayKey) }
+                    ForEach(recent) { quickAddChip($0, symbol: "clock.arrow.circlepath", dayKey: dayKey) }
+                }
+            }
+            .accessibilityLabel(L("Favoriten und zuletzt gegessen", "Favorites and recent meals"))
+        }
+    }
+
+    /// One meal that is added to the shown day on tap.
+    private func quickAddChip(_ template: MealTemplate, symbol: String, dayKey: String) -> some View {
+        Button {
+            MealLog.upsert(MealFavorites.meal(from: template, dayKey: dayKey))
+            reload()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(template.title)
+                    .lineLimit(1)
+                Text("\(template.calories) kcal")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .appGlassCard(radius: 14)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// The day's meals.
     private func mealCard(_ dayMeals: [MealRecord]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if dayMeals.isEmpty {
@@ -314,6 +361,7 @@ struct NutritionBoard: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
+                    favoriteButton(meal)
                     Button(role: .destructive) {
                         NutritionLedger.forget(meal, context: context)
                         MealPhotoStore.remove(meal.photoName)
@@ -329,6 +377,21 @@ struct NutritionBoard: View {
         .appGlassCard(radius: 18)
     }
 
+    /// Adds a meal to the favorites or removes it.
+    private func favoriteButton(_ meal: MealRecord) -> some View {
+        let isFavorite = MealFavorites.contains(meal)
+        return Button {
+            MealFavorites.toggle(meal)
+            reload()
+        } label: {
+            Label(
+                isFavorite ? L("Aus Favoriten entfernen", "Remove from favorites") : L("Zu Favoriten", "Add to favorites"),
+                systemImage: isFavorite ? "heart.slash" : "heart"
+            )
+        }
+    }
+
+    /// One meal row.
     private func mealRow(_ meal: MealRecord) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -341,11 +404,21 @@ struct NutritionBoard: View {
             Spacer(minLength: 8)
             Text("\(NutritionPlan.rounded(.calories, meals: [meal])) kcal")
                 .font(.body.weight(.semibold))
+            Button {
+                MealFavorites.toggle(meal)
+                reload()
+            } label: {
+                Image(systemName: MealFavorites.contains(meal) ? "heart.fill" : "heart")
+                    .foregroundStyle(MealFavorites.contains(meal) ? Color.red : Color.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(L("Favorit", "Favorite"))
         }
         .padding(14)
         .contentShape(Rectangle())
     }
 
+    /// Describes a meal.
     private func mealCaption(_ meal: MealRecord) -> String {
         let protein = NutritionPlan.rounded(.protein, meals: [meal])
         var parts = ["\(protein) \(Nutrient.protein.unit) \(Nutrient.protein.label)"]
@@ -357,11 +430,13 @@ struct NutritionBoard: View {
         return parts.joined(separator: " · ")
     }
 
+    /// Moves the shown day.
     private func shift(by delta: Int, calendar: Calendar, today: Date) {
         guard let next = calendar.date(byAdding: .day, value: delta, to: day) else { return }
         day = min(calendar.startOfDay(for: next), today)
     }
 
+    /// The day's calorie reward.
     private func calorieReward(target: Int?, meals: [MealRecord]) -> some View {
         let confirmed = meals.filter { $0.status == .confirmed }
         let eaten = NutritionPlan.rounded(.calories, meals: confirmed)
@@ -404,6 +479,7 @@ struct NutritionBoard: View {
         }
     }
 
+    /// The day's fast-food charge.
     @ViewBuilder
     private func fastFoodCharge(_ meals: [MealRecord]) -> some View {
         let count = meals.filter { $0.kind == .fastFood }.count
@@ -419,11 +495,13 @@ struct NutritionBoard: View {
         }
     }
 
+    /// Reloads the meals.
     private func reload() {
         NutritionLedger.settle(context: context, sessions: store.sessions)
         meals = MealLog.all()
     }
 
+    /// Builds the data for the recognition.
     private func person(on key: String) -> MealPerson {
         let measures = UserBody.current()
         let calendar = Calendar.current
@@ -439,12 +517,14 @@ struct NutritionBoard: View {
         )
     }
 
+    /// Loads a picked photo.
     private func attach(_ item: PhotosPickerItem, on key: String) async {
         let data = try? await item.loadTransferable(type: Data.self)
         photoItem = nil
         await storePhoto(data, on: key, fromCamera: false)
     }
 
+    /// Stores a photo and starts the recognition.
     private func storePhoto(_ data: Data?, on key: String, fromCamera: Bool) async {
         if fromCamera,
            MealCapture.keepsInLibrary(AppDefaults.store.bool(forKey: MealCapture.saveKey)),
@@ -487,6 +567,7 @@ struct NutritionBoard: View {
     }
 }
 
+/// Edits a meal.
 private struct MealEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var meal: MealRecord
@@ -512,7 +593,7 @@ private struct MealEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            AppForm {
                 Section {
                     TextField(L("Name", "Name"), text: $meal.title)
                     Picker(L("Art", "Kind"), selection: Binding(
@@ -590,6 +671,7 @@ private struct MealEditor: View {
         }
     }
 
+    /// One editable nutrient.
     private func amountField(_ nutrient: Nutrient) -> some View {
         HStack {
             Text(nutrient.label)
@@ -604,6 +686,7 @@ private struct MealEditor: View {
         }
     }
 
+    /// Binds a nutrient's text.
     private func binding(_ nutrient: Nutrient) -> Binding<String> {
         Binding(
             get: { amounts[nutrient.rawValue] ?? "" },
@@ -611,6 +694,7 @@ private struct MealEditor: View {
         )
     }
 
+    /// Applies the written correction through a new recognition.
     private func keepFeedback() async {
         guard MealRecognition.isConnected,
               let name = meal.photoName,
@@ -646,6 +730,7 @@ private struct MealEditor: View {
         store(status: .draft)
     }
 
+    /// Saves the meal with a status.
     private func store(status: MealStatus) {
         var saved = meal
         if saved.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -662,6 +747,7 @@ private struct MealEditor: View {
         dismiss()
     }
 
+    /// Formats an amount.
     private static func amountText(_ value: Double) -> String {
         let shown = value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value)
         if AppDefaults.store.string(forKey: "appLanguage") == "en" { return shown }

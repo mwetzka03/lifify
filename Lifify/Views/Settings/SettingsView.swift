@@ -8,6 +8,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
+/// The settings list.
 struct SettingsView: View {
     @AppStorage("userName") private var userName = ""
 
@@ -41,6 +42,7 @@ struct SettingsView: View {
         .toolbarTitleDisplayMode(.inline)
     }
 
+    /// The profile row.
     private func profileRow(_ subtitle: String) -> some View {
         let trimmed = userName.trimmingCharacters(in: .whitespacesAndNewlines)
         return HStack(spacing: 14) {
@@ -58,18 +60,20 @@ struct SettingsView: View {
     }
 }
 
+/// The screen of a settings entry.
 @ViewBuilder
 private func settingsDestination(_ symbol: String) -> some View {
     switch symbol {
     case "person.fill": UserSettingsView()
     case "eurosign": FinanceSettingsView()
-    case "flame.fill": ChallengeSettingsView()
-    case "heart.fill": HealthSettingsView()
+    case AppSymbol.achievements: ChallengeSettingsView()
+    case AppSymbol.health: HealthSettingsView()
     case "externaldrive.fill": DataManagementView()
     default: GeneralSettingsView()
     }
 }
 
+/// Texts of the developer mode.
 enum DeveloperCopy {
     static var toggle: String { L("Entwicklermodus", "Developer mode") }
 }
@@ -79,22 +83,38 @@ enum GeneralSettingsOrder {
     static let sections = ["appearance", "briefing", "developer", "version"]
 }
 
+/// Texts of the editors.
 enum EditorCopy {
     static var moreSettings: String { L("Weitere Einstellungen", "More settings") }
     static let moreStartsClosed = true
 }
 
+/// One settings entry.
 private struct SettingsCategoryLabel: View {
     @Environment(\.colorScheme) private var scheme
     @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
     let title: String
     let systemImage: String
 
+    /// The row's symbol at the size of the others; an app asset is scaled to fit, since a font
+    /// size only sizes system symbols.
+    @ViewBuilder
+    private var symbol: some View {
+        if AppSymbol.assetName(in: systemImage) != nil {
+            AppSymbol.image(systemImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 19, height: 19)
+        } else {
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .semibold))
+        }
+    }
+
     var body: some View {
         let accent = AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
         HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
+            symbol
                 .foregroundStyle(accent)
                 .frame(width: 34, height: 34)
                 .background(accent.opacity(0.16), in: Circle())
@@ -105,6 +125,7 @@ private struct SettingsCategoryLabel: View {
     }
 }
 
+/// General settings.
 private struct GeneralSettingsView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("appLanguage") private var language = "de"
@@ -115,6 +136,7 @@ private struct GeneralSettingsView: View {
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @AppStorage(LififyNotifications.briefingEnabledKey) private var briefingEnabled = true
     @AppStorage(LififyNotifications.briefingRevisionKey) private var briefingRevision = 0
+    @State private var confirmsWalletReset = false
 
     private var developerModeBinding: Binding<Bool> {
         Binding(
@@ -122,10 +144,12 @@ private struct GeneralSettingsView: View {
             set: { enabled in
                 developerMode = enabled
                 AppClock.resetSimulatedDay()
+                SimulatedDayLedger.rollbackIfOnRealDay(context: context)
             }
         )
     }
 
+    /// Binds a weekday's briefing time.
     private func briefingBinding(_ weekday: Int) -> Binding<Date> {
         Binding(
             get: {
@@ -150,12 +174,15 @@ private struct GeneralSettingsView: View {
                 let _ = developerDay
                 return AppClock.simulatedDay
             },
-            set: { AppClock.setSimulatedDay($0) }
+            set: {
+                AppClock.setSimulatedDay($0)
+                SimulatedDayLedger.rollbackIfOnRealDay(context: context)
+            }
         )
     }
 
     var body: some View {
-        Form {
+        AppForm {
             Section {
                 Picker(L("Sprache", "Language"), selection: $language) {
                     Text("Deutsch").tag("de")
@@ -202,6 +229,11 @@ private struct GeneralSettingsView: View {
                     } label: {
                         Label(TradeRepublicCopy.extract, systemImage: "doc.on.doc")
                     }
+                    Button(role: .destructive) {
+                        confirmsWalletReset = true
+                    } label: {
+                        Label(L("Wallet leeren", "Clear wallet"), systemImage: "trash")
+                    }
                 }
             } footer: {
                 Text(L(
@@ -215,6 +247,20 @@ private struct GeneralSettingsView: View {
             }
             .appGlassRow()
         }
+        .confirmationDialog(
+            L("Wallet leeren?", "Clear the wallet?"),
+            isPresented: $confirmsWalletReset,
+            titleVisibility: .visible
+        ) {
+            Button(L("Verlauf löschen und auf 0 setzen", "Delete history and set to 0"), role: .destructive) {
+                WalletReset.clear(context: context)
+            }
+        } message: {
+            Text(L(
+                "Alle Coin-Buchungen werden endgültig gelöscht. Haken, Käufe, Level und Meilensteine bleiben.",
+                "All coin bookings are deleted for good. Check-offs, purchases, levels, and milestones stay."
+            ))
+        }
         .onChange(of: briefingEnabled) { Task { await DailyBriefingService.refresh(context: context) } }
         .onChange(of: briefingRevision) { Task { await DailyBriefingService.refresh(context: context) } }
         .appGlassList()
@@ -223,120 +269,7 @@ private struct GeneralSettingsView: View {
     }
 }
 
-private struct UserSettingsView: View {
-    @Environment(\.modelContext) private var context
-    @EnvironmentObject private var workouts: WorkoutStore
-    @AppStorage("userName") private var userName = ""
-    @AppStorage(UserProfile.birthKey) private var birthRaw = ""
-    @AppStorage(ProfilePhotoStore.revisionKey) private var photoRevision = 0
-    @State private var heightText = UserBody.heightText()
-    @State private var weightText = UserBody.weightText()
-    @State private var sex = UserBody.current().sex
-    @State private var goal = UserBody.current().goal
-    @State private var showsCamera = false
-    @State private var showsLibrary = false
-    @State private var libraryItem: PhotosPickerItem?
-
-    private var birthSelection: Binding<Date> {
-        Binding(
-            get: { UserProfile.birthDate() ?? UserProfile.suggestedDate() },
-            set: { newValue in
-                UserProfile.setBirthDate(newValue)
-                birthRaw = UserProfile.birthRaw()
-                BirthdayBonusService.settle(context: context)
-            }
-        )
-    }
-
-    var body: some View {
-        let _ = photoRevision
-        Form {
-            Section {
-                VStack(spacing: 10) {
-                    ProfileAvatar(side: 88)
-                    Menu {
-                        if CameraCapture.isAvailable {
-                            Button(L("Foto aufnehmen", "Take photo"), systemImage: "camera") {
-                                showsCamera = true
-                            }
-                        }
-                        Button(L("Galerie", "Library"), systemImage: "photo") {
-                            showsLibrary = true
-                        }
-                        if ProfilePhotoStore.load() != nil {
-                            Button(role: .destructive) {
-                                ProfilePhotoStore.remove()
-                            } label: {
-                                Label(L("Bild entfernen", "Remove photo"), systemImage: "trash")
-                            }
-                        }
-                    } label: {
-                        Text(L("Profilbild", "Profile photo"))
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-                TextField(L("Name", "Name"), text: $userName)
-                DatePicker(
-                    L("Geburtsdatum", "Date of birth"),
-                    selection: birthSelection,
-                    in: ...Date(),
-                    displayedComponents: .date
-                )
-                MeasureField(title: L("Zentimeter", "Centimetres"), text: $heightText)
-                MeasureField(title: L("Kilogramm", "Kilograms"), text: $weightText)
-                Picker(L("Geschlecht", "Sex"), selection: $sex) {
-                    ForEach(BodySex.allCases) { Text($0.label).tag($0) }
-                }
-                Picker(L("Ziel", "Goal"), selection: $goal) {
-                    ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
-                }
-            } footer: {
-                Text(birthRaw.isEmpty
-                    ? L(
-                        "Das Datum gilt, sobald du es änderst. Am Geburtstag gibt es 500 Coins. Größe, Gewicht und Ziel setzen das Kalorienziel.",
-                        "The date is saved once you change it. Your birthday pays 500 coins. Height, weight, and the goal set the calorie target."
-                    )
-                    : L(
-                        "Am Geburtstag gibt es 500 Coins. Größe, Gewicht und Ziel setzen das Kalorienziel.",
-                        "Your birthday pays 500 coins. Height, weight, and the goal set the calorie target."
-                    ))
-            }
-            .appGlassRow()
-        }
-        .appGlassList()
-        .navigationTitle(L("Nutzereinstellungen", "User settings"))
-        .navigationBarTitleDisplayMode(.inline)
-        .photosPicker(isPresented: $showsLibrary, selection: $libraryItem, matching: .images)
-        .onChange(of: libraryItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self) {
-                    ProfilePhotoStore.save(data)
-                }
-                libraryItem = nil
-            }
-        }
-        .sheet(isPresented: $showsCamera) {
-            CameraCapture { data in
-                ProfilePhotoStore.save(data)
-                showsCamera = false
-            } onCancel: {
-                showsCamera = false
-            }
-        }
-        .onChange(of: heightText) { storeBody() }
-        .onChange(of: weightText) { storeBody() }
-        .onChange(of: sex) { storeBody() }
-        .onChange(of: goal) { storeBody() }
-    }
-
-    private func storeBody() {
-        UserBody.save(heightText: heightText, weightText: weightText, sex: sex, goal: goal)
-        NutritionLedger.settle(context: context, sessions: workouts.sessions)
-    }
-}
-
+/// The briefing times per weekday.
 private struct BriefingWeekBoard: View {
     @Environment(\.colorScheme) private var scheme
     @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
@@ -402,65 +335,62 @@ private struct BriefingWeekBoard: View {
         .padding(.vertical, 4)
     }
 
+    /// Formats a weekday's time.
     private func timeLabel(_ weekday: Int) -> String {
         let clock = LififyNotifications.clock(for: weekday)
         return String(format: "%02d:%02d", clock.hour, clock.minute)
     }
 }
 
+/// Finance settings.
 private struct FinanceSettingsView: View {
     @Environment(\.modelContext) private var context
     @Query private var entries: [LedgerEntry]
     @AppStorage(TradeFeePreference.storageKey) private var defaultTradeFeeCents = TradeFeePreference.defaultCents
     @State private var feeText = ""
     @StateObject private var importModel = DataImportViewModel()
+    @State private var showingImportAssignments = false
+    @State private var showingNewAccount = false
+    @State private var editedAccount: Account?
     @State private var importingBank = false
     @State private var importingTradeRepublic = false
+    @AppStorage(PeriodReviewNotifier.enabledKey) private var reviewNotice = false
+    @AppStorage(ReturnScenario.enabledKey) private var scenarioEnabled = false
+    @AppStorage(DividendReportBuilder.incomeKey) private var dividendsAsIncome = false
+    @AppStorage(CashInterest.enabledKey) private var interestEnabled = false
+    @AppStorage(CashInterest.rateKey) private var interestPercent = CashInterest.standardPercent
 
+    /// Accounts first, then getting bookings in, the portfolio, budgets and notices, and the lock.
     var body: some View {
-        Form {
-            Section {
-                NavigationLink {
-                    AccountsSettingsView()
-                } label: {
-                    Label(L("Konten", "Accounts"), systemImage: "building.columns")
-                }
-            }
-            .appGlassRow()
+        AppForm {
+            AccountsSection(showingNew: $showingNewAccount, edited: $editedAccount)
             FinanceImportSettings(viewModel: importModel, importingBank: $importingBank)
-            Section {
-                NavigationLink {
-                    ShortcutsSettingsView()
-                } label: {
-                    Label(L("Kurzbefehle", "Shortcuts"), systemImage: "bolt.fill")
-                }
-            }
-            .appGlassRow()
             TradeRepublicSignInControls(
                 showsSkip: false,
                 onUploadStatement: { importingTradeRepublic = true }
             ) {}
             Section {
-                HStack {
-                    Text(L("Gebühr pro Buchung", "Fee per booking"))
-                    Spacer()
-                    TextField("1,00", text: $feeText)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 90)
-                    Text("€")
-                        .foregroundStyle(.secondary)
+                NavigationLink {
+                    ShortcutsSettingsView()
+                } label: {
+                    Label(L("Kurzbefehle und Mitteilungen", "Shortcuts and notices"), systemImage: "bolt.fill")
                 }
-            } header: {
-                Text(L("Depot", "Portfolio"))
-            } footer: {
-                Text(L(
-                    "Jedes Depot hängt an einem Girokonto. Die Gebühr gilt einmal pro Buchung, nicht pro Stück.",
-                    "Each portfolio is linked to one checking account. The fee applies once per booking, not per share."
-                ))
             }
             .appGlassRow()
+            portfolioSection
+            BudgetAlertSection()
+            Section {
+                Toggle(isOn: $reviewNotice) {
+                    SettingLabel(
+                        title: L("Zeitraumsrückblick", "Period review"),
+                        detail: L("Eine Mitteilung, wenn ein Zeitraum endet.", "One notice when a period ends.")
+                    )
+                }
+            }
+            .appGlassRow()
+            FinanceLockSection()
         }
+        .accountEditor(showingNew: $showingNewAccount, edited: $editedAccount)
         .appGlassList()
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(L("Finanzen", "Finance"))
@@ -485,9 +415,16 @@ private struct FinanceSettingsView: View {
             get: { importModel.message != nil && importModel.review == nil },
             set: { if !$0 { importModel.message = nil } }
         )) {
-            Button("OK") { importModel.message = nil }
+            Button("OK") {
+                importModel.message = nil
+                // After an import, its automatic assignments come up for a check.
+                showingImportAssignments = AssignmentInbox.waitingSources(context: context).contains(.bankImport)
+            }
         } message: {
             Text(importModel.message ?? "")
+        }
+        .sheet(isPresented: $showingImportAssignments) {
+            AssignmentReviewView(sources: [.bankImport])
         }
         .onAppear {
             if feeText.isEmpty {
@@ -500,21 +437,74 @@ private struct FinanceSettingsView: View {
         }
     }
 
+    /// Trade fee, return scenario, dividends, and interest of the portfolio.
+    private var portfolioSection: some View {
+        Section {
+            HStack {
+                SettingLabel(
+                    title: L("Gebühr pro Buchung", "Fee per booking"),
+                    detail: L("Einmal pro Kauf oder Verkauf, nicht pro Stück.", "Once per buy or sale, not per share.")
+                )
+                Spacer()
+                TextField("1,00", text: $feeText)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 90)
+                Text("€")
+                    .foregroundStyle(.secondary)
+            }
+            NavigationLink {
+                ReturnScenarioSettingsView()
+            } label: {
+                LabeledContent(
+                    L("Renditeszenario", "Return scenario"),
+                    value: scenarioEnabled ? L("An", "On") : L("Aus", "Off")
+                )
+            }
+            Toggle(isOn: $dividendsAsIncome) {
+                SettingLabel(
+                    title: L("Dividenden einplanen", "Plan dividends"),
+                    detail: L("Erwartete Dividenden zählen als Einnahme.", "Expected dividends count as income.")
+                )
+            }
+            Toggle(isOn: $interestEnabled) {
+                SettingLabel(
+                    title: L("Zinsen einplanen", "Plan interest"),
+                    detail: L("Auf den erwarteten Monatsend-Stand des Depot-Girokontos, mit Zinseszins.", "On the expected month-end balance of the portfolio's checking account, compounded.")
+                )
+            }
+            if interestEnabled {
+                HStack {
+                    Text(L("Zinssatz pro Jahr", "Yearly rate"))
+                    Spacer()
+                    TextField(CashInterest.standardPercent.formatted(), value: $interestPercent, format: .number.precision(.fractionLength(0...2)))
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 80)
+                    Text("%").foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text(L("Depot", "Portfolio"))
+        } footer: {
+            Text(L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
+        }
+        .appGlassRow()
+    }
 }
 
+/// Challenge settings.
 private struct ChallengeSettingsView: View {
     @AppStorage(StreakSettings.freezeFactorKey) private var freezeFactor = 10
     @AppStorage(ChallengeCategoryStore.revisionKey) private var categoryRevision = 0
     @State private var factorText = ""
-    @State private var bonusDifficulty: AbstinenceDifficulty = .medium
     @State private var pickedStreak = StreakSettings.thresholds[0]
-    @State private var pickedMilestone: AbstinenceMilestone = .hour1
     @State private var editedCategory: CustomChallengeCategory?
     @State private var showingNewCategory = false
 
     var body: some View {
         let _ = categoryRevision
-        Form {
+        AppForm {
             Section {
                 ForEach(ChallengeCategoryStore.all()) { category in
                     Button {
@@ -592,33 +582,21 @@ private struct ChallengeSettingsView: View {
             }
             .appGlassRow()
             Section {
-                Picker(L("Schwierigkeit", "Difficulty"), selection: $bonusDifficulty) {
-                    ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
+                ForEach(AbstinenceDifficulty.allCases) { difficulty in
+                    MilestoneMultiplierRow(difficulty: difficulty)
                 }
-                EvenBubbleRow(spacing: 8, lineSpacing: 8) {
-                    ForEach(AbstinenceMilestone.allCases) { milestone in
-                        Button {
-                            pickedMilestone = milestone
-                        } label: {
-                            ChoiceBubble(title: milestone.label, selected: pickedMilestone == milestone)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                AbstinenceMultiplierRow(difficulty: bonusDifficulty, milestone: pickedMilestone)
-                    .id("\(bonusDifficulty.rawValue)-\(pickedMilestone.rawValue)")
             } header: {
-                Text(L("Abstinenz-Bonus", "Abstinence bonus"))
+                Text(L("Meilenstein-Bonus", "Milestone bonus"))
             } footer: {
                 Text(L(
-                    "Der Bonus ist dieser Faktor mal die Coins pro Tag. Jede erreichte Stufe zahlt.",
-                    "The bonus is this factor times the coins per day. Every reached step pays."
+                    "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal diesem Faktor, je nach Schwierigkeit des Meilensteins, auch bei Abstinenz.",
+                    "Each milestone step reached pays XP and coins times this factor, by the milestone's difficulty, abstinence included."
                 ))
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Herausforderung", "Challenges"))
+        .navigationTitle(L("Erfolge", "Achievements"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if factorText.isEmpty {
@@ -642,6 +620,7 @@ private struct ChallengeSettingsView: View {
     }
 }
 
+/// Edits a streak multiplier.
 private struct MultiplierRow: View {
     let threshold: Int
     @State private var text: String
@@ -667,21 +646,21 @@ private struct MultiplierRow: View {
     }
 }
 
-private struct AbstinenceMultiplierRow: View {
+/// Edits an abstinence multiplier.
+private struct MilestoneMultiplierRow: View {
     let difficulty: AbstinenceDifficulty
-    let milestone: AbstinenceMilestone
     @State private var text: String
 
-    init(difficulty: AbstinenceDifficulty, milestone: AbstinenceMilestone) {
+    init(difficulty: AbstinenceDifficulty) {
         self.difficulty = difficulty
-        self.milestone = milestone
-        _text = State(initialValue: AbstinenceSettings.editString(difficulty: difficulty, milestone: milestone))
+        _text = State(initialValue: MilestoneBonus.multiplier(difficulty).formatted(.number.precision(.fractionLength(0...2))))
     }
 
     var body: some View {
         HStack {
-            Text(milestone.label)
+            Text(difficulty.label)
             Spacer()
+            Text("×").foregroundStyle(.secondary)
             TextField("1", text: $text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
@@ -689,12 +668,30 @@ private struct AbstinenceMultiplierRow: View {
         }
         .onChange(of: text) {
             guard let value = StreakSettings.parseMultiplier(text) else { return }
-            AbstinenceSettings.setMultiplier(value, difficulty: difficulty, milestone: milestone)
+            MilestoneBonus.set(value, for: difficulty)
         }
     }
 }
 
-private struct MeasureField: View {
+/// One body measurement.
+/// A settings row label with a short explanation right under its title, so the hint sits at the
+/// control it explains instead of in a long footer under the whole section.
+struct SettingLabel: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct MeasureField: View {
     let title: String
     @Binding var text: String
 
@@ -708,7 +705,8 @@ private struct MeasureField: View {
     }
 }
 
-private struct ProfileAvatar: View {
+/// The profile photo.
+struct ProfileAvatar: View {
     var side: CGFloat
     @AppStorage(ProfilePhotoStore.revisionKey) private var revision = 0
 
@@ -730,13 +728,15 @@ private struct ProfileAvatar: View {
     }
 }
 
+/// Health settings.
 private struct HealthSettingsView: View {
     @AppStorage(RestChime.storageKey) private var restChimeID = 1005
     @AppStorage(MealCapture.saveKey) private var saveMealPhotos = false
+    @AppStorage(ProgressiveOverload.stepKey) private var overloadStep = ProgressiveOverload.defaultStepKg
     @State private var geminiKey = ""
 
     var body: some View {
-        Form {
+        AppForm {
             Section {
                 Toggle(L("Aufnahmen in der Galerie sichern", "Save new photos to the library"), isOn: $saveMealPhotos)
                 SecureField(L("Gemini-Schlüssel", "Gemini key"), text: $geminiKey)
@@ -757,15 +757,19 @@ private struct HealthSettingsView: View {
                 } label: {
                     LabeledContent(L("Klingelton", "Chime"), value: RestChime.tones.first { $0.id == restChimeID }?.name ?? RestChime.selectedName)
                 }
+                Stepper(value: $overloadStep, in: 0.5...10, step: 0.5) {
+                    LabeledContent(L("Gewichtsstufe", "Weight step"), value: "\(WorkoutFormat.weight(overloadStep)) kg")
+                }
             } header: {
                 Text(L("Training", "Training"))
             } footer: {
                 Text(L(
-                    "Der Ton beendet die Satzpause.",
-                    "The chime ends a rest period."
+                    "Der Ton beendet die Satzpause. Die Stufe erhöht den Gewichtsvorschlag, wenn im letzten Training alle Wiederholungen geschafft wurden.",
+                    "The chime ends a rest period. The step raises the suggested weight when the last workout reached every rep."
                 ))
             }
             .appGlassRow()
+            AppleHealthSection()
         }
         .appGlassList()
         .navigationTitle(L("Gesundheit", "Health"))
@@ -784,6 +788,7 @@ private struct HealthSettingsView: View {
     }
 }
 
+/// Picks the rest sound.
 private struct RestChimePicker: View {
     @Binding var selection: Int
 
