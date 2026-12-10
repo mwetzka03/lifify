@@ -9,7 +9,9 @@ import SwiftUI
 struct DebtsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \DebtEntry.date, order: .reverse) private var debts: [DebtEntry]
+    @Query private var entries: [LedgerEntry]
     @State private var showingNew = false
+    @State private var repaying: DebtEntry?
 
     var body: some View {
         List {
@@ -29,14 +31,26 @@ struct DebtsView: View {
                     VStack(alignment: .leading) {
                         Text(debt.contactName)
                         Text(debt.title).font(.caption).foregroundStyle(.secondary)
+                        if let caption = splitCaption(debt) {
+                            Text(caption).font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                     Spacer()
                     Text(Money.string(cents: debt.amountCents))
                 }
                 .appGlassRow()
+                .swipeActions(edge: .leading) {
+                    if openCents(debt) > 0 {
+                        Button(L("Rückzahlung", "Repayment"), systemImage: "arrow.uturn.backward.circle") { repaying = debt }
+                            .tint(.green)
+                    }
+                }
             }
             .onDelete { offsets in
-                offsets.map { debts[$0] }.forEach(context.delete)
+                offsets.map { debts[$0] }.forEach { debt in
+                    ExpenseSplit.removeShare(ofDebt: debt.id)
+                    context.delete(debt)
+                }
                 try? context.save()
             }
         }
@@ -44,6 +58,22 @@ struct DebtsView: View {
         .navigationTitle(L("Schulden", "Debts"))
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { DebtForm() }
+        .sheet(item: $repaying) { DebtRepaymentView(debt: $0, openCents: openCents($0)) }
+    }
+
+    /// What repayment bookings do not cover yet of a debt from a split; 0 for any other debt.
+    private func openCents(_ debt: DebtEntry) -> Int {
+        guard let share = ExpenseSplit.share(ofDebt: debt.id) else { return 0 }
+        return max(0, share.cents - ExpenseSplit.repaidCents(ofDebt: debt.id, entries: entries))
+    }
+
+    /// Says that a debt came from a split, and what is still open.
+    private func splitCaption(_ debt: DebtEntry) -> String? {
+        guard ExpenseSplit.share(ofDebt: debt.id) != nil else { return nil }
+        let open = openCents(debt)
+        return open > 0
+            ? L("Geteilte Ausgabe, offen: \(Money.string(cents: open))", "Split expense, open: \(Money.string(cents: open))")
+            : L("Geteilte Ausgabe, zurückgezahlt", "Split expense, repaid")
     }
 
     /// Sums the debts of a direction.

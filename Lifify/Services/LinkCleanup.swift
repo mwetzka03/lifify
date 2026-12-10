@@ -14,7 +14,8 @@ import SwiftData
 enum LinkCleanup {
     /// The link kinds keyed by the ID of one model, with how to read the IDs of that model.
     private static let owners: [(kinds: [LinkKind], ids: (ModelContext) throws -> Set<String>)] = [
-        ([.refund, .incomeEntry], { try ids(LedgerEntry.self, \.id, in: $0) }),
+        ([.refund, .incomeEntry, .debtRepayment], { try ids(LedgerEntry.self, \.id, in: $0) }),
+        ([.splitShare], { try ids(DebtEntry.self, \.id, in: $0) }),
         ([.challengeDifficulty, .eventOffer, .reminderSync, .challengeDuration, .challengeActual,
           .abstinenceDifficulty, .abstinenceAwarded], { try ids(ChallengeItem.self, \.id, in: $0) }),
         ([.challengeMembers, .challengePlanned], { try ids(ChallengeCalendarEvent.self, \.id, in: $0) }),
@@ -73,13 +74,32 @@ enum LinkCleanup {
         return values.count - kept.count
     }
 
-    /// A refund link also goes when the booking it refunds is gone.
+    /// A refund link also goes when the booking it refunds is gone, a split share when its
+    /// expense is gone, and a repayment link when its debt is gone.
     private static func removeOrphanedRefundTargets(_ context: ModelContext) -> Int {
-        guard let present = try? ids(LedgerEntry.self, \.id, in: context) else { return 0 }
-        let values = LinkTable.map(.refund)
-        let kept = values.filter { present.contains($0.value) }
+        var removed = 0
+        if let entries = try? ids(LedgerEntry.self, \.id, in: context) {
+            removed += removeOrphanedTargets(.refund, keeping: entries) { $0 }
+            removed += removeOrphanedTargets(.splitShare, keeping: entries) { String($0.prefix { $0 != "|" }) }
+        }
+        if let debts = try? ids(DebtEntry.self, \.id, in: context) {
+            removed += removeOrphanedTargets(.debtRepayment, keeping: debts) { $0 }
+        }
+        return removed
+    }
+
+    /// Drops the entries of a kind whose value no longer names a present record.
+    ///
+    /// - Parameters:
+    ///   - kind: The link kind.
+    ///   - present: The IDs that still exist.
+    ///   - target: Reads the target ID out of a stored value.
+    /// - Returns: How many entries were removed.
+    private static func removeOrphanedTargets(_ kind: LinkKind, keeping present: Set<String>, target: (String) -> String) -> Int {
+        let values = LinkTable.map(kind)
+        let kept = values.filter { present.contains(target($0.value)) }
         guard kept.count != values.count else { return 0 }
-        LinkTable.replace(.refund, with: kept)
+        LinkTable.replace(kind, with: kept)
         return values.count - kept.count
     }
 

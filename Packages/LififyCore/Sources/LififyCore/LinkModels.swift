@@ -97,12 +97,17 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case fastFoodReward
     /// The yearly cost ratio (TER) of a fund in percent, entered by hand, keyed by ISIN.
     case fundCostRatio
+    /// A person's share of a split expense, keyed by the debt's ID, value `entryID|cents`.
+    case splitShare
+    /// A repayment booking of a split share, keyed by the booking's ID, value the debt's ID.
+    case debtRepayment
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
         .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
         .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
-        .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms, .fundCostRatio
+        .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms, .fundCostRatio,
+        .splitShare, .debtRepayment
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges]

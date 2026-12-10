@@ -598,6 +598,28 @@ buy, portfolio sale, and savings plan use it, and only on the portfolio side.
   while they have none (`FixedCostFromBooking`). Booking rows show the icon of
   their fixed cost or variable cost.
 
+### Split expenses
+
+- An expense can be split among people (booking › Split expense). Each
+  person's share becomes a debt "owed to me" in Debts, linked to the expense
+  (`ExpenseSplit`, link kinds `splitShare` and `debtRepayment`). "Split
+  equally" divides the amount by the people, plus one when the payer shares
+  too; leftover cents stay with the payer. The shares together may not exceed
+  the amount.
+- **What counts:** an expense counts in budgets, the period, and the spending
+  calendar as amount − refunds − open shares. A share is open for the part no
+  repayment booking covers yet. The booking shows this remainder.
+- **Repayment:** in Debts, swipe a split debt to book a repayment. It is a new
+  income on the expense's account, linked to the expense as a refund and to
+  the debt; when the share is fully repaid, the debt is settled. The
+  repayment moves its amount from the open share to the refunds, so nothing
+  counts twice and it is not income.
+- A debt settled by hand (for example paid in cash) keeps its share out of the
+  budget, because it was never the payer's own spending.
+- Debts and both link kinds are in the full and Finance backup. Deleting a
+  debt removes its share; the clean-up also drops links whose expense or debt
+  is gone.
+
 ### Transfer forecasts
 
 - Besides income and expense forecasts there are transfer forecasts.
@@ -1704,6 +1726,30 @@ Depotkauf, Depotverkauf und Sparplan nutzen es, und dort nur auf der Depotseite.
   Importe seine neuen Buchungen den Fixkosten zuordnen, nur solange sie keine
   haben (`FixedCostFromBooking`). Buchungszeilen zeigen das Symbol ihrer
   Fixkosten oder variablen Kosten.
+
+### Ausgaben teilen
+
+- Eine Ausgabe lässt sich auf Personen aufteilen (Buchung › Ausgabe teilen).
+  Der Anteil jeder Person wird eine Schuld „Bekomme ich“ unter Schulden,
+  verknüpft mit der Ausgabe (`ExpenseSplit`, Link-Arten `splitShare` und
+  `debtRepayment`). „Gleich aufteilen“ teilt den Betrag durch die Personen,
+  plus eins, wenn man selbst mitträgt; übrige Cent bleiben bei einem selbst.
+  Zusammen dürfen die Anteile den Betrag nicht übersteigen.
+- **Was zählt:** Eine Ausgabe zählt in Budgets, im Zeitraum und im
+  Ausgaben-Kalender mit Betrag − Rückerstattungen − offene Anteile. Ein Anteil
+  ist offen, soweit ihn noch keine Rückzahlungsbuchung deckt. Die Buchung
+  zeigt diesen Rest.
+- **Rückzahlung:** Unter Schulden eine geteilte Schuld wischen und die
+  Rückzahlung buchen. Sie ist eine neue Einnahme auf dem Konto der Ausgabe,
+  der Ausgabe als Rückerstattung und der Schuld zugeordnet; ist der Anteil
+  ganz zurückgezahlt, ist die Schuld beglichen. Die Rückzahlung verschiebt
+  ihren Betrag vom offenen Anteil zu den Rückerstattungen, so zählt nichts
+  doppelt, und sie ist keine Einnahme.
+- Eine von Hand beglichene Schuld (etwa bar bezahlt) hält ihren Anteil
+  weiter aus dem Budget heraus, denn er war nie die eigene Ausgabe.
+- Schulden und beide Link-Arten liegen im vollen und im Finanz-Backup. Das
+  Löschen einer Schuld entfernt ihren Anteil; die Aufräumroutine entfernt
+  auch Links, deren Ausgabe oder Schuld fehlt.
 
 ### Umbuchungsprognosen
 

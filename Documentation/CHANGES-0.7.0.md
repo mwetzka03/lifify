@@ -288,6 +288,20 @@ their migration and test.
   that runs in the app's process; nothing is booked from the extension. On
   iOS 17 they do not appear. *Tests:* `ControlRouteTests` (training target
   with and without a plan, budget text with and without the lock).
+- **Split expenses.** An expense can be split among people; each share
+  becomes a debt owed to the payer in Debts. A repayment is booked from the
+  debt as a new income that is linked to the expense as a refund and to the
+  debt, and it settles the debt when the share is fully repaid. *Why:*
+  shared bills should only count with one's own part. *Effect:* an expense
+  counts as amount − refunds − open shares everywhere the counted expense is
+  used (budgets, period, spending calendar, Home); a repayment moves its
+  amount from the open share to the refunds, so nothing counts twice. A debt
+  settled by hand keeps its share out of the budget. *Storage:* no schema
+  change; two new link kinds `splitShare` and `debtRepayment` in the finance
+  links of the full and Finance backup; the clean-up removes links whose debt
+  or expense is gone. *Tests:* `ExpenseSplitTests` (counted amount, partial
+  and full repayment, manual settling, validation, equal shares, backup
+  round trip, clean-up).
 
 ## Deutsch
 
@@ -603,3 +617,19 @@ Backup nennen ihre Migration und ihren Test.
   läuft; aus der Erweiterung wird nichts gebucht. Unter iOS 17 erscheinen
   sie nicht. *Tests:* `ControlRouteTests` (Trainingsziel mit und ohne Plan,
   Budgettext mit und ohne Sperre).
+- **Ausgaben teilen.** Eine Ausgabe lässt sich auf Personen aufteilen; jeder
+  Anteil wird unter Schulden eine Schuld an die Person, die bezahlt hat. Eine
+  Rückzahlung wird von der Schuld aus als neue Einnahme gebucht, der Ausgabe
+  als Rückerstattung und der Schuld zugeordnet, und begleicht die Schuld, wenn
+  der Anteil ganz zurückgezahlt ist. *Warum:* Geteilte Rechnungen sollen nur
+  mit dem eigenen Teil zählen. *Auswirkung:* Eine Ausgabe zählt überall, wo
+  die gezählte Ausgabe genutzt wird (Budgets, Zeitraum, Ausgaben-Kalender,
+  Home), mit Betrag − Rückerstattungen − offene Anteile; eine Rückzahlung
+  verschiebt ihren Betrag vom offenen Anteil zu den Rückerstattungen, so
+  zählt nichts doppelt. Eine von Hand beglichene Schuld hält ihren Anteil
+  weiter aus dem Budget. *Speicher:* keine Schema-Änderung; zwei neue
+  Link-Arten `splitShare` und `debtRepayment` in den Finanz-Links des vollen
+  und des Finanz-Backups; die Aufräumroutine entfernt Links, deren Schuld
+  oder Ausgabe fehlt. *Tests:* `ExpenseSplitTests` (gezählter Betrag,
+  teilweise und volle Rückzahlung, Begleichen von Hand, Prüfung der Eingabe,
+  gleiche Anteile, Backup-Kreislauf, Aufräumen).

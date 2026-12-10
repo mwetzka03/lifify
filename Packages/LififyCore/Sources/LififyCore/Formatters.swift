@@ -15,6 +15,13 @@ public enum Money {
         return formatter.string(from: NSNumber(value: Double(cents) / 100)) ?? "\(Double(cents) / 100)"
     }
 
+    /// Formats cents for an input field, such as "12,50", which ``cents(from:)`` reads back.
+    public static func inputText(cents: Int) -> String {
+        let sign = cents < 0 ? "-" : ""
+        let value = abs(cents)
+        return "\(sign)\(value / 100),\(String(format: "%02d", value % 100))"
+    }
+
     /// Formats cents with a plus sign for positive amounts.
     public static func signed(cents: Int) -> String {
         cents > 0 ? "+\(string(cents: cents))" : string(cents: cents)

@@ -24,6 +24,7 @@ struct TransactionDetailView: View {
     @State private var showingRefund = false
     @State private var showingFixedCost = false
     @State private var showingRefundLink = false
+    @State private var showingSplit = false
 
     var body: some View {
         Group {
@@ -64,6 +65,9 @@ struct TransactionDetailView: View {
         .sheet(isPresented: $showingRefundLink) {
             RefundLinkPicker(income: entry)
         }
+        .sheet(isPresented: $showingSplit) {
+            ExpenseSplitView(entry: entry)
+        }
     }
 
     /// The category, amount, what it counts as, and the date.
@@ -102,6 +106,11 @@ struct TransactionDetailView: View {
                     showingRefund = true
                 } label: {
                     Label(L("Rückerstattung anlegen", "Add refund"), systemImage: "arrow.uturn.backward.circle")
+                }
+                Button {
+                    showingSplit = true
+                } label: {
+                    Label(L("Ausgabe teilen", "Split expense"), systemImage: "person.2")
                 }
                 if entry.fixedCostID == nil {
                     Button {

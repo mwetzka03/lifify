@@ -186,19 +186,20 @@ public enum RefundLinkStore {
         save(map)
     }
 
-    /// What still counts as an expense. A partial refund leaves the remainder.
+    /// What still counts as an expense: the amount less refunds and the open shares of others
+    /// (``ExpenseSplit``). A partial refund leaves the remainder.
     public static func countedExpenseCents(of entry: LedgerEntry, entries: [LedgerEntry]) -> Int {
-        max(0, abs(entry.amountCents) - refundedCents(for: entry.id, entries: entries))
+        let shares = ExpenseSplit.openShareCents(of: entry.id, entries: entries)
+        return max(0, abs(entry.amountCents) - refundedCents(for: entry.id, entries: entries) - shares)
     }
 
     /// Signed remainder shown under the original expense. Nil when nothing is linked or the refunds are not in `entries`.
+    /// A split expense shows its remainder too, even before any repayment.
     public static func realExpenseCents(of entry: LedgerEntry, entries: [LedgerEntry]) -> Int? {
         let ids = Set(refundIDs(for: entry.id))
-        guard !ids.isEmpty else { return nil }
-        let linked = entries.filter { ids.contains($0.id) }
-        guard !linked.isEmpty else { return nil }
-        let refunded = linked.reduce(0) { $0 + abs($1.amountCents) }
-        return -max(0, abs(entry.amountCents) - refunded)
+        let hasRefunds = !ids.isEmpty && entries.contains { ids.contains($0.id) }
+        guard hasRefunds || !ExpenseSplit.shares(of: entry.id).isEmpty else { return nil }
+        return -countedExpenseCents(of: entry, entries: entries)
     }
 
     /// Removes all refund links.
