@@ -282,8 +282,8 @@ another checking account do not appear.
   leaves the checking account in the same forecast.
 - **Knock-outs:** Yahoo Finance has no quotes for knock-out certificates. The
   Trade Republic session lists their terms (direction, strike, ratio, and
-  underlying); they are stored by the product's ISIN (link kind
-  `derivativeTerms`, finance backup) and the product is valued from its
+  underlying); they are stored by the product's ISIN (model
+  `StoredKnockOutTerms`, in the finance backup as link kind `derivativeTerms`) and the product is valued from its
   underlying: (underlying − strike) × ratio for long, (strike − underlying) ×
   ratio for short, never below zero, converted to euros. Index underlyings use
   their Yahoo index symbol (Nasdaq 100 ^NDX, S&P 500 ^GSPC, DAX ^GDAXI, and a
@@ -909,8 +909,8 @@ full to be right, the statement has to be imported again after a rule change.
 ### Rebalancing
 
 - Depot › Rebalancing sets a target share per position in percent. Targets
-  are stored per ISIN (`Rebalancing`, link kind `rebalanceTarget`, part of the
-  finance backup), so one fund held on two accounts counts once. The total
+  are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
+  finance backup as link kind `rebalanceTarget`), so one fund held on two accounts counts once. The total
   should be 100 %; another total is shown in red.
 - For each ISIN Lifify compares today's share of the whole depot (today's
   values, without future savings plans) with the target. A gap of five
@@ -1245,7 +1245,8 @@ anderen Girokontos erscheinen nicht.
 - **Knock-outs:** Yahoo Finance hat keine Kurse für Knock-out-Zertifikate. Die
   Trade-Republic-Sitzung nennt ihre Kenndaten (Richtung, Basispreis,
   Bezugsverhältnis, Basiswert); sie werden je ISIN des Produkts gespeichert
-  (Verknüpfungsart `derivativeTerms`, Finanz-Backup), und das Produkt wird
+  (Modell `StoredKnockOutTerms`, im Finanz-Backup als Verknüpfungsart
+  `derivativeTerms`), und das Produkt wird
   über seinen Basiswert bewertet: (Basiswert − Basispreis) × Bezugsverhältnis
   bei Long, (Basispreis − Basiswert) × Bezugsverhältnis bei Short, nie unter
   null, in Euro umgerechnet. Indizes als Basiswert nutzen ihr Yahoo-Indexsymbol
@@ -1899,8 +1900,8 @@ Auszug nach einer Regeländerung neu importiert werden.
 ### Rebalancing
 
 - Depot › Rebalancing legt je Position einen Zielanteil in Prozent fest. Ziele
-  werden je ISIN gespeichert (`Rebalancing`, Verknüpfungsart
-  `rebalanceTarget`, Teil des Finanz-Backups), ein Fonds auf zwei Konten zählt
+  werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im
+  Finanz-Backup als Verknüpfungsart `rebalanceTarget`), ein Fonds auf zwei Konten zählt
   also einmal. Die Summe sollte 100 % ergeben; eine andere Summe steht in Rot.
 - Je ISIN vergleicht Lifify den heutigen Anteil am gesamten Depot (Werte von
   heute, ohne künftige Sparpläne) mit dem Ziel. Ab fünf Prozentpunkten

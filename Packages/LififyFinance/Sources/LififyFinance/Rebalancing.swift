@@ -34,12 +34,12 @@ public enum Rebalancing {
 
     /// The stored targets by ISIN, in basis points.
     public static func targets() -> [String: Int] {
-        LinkTable.map(.rebalanceTarget).compactMapValues { Int($0) }
+        RecordTable.map(StoredRebalanceTarget.self)
     }
 
     /// Stores a target; zero or less removes it.
     public static func setTarget(_ basisPoints: Int, for isin: String) {
-        LinkTable.set(.rebalanceTarget, key: isin, value: basisPoints > 0 ? String(min(basisPoints, 10_000)) : nil)
+        RecordTable.set(StoredRebalanceTarget.self, key: isin, value: basisPoints > 0 ? min(basisPoints, 10_000) : nil)
     }
 
     /// The sum of all targets, which should be 10,000 (100 %).

@@ -408,25 +408,21 @@ public enum MilestoneRules {
 public enum MilestoneStore {
     /// All ladders, hidden ones included.
     public static func all() -> [MilestoneLadder] {
-        LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
+        RecordTable.map(StoredMilestoneLadder.self)
             .values
             .sorted { ($0.kind.rawValue, $0.id.uuidString) < ($1.kind.rawValue, $1.id.uuidString) }
     }
 
     /// Adds or replaces a ladder.
     public static func save(_ ladder: MilestoneLadder) {
-        var map = LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
-        map[ladder.id.uuidString] = ladder
-        LinkTable.replaceEncoded(.milestoneLadders, with: map)
+        RecordTable.set(StoredMilestoneLadder.self, key: ladder.id.uuidString, value: ladder)
     }
 
     /// Removes a ladder with its reached steps.
     public static func remove(_ id: UUID) {
-        var map = LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
-        map.removeValue(forKey: id.uuidString)
-        LinkTable.replaceEncoded(.milestoneLadders, with: map)
-        let reached = LinkTable.map(.milestoneReached).filter { !$0.key.hasPrefix(id.uuidString + "|") }
-        LinkTable.replace(.milestoneReached, with: reached)
+        RecordTable.set(StoredMilestoneLadder.self, key: id.uuidString, value: nil)
+        let reached = RecordTable.map(StoredMilestoneStep.self).filter { !$0.key.hasPrefix(id.uuidString + "|") }
+        RecordTable.replace(StoredMilestoneStep.self, with: reached)
     }
 
     /// The stored key of a reached step: "ladder|step", with "|period" for a refreshing ladder.
@@ -437,11 +433,10 @@ public enum MilestoneStore {
 
     /// Every reached step of a ladder over all periods, with its period for a refreshing one.
     static func reachedEntries(_ ladder: MilestoneLadder) -> [(step: Int, period: String?, date: Date)] {
-        LinkTable.map(.milestoneReached).compactMap { key, value in
+        RecordTable.map(StoredMilestoneStep.self).compactMap { key, date in
             let parts = key.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-            guard parts.count >= 2, parts[0] == ladder.id.uuidString, let step = Int(parts[1]),
-                  let seconds = Double(value) else { return nil }
-            return (step, parts.count > 2 ? parts[2] : nil, Date(timeIntervalSince1970: seconds))
+            guard parts.count >= 2, parts[0] == ladder.id.uuidString, let step = Int(parts[1]) else { return nil }
+            return (step, parts.count > 2 ? parts[2] : nil, date)
         }
     }
 
@@ -528,11 +523,11 @@ public enum MilestoneStore {
         // so their old one-time marks go once. Coins already paid stay.
         if LinkTable.map(.levelRewarded)["stepsRefresh.v1"] == nil {
             let refreshing = Set(all().filter { $0.kind.refreshesByDefault }.map(\.id.uuidString))
-            let kept = LinkTable.map(.milestoneReached).filter { key, _ in
+            let kept = RecordTable.map(StoredMilestoneStep.self).filter { key, _ in
                 let parts = key.split(separator: "|")
                 return !(parts.count == 2 && refreshing.contains(String(parts[0])))
             }
-            LinkTable.replace(.milestoneReached, with: kept)
+            RecordTable.replace(StoredMilestoneStep.self, with: kept)
             LinkTable.set(.levelRewarded, key: "stepsRefresh.v1", value: "1")
         }
         let present = Set(all().map(\.kind))
@@ -575,11 +570,11 @@ public enum MilestoneStore {
     public static func settle(values: MilestoneValues, context: ModelContext, now: Date = AppClock.now) -> [(MilestoneLadder, Int)] {
         let firstCheck = LinkTable.map(.levelRewarded)["milestones"] == nil
         var newly: [(MilestoneLadder, Int)] = []
-        var map = LinkTable.map(.milestoneReached)
+        var map = RecordTable.map(StoredMilestoneStep.self)
         for ladder in all() {
             let reached = Set(reached(ladder, now: values.now).keys)
             for threshold in MilestoneRules.newlyReached(ladder, value: values.value(for: ladder), reached: reached) {
-                map[reachedKey(ladder, step: threshold, now: values.now)] = String(now.timeIntervalSince1970)
+                map[reachedKey(ladder, step: threshold, now: values.now)] = now
                 newly.append((ladder, threshold))
                 let coins = MilestoneRules.reward(ladder, step: threshold).coins
                 guard !firstCheck, coins > 0 else { continue }
@@ -590,7 +585,7 @@ public enum MilestoneStore {
                 ))
             }
         }
-        LinkTable.replace(.milestoneReached, with: map)
+        RecordTable.replace(StoredMilestoneStep.self, with: map)
         LinkTable.set(.levelRewarded, key: "milestones", value: "1")
         if !newly.isEmpty { try? context.save() }
         return newly

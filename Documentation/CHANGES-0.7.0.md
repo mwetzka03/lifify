@@ -6,14 +6,83 @@
 
 ### Overview
 
-Version 0.7.0 makes the data of 0.6.0 safe for every later version: a store
-and a backup written by 0.6.0 are test fixtures that must open with all their
-data. The list below runs from the largest change to the smallest. Each entry
+Version 0.7.0 gives records with their own life real database models,
+removes links of deleted records, and makes the data of 0.6.0 safe for every
+later version: a store and a backup written by 0.6.0 are test fixtures that
+must open with all their data. The list below runs from the largest change to the smallest. Each entry
 says what changed, why, and what it does; changes to storage or backup name
 their migration and test.
 
 ### All changes
 
+- **Records with their own life are real models (schema version 5).** Ten link
+  kinds whose value was a whole record in JSON or text now have their own
+  SwiftData model with typed fields. *Why:* a record with its own life
+  (created, changed, deleted on its own) belongs in a table of its own, not in
+  a text column of the link table; links stay for relations and single values.
+  *Effect:* nothing changes on screen; the stores (`MilestoneStore`,
+  `StepBadgeStore`, `Rebalancing`, `DerivativeTermsStore`, `MealFavorites`,
+  `AbstinenceSettings`, `ChallengeCategoryStore`) read and write the models
+  through `RecordTable`, with an in-memory copy like the link table's.
+  - *Model:* `milestoneLadders` → `StoredMilestoneLadder`, `milestoneReached`
+    → `StoredMilestoneStep` (also the depot badges, which are steps of the
+    depot ladder), `stepBadges` → `StoredBadge`, `rebalanceTarget` →
+    `StoredRebalanceTarget`, `derivativeTerms` → `StoredKnockOutTerms`,
+    `mealFavorites` → `StoredMealFavorite`, `abstinenceRelapses` →
+    `StoredAbstinenceRelapse`, `abstinenceExceptions` →
+    `StoredAbstinenceException`, `abstinenceNotices` →
+    `StoredAbstinenceNotice`, `customCategories` → `StoredChallengeCategory`.
+    The four list kinds become one row per element with its owner and place,
+    so the order stays.
+  - *Link, because it relates two records:* `refund`, `transferAssignment`,
+    `incomeEntry`, `incomePrimary`, `incomeSecondary`, `expenseGroup`,
+    `forecastPeriod`, `budgetAccounts`, `challengeMembers`,
+    `abstinenceRewardLink`, `fixedCostPayee`, `variableBudgetPayees`,
+    `budgetPoolPayees`, `noticeBooking`, `payPalPairing`, `fastFoodReward`.
+  - *Link, because it is a single value of another record:*
+    `challengeDifficulty`, `challengeDuration`, `challengeActual`,
+    `challengePlanned`, `abstinenceDifficulty`, `abstinenceAwarded`,
+    `rewardPolicy`, `reminderSync`, `reminderRecurrence`, `eventRecurrence`,
+    `eventOffer`, `icon`, `etfOverride`, `priceIncreaseNotice`, `weeklyBonus`,
+    `pinnedChallenges`, `pinnedGroups`.
+  - *Link, because it is a marker, a rejection, or a cursor:* `forecastSkip`,
+    `matchRejection`, `subscriptionRejection`, `recommendationRejection`,
+    `dismissedNoticeTemplates`, `bankCursor`, `bankCurrent`, `levelRewarded`,
+    `assignmentInbox`; and the never backed-up `etfReturn` (cache) and
+    `simulatedEffects`.
+
+  *Storage:* new `LififySchemaV5` with a lightweight stage from V4 (it only
+  adds tables; V4 is unchanged). At the first launch `RecordLinkMigration`
+  moves the link rows into the models: a record that already exists wins, a
+  link row is deleted only after its record is read back from the store, and
+  the move is marked done (`recordLinks.v5`) only when every save succeeded,
+  so an interrupted move runs again and loses nothing. A row whose text was
+  not a valid record (never shown in 0.6.0 either) stays. *Backup:* the format
+  is unchanged. The link table routes the moved kinds to their models, so
+  backups of 0.6.0 restore into the models and new backups write the same
+  link records as before. *Tests:* `storeFromVersion060KeepsAllData`,
+  `migratedStoreFromVersion060OpensAgain`,
+  `backupFromVersion060RestoresAllData`,
+  `everyRecordOfVersion060SurvivesABackupRoundTrip`,
+  `linkRowsMoveIntoTheirModels`, `aRecordThatExistsWinsOverItsOldLinkRow`,
+  `anUnreadableLinkRowStaysAndTheMoveStillFinishes`, `theMoveRunsOnlyOnce`,
+  `listsKeepTheirOrderAndOwner`.
+- **Links of deleted records are removed.** `LinkCleanup` runs after the first
+  frame of every launch and after every saved deletion. It removes links whose
+  key names one kind of record that no longer exists: of bookings (`refund`,
+  also when the refunded booking is gone, `incomeEntry`), challenges
+  (`challengeDifficulty`, `eventOffer`, `reminderSync`, `challengeDuration`,
+  `challengeActual`, `abstinenceDifficulty`, `abstinenceAwarded`, relapses,
+  and exceptions), calendar events (`challengeMembers`, `challengePlanned`),
+  rewards (`rewardPolicy`, `abstinenceRewardLink`), fixed costs
+  (`priceIncreaseNotice`), and reached steps of removed milestone ladders.
+  *Why:* side data of deleted records stayed forever and went into every
+  backup. *Effect:* links whose key can name several kinds of record (icons,
+  pins, payees) are left alone, and nothing is removed when the records cannot
+  be read. *Tests:* `cleanupRemovesLinksOfDeletedRecords`,
+  `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
+  `cleanupDropsReachedStepsOfRemovedLadders`,
+  `aSavedDeletionTriggersTheNextCleanup`.
 - **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
   `backup-0.6.0.json` in `LififyTests/Fixtures` were written by the 0.6.0 code
   with fixed identifiers. They hold one record of the main models and every
@@ -24,7 +93,10 @@ their migration and test.
   or through a backup. *Effect:* every later schema or backup change must keep
   this data, or the tests fail. The fixtures are written again for a new
   release by `FixtureWriter`, which runs only with
-  `TEST_RUNNER_LIFIFY_WRITE_FIXTURES=<folder>`. *Tests:*
+  `TEST_RUNNER_LIFIFY_WRITE_FIXTURES=<folder>`. `StoreRehearsal` runs the
+  launch migrations on a copy of a real store (`TEST_RUNNER_LIFIFY_REHEARSE_STORE=<file>`)
+  and reports per link kind whether the content stayed the same; the copy stays
+  on the Mac. *Tests:*
   `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
   `backupFromVersion060RestoresAllData`.
 
@@ -32,14 +104,88 @@ their migration and test.
 
 ### Überblick
 
-Version 0.7.0 sichert die Daten von 0.6.0 für jede spätere Version ab: Ein
-Store und ein Backup aus 0.6.0 sind Test-Fixtures, die mit allen Daten öffnen
-müssen. Die Liste unten beginnt mit der größten Änderung. Jeder Eintrag sagt,
+Version 0.7.0 gibt Datensätzen mit eigenem Lebenszyklus echte
+Datenbank-Modelle, entfernt Verknüpfungen gelöschter Datensätze und sichert die
+Daten von 0.6.0 für jede spätere Version ab: Ein Store und ein Backup aus 0.6.0
+sind Test-Fixtures, die mit allen Daten öffnen müssen. Die Liste unten beginnt mit der größten Änderung. Jeder Eintrag sagt,
 was sich geändert hat, warum und was es bewirkt; Änderungen an Speicher oder
 Backup nennen ihre Migration und ihren Test.
 
 ### Alle Änderungen
 
+- **Datensätze mit eigenem Lebenszyklus sind echte Modelle (Schema-Version 5).**
+  Zehn Verknüpfungsarten, deren Wert ein ganzer Datensatz als JSON oder Text
+  war, haben jetzt ein eigenes SwiftData-Modell mit typisierten Feldern.
+  *Warum:* Ein Datensatz, der für sich angelegt, geändert und gelöscht wird,
+  gehört in eine eigene Tabelle und nicht in eine Textspalte der
+  Link-Tabelle; Links bleiben für Beziehungen und einzelne Werte.
+  *Auswirkung:* Auf dem Bildschirm ändert sich nichts; die Stores
+  (`MilestoneStore`, `StepBadgeStore`, `Rebalancing`, `DerivativeTermsStore`,
+  `MealFavorites`, `AbstinenceSettings`, `ChallengeCategoryStore`) lesen und
+  schreiben die Modelle über `RecordTable`, mit einer Kopie im Speicher wie bei
+  der Link-Tabelle.
+  - *Modell:* `milestoneLadders` → `StoredMilestoneLadder`, `milestoneReached`
+    → `StoredMilestoneStep` (auch die Depot-Abzeichen, die Stufen der
+    Depot-Leiter sind), `stepBadges` → `StoredBadge`, `rebalanceTarget` →
+    `StoredRebalanceTarget`, `derivativeTerms` → `StoredKnockOutTerms`,
+    `mealFavorites` → `StoredMealFavorite`, `abstinenceRelapses` →
+    `StoredAbstinenceRelapse`, `abstinenceExceptions` →
+    `StoredAbstinenceException`, `abstinenceNotices` →
+    `StoredAbstinenceNotice`, `customCategories` → `StoredChallengeCategory`.
+    Die vier Listenarten werden zu einer Zeile je Element mit Besitzer und
+    Platz, die Reihenfolge bleibt also.
+  - *Link, weil er zwei Datensätze verbindet:* `refund`, `transferAssignment`,
+    `incomeEntry`, `incomePrimary`, `incomeSecondary`, `expenseGroup`,
+    `forecastPeriod`, `budgetAccounts`, `challengeMembers`,
+    `abstinenceRewardLink`, `fixedCostPayee`, `variableBudgetPayees`,
+    `budgetPoolPayees`, `noticeBooking`, `payPalPairing`, `fastFoodReward`.
+  - *Link, weil er ein einzelner Wert eines anderen Datensatzes ist:*
+    `challengeDifficulty`, `challengeDuration`, `challengeActual`,
+    `challengePlanned`, `abstinenceDifficulty`, `abstinenceAwarded`,
+    `rewardPolicy`, `reminderSync`, `reminderRecurrence`, `eventRecurrence`,
+    `eventOffer`, `icon`, `etfOverride`, `priceIncreaseNotice`, `weeklyBonus`,
+    `pinnedChallenges`, `pinnedGroups`.
+  - *Link, weil er eine Markierung, Ablehnung oder ein Zeiger ist:*
+    `forecastSkip`, `matchRejection`, `subscriptionRejection`,
+    `recommendationRejection`, `dismissedNoticeTemplates`, `bankCursor`,
+    `bankCurrent`, `levelRewarded`, `assignmentInbox`; dazu die nie gesicherten
+    `etfReturn` (Cache) und `simulatedEffects`.
+
+  *Speicher:* neues `LififySchemaV5` mit leichtgewichtiger Stufe ab V4 (sie
+  legt nur Tabellen an; V4 bleibt unverändert). Beim ersten Start zieht
+  `RecordLinkMigration` die Link-Zeilen in die Modelle: Ein schon vorhandener
+  Datensatz gewinnt, eine Link-Zeile wird erst gelöscht, wenn ihr Datensatz
+  aus dem Store zurückgelesen ist, und der Umzug gilt erst als erledigt
+  (`recordLinks.v5`), wenn jedes Speichern geklappt hat. Ein abgebrochener
+  Umzug läuft also erneut und verliert nichts. Eine Zeile, deren Text kein
+  gültiger Datensatz war (auch in 0.6.0 nie angezeigt), bleibt. *Backup:* Das
+  Format bleibt gleich. Die Link-Tabelle leitet die umgezogenen Arten an ihre
+  Modelle weiter; Backups aus 0.6.0 landen so in den Modellen, und neue
+  Backups schreiben dieselben Link-Sätze wie bisher. *Tests:*
+  `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
+  `backupFromVersion060RestoresAllData`,
+  `everyRecordOfVersion060SurvivesABackupRoundTrip`,
+  `linkRowsMoveIntoTheirModels`, `aRecordThatExistsWinsOverItsOldLinkRow`,
+  `anUnreadableLinkRowStaysAndTheMoveStillFinishes`, `theMoveRunsOnlyOnce`,
+  `listsKeepTheirOrderAndOwner`.
+- **Verknüpfungen gelöschter Datensätze werden entfernt.** `LinkCleanup` läuft
+  bei jedem Start nach dem ersten Bild und nach jedem gespeicherten Löschen.
+  Es entfernt Verknüpfungen, deren Schlüssel genau eine Art von Datensatz
+  meint, der nicht mehr existiert: von Buchungen (`refund`, auch wenn die
+  erstattete Buchung fehlt, `incomeEntry`), Challenges
+  (`challengeDifficulty`, `eventOffer`, `reminderSync`, `challengeDuration`,
+  `challengeActual`, `abstinenceDifficulty`, `abstinenceAwarded`, Rückfälle
+  und Ausnahmen), Terminen (`challengeMembers`, `challengePlanned`),
+  Belohnungen (`rewardPolicy`, `abstinenceRewardLink`), Fixkosten
+  (`priceIncreaseNotice`) sowie erreichte Stufen entfernter
+  Meilenstein-Leitern. *Warum:* Nebendaten gelöschter Datensätze blieben für
+  immer und gingen in jedes Backup. *Auswirkung:* Verknüpfungen, deren
+  Schlüssel mehrere Arten meinen kann (Symbole, Pins, Zahlungsempfänger),
+  bleiben unberührt, und nichts wird entfernt, wenn sich die Datensätze nicht
+  lesen lassen. *Tests:* `cleanupRemovesLinksOfDeletedRecords`,
+  `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
+  `cleanupDropsReachedStepsOfRemovedLadders`,
+  `aSavedDeletionTriggersTheNextCleanup`.
 - **Store und Backup von 0.6.0 als Test-Fixtures.** `store-0.6.0.store` und
   `backup-0.6.0.json` in `LififyTests/Fixtures` hat der Code von 0.6.0 mit
   festen IDs geschrieben. Sie enthalten je einen Datensatz der Hauptmodelle und
@@ -51,6 +197,9 @@ Backup nennen ihre Migration und ihren Test.
   *Auswirkung:* Jede spätere Änderung an Schema oder Backup muss diese Daten
   erhalten, sonst scheitern die Tests. Für ein neues Release schreibt
   `FixtureWriter` die Fixtures neu; er läuft nur mit
-  `TEST_RUNNER_LIFIFY_WRITE_FIXTURES=<Ordner>`. *Tests:*
+  `TEST_RUNNER_LIFIFY_WRITE_FIXTURES=<Ordner>`. `StoreRehearsal` führt die
+  Start-Migrationen auf einer Kopie eines echten Stores aus
+  (`TEST_RUNNER_LIFIFY_REHEARSE_STORE=<Datei>`) und meldet je Verknüpfungsart,
+  ob der Inhalt gleich blieb; die Kopie bleibt auf dem Mac. *Tests:*
   `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
   `backupFromVersion060RestoresAllData`.

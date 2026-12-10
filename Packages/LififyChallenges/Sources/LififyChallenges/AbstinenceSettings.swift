@@ -458,7 +458,7 @@ public enum AbstinenceSettings {
     /// Reads the relapses.
     private static func relapseMap() -> [String: [AbstinenceRelapse]] {
         if let cachedRelapses { return cachedRelapses }
-        let decoded = LinkTable.decoded(.abstinenceRelapses, as: [AbstinenceRelapse].self)
+        let decoded: [String: [AbstinenceRelapse]] = RecordTable.lists(StoredAbstinenceRelapse.self)
         cachedRelapses = decoded
         return decoded
     }
@@ -466,21 +466,21 @@ public enum AbstinenceSettings {
     /// Reads the notices.
     private static func storedNotices() -> [AbstinenceNotice] {
         if let cachedNotices { return cachedNotices }
-        let decoded = LinkTable.decoded(.abstinenceNotices, as: [AbstinenceNotice].self)["all"] ?? []
+        let decoded = RecordTable.lists(StoredAbstinenceNotice.self)["all"] ?? []
         cachedNotices = decoded
         return decoded
     }
 
     /// Writes the relapses.
     private static func saveRelapses(_ map: [String: [AbstinenceRelapse]]) {
-        LinkTable.replaceEncoded(.abstinenceRelapses, with: map)
+        RecordTable.replaceLists(StoredAbstinenceRelapse.self, with: map, key: RecordTable.listKey)
         bump()
         cachedRelapses = map
     }
 
     /// Writes the notices.
     private static func saveNotices(_ list: [AbstinenceNotice]) {
-        LinkTable.replaceEncoded(.abstinenceNotices, with: list.isEmpty ? [:] : ["all": list])
+        RecordTable.replaceLists(StoredAbstinenceNotice.self, with: list.isEmpty ? [:] : ["all": list], key: RecordTable.listKey)
         bump()
         cachedNotices = list
     }
@@ -488,7 +488,7 @@ public enum AbstinenceSettings {
     /// Reads the reward exceptions.
     private static func exceptionMap() -> [String: [AbstinenceException]] {
         if let cachedExceptions { return cachedExceptions }
-        let decoded = LinkTable.decoded(.abstinenceExceptions, as: [AbstinenceException].self)
+        let decoded: [String: [AbstinenceException]] = RecordTable.lists(StoredAbstinenceException.self)
         cachedExceptions = decoded
         return decoded
     }
@@ -503,7 +503,7 @@ public enum AbstinenceSettings {
 
     /// Writes the reward exceptions.
     private static func saveExceptions(_ map: [String: [AbstinenceException]]) {
-        LinkTable.replaceEncoded(.abstinenceExceptions, with: map)
+        RecordTable.replaceLists(StoredAbstinenceException.self, with: map, key: RecordTable.listKey)
         bump()
         cachedExceptions = map
     }

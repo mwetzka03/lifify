@@ -87,6 +87,12 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   and are not part of a backup.
 - "Delete all data" keeps accounts and settings; "Reset app" removes them too
   and starts setup again.
+- Side data of a deleted record goes with it: at launch and after every saved
+  deletion, Lifify removes links whose record no longer exists, such as the
+  difficulty or durations of a deleted challenge, the refund link of a deleted
+  booking, or the reached steps of a removed milestone (`LinkCleanup`). Only
+  links whose key names one kind of record are cleaned; icons, for example,
+  stay. When the records cannot be read, nothing is removed.
 - Setup asks for language, new or restore, name and birthday, period, main
   account, an optional bank file, an optional Trade Republic statement and
   sign-in. Closing the app during setup starts it again.
@@ -199,6 +205,14 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   gehören nicht zur Sicherung.
 - „Alle Daten löschen“ behält Konten und Einstellungen; „App zurücksetzen“
   entfernt auch diese und startet die Einrichtung neu.
+- Nebendaten eines gelöschten Datensatzes gehen mit: Beim Start und nach jedem
+  gespeicherten Löschen entfernt Lifify Verknüpfungen, deren Datensatz nicht
+  mehr existiert, etwa Schwierigkeit oder Dauer einer gelöschten Challenge,
+  die Erstattungs-Verknüpfung einer gelöschten Buchung oder die erreichten
+  Stufen eines entfernten Meilensteins (`LinkCleanup`). Aufgeräumt werden nur
+  Verknüpfungen, deren Schlüssel genau eine Art von Datensatz meint; Symbole
+  zum Beispiel bleiben. Lassen sich die Datensätze nicht lesen, wird nichts
+  entfernt.
 - Die Einrichtung fragt Sprache, neu oder wiederherstellen, Name und Geburtstag,
   Zeitraum, Hauptkonto, eine optionale Bankdatei sowie optional
   Trade-Republic-Abrechnung und -Anmeldung ab. Wird die App dabei geschlossen,

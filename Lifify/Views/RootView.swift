@@ -89,6 +89,8 @@ struct RootView: View {
             LaunchTrace.mark("progression")
             LaunchTrace.measure("nutrition") { NutritionLedger.settle(context: context, sessions: workouts.sessions) }
             LaunchTrace.measure("widgets") { WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions) }
+            LinkCleanup.observeDeletions(in: context)
+            LaunchTrace.measure("link cleanup") { LinkCleanup.run(context: context) }
             // Plans for a fund not held yet get an empty position, priced by the refresh below.
             let added = SavingsPlanPositions.ensure(context: context)
             await MarketDataService.refresh(holdings: holdings + added, context: context)
@@ -107,6 +109,7 @@ struct RootView: View {
             NotificationCenter.default.publisher(for: ModelContext.didSave)
                 .debounce(for: .seconds(2), scheduler: DispatchQueue.main)
         ) { _ in
+            LinkCleanup.runIfDeleted(context: context)
             Task {
                 await BudgetAlertService.check(context: context)
                 await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)

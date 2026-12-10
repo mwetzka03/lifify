@@ -114,17 +114,36 @@ public enum LinkTable {
     public static let backupType = "financeLink"
     public static let challengeBackupType = "challengeLink"
     private static var cached: [LinkKind: [String: String]] = [:]
+    /// Kinds that moved into their own model; reads and writes go there.
+    private static var bridges: [LinkKind: LinkBridge] = [:]
     /// Changes with every write, so derived lookups know when to rebuild.
     public private(set) static var revision = 0
 
-    /// Drops the in-memory copy.
+    /// Drops the in-memory copy, also of the keyed records.
     public static func clearCache() {
         cached = [:]
+        RecordTable.clearCache()
         revision &+= 1
+    }
+
+    /// Counts a write to a keyed record, so derived lookups rebuild as after a link write.
+    static func noteChange() {
+        revision &+= 1
+    }
+
+    /// Routes a kind to its own model. Registered once when the app starts.
+    public static func bridge(_ kind: LinkKind, _ bridge: LinkBridge) {
+        bridges[kind] = bridge
+    }
+
+    /// Whether a kind is stored in its own model.
+    public static func isBridged(_ kind: LinkKind) -> Bool {
+        bridges[kind] != nil
     }
 
     /// Returns all entries of a kind.
     public static func map(_ kind: LinkKind) -> [String: String] {
+        if let bridge = bridges[kind] { return bridge.read() }
         if let values = cached[kind] { return values }
         let raw = kind.rawValue
         let rows = LififyDatabase.rows(FetchDescriptor<StoredLink>(predicate: #Predicate { $0.kindRaw == raw }))
@@ -135,6 +154,7 @@ public enum LinkTable {
 
     /// Replaces all entries of a kind and writes only what changed.
     public static func replace(_ kind: LinkKind, with values: [String: String]) {
+        if let bridge = bridges[kind] { return bridge.write(values) }
         let current = map(kind)
         guard current != values else { return }
         cached[kind] = values

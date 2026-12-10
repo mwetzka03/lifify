@@ -84,12 +84,15 @@ extension LififyRuleTests {
             "ChallengeCalendarEvent", "ChallengeItem", "ChallengeCompletion", "ChallengeGroup", "CoinTransaction",
             "RewardItem", "RewardPurchase", "BucketListItem",
             "StoredHoldingLot", "StoredSavingsPlan", "StoredClosedPosition", "StoredHoldingMarket", "StoredPortfolioLink",
-            "StoredLink", "StoredTransferForecast", "StoredNoticeTemplate", "StoredStreakState", "StoredWorkoutLink", "StoredMeal"
+            "StoredLink", "StoredTransferForecast", "StoredNoticeTemplate", "StoredStreakState", "StoredWorkoutLink", "StoredMeal",
+            "StoredMilestoneLadder", "StoredMilestoneStep", "StoredBadge", "StoredAbstinenceRelapse",
+            "StoredAbstinenceException", "StoredAbstinenceNotice", "StoredChallengeCategory",
+            "StoredRebalanceTarget", "StoredKnockOutTerms", "StoredMealFavorite"
         ]
         private let notBackedUp: Set<String> = ["DataMigrationRecord", "SavedArticle"]
 
         @Test func everyModelIsCoveredOrExcludedOnPurpose() {
-            let models = Set(LififySchemaV4.models.map { String(describing: $0) })
+            let models = Set(LififySchemaCurrent.models.map { String(describing: $0) })
             #expect(models == covered.union(notBackedUp))
         }
 

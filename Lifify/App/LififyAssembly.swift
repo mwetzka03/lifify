@@ -30,6 +30,9 @@ enum LififyAssembly {
             WorkoutLinkStore.clearCache()
             MealLog.clearCache()
         }
+        ChallengeRecords.bridge()
+        FinanceRecords.bridge()
+        HealthRecords.bridge()
         HealthHooks.install()
         ChallengeHooks.abstinenceChanged = { context in
             await DailyBriefingService.scheduleAbstinence(context: context)

@@ -8,6 +8,14 @@ public struct MealTemplate: Codable, Identifiable, Equatable, Sendable {
     public var nutrients: [String: Double]
     public var kindRaw: String
 
+    /// Creates a template from its stored parts.
+    public init(id: String, title: String, nutrients: [String: Double], kindRaw: String) {
+        self.id = id
+        self.title = title
+        self.nutrients = nutrients
+        self.kindRaw = kindRaw
+    }
+
     /// Creates a template from a logged meal. Meals with the same name share one template.
     public init(meal: MealRecord) {
         id = MealFavorites.key(for: meal.title)
@@ -33,22 +41,21 @@ public enum MealFavorites {
 
     /// Returns all favorites by name.
     public static func all() -> [MealTemplate] {
-        LinkTable.decoded(.mealFavorites, as: MealTemplate.self).values
+        RecordTable.map(StoredMealFavorite.self).values
             .sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
     }
 
     /// Says whether a meal's name is a favorite.
     public static func contains(_ meal: MealRecord) -> Bool {
-        LinkTable.map(.mealFavorites)[key(for: meal.title)] != nil
+        RecordTable.map(StoredMealFavorite.self)[key(for: meal.title)] != nil
     }
 
     /// Adds a meal to the favorites, or removes it.
     public static func toggle(_ meal: MealRecord) {
         let id = key(for: meal.title)
         guard !id.isEmpty else { return }
-        var values = LinkTable.decoded(.mealFavorites, as: MealTemplate.self)
-        values[id] = values[id] == nil ? MealTemplate(meal: meal) : nil
-        LinkTable.replaceEncoded(.mealFavorites, with: values)
+        let isFavorite = RecordTable.map(StoredMealFavorite.self)[id] != nil
+        RecordTable.set(StoredMealFavorite.self, key: id, value: isFavorite ? nil : MealTemplate(meal: meal))
     }
 
     /// Lists recently confirmed meals that are not favorites, newest first and once per name.
@@ -91,11 +98,11 @@ public enum MealFavorites {
     /// Replaces the favorites from a backup.
     public static func restore(json: String) {
         let templates = (try? JSONDecoder().decode([MealTemplate].self, from: Data(json.utf8))) ?? []
-        LinkTable.replaceEncoded(.mealFavorites, with: Dictionary(templates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }))
+        RecordTable.replace(StoredMealFavorite.self, with: Dictionary(templates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// Removes all favorites.
     public static func reset() {
-        LinkTable.clear(.mealFavorites)
+        RecordTable.replace(StoredMealFavorite.self, with: [:])
     }
 }

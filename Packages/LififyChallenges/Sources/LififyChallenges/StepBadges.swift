@@ -138,7 +138,7 @@ public enum StepBadges {
 public enum StepBadgeStore {
     /// The earned badges by id, with the day each was first reached.
     public static func earned() -> [String: Date] {
-        LinkTable.map(.stepBadges).compactMapValues { Double($0).map(Date.init(timeIntervalSince1970:)) }
+        RecordTable.map(StoredBadge.self)
     }
 
     /// Marks every badge the values reach and that is not earned yet.
@@ -154,7 +154,7 @@ public enum StepBadgeStore {
             have[badge.id] == nil && badge.steps <= steps(of: badge.scope, in: values)
         }
         for badge in fresh {
-            LinkTable.set(.stepBadges, key: badge.id, value: String(now.timeIntervalSince1970))
+            RecordTable.set(StoredBadge.self, key: badge.id, value: now)
         }
         return fresh
     }

@@ -125,10 +125,24 @@ enum LififySchemaV4: VersionedSchema {
     }
 }
 
+/// Version 5 gives records with their own life a model instead of a JSON link row: milestone
+/// ladders and reached steps, walking badges, rebalancing targets, knock-out terms, meal
+/// favorites, abstinence relapses, exceptions, and notices, and own challenge categories.
+/// The stage only adds tables; `RecordLinkMigration` moves the link rows once at launch.
+enum LififySchemaV5: VersionedSchema {
+    static let versionIdentifier = Schema.Version(5, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV4.models + ChallengeRecords.models + FinanceRecords.models + HealthRecords.models
+    }
+}
+
+/// The schema the app opens. Tests use it too.
+typealias LififySchemaCurrent = LififySchemaV5
+
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self]
     }
 
     static var stages: [MigrationStage] {
@@ -140,7 +154,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
                 toVersion: LififySchemaV4.self,
                 willMigrate: { try keepSingleGroups(in: $0) },
                 didMigrate: nil
-            )
+            ),
+            .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self)
         ]
     }
 

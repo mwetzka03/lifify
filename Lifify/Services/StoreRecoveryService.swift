@@ -43,7 +43,7 @@ enum StoreRecoveryService {
 
     /// Opens the database with its upgrade path.
     static func makeContainer(url: URL? = nil) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: LififySchemaV4.self)
+        let schema = Schema(versionedSchema: LififySchemaCurrent.self)
         let configuration = ModelConfiguration(schema: schema, url: url ?? storeURL)
         return try ModelContainer(
             for: schema,

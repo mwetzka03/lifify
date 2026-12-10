@@ -149,7 +149,7 @@
   Danube 4, Route 66 5 million. In total: USA coast to coast 5, Mekong 7.5,
   Amazon 10, Great Wall 12.5, Andes 15, Australia's Highway 1 20, pole to pole
   25, around the Earth 53.4, and to the Moon 512 million. A badge is stored
-  with its day once reached (link kind `stepBadges`, challenge backup) and
+  with its day once reached (model `StoredBadge`, in the challenge backup as link kind `stepBadges`) and
   stays when the month or year starts again. Ladders stored before move once
   to these steps (`stepBadges.v1`); reached steps stay. Health › Steps and
   the profile show the highest one and open all. A badge earned while the app
@@ -346,7 +346,7 @@
   Küste zu Küste 5, Mekong 7,5, Amazonas 10, Chinesische Mauer 12,5, Anden 15,
   Australiens Highway 1 20, Nordpol – Südpol 25, einmal um die Erde 53,4 und
   bis zum Mond 512 Millionen. Ein Abzeichen wird mit seinem Tag gespeichert
-  (Verknüpfungsart `stepBadges`, Challenge-Backup) und bleibt, wenn Monat oder
+  (Modell `StoredBadge`, im Challenge-Backup als Verknüpfungsart `stepBadges`) und bleibt, wenn Monat oder
   Jahr neu beginnen. Gespeicherte Leitern wechseln einmal auf diese Stufen
   (`stepBadges.v1`); erreichte Stufen bleiben. Gesundheit › Schritte und das
   Profil zeigen das höchste und öffnen alle. Ein Abzeichen, das bei offener
