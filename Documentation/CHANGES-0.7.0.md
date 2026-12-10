@@ -95,7 +95,10 @@ their migration and test.
   accounts, cash rows, and the linking of own accounts after an import have
   their own files, and `ImportBalance` and the import cursor and depot link
   moved out of it. The import runs as named steps (prepare, book the rows,
-  complete, save or undo, follow up). *Why:* the
+  complete, save or undo, follow up). `ChallengeForm` and
+  `ChallengeGroupForm` moved out of `ChallengesView` into their own files;
+  the board, the group cards, the tiles, and both forms are built from named
+  parts, and tiles share one header and one edit menu. *Why:* the
   code rules ask for small methods and files that read like a list of steps.
   *Effect:* behavior and results stay the same; all tests pass unchanged.
 - **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
@@ -214,7 +217,11 @@ Backup nennen ihre Migration und ihren Test.
   Verknüpfen eigener Konten nach einem Import haben eigene Dateien, und
   `ImportBalance` sowie Import-Cursor und Depot-Verknüpfung liegen nicht mehr
   darin. Der Import läuft in benannten Schritten (vorbereiten, Zeilen buchen,
-  abschließen, speichern oder zurücknehmen, nacharbeiten). *Warum:* Die Code-Regeln verlangen kleine
+  abschließen, speichern oder zurücknehmen, nacharbeiten). `ChallengeForm` und
+  `ChallengeGroupForm` liegen nicht mehr in `ChallengesView`, sondern in
+  eigenen Dateien; Übersicht, Gruppenkarten, Kacheln und beide Formulare
+  bestehen aus benannten Teilen, und die Kacheln teilen sich eine Kopfzeile
+  und ein Bearbeiten-Menü. *Warum:* Die Code-Regeln verlangen kleine
   Methoden und Dateien, die sich wie eine Liste von Schritten lesen.
   *Auswirkung:* Verhalten und Ergebnisse bleiben gleich; alle Tests laufen
   unverändert durch.
