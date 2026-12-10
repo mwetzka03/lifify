@@ -85,11 +85,12 @@ public final class EventKitSyncService: ObservableObject {
         for snapshot in snapshots {
             storeRecurrence(of: snapshot)
             let model = localEvent(for: snapshot, existing: existing, matchedIDs: matchedIDs, context: context)
-            model.title = snapshot.title ?? model.title
-            model.details = snapshot.notes ?? ""
-            model.startDate = snapshot.startDate
-            model.endDate = snapshot.endDate
-            model.isAllDay = snapshot.isAllDay
+            // Only real changes are written; every assignment would land in the persistent history.
+            assignIfChanged(model, \.title, snapshot.title ?? model.title)
+            assignIfChanged(model, \.details, snapshot.notes ?? "")
+            assignIfChanged(model, \.startDate, snapshot.startDate)
+            assignIfChanged(model, \.endDate, snapshot.endDate)
+            assignIfChanged(model, \.isAllDay, snapshot.isAllDay)
             matchedIDs.insert(model.id)
         }
         for local in existing where CalendarSyncWindow.removesImportedEvent(
@@ -205,13 +206,13 @@ public final class EventKitSyncService: ObservableObject {
         to challenge: ChallengeItem
     ) {
         if let recurrence = reminder.recurrence {
-            challenge.recurrence = recurrence.recurrence
-            challenge.weekdaySet = recurrence.weekdays
-            challenge.endDate = recurrence.endDate
+            assignIfChanged(challenge, \.recurrence, recurrence.recurrence)
+            assignIfChanged(challenge, \.weekdaySet, recurrence.weekdays)
+            assignIfChanged(challenge, \.endDate, recurrence.endDate)
         } else if previous?.recurrence != .irregular {
-            challenge.recurrence = .none
-            challenge.weekdaySet = []
-            challenge.endDate = nil
+            assignIfChanged(challenge, \.recurrence, .none)
+            assignIfChanged(challenge, \.weekdaySet, [])
+            assignIfChanged(challenge, \.endDate, nil)
         }
     }
 
@@ -233,10 +234,10 @@ public final class EventKitSyncService: ObservableObject {
                 externalIdentifier: identifier,
                 isReadOnly: true
             )
-        suggestion.title = reminder.title
-        suggestion.details = reminder.notes
-        suggestion.startDate = dueDate
-        suggestion.endDate = end
+        assignIfChanged(suggestion, \.title, reminder.title)
+        assignIfChanged(suggestion, \.details, reminder.notes)
+        assignIfChanged(suggestion, \.startDate, dueDate)
+        assignIfChanged(suggestion, \.endDate, end)
         if suggestion.modelContext == nil { context.insert(suggestion) }
     }
 

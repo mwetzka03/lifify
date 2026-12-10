@@ -76,9 +76,14 @@ public enum WorkoutLinkStore {
     }
 
     /// Replaces a plan's challenges.
+    ///
+    /// Kept links stay where they are and new ones are added in a fixed order, so the same set
+    /// gives the same rows and nothing is written again.
     public static func setChallenges(_ ids: Set<UUID>, for planID: UUID) {
-        var rows = challengeLinks().filter { $0.planID != planID }
-        rows.append(contentsOf: ids.map { WorkoutChallengeLink(planID: planID, challengeID: $0) })
+        var rows = challengeLinks().filter { $0.planID != planID || ids.contains($0.challengeID) }
+        let kept = Set(rows.filter { $0.planID == planID }.map(\.challengeID))
+        rows.append(contentsOf: ids.subtracting(kept).sorted { $0.uuidString < $1.uuidString }
+            .map { WorkoutChallengeLink(planID: planID, challengeID: $0) })
         saveChallenges(rows)
     }
 
@@ -86,8 +91,10 @@ public enum WorkoutLinkStore {
     public static func setEvents(_ ids: Set<UUID>, for planID: UUID) {
         let existing = eventLinks()
         let managedIDs = Set(existing.filter(\.managed).map(\.eventID))
-        var rows = existing.filter { $0.planID != planID }
-        rows.append(contentsOf: ids.map {
+        // Kept links stay in place, as for the challenges.
+        var rows = existing.filter { $0.planID != planID || ids.contains($0.eventID) }
+        let kept = Set(rows.filter { $0.planID == planID }.map(\.eventID))
+        rows.append(contentsOf: ids.subtracting(kept).sorted { $0.uuidString < $1.uuidString }.map {
             WorkoutEventLink(planID: planID, eventID: $0, managed: managedIDs.contains($0))
         })
         saveEvents(rows)
@@ -200,16 +207,29 @@ public enum WorkoutLinkStore {
         bump()
     }
 
-    /// Writes all links to the database.
+    /// Writes all links to the database, changing only rows that differ.
+    ///
+    /// Rewriting every row on each change filled the persistent history with thousands of
+    /// deletes and inserts a day, which slowed the start.
     private static func write(challenges: [WorkoutChallengeLink], events: [WorkoutEventLink]) {
+        guard challenges != challengeLinks() || events != eventLinks() else { return }
         if let context = LififyDatabase.sideContext {
-            ((try? context.fetch(FetchDescriptor<StoredWorkoutLink>())) ?? []).forEach(context.delete)
-            for (position, link) in challenges.enumerated() {
-                context.insert(StoredWorkoutLink(planID: link.planID, targetID: link.challengeID, isEvent: false, managed: false, position: position))
+            let wanted = challenges.map { (planID: $0.planID, targetID: $0.challengeID, isEvent: false, managed: false) }
+                + events.map { (planID: $0.planID, targetID: $0.eventID, isEvent: true, managed: $0.managed) }
+            let rows = (try? context.fetch(FetchDescriptor<StoredWorkoutLink>(sortBy: [SortDescriptor(\.position)]))) ?? []
+            for (position, link) in wanted.enumerated() {
+                if position < rows.count {
+                    let row = rows[position]
+                    assignIfChanged(row, \.planID, link.planID)
+                    assignIfChanged(row, \.targetID, link.targetID)
+                    assignIfChanged(row, \.isEvent, link.isEvent)
+                    assignIfChanged(row, \.managed, link.managed)
+                    assignIfChanged(row, \.position, position)
+                } else {
+                    context.insert(StoredWorkoutLink(planID: link.planID, targetID: link.targetID, isEvent: link.isEvent, managed: link.managed, position: position))
+                }
             }
-            for (offset, link) in events.enumerated() {
-                context.insert(StoredWorkoutLink(planID: link.planID, targetID: link.eventID, isEvent: true, managed: link.managed, position: challenges.count + offset))
-            }
+            rows.dropFirst(wanted.count).forEach(context.delete)
             LififyDatabase.saveSide()
         }
         cachedChallenges = challenges

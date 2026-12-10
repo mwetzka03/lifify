@@ -94,8 +94,8 @@ public enum ReturnScenario {
 
     /// Stores the rate of an ISIN.
     public static func store(_ rate: ScenarioRate, for isin: String) {
-        guard let data = try? JSONEncoder().encode(rate) else { return }
-        LinkTable.set(.etfReturn, key: key(isin), value: String(decoding: data, as: UTF8.self))
+        guard let text = StableJSON.string(rate) else { return }
+        LinkTable.set(.etfReturn, key: key(isin), value: text)
     }
 
     /// Returns the person's correction for an ISIN.

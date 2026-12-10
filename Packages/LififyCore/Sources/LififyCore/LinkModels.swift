@@ -172,7 +172,8 @@ public enum LinkTable {
         var seen = Set<String>()
         for row in rows {
             if let value = values[row.key] {
-                row.value = value
+                // An unchanged row is left alone, so it adds nothing to the persistent history.
+                assignIfChanged(row, \.value, value)
                 seen.insert(row.key)
             } else {
                 context.delete(row)
@@ -217,9 +218,7 @@ public enum LinkTable {
 
     /// Encodes values as JSON text.
     public static func encoded<T: Encodable>(_ values: [String: T]) -> [String: String] {
-        values.compactMapValues { value in
-            (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) }
-        }
+        values.compactMapValues { StableJSON.string($0) }
     }
 
     /// Encodes and stores all entries of a kind.

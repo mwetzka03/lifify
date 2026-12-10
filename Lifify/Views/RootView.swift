@@ -100,6 +100,7 @@ struct RootView: View {
             // Reminders are not needed for the first frame, so they wait until after the prices.
             await ContractTermsStore.scheduleReminders(costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? [])
             await EveningWrapUp.reschedule()
+            if let container = LififyDatabase.container { await HistoryPruning.prune(container: container) }
         }
         .onAppear {
             LaunchTrace.mark("root appear")

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The repeat rule of a reminder or calendar event.
-public struct ReminderRecurrenceMetadata: Codable, Sendable {
+public struct ReminderRecurrenceMetadata: Codable, Equatable, Sendable {
     public let recurrence: ChallengeRecurrence
     public let interval: Int
     public let weekdays: Set<Int>
@@ -29,10 +29,11 @@ public extension RecurrenceLinkTable {
         return try? JSONDecoder().decode(ReminderRecurrenceMetadata.self, from: Data(raw.utf8))
     }
 
-    /// Stores the rule of an identifier.
+    /// Stores the rule of an identifier. An equal rule is left alone, since its weekdays are a
+    /// set whose JSON order differs between launches.
     static func set(_ metadata: ReminderRecurrenceMetadata, for identifier: String) {
-        guard let data = try? JSONEncoder().encode(metadata) else { return }
-        LinkTable.set(linkKind, key: identifier, value: String(decoding: data, as: UTF8.self))
+        guard Self.metadata(for: identifier) != metadata, let text = StableJSON.string(metadata) else { return }
+        LinkTable.set(linkKind, key: identifier, value: text)
     }
 
     /// Removes the rule of an identifier.
