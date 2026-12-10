@@ -319,6 +319,8 @@ another checking account do not appear.
   0.6.0 all histories sat in one UserDefaults entry; it is moved once and
   removed. The conversion to euros runs off the main thread, and a day without
   its own exchange rate finds the last earlier one by binary search.
+- A price update loads every position first and then writes all prices with
+  one save, so open screens redraw once instead of once per position.
 - If the request fails, the manual fallback price stays. The share count on
   the cutoff date is still used.
 - Under the savings plans, **Shares** opens a pie chart. Each slice is that
@@ -1271,6 +1273,9 @@ anderen Girokontos erscheinen nicht.
   in einem UserDefaults-Eintrag; er wird einmal umgezogen und entfernt. Die
   Umrechnung in Euro läuft neben dem Main-Thread, und ein Tag ohne eigenen
   Wechselkurs findet den letzten früheren per binärer Suche.
+- Ein Kursabruf lädt erst alle Positionen und trägt dann alle Kurse mit einem
+  Speichern ein, so dass offene Ansichten einmal statt einmal pro Position neu
+  zeichnen.
 - Schlägt der Abruf fehl, bleibt der manuelle Fallbackkurs. Die Stückzahl zum
   Stichtag wird trotzdem verwendet.
 - Unter den Sparplänen öffnet **Anteile** ein Kreisdiagramm.

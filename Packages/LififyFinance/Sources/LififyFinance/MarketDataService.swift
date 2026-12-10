@@ -297,44 +297,68 @@ public enum MarketDataService {
     /// Turned off in tests, so they never depend on live prices or the network.
     public static var refreshesPrices = true
 
+    /// One position's loaded market data, applied together with all others.
+    private struct LoadedPrice {
+        var holding: PortfolioHolding
+        var priceCents: Int
+        var previousCloseCents: Int?
+        var history: [String: Int]
+    }
+
     /// Refreshes prices and history of the holdings.
+    ///
+    /// Everything is loaded first and then written in one step: changing each position as soon
+    /// as its price arrived made every open screen reload its queries once per position.
     public static func refresh(holdings: [PortfolioHolding], context: ModelContext) async {
         guard refreshesPrices else { return }
-        var changed = false
+        let loaded = await loadPrices(for: holdings)
+        apply(loaded, context: context)
+        await refreshScenarioRates(holdings: holdings)
+        await refreshPlanNames()
+    }
+
+    /// Loads the current price and history of each quotable position without changing it.
+    ///
+    /// - Parameter holdings: The positions to price.
+    /// - Returns: The loaded values of every position Yahoo Finance answered for.
+    private static func loadPrices(for holdings: [PortfolioHolding]) async -> [LoadedPrice] {
+        var results: [LoadedPrice] = []
         var fxRates: [String: [String: Double]] = [:]
         for holding in holdings where isQuoteable(holding.symbol) {
             // A knock-out has no quote of its own; it is valued from its underlying instead.
             if let terms = DerivativeTermsStore.terms(for: holding.symbol) {
                 if let cents = try? await derivativeCents(terms) {
-                    holding.currentPriceCents = cents
-                    holding.updatedAt = .now
-                    changed = true
+                    results.append(LoadedPrice(holding: holding, priceCents: cents, history: [:]))
                 }
                 continue
             }
-            let loaded: (history: [String: Int], priceCents: Int, previousCloseCents: Int?, fxRates: [String: [String: Double]])?
             if let history = try? await history(for: holding, fxRates: fxRates) {
-                loaded = history
+                fxRates = history.fxRates
+                results.append(LoadedPrice(holding: holding, priceCents: history.priceCents, previousCloseCents: history.previousCloseCents, history: history.history))
             } else if let quote = try? await currentQuote(for: holding) {
-                loaded = (history: [:], priceCents: quote.priceCents, previousCloseCents: quote.previousCloseCents, fxRates: fxRates)
-            } else {
-                loaded = nil
+                results.append(LoadedPrice(holding: holding, priceCents: quote.priceCents, previousCloseCents: quote.previousCloseCents, history: [:]))
             }
-            guard let loaded else { continue }
-            fxRates = loaded.fxRates
-            if !loaded.history.isEmpty {
-                HistoricalPriceStore.replace(loaded.history, holdingID: holding.id)
-            }
-            holding.currentPriceCents = loaded.priceCents
-            if let previous = loaded.previousCloseCents {
-                PreviousCloseStore.set(previous, for: holding.id)
-            }
-            holding.updatedAt = .now
-            changed = true
         }
-        if changed { try? context.save() }
-        await refreshScenarioRates(holdings: holdings)
-        await refreshPlanNames()
+        return results
+    }
+
+    /// Writes the loaded prices into the positions and their stores, and saves once.
+    private static func apply(_ loaded: [LoadedPrice], context: ModelContext) {
+        guard !loaded.isEmpty else { return }
+        let now = Date.now
+        for item in loaded {
+            if !item.history.isEmpty {
+                HistoricalPriceStore.replace(item.history, holdingID: item.holding.id)
+            }
+            if let previous = item.previousCloseCents {
+                PreviousCloseStore.set(previous, for: item.holding.id)
+            }
+            if item.holding.currentPriceCents != item.priceCents {
+                item.holding.currentPriceCents = item.priceCents
+            }
+            item.holding.updatedAt = now
+        }
+        try? context.save()
     }
 
     /// Gives savings plans that only carry an ISIN the fund's name from Yahoo Finance.
