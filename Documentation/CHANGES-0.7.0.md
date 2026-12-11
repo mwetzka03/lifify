@@ -420,6 +420,19 @@ their migration and test.
   factor. No stored data changes. *Tests:* `CalendarPathTests` (relapse takes
   back coins and XP, never below zero; a third per day, three times the steps),
   `ProgressionTests` (only the running run counts, new hard factor).
+- **Settings in shorter areas with pages of their own; abstinence gets its own
+  milestone box.** General now links to Notifications (daily briefing and
+  evening wrap-up). Finance keeps the accounts and the lock and links to Import
+  and Trade Republic, Shortcuts and notices, Portfolio (fee, ETF data,
+  rebalancing tolerance, returns, dividends, interest), and Budget and alerts
+  (budget alert, emergency fund, period review). Achievements keeps the
+  categories and calendar sync and links to Rewards (streak freeze, streak
+  multiplier, milestone bonus). On the milestones board the abstinence steps
+  leave Health for their own box "Abstinence" between General and Finance.
+  *Why:* the finance settings had grown into one long list, and abstinence is
+  its own topic. *Effect:* every setting is still there, one tap deeper; no
+  setting, key, or stored value changes. *Tests:* build and the progression
+  suites; no storage change.
 
 ## Deutsch
 
@@ -881,3 +894,17 @@ Backup nennen ihre Migration und ihren Test.
   `CalendarPathTests` (Rückfall nimmt Coins und XP zurück, nie unter null; ein
   Drittel pro Tag, dreifache Stufen), `ProgressionTests` (nur der laufende Lauf
   zählt, neuer Faktor für schwer).
+- **Einstellungen in kürzeren Bereichen mit eigenen Seiten; Abstinenz bekommt
+  eine eigene Meilenstein-Box.** Allgemein verweist jetzt auf Mitteilungen
+  (tägliches Briefing und Tagesabschluss). Finanzen behält Konten und Sperre
+  und verweist auf Import und Trade Republic, Kurzbefehle und Mitteilungen,
+  Depot (Gebühr, ETF-Daten, Rebalancing-Toleranz, Rendite, Dividenden, Zinsen)
+  sowie Budget und Hinweise (Budgetwarnung, Notgroschen, Zeitraumsrückblick).
+  Erfolge behält Kategorien und Kalenderabgleich und verweist auf Belohnungen
+  (Streak-Freeze, Streak-Multiplikator, Meilenstein-Bonus). Auf der
+  Meilenstein-Tafel verlassen die Abstinenzstufen Gesundheit und stehen in einer
+  eigenen Box „Abstinenz“ zwischen Allgemein und Finanzen. *Warum:* Die
+  Finanz-Einstellungen waren zu einer langen Liste gewachsen, und Abstinenz ist
+  ein eigenes Thema. *Auswirkung:* Jede Einstellung ist noch da, einen Tipp
+  tiefer; keine Einstellung, kein Schlüssel und kein gespeicherter Wert ändert
+  sich. *Tests:* Build und die Fortschritts-Suites; keine Speicheränderung.

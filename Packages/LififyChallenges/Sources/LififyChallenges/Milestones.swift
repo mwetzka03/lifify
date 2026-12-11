@@ -99,9 +99,11 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     }
 }
 
-/// The folding boxes of the milestones board.
+/// The folding boxes of the milestones board, in their order. Abstinence has its own box
+/// between general and finance; it holds the abstinence challenges' steps.
 public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
     case general
+    case abstinence
     case finance
     case health
 
@@ -110,6 +112,7 @@ public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
     public var title: String {
         switch self {
         case .general: L("Allgemein", "General")
+        case .abstinence: L("Abstinenz", "Abstinence")
         case .finance: L("Finanzen", "Finance")
         case .health: L("Gesundheit", "Health")
         }
@@ -118,6 +121,7 @@ public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
     public var symbol: String {
         switch self {
         case .general: "star.fill"
+        case .abstinence: "hourglass"
         case .finance: "eurosign.circle.fill"
         case .health: "heart.fill"
         }

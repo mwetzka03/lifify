@@ -149,8 +149,9 @@
   "Challenges" and "Milestones"; the level card sits below it. Milestones fill
   themselves and are never checked off by hand. They sit in folding boxes by
   area: General (checked challenges, longest streak, own milestones, recurring
-  challenges), Finance (depot value, emergency fund), and Health (trainings,
-  total steps, steps in a month, steps in a year, abstinence). A tile shows up
+  challenges), Abstinence (each abstinence challenge's steps), Finance (depot
+  value, emergency fund), and Health (trainings, total steps, steps in a
+  month, steps in a year). A tile shows up
   to six steps: the last reached step first, then the next ones; near the end
   of a ladder the last six (`MilestoneWindow`). Built-in ladders exist when
   their data does and can be edited or hidden.
@@ -196,7 +197,7 @@
   start again each month too; its value then counts from zero each month.
 - **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
   400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
-  multiplier (Settings › Achievements › Milestone bonus, ×1, ×1.5, ×2.5 by
+  multiplier (Settings › Achievements › Rewards › Milestone bonus, ×1, ×1.5, ×2.5 by
   default); built-in ladders pay a twentieth of that in coins. Abstinence pays
   XP and coins evenly: 9 to 2,100 each, times the multiplier. A step stays reached
   when the value falls. Steps reached before this feature count for XP but pay
@@ -368,9 +369,10 @@
   zwischen „Challenges“ und „Meilensteine“; die Level-Karte steht darunter.
   Meilensteine erfüllen sich selbst und werden nie von Hand abgehakt. Sie
   stehen in einklappbaren Boxen nach Bereich: Allgemein (erledigte Challenges,
-  längste Streak, eigene Meilensteine, wiederkehrende Challenges), Finanzen
-  (Depotwert, Notgroschen) und Gesundheit (Trainings, Schritte gesamt, Schritte
-  im Monat, Schritte im Jahr, Abstinenz). Eine Kachel zeigt bis zu sechs
+  längste Streak, eigene Meilensteine, wiederkehrende Challenges), Abstinenz
+  (die Stufen jeder Abstinenz-Challenge), Finanzen (Depotwert, Notgroschen) und
+  Gesundheit (Trainings, Schritte gesamt, Schritte im Monat, Schritte im
+  Jahr). Eine Kachel zeigt bis zu sechs
   Stufen: zuerst die zuletzt erreichte, dann die nächsten; am Ende einer Leiter
   die letzten sechs (`MilestoneWindow`). Eingebaute Leitern gibt es, sobald
   ihre Daten da sind, und sie lassen sich bearbeiten oder ausblenden.
@@ -419,7 +421,7 @@
   Wert zählt dann jeden Monat ab null.
 - **Meilenstein-Belohnungen:** maßvoll und vor allem XP. Eine feste Stufe bringt
   50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
-  mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Meilenstein-Bonus,
+  mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus,
   standard ×1, ×1,5, ×2,5); eingebaute Leitern zahlen ein Zwanzigstel davon als
   Coins. Abstinenz zahlt XP und Coins gleich: je 9 bis 2.100, mal Faktor. Eine
   Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion

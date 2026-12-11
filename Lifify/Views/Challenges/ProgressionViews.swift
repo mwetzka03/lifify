@@ -119,7 +119,7 @@ struct MilestoneBoard: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(MilestoneArea.allCases) { area in
                 let inArea = ladders.filter { $0.kind.area == area }
-                let abstinent = area == .health ? abstinence : []
+                let abstinent = area == .abstinence ? abstinence : []
                 if !inArea.isEmpty || !abstinent.isEmpty {
                     areaBox(area, ladders: inArea, abstinence: abstinent)
                 }

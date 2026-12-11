@@ -49,7 +49,7 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   `dayRatings`). Only the insights use the values; there is no history screen.
 - It starts from a card on Home from 18:00 (or the earlier notice time) while
   the day has no rating, or from a daily notice at a chosen time
-  (Settings › General, off by default, 20:30; `EveningWrapUp`, keys
+  (Settings › General › Notifications, off by default, 20:30; `EveningWrapUp`, keys
   `lifify.wrapUp.*` in the full backup).
 
 ### Widgets, Siri, and notifications
@@ -84,6 +84,14 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ### Settings and data
 
+- Settings keep each area short and put the details on pages of their own:
+  General (appearance, Notifications with the daily briefing and the evening
+  wrap-up, developer mode, version), Finance (accounts, then Import and Trade
+  Republic, Shortcuts and notices, Portfolio with fee, ETF data, rebalancing
+  tolerance, returns, dividends and interest, Budget and alerts with the
+  budget alert, emergency fund and period review, then the lock),
+  Achievements (categories, calendar sync, Rewards with streak freeze, streak
+  multiplier and milestone bonus), Health, and Data.
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
@@ -200,8 +208,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Werte; eine Verlaufsansicht gibt es nicht.
 - Er startet über eine Karte auf Home ab 18 Uhr (oder der früheren
   Mitteilungszeit), solange der Tag keine Bewertung hat, oder über eine
-  tägliche Mitteilung zur gewählten Zeit (Einstellungen › Allgemein,
-  standardmäßig aus, 20:30; `EveningWrapUp`, Schlüssel `lifify.wrapUp.*` im
+  tägliche Mitteilung zur gewählten Zeit (Einstellungen › Allgemein
+  › Mitteilungen, standardmäßig aus, 20:30; `EveningWrapUp`, Schlüssel `lifify.wrapUp.*` im
   vollen Backup).
 
 ### Widgets, Siri und Mitteilungen
@@ -238,6 +246,14 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 ### Einstellungen und Daten
 
+- Die Einstellungen halten jeden Bereich kurz und legen die Details auf eigene
+  Seiten: Allgemein (Darstellung, Mitteilungen mit täglichem Briefing und
+  Tagesabschluss, Entwicklermodus, Version), Finanzen (Konten, dann Import und
+  Trade Republic, Kurzbefehle und Mitteilungen, Depot mit Gebühr, ETF-Daten,
+  Rebalancing-Toleranz, Rendite, Dividenden und Zinsen, Budget und Hinweise mit
+  Budgetwarnung, Notgroschen und Zeitraumsrückblick, dann die Sperre), Erfolge
+  (Kategorien, Kalenderabgleich, Belohnungen mit Streak-Freeze,
+  Streak-Multiplikator und Meilenstein-Bonus), Gesundheit und Daten.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für

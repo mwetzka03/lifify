@@ -1028,7 +1028,7 @@ full to be right, the statement has to be imported again after a rule change.
   **with sales** and **through savings**, and the result.
 - **Tolerance:** a position is within range while |today's share − target| is
   at most the tolerance, 0.25 percentage points unless changed in
-  Settings › Depot (0.05–5 points, `RebalanceOptions.toleranceBasisPoints`).
+  Settings › Finance › Portfolio (0.05–5 points, `RebalanceOptions.toleranceBasisPoints`).
 - **Anchor** (optional, `RebalanceOptions.anchor`): the anchor position keeps
   its value and sets the target depot = anchor value ÷ anchor target. Without
   an anchor the target depot is today's depot value. The anchor gets no trade.
@@ -2245,7 +2245,7 @@ Auszug nach einer Regeländerung neu importiert werden.
   **mit Verkauf** oder **über Sparraten** und dem Ergebnis.
 - **Toleranz:** Im Rahmen ist eine Position, solange |heutiger Anteil − Ziel|
   höchstens die Toleranz ist, 0,25 Prozentpunkte, wenn in Einstellungen ›
-  Depot nicht anders gesetzt (0,05–5 Punkte, `RebalanceOptions.toleranceBasisPoints`).
+  Finanzen › Depot nicht anders gesetzt (0,05–5 Punkte, `RebalanceOptions.toleranceBasisPoints`).
 - **Anker** (optional, `RebalanceOptions.anchor`): Die Anker-Position behält
   ihren Wert und legt das Ziel-Depot fest = Anker-Wert ÷ Anker-Ziel. Ohne Anker
   ist das Ziel-Depot der heutige Depotwert. Der Anker bekommt keinen Ausgleich.

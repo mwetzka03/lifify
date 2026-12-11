@@ -124,7 +124,7 @@ private struct SettingsCategoryLabel: View {
     }
 }
 
-/// General settings.
+/// General settings: appearance, a link to the notifications, developer mode, and the version.
 private struct GeneralSettingsView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("appLanguage") private var language = "de"
@@ -133,8 +133,6 @@ private struct GeneralSettingsView: View {
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(TradeRepublicSample.revisionKey) private var tradeRepublicSampleRevision = 0
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
-    @AppStorage(LififyNotifications.briefingEnabledKey) private var briefingEnabled = true
-    @AppStorage(LififyNotifications.briefingRevisionKey) private var briefingRevision = 0
     @State private var confirmsWalletReset = false
 
     private var developerModeBinding: Binding<Bool> {
@@ -144,25 +142,6 @@ private struct GeneralSettingsView: View {
                 developerMode = enabled
                 AppClock.resetSimulatedDay()
                 SimulatedDayLedger.rollbackIfOnRealDay(context: context)
-            }
-        )
-    }
-
-    /// Binds a weekday's briefing time.
-    private func briefingBinding(_ weekday: Int) -> Binding<Date> {
-        Binding(
-            get: {
-                let _ = briefingRevision
-                let clock = LififyNotifications.clock(for: weekday)
-                var parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
-                parts.hour = clock.hour
-                parts.minute = clock.minute
-                return Calendar.current.date(from: parts) ?? Date()
-            },
-            set: {
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: $0)
-                LififyNotifications.setClock(weekday: weekday, hour: parts.hour ?? 8, minute: parts.minute ?? 0)
-                briefingRevision += 1
             }
         )
     }
@@ -203,22 +182,14 @@ private struct GeneralSettingsView: View {
             }
             .appGlassRow()
             Section {
-                Toggle(L("Tägliches Briefing", "Daily briefing"), isOn: $briefingEnabled)
-                BriefingWeekBoard(
-                    master: briefingEnabled,
-                    revision: briefingRevision,
-                    time: briefingBinding
-                ) {
-                    briefingRevision += 1
+                NavigationLink {
+                    NotificationSettingsView()
+                } label: {
+                    SettingLabel(title: L("Mitteilungen", "Notifications"),
+                                 detail: L("Tägliches Briefing und Tagesabschluss.", "Daily briefing and evening wrap-up."))
                 }
-            } footer: {
-                Text(L(
-                    "Tippe einen Tag an, um das Briefing an- oder auszuschalten. Die Uhrzeit steht darunter.",
-                    "Tap a day to turn the briefing on or off. The time sits underneath."
-                ))
             }
             .appGlassRow()
-            EveningWrapUpSection()
             Section {
                 Toggle(DeveloperCopy.toggle, isOn: developerModeBinding)
                 if developerMode {
@@ -261,12 +232,64 @@ private struct GeneralSettingsView: View {
                 "All coin bookings are deleted for good. Check-offs, purchases, levels, and milestones stay."
             ))
         }
-        .onChange(of: briefingEnabled) { Task { await DailyBriefingService.refresh(context: context) } }
-        .onChange(of: briefingRevision) { Task { await DailyBriefingService.refresh(context: context) } }
         .appGlassList()
         .navigationTitle(L("Allgemein", "General"))
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+/// The daily briefing per weekday and the evening wrap-up.
+private struct NotificationSettingsView: View {
+    @Environment(\.modelContext) private var context
+    @AppStorage(LififyNotifications.briefingEnabledKey) private var briefingEnabled = true
+    @AppStorage(LififyNotifications.briefingRevisionKey) private var briefingRevision = 0
+
+    var body: some View {
+        AppForm {
+            Section {
+                Toggle(L("Tägliches Briefing", "Daily briefing"), isOn: $briefingEnabled)
+                BriefingWeekBoard(
+                    master: briefingEnabled,
+                    revision: briefingRevision,
+                    time: briefingBinding
+                ) {
+                    briefingRevision += 1
+                }
+            } footer: {
+                Text(L(
+                    "Tippe einen Tag an, um das Briefing an- oder auszuschalten. Die Uhrzeit steht darunter.",
+                    "Tap a day to turn the briefing on or off. The time sits underneath."
+                ))
+            }
+            .appGlassRow()
+            EveningWrapUpSection()
+        }
+        .onChange(of: briefingEnabled) { Task { await DailyBriefingService.refresh(context: context) } }
+        .onChange(of: briefingRevision) { Task { await DailyBriefingService.refresh(context: context) } }
+        .appGlassList()
+        .navigationTitle(L("Mitteilungen", "Notifications"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Binds a weekday's briefing time.
+    private func briefingBinding(_ weekday: Int) -> Binding<Date> {
+        Binding(
+            get: {
+                let _ = briefingRevision
+                let clock = LififyNotifications.clock(for: weekday)
+                var parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+                parts.hour = clock.hour
+                parts.minute = clock.minute
+                return Calendar.current.date(from: parts) ?? Date()
+            },
+            set: {
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: $0)
+                LififyNotifications.setClock(weekday: weekday, hour: parts.hour ?? 8, minute: parts.minute ?? 0)
+                briefingRevision += 1
+            }
+        )
+    }
+
 }
 
 /// The briefing times per weekday.
@@ -341,50 +364,38 @@ private struct BriefingWeekBoard: View {
     }
 }
 
-/// Finance settings.
+/// Finance settings: the accounts, links to the grouped pages, and the lock.
 private struct FinanceSettingsView: View {
-    @Environment(\.modelContext) private var context
-    @Query private var entries: [LedgerEntry]
-    @AppStorage(TradeFeePreference.storageKey) private var defaultTradeFeeCents = TradeFeePreference.defaultCents
-    @State private var feeText = ""
-    @StateObject private var importModel = DataImportViewModel()
-    @State private var showingImportAssignments = false
     @State private var showingNewAccount = false
     @State private var editedAccount: Account?
-    @State private var importingBank = false
-    @State private var importingTradeRepublic = false
-    @AppStorage(PeriodReviewNotifier.enabledKey) private var reviewNotice = false
-    @AppStorage(ReturnScenario.enabledKey) private var scenarioEnabled = false
-    @AppStorage(DividendReportBuilder.incomeKey) private var dividendsAsIncome = false
-    @AppStorage(CashInterest.enabledKey) private var interestEnabled = false
-    @AppStorage(CashInterest.rateKey) private var interestPercent = CashInterest.standardPercent
 
-    /// Accounts first, then getting bookings in, the portfolio, budgets and notices, and the lock.
     var body: some View {
         AppForm {
             AccountsSection(showingNew: $showingNewAccount, edited: $editedAccount)
-            FinanceImportSettings(viewModel: importModel, importingBank: $importingBank)
-            TradeRepublicSignInControls(
-                showsSkip: false,
-                onUploadStatement: { importingTradeRepublic = true }
-            ) {}
             Section {
+                NavigationLink {
+                    FinanceImportSettingsView()
+                } label: {
+                    SettingLabel(title: L("Import und Trade Republic", "Import and Trade Republic"),
+                                 detail: L("Bankdateien, Trade-Republic-Anmeldung und PDF.", "Bank files, Trade Republic sign-in, and PDF."))
+                }
                 NavigationLink {
                     ShortcutsSettingsView()
                 } label: {
-                    Label(L("Kurzbefehle und Mitteilungen", "Shortcuts and notices"), systemImage: "bolt.fill")
+                    SettingLabel(title: L("Kurzbefehle und Mitteilungen", "Shortcuts and notices"),
+                                 detail: L("Bankmitteilungen als Buchung.", "Bank notices as bookings."))
                 }
-            }
-            .appGlassRow()
-            portfolioSection
-            BudgetAlertSection()
-            EmergencyFundSection()
-            Section {
-                Toggle(isOn: $reviewNotice) {
-                    SettingLabel(
-                        title: L("Zeitraumsrückblick", "Period review"),
-                        detail: L("Eine Mitteilung, wenn ein Zeitraum endet.", "One notice when a period ends.")
-                    )
+                NavigationLink {
+                    PortfolioSettingsView()
+                } label: {
+                    SettingLabel(title: L("Depot", "Portfolio"),
+                                 detail: L("Gebühr, ETF-Daten, Rebalancing, Rendite, Dividenden, Zinsen.", "Fee, ETF data, rebalancing, returns, dividends, interest."))
+                }
+                NavigationLink {
+                    FinanceAlertsSettingsView()
+                } label: {
+                    SettingLabel(title: L("Budget und Hinweise", "Budget and alerts"),
+                                 detail: L("Budgetwarnung, Notgroschen, Zeitraumsrückblick.", "Budget alert, emergency fund, period review."))
                 }
             }
             .appGlassRow()
@@ -392,8 +403,30 @@ private struct FinanceSettingsView: View {
         }
         .accountEditor(showingNew: $showingNewAccount, edited: $editedAccount)
         .appGlassList()
-        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(L("Finanzen", "Finance"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Getting bookings in: bank files, the Trade Republic sign-in, and its PDF statements.
+private struct FinanceImportSettingsView: View {
+    @Environment(\.modelContext) private var context
+    @Query private var entries: [LedgerEntry]
+    @StateObject private var importModel = DataImportViewModel()
+    @State private var showingImportAssignments = false
+    @State private var importingBank = false
+    @State private var importingTradeRepublic = false
+
+    var body: some View {
+        AppForm {
+            FinanceImportSettings(viewModel: importModel, importingBank: $importingBank)
+            TradeRepublicSignInControls(
+                showsSkip: false,
+                onUploadStatement: { importingTradeRepublic = true }
+            ) {}
+        }
+        .appGlassList()
+        .navigationTitle(L("Import", "Import"))
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
             isPresented: $importingTradeRepublic,
@@ -426,20 +459,21 @@ private struct FinanceSettingsView: View {
         .sheet(isPresented: $showingImportAssignments) {
             AssignmentReviewView(sources: [.bankImport])
         }
-        .onAppear {
-            if feeText.isEmpty {
-                feeText = TradeFeePreference.editString(cents: defaultTradeFeeCents)
-            }
-        }
-        .onChange(of: feeText) {
-            guard let cents = Money.cents(from: feeText), cents >= 0 else { return }
-            defaultTradeFeeCents = cents
-        }
     }
+}
 
-    /// Trade fee, return scenario, dividends, and interest of the portfolio.
-    private var portfolioSection: some View {
-        Section {
+/// The portfolio's fee, ETF data, rebalancing tolerance, return scenario, dividends, and interest.
+private struct PortfolioSettingsView: View {
+    @AppStorage(TradeFeePreference.storageKey) private var defaultTradeFeeCents = TradeFeePreference.defaultCents
+    @State private var feeText = ""
+    @AppStorage(ReturnScenario.enabledKey) private var scenarioEnabled = false
+    @AppStorage(DividendReportBuilder.incomeKey) private var dividendsAsIncome = false
+    @AppStorage(CashInterest.enabledKey) private var interestEnabled = false
+    @AppStorage(CashInterest.rateKey) private var interestPercent = CashInterest.standardPercent
+
+    var body: some View {
+        AppForm {
+            Section {
             HStack {
                 SettingLabel(
                     title: L("Gebühr pro Buchung", "Fee per booking"),
@@ -493,21 +527,54 @@ private struct FinanceSettingsView: View {
                     Text("%").foregroundStyle(.secondary)
                 }
             }
-        } header: {
-            Text(L("Depot", "Portfolio"))
-        } footer: {
-            Text(L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
+            } footer: {
+                Text(L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
+            }
+            .appGlassRow()
         }
-        .appGlassRow()
+        .appGlassList()
+        .scrollDismissesKeyboard(.immediately)
+        .navigationTitle(L("Depot", "Portfolio"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            if feeText.isEmpty {
+                feeText = TradeFeePreference.editString(cents: defaultTradeFeeCents)
+            }
+        }
+        .onChange(of: feeText) {
+            guard let cents = Money.cents(from: feeText), cents >= 0 else { return }
+            defaultTradeFeeCents = cents
+        }
     }
 }
 
-/// Challenge settings.
+/// Budget alerts, the emergency fund, and the period review notice.
+private struct FinanceAlertsSettingsView: View {
+    @AppStorage(PeriodReviewNotifier.enabledKey) private var reviewNotice = false
+
+    var body: some View {
+        AppForm {
+            BudgetAlertSection()
+            EmergencyFundSection()
+            Section {
+                Toggle(isOn: $reviewNotice) {
+                    SettingLabel(
+                        title: L("Zeitraumsrückblick", "Period review"),
+                        detail: L("Eine Mitteilung, wenn ein Zeitraum endet.", "One notice when a period ends.")
+                    )
+                }
+            }
+            .appGlassRow()
+        }
+        .appGlassList()
+        .navigationTitle(L("Budget und Hinweise", "Budget and alerts"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Challenge settings: categories, calendar sync, and a link to the rewards.
 private struct ChallengeSettingsView: View {
-    @AppStorage(StreakSettings.freezeFactorKey) private var freezeFactor = 10
     @AppStorage(ChallengeCategoryStore.revisionKey) private var categoryRevision = 0
-    @State private var factorText = ""
-    @State private var pickedStreak = StreakSettings.thresholds[0]
     @State private var editedCategory: CustomChallengeCategory?
     @State private var showingNewCategory = false
 
@@ -557,6 +624,36 @@ private struct ChallengeSettingsView: View {
             }
             .appGlassRow()
             Section {
+                NavigationLink {
+                    RewardSettingsView()
+                } label: {
+                    SettingLabel(title: L("Belohnungen", "Rewards"),
+                                 detail: L("Streak-Freeze, Streak-Multiplikator und Meilenstein-Bonus.", "Streak freeze, streak multiplier, and milestone bonus."))
+                }
+            }
+            .appGlassRow()
+        }
+        .appGlassList()
+        .navigationTitle(L("Erfolge", "Achievements"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingNewCategory) {
+            CustomCategoryEditor(existing: nil) { _ in }
+        }
+        .sheet(item: $editedCategory) { category in
+            CustomCategoryEditor(existing: category) { _ in }
+        }
+    }
+}
+
+/// How rewards scale: the streak freeze price, the streak multipliers, and the milestone bonus.
+private struct RewardSettingsView: View {
+    @AppStorage(StreakSettings.freezeFactorKey) private var freezeFactor = 10
+    @State private var factorText = ""
+    @State private var pickedStreak = StreakSettings.thresholds[0]
+
+    var body: some View {
+        AppForm {
+            Section {
                 TextField(L("Faktor", "Factor"), text: $factorText)
                     .keyboardType(.numberPad)
             } header: {
@@ -605,7 +702,7 @@ private struct ChallengeSettingsView: View {
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Erfolge", "Achievements"))
+        .navigationTitle(L("Belohnungen", "Rewards"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if factorText.isEmpty {
@@ -619,12 +716,6 @@ private struct ChallengeSettingsView: View {
                 return
             }
             freezeFactor = value
-        }
-        .sheet(isPresented: $showingNewCategory) {
-            CustomCategoryEditor(existing: nil) { _ in }
-        }
-        .sheet(item: $editedCategory) { category in
-            CustomCategoryEditor(existing: category) { _ in }
         }
     }
 }
