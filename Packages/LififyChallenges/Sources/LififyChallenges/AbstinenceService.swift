@@ -29,7 +29,7 @@ public enum AbstinenceService {
                 awarded: AbstinenceSettings.awarded(for: challenge.id),
                 calendar: calendar
             )
-            let base = max(challenge.rewardCoins, 0)
+            let base = AbstinenceRewards.dailyCoins(challenge.rewardCoins)
             for day in plan.days {
                 let completion = ChallengeCompletion(challengeID: challenge.id, date: day, earnedCoins: base)
                 SimulatedDayLedger.insert(completion, in: context)
@@ -85,10 +85,13 @@ public enum AbstinenceService {
         if changed { try? context.save() }
     }
 
-    /// Starts the timer again. Coins already paid stay. Bonuses of the new run can be earned again.
+    /// Starts the timer again and takes back what the run paid: its day and bonus coins, at most
+    /// down to a balance of zero, and its XP, which no longer count. Bonuses of the new run can be
+    /// earned again.
     public static func relapse(_ challenge: ChallengeItem, context: ModelContext, now: Date = AppClock.now) {
         guard challenge.category == .abstinence else { return }
         let start = challenge.startDate ?? challenge.createdAt
+        bookForfeit(challenge, runStart: start, context: context, now: now)
         AbstinenceSettings.recordRelapse(
             AbstinenceRelapse(id: UUID(), date: now, lasted: AbstinenceRules.elapsed(from: start, to: now)),
             for: challenge.id
@@ -105,10 +108,57 @@ public enum AbstinenceService {
         }
     }
 
+    /// Books the coins a run paid back out, capped so the wallet does not drop below zero.
+    static func bookForfeit(_ challenge: ChallengeItem, runStart: Date, context: ModelContext, now: Date) {
+        let transactions = (try? context.fetch(FetchDescriptor<CoinTransaction>())) ?? []
+        let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
+        let paid = AbstinenceRewards.runCoins(challengeID: challenge.id, runStart: runStart, completions: completions, transactions: transactions)
+        let amount = AbstinenceRewards.forfeit(paid: paid, balance: ChallengeService.walletBalance(transactions: transactions))
+        guard amount > 0 else { return }
+        SimulatedDayLedger.book(CoinTransaction(
+            date: now, title: "\(L("Rückfall", "Relapse")): \(challenge.title)", amount: -amount, referenceID: challenge.id
+        ), in: context)
+    }
+
     /// Lists the notification IDs of one run.
     public static func notificationIDs(challengeID: UUID, start: Date) -> Set<String> {
         Set(AbstinenceMilestone.allCases.map {
             "\(challengeID.uuidString)|\($0.rawValue)|\(start.timeIntervalSince1970)"
         })
+    }
+}
+
+/// The coin rules of abstinence: a small daily amount, large step bonuses, and a relapse that
+/// takes back what the run paid.
+public enum AbstinenceRewards {
+    /// The coins of one clean day: a third of the challenge's coins, at least one while it pays any.
+    public static func dailyCoins(_ rewardCoins: Int) -> Int {
+        guard rewardCoins > 0 else { return 0 }
+        return max(1, Int((Double(rewardCoins) / 3).rounded()))
+    }
+
+    /// The coins a run paid: its day payouts and its step bonuses.
+    ///
+    /// - Parameters:
+    ///   - challengeID: The abstinence challenge.
+    ///   - runStart: The start of the run that ends.
+    ///   - completions: All check-offs; the challenge's days from the run's first day count.
+    ///   - transactions: All coin bookings.
+    /// - Returns: The sum of the run's positive bookings.
+    public static func runCoins(challengeID: UUID, runStart: Date, completions: [ChallengeCompletion],
+                                transactions: [CoinTransaction], calendar: Calendar = .current) -> Int {
+        let firstDay = calendar.startOfDay(for: runStart)
+        let days = Set(completions.filter { $0.challengeID == challengeID && $0.date >= firstDay }.map(\.id))
+        return transactions.reduce(0) { sum, transaction in
+            guard transaction.amount > 0, let reference = transaction.referenceID else { return sum }
+            let isDay = days.contains(reference)
+            let isBonus = reference == challengeID && transaction.date >= runStart
+            return isDay || isBonus ? sum + transaction.amount : sum
+        }
+    }
+
+    /// What a relapse takes back: all the run paid, but never more than the wallet holds.
+    public static func forfeit(paid: Int, balance: Int) -> Int {
+        min(max(paid, 0), max(balance, 0))
     }
 }

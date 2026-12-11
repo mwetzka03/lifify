@@ -208,14 +208,15 @@ struct ChallengeForm: View {
     @ViewBuilder
     private var abstinenceEssentials: some View {
         AppDateField(title: L("Abstinent seit", "Abstinent since"), selection: $startDate, includesTime: true)
-        LabeledContent(L("Coins pro Tag", "Coins per day")) {
+        LabeledContent(L("Basis-Coins", "Base coins")) {
             TextField("0", value: $rewardCoins, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
         }
+        let daily = AbstinenceRewards.dailyCoins(rewardCoins)
         Text(L(
-            "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt diese Coins; die Zeitstufen sind die Meilensteine.",
-            "The timer runs from this moment. Each day pays these coins; the time steps are the milestones."
+            "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt ein Drittel der Basis, also \(daily) Coins und \(ExperienceRules.abstinenceDayXP) XP; das meiste bringen die Zeitstufen.",
+            "The timer runs from this moment. Each day pays a third of the base, so \(daily) coins and \(ExperienceRules.abstinenceDayXP) XP; most comes from the time steps."
         ))
         .font(.caption)
         .foregroundStyle(.secondary)

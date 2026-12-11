@@ -60,14 +60,15 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func abstinenceStepsCountForEveryRun() async throws {
+        @Test func onlyTheRunningAbstinenceRunCountsForXP() async throws {
             try await withTestStore { _ in
                 let now = date(2026, 3, 18, 12)
                 let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-2 * 3_600))
                 AbstinenceSettings.recordRelapse(AbstinenceRelapse(id: UUID(), date: now.addingTimeInterval(-3 * 3_600), lasted: 25 * 3_600), for: quit.id)
                 AbstinenceSettings.setDifficulty(.easy, for: quit.id)
-                // XP equal coins: the old run reached 1h to 24h (3+5+10+15+25), the running one 1h and 2h (3+5).
-                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 58 + 8)
+                // XP equal coins. The old run ended in a relapse and counts nothing; the running one
+                // reached 1h and 2h (9 + 15).
+                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 24)
             }
         }
 
@@ -166,13 +167,13 @@ extension LififyRuleTests {
                 #expect(MilestoneStore.settle(values: none, context: store.context).map(\.1) == [10])
                 let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
                 #expect(paid.map(\.amount) == [MilestoneRules.coins(stepIndex: 0, difficulty: .hard)])
-                #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 100)
+                #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 125)
                 #expect(MilestoneFormat.value(25, ladder: books) == "25 Bücher")
                 MilestoneBonus.set(3, for: .hard)
                 #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 150)
                 books.focus = .coins
                 #expect(MilestoneRules.reward(books, step: 10).coins > MilestoneRules.reward(books, step: 10).xp)
-                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 300)
+                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 900)
             }
         }
 

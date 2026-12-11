@@ -11,7 +11,13 @@
 - A calendar event is a time slot: challenges with minutes fill it, several
   one-time challenges can share it, and it moves to the real duration once all
   are checked.
-- Abstinence runs a timer, pays coins each day, and pays bonuses at milestones.
+- Abstinence runs a timer, pays a third of its base coins and 10 XP each
+  clean day, and pays large bonuses at its time steps (9 to 2,100 coins and
+  XP each, times the difficulty). A relapse starts the timer again, resets the
+  steps, and takes back everything the run paid: its day and bonus coins,
+  booked as one "Relapse" entry but at most down to a balance of zero, and its
+  XP, which then no longer count (clean days before the new run's first day
+  and steps of ended runs pay no XP).
 - Automatic challenges: the calorie challenge follows the meals, and the step
   challenge follows Apple Health. Neither can be checked by hand.
 - A reward shop and a wallet. The wallet may go below zero; the shop is then
@@ -190,9 +196,9 @@
   start again each month too; its value then counts from zero each month.
 - **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
   400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
-  multiplier (Settings › Achievements › Milestone bonus, ×1, ×1.5, ×2 by
+  multiplier (Settings › Achievements › Milestone bonus, ×1, ×1.5, ×2.5 by
   default); built-in ladders pay a twentieth of that in coins. Abstinence pays
-  XP and coins evenly: 3 to 700 each, times the multiplier. A step stays reached
+  XP and coins evenly: 9 to 2,100 each, times the multiplier. A step stays reached
   when the value falls. Steps reached before this feature count for XP but pay
   no coins.
 - **Weekly bonus:** each week a tenth of the challenges earns double XP,
@@ -215,7 +221,14 @@
 - Ein Kalendertermin ist ein Zeit-Slot: Challenges mit Minuten füllen ihn,
   mehrere einmalige Challenges können ihn teilen, und er rückt auf die echte
   Dauer, sobald alle abgehakt sind.
-- Abstinenz läuft mit Timer, zahlt täglich Coins und Boni an Meilensteinen.
+- Abstinenz läuft mit Timer, zahlt je abstinentem Tag ein Drittel ihrer
+  Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (je 9 bis 2.100
+  Coins und XP, mal Schwierigkeit). Ein Rückfall startet den Timer neu, setzt
+  die Stufen zurück und nimmt alles zurück, was der Lauf gezahlt hat: seine
+  Tages- und Bonus-Coins, gebucht als ein Eintrag „Rückfall“, aber höchstens
+  bis zu einem Guthaben von null, und seine XP, die danach nicht mehr zählen
+  (abstinente Tage vor dem ersten Tag des neuen Laufs und Stufen beendeter
+  Läufe bringen keine XP).
 - Automatische Challenges: Die Kalorien-Challenge folgt den Mahlzeiten, die
   Schritt-Challenge Apple Health. Beide lassen sich nicht von Hand abhaken.
 - Belohnungsshop und Wallet. Das Wallet darf ins Minus; dann ist der Shop
@@ -407,8 +420,8 @@
 - **Meilenstein-Belohnungen:** maßvoll und vor allem XP. Eine feste Stufe bringt
   50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
   mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Meilenstein-Bonus,
-  standard ×1, ×1,5, ×2); eingebaute Leitern zahlen ein Zwanzigstel davon als
-  Coins. Abstinenz zahlt XP und Coins gleich: je 3 bis 700, mal Faktor. Eine
+  standard ×1, ×1,5, ×2,5); eingebaute Leitern zahlen ein Zwanzigstel davon als
+  Coins. Abstinenz zahlt XP und Coins gleich: je 9 bis 2.100, mal Faktor. Eine
   Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
   zählen für XP, bringen aber keine Coins.
 - **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges doppelte XP,

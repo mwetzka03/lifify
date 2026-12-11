@@ -113,7 +113,8 @@ public enum ExperienceRules {
     /// - Returns: The XP of that check-off, or 0 when there is none that day.
     public static func paidXP(of challenge: ChallengeItem, on date: Date, completions: [ChallengeCompletion]) -> Int {
         let own = completions.filter { $0.challengeID == challenge.id }.sorted { $0.date < $1.date }
-        guard let index = own.firstIndex(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }) else { return 0 }
+        guard let index = own.firstIndex(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }),
+              !isForfeited(own[index], of: challenge) else { return 0 }
         let doubled = WeeklyBonus.picks(on: own[index].date).contains(challenge.id)
         return xp(of: challenge, index: index) * (doubled ? 2 : 1)
     }
@@ -143,7 +144,7 @@ public enum ExperienceRules {
         let bonus = WeeklyBonus.allPicks()
         var seen: [UUID: Int] = [:]
         let checks = completions.sorted { $0.date < $1.date }.reduce(0) { sum, completion in
-            guard let challenge = byID[completion.challengeID] else { return sum }
+            guard let challenge = byID[completion.challengeID], !isForfeited(completion, of: challenge) else { return sum }
             let index = seen[challenge.id, default: 0]
             seen[challenge.id] = index + 1
             let doubled = bonus[WeeklyBonus.weekKey(completion.date)]?.contains(completion.challengeID) == true
@@ -153,14 +154,18 @@ public enum ExperienceRules {
         return checks + abstinence + MilestoneStore.earnedXP()
     }
 
-    /// The step XP of an abstinence challenge over its finished runs and the running one.
+    /// The step XP of an abstinence challenge's running run. A relapse ends a run and its XP with
+    /// it, so earlier runs count nothing.
     static func abstinenceXP(of challenge: ChallengeItem, now: Date) -> Int {
-        let finished = AbstinenceSettings.relapses(for: challenge.id).map { relapse in
-            AbstinenceRules.reached(start: relapse.date.addingTimeInterval(-relapse.lasted), now: relapse.date)
-        }
         let running = AbstinenceRules.reached(start: challenge.startDate ?? challenge.createdAt, now: now)
         let difficulty = AbstinenceSettings.difficulty(for: challenge.id)
-        return (finished + [running]).joined().reduce(0) { $0 + MilestoneBonus.scaled(abstinenceStepXP($1), difficulty) }
+        return running.reduce(0) { $0 + MilestoneBonus.scaled(abstinenceStepXP($1), difficulty) }
+    }
+
+    /// Whether a clean day belongs to an abstinence run that ended in a relapse, so it pays no XP.
+    public static func isForfeited(_ completion: ChallengeCompletion, of challenge: ChallengeItem, calendar: Calendar = .current) -> Bool {
+        guard challenge.category == .abstinence else { return false }
+        return completion.date < calendar.startOfDay(for: challenge.startDate ?? challenge.createdAt)
     }
 }
 

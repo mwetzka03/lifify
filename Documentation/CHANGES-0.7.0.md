@@ -404,6 +404,22 @@ their migration and test.
   changes. *Tests:* `HistoryChurnTests` (one changed link gives one history
   change, an equal value none, training links and repeat rules are not
   written again).
+- **Abstinence pays mostly through its steps, and a relapse costs the run.**
+  A clean day now pays a third of the challenge's base coins (at least one),
+  while the time-step bonuses are three times as large (9 coins and XP for the
+  first hour up to 2,100 for a year, times the difficulty; the standard factor
+  for hard rose from 2 to 2.5). A relapse resets the steps and takes back what
+  the run paid: its day and bonus coins as one "Relapse" booking, at most down
+  to a balance of zero so the wallet does not go negative, and its XP, which no
+  longer count. The abstinence card and detail show XP beside the coins, and the
+  form names the daily third. *Why:* staying clean for long should pay far
+  more than single days, and a relapse should matter. *Effect:* XP is counted
+  from the stored history, so the XP of runs that ended in an earlier relapse
+  also stop counting, and the level can drop once. The changed hard factor
+  also applies to milestone ladders on hard while the owner has not set an own
+  factor. No stored data changes. *Tests:* `CalendarPathTests` (relapse takes
+  back coins and XP, never below zero; a third per day, three times the steps),
+  `ProgressionTests` (only the running run counts, new hard factor).
 
 ## Deutsch
 
@@ -846,3 +862,22 @@ Backup nennen ihre Migration und ihren Test.
   Daten ändern sich nicht. *Tests:* `HistoryChurnTests` (eine geänderte
   Verknüpfung ergibt eine Änderung in der Historie, ein gleicher Wert keine;
   Trainingsverknüpfungen und Wiederholungsregeln werden nicht neu geschrieben).
+- **Abstinenz zahlt vor allem über ihre Stufen, und ein Rückfall kostet den
+  Lauf.** Ein abstinenter Tag bringt jetzt ein Drittel der Basis-Coins der
+  Challenge (mindestens einen), die Boni der Zeitstufen sind dafür dreimal so
+  hoch (9 Coins und XP für die erste Stunde bis 2.100 für ein Jahr, mal
+  Schwierigkeit; der Standardfaktor für schwer stieg von 2 auf 2,5). Ein
+  Rückfall setzt die Stufen zurück und nimmt zurück, was der Lauf gezahlt hat:
+  seine Tages- und Bonus-Coins als eine Buchung „Rückfall“, höchstens bis zu
+  einem Guthaben von null, damit das Wallet nicht ins Minus geht, und seine
+  XP, die nicht mehr zählen. Karte und Detail der Abstinenz zeigen XP neben den
+  Coins, und das Formular nennt das tägliche Drittel. *Warum:* Lange abstinent
+  zu bleiben soll viel mehr bringen als einzelne Tage, und ein Rückfall soll
+  zählen. *Auswirkung:* XP werden aus dem gespeicherten Verlauf gezählt, daher
+  zählen auch die XP von Läufen nicht mehr, die mit einem früheren Rückfall
+  endeten, und das Level kann einmal sinken. Der geänderte Faktor für schwer
+  gilt auch für Meilenstein-Leitern auf schwer, solange kein eigener Faktor
+  gesetzt ist. Gespeicherte Daten ändern sich nicht. *Tests:*
+  `CalendarPathTests` (Rückfall nimmt Coins und XP zurück, nie unter null; ein
+  Drittel pro Tag, dreifache Stufen), `ProgressionTests` (nur der laufende Lauf
+  zählt, neuer Faktor für schwer).

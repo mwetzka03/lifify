@@ -51,7 +51,7 @@ struct AbstinenceSummary: View {
                 }
             }
             Spacer(minLength: 8)
-            CoinAmountView(amount: challenge.rewardCoins, showsPlus: true)
+            AbstinenceRewardLabel(coins: AbstinenceRewards.dailyCoins(challenge.rewardCoins), xp: ExperienceRules.abstinenceDayXP)
                 .font(.caption)
         }
     }
@@ -122,8 +122,8 @@ struct AbstinenceDetailView: View {
                     Button(L("Abbrechen", "Cancel"), role: .cancel) {}
                 } message: {
                     Text(L(
-                        "Die Zeit startet neu. Coins, die du schon bekommen hast, bleiben. Die Boni kannst du in diesem Lauf wieder erreichen.",
-                        "The time starts again. Coins you already received stay. You can reach the bonuses again on this run."
+                        "Die Zeit startet neu. Alle Coins und XP dieses Laufs werden abgezogen, höchstens bis dein Guthaben bei 0 ist. Die Boni kannst du im neuen Lauf wieder erreichen.",
+                        "The time starts again. All coins and XP of this run are taken back, at most until your balance is 0. You can reach the bonuses again on the new run."
                     ))
                 }
             } else {
@@ -149,7 +149,7 @@ struct AbstinenceDetailView: View {
                         .foregroundStyle(.secondary)
                     HStack(spacing: 4) {
                         Text(L("Pro Tag", "Per day"))
-                        CoinAmountView(amount: challenge.rewardCoins, showsPlus: true)
+                        AbstinenceRewardLabel(coins: AbstinenceRewards.dailyCoins(challenge.rewardCoins), xp: ExperienceRules.abstinenceDayXP)
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -162,12 +162,13 @@ struct AbstinenceDetailView: View {
                 ForEach(AbstinenceMilestone.allCases) { milestone in
                     let reached = now >= milestone.due(from: start)
                     let coins = MilestoneBonus.abstinenceCoins(milestone, difficulty)
+                    let xp = MilestoneBonus.scaled(ExperienceRules.abstinenceStepXP(milestone), difficulty)
                     HStack {
                         Image(systemName: reached ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(reached ? Color.green : Color.secondary)
                         Text(milestone.label)
                         Spacer()
-                        CoinAmountView(amount: coins, showsPlus: true)
+                        AbstinenceRewardLabel(coins: coins, xp: xp)
                             .foregroundStyle(reached ? .primary : .secondary)
                     }
                 }
@@ -175,8 +176,8 @@ struct AbstinenceDetailView: View {
                 Text(L("Boni", "Bonuses"))
             } footer: {
                 Text(L(
-                    "Ein Bonus ist der Faktor dieser Stufe mal die Coins pro Tag. Es zählt jede erreichte Stufe, nicht nur die höchste.",
-                    "A bonus is that step’s factor times the coins per day. Every reached step counts, not only the highest one."
+                    "Jede erreichte Stufe zahlt ihren Bonus, nicht nur die höchste; die Schwierigkeit erhöht ihn. Ein Rückfall nimmt alle Coins und XP dieses Laufs zurück.",
+                    "Every reached step pays its bonus, not only the highest; the difficulty raises it. A relapse takes back all coins and XP of this run."
                 ))
             }
             .appGlassRow()
@@ -233,5 +234,18 @@ struct AbstinenceDetailView: View {
         let reached = AbstinenceRules.reached(start: start, now: now).map(\.rawValue).joined(separator: ",")
         let days = AbstinenceRules.clock(AbstinenceRules.elapsed(from: start, to: now)).days
         return "\(days):\(reached)"
+    }
+}
+
+/// Coins and XP of an abstinence reward side by side.
+struct AbstinenceRewardLabel: View {
+    let coins: Int
+    let xp: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            CoinAmountView(amount: coins, showsPlus: true)
+            Text("+\(xp) XP").monospacedDigit()
+        }
     }
 }
