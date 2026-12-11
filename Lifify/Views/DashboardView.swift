@@ -752,26 +752,13 @@ private struct FinanceDestinationRegistration: ViewModifier {
     }
 }
 
-/// The links to further finance areas.
+/// The link to the page with the further finance areas.
 private struct FinanceMoreSection: View {
     var path: Binding<NavigationPath>?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(FinanceMoreDirectory.title)
-                .font(FinanceMoreDirectory.font(FinanceMoreDirectory.sectionFontName))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 4)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(FinanceMoreDirectory.rows.enumerated()), id: \.element.id) { index, link in
-                    if index > 0 {
-                        Divider().padding(.leading, 48)
-                    }
-                    sectionLink(link)
-                }
-            }
+        sectionLink(FinanceMoreDirectory.entry)
             .appTintedPlate(radius: 14)
-        }
     }
 
     /// One link section.
@@ -798,9 +785,15 @@ private struct FinanceMoreSection: View {
             Image(systemName: link.symbol)
                 .frame(width: 32)
                 .foregroundStyle(.secondary)
-            Text(link.title)
-                .font(FinanceMoreDirectory.font(FinanceMoreDirectory.rowFontName))
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(link.title)
+                    .font(FinanceMoreDirectory.font(FinanceMoreDirectory.rowFontName))
+                    .foregroundStyle(.primary)
+                Text(FinanceMoreDirectory.summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
             Spacer()
             Image(systemName: "chevron.right")
                 .font(FinanceMoreDirectory.font(FinanceMoreDirectory.chevronFontName))

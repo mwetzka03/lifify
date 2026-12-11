@@ -17,8 +17,6 @@ struct PortfolioView: View {
     @AppStorage("portfolioPerformanceUnit") private var unit = PortfolioUnit.percent.rawValue
     @AppStorage("portfolioSort") private var sort = PortfolioSort.value.rawValue
     @State private var model = PortfolioScreenModel()
-    /// Whether the analysis screens under "More" are shown; collapsed on every visit.
-    @State private var showsMoreTools = false
     @State private var showingNew = false
     @State private var edited: PortfolioHolding?
     @State private var selected: PortfolioHolding?
@@ -96,13 +94,7 @@ struct PortfolioView: View {
                     }
                 }
                 if !content.rows.isEmpty {
-                    DisclosureGroup(isExpanded: $showsMoreTools) {
-                        ForEach(DepotTool.allCases) { tool in
-                            NavigationLink(value: tool.route) { tool.label(holdings: holdings) }
-                        }
-                    } label: {
-                        DepotTool.moreLabel
-                    }
+                    NavigationLink(value: FinanceRoute.depotMore) { DepotTool.moreLabel }
                 }
             }
             .appGlassRow()
@@ -259,8 +251,8 @@ struct PortfolioCardLink<Title: View>: View {
     }
 }
 
-/// The depot's analysis screens, grouped under "More" in the list and the card layout, so only
-/// the savings plans stay on the first level.
+/// The depot's analysis screens, on the page behind "More" in the list and the card layout, so
+/// only the savings plans stay on the first level.
 enum DepotTool: CaseIterable, Identifiable {
     case shares, rebalancing, fundCosts, benchmark
 
@@ -287,7 +279,7 @@ enum DepotTool: CaseIterable, Identifiable {
         }
     }
 
-    /// The title of the collapsible group.
+    /// The title of the link to the tools page.
     static var moreLabel: some View {
         Label(L("Weitere", "More"), systemImage: "ellipsis.circle")
     }
@@ -306,5 +298,23 @@ enum PortfolioLinkLabel {
     /// The link to the comparison with the MSCI World.
     static var benchmark: some View {
         Label(L("Vergleich mit MSCI World", "Benchmark MSCI World"), systemImage: "chart.line.uptrend.xyaxis")
+    }
+}
+
+/// The depot's analysis screens on a page of their own. They look at the whole depot.
+struct DepotToolsView: View {
+    @Query(sort: \PortfolioHolding.name) private var holdings: [PortfolioHolding]
+
+    var body: some View {
+        AppForm {
+            Section {
+                ForEach(DepotTool.allCases) { tool in
+                    NavigationLink(value: tool.route) { tool.label(holdings: holdings) }
+                }
+            }
+            .appGlassRow()
+        }
+        .navigationTitle(L("Weitere", "More"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

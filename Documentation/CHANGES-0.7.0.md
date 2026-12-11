@@ -366,8 +366,11 @@ their migration and test.
   (previous close).
 - **A tidier depot, ETF data in Settings, area symbols, and Health order.**
   The depot shows only the savings plans directly; shares, rebalancing, cost
-  ratio, and the MSCI World comparison sit under "More", collapsed on every
-  visit, in the list and the card layout alike (one shared list of tools).
+  ratio, and the MSCI World comparison sit on their own page behind "More", in
+  the list and the card layout alike (one shared list of tools). The finance
+  page does the same: budget pools, expense groups, debts, period review, and
+  spending calendar sit on a page behind one link "More", which names them in
+  its caption.
   Refreshing the ETF holdings and importing own files moved from the deep
   analysis to Settings › Finance › ETF data, which also says which funds have
   no countries and sectors. Settings › Data uses the trophy and heart symbols
@@ -801,8 +804,11 @@ Backup nennen ihre Migration und ihren Test.
 - **Aufgeräumtes Depot, ETF-Daten in den Einstellungen, Bereichssymbole und
   Reihenfolge in Gesundheit.** Das Depot zeigt nur die Sparpläne direkt;
   Anteile, Rebalancing, Kostenquote und der Vergleich mit dem MSCI World
-  liegen unter „Weitere“, bei jedem Öffnen eingeklappt, in der Liste und in
-  der Kartenansicht gleich (eine gemeinsame Liste der Werkzeuge). Aktualisieren
+  liegen auf einer eigenen Seite hinter „Weitere“, in der Liste und in der
+  Kartenansicht gleich (eine gemeinsame Liste der Werkzeuge). Die
+  Finanzseite macht es genauso: Budgetpools, Ausgabengruppen, Schulden,
+  Zeitraumsrückblick und Ausgaben-Kalender liegen auf einer Seite hinter einem
+  Link „Weitere Bereiche“, der sie in seiner Unterzeile nennt. Aktualisieren
   der ETF-Zusammensetzungen und eigene Dateien laden liegen nicht mehr in der
   Tiefenanalyse, sondern unter Einstellungen › Finanzen › ETF-Daten; dort steht
   auch, welche Fonds keine Länder und Sektoren haben. Einstellungen › Daten

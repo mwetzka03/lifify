@@ -27,6 +27,8 @@ enum FinanceRoute: Hashable, Codable {
     case fundCosts
     case benchmark
     case rebalanceBalancing
+    case financeMore
+    case depotMore
 }
 
 /// One link to a finance area.
@@ -56,6 +58,16 @@ enum FinanceMoreDirectory {
             FinanceMoreLink(title: L("Zeitraumsrückblick", "Period review"), symbol: "calendar.badge.clock", route: .periodReview),
             FinanceMoreLink(title: L("Ausgaben-Kalender", "Spending calendar"), symbol: "calendar", route: .spendingCalendar)
         ]
+    }
+
+    /// The one link on the finance page that opens the page with all rows.
+    static var entry: FinanceMoreLink {
+        FinanceMoreLink(title: title, symbol: "ellipsis.circle", route: .financeMore)
+    }
+
+    /// The names of the rows, as the entry's caption.
+    static var summary: String {
+        rows.map(\.title).joined(separator: " · ")
     }
 
     /// Returns the font of a link.
@@ -125,6 +137,26 @@ struct FinanceRouteScreen: View {
             DepotBenchmarkView()
         case .rebalanceBalancing:
             RebalanceBalancingView()
+        case .financeMore:
+            FinanceMoreView()
+        case .depotMore:
+            DepotToolsView()
         }
+    }
+}
+
+/// The further finance areas on a page of their own, so the finance page keeps one link to them.
+struct FinanceMoreView: View {
+    var body: some View {
+        AppForm {
+            Section {
+                ForEach(FinanceMoreDirectory.rows) { link in
+                    NavigationLink(value: link.route) { Label(link.title, systemImage: link.symbol) }
+                }
+            }
+            .appGlassRow()
+        }
+        .navigationTitle(FinanceMoreDirectory.title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

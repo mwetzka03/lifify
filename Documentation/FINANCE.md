@@ -47,6 +47,10 @@
   periods, largest differences first.
 - **Spending calendar** (under More): a month calendar with each day shaded
   red by its spending; a tap on a day lists its expenses.
+- **More:** budget pools, expense groups, debts, period review, and spending
+  calendar sit on one page behind the link "More" on the finance page; the
+  depot's shares, rebalancing, cost ratio, and benchmark sit on a page behind
+  "More" in the depot.
 - **Forecasts:** optional interest on the depot's cash account (2.5 % a year
   unless changed), compounded monthly.
 - **Face ID:** the Finance tab can be locked; it unlocks until the app goes to
@@ -1206,6 +1210,10 @@ full to be right, the statement has to be imported again after a rule change.
   Monate lassen sich später ergänzen.
 - **Zeitraumsrückblick:** Ausgaben je Kategorie gegen den Durchschnitt früherer
   Zeiträume, größte Abweichungen zuerst.
+- **Weitere Bereiche:** Budgetpools, Ausgabengruppen, Schulden,
+  Zeitraumsrückblick und Ausgaben-Kalender liegen auf einer Seite hinter dem
+  Link „Weitere Bereiche“ der Finanzseite; Anteile, Rebalancing, Kostenquote
+  und Vergleich des Depots auf einer Seite hinter „Weitere“ im Depot.
 - **Ausgaben-Kalender** (unter Weitere Bereiche): ein Monatskalender, jeder Tag
   nach seinen Ausgaben rot eingefärbt; ein Tipp auf den Tag listet seine
   Ausgaben.
