@@ -498,6 +498,10 @@ their migration and test.
   reached steps drop to half once and the level can fall. No stored data
   changes. *Tests:* `CalendarPathTests` (difficulty change books and
   reverses the difference), `ProgressionTests` (half XP).
+- **Spending calendar shows the day total.** A tapped day lists its expenses
+  under its date and the day's total, the same sum that colors its cell.
+  *Effect:* no stored data changes. *Tests:* build; the sum comes from
+  `SpendingCalendar.days`, covered by its existing tests.
 
 ## Deutsch
 
@@ -1046,3 +1050,8 @@ Backup nennen ihre Migration und ihren Test.
   einmal auf die Hälfte, und das Level kann fallen. Gespeicherte Daten ändern
   sich nicht. *Tests:* `CalendarPathTests` (Schwierigkeitswechsel bucht und
   storniert die Differenz), `ProgressionTests` (halbe XP).
+- **Der Ausgaben-Kalender zeigt die Tagessumme.** Ein angetippter Tag listet
+  seine Ausgaben unter Datum und Tagessumme, derselben Summe, die seine Zelle
+  einfärbt. *Auswirkung:* Gespeicherte Daten ändern sich nicht. *Tests:*
+  Build; die Summe stammt aus `SpendingCalendar.days`, das seine Tests schon
+  abdecken.

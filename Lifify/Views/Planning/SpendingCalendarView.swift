@@ -29,7 +29,7 @@ struct SpendingCalendarView: View {
             }
             .appGlassRow()
             if let selectedDay {
-                daySection(selectedDay, entries: scoped)
+                daySection(selectedDay, entries: scoped, total: days.first { Calendar.current.isDate($0.date, inSameDayAs: selectedDay) }?.cents ?? 0)
             }
         }
         .appGlassList()
@@ -53,15 +53,24 @@ struct SpendingCalendarView: View {
         .appAccentForeground()
     }
 
-    /// The expenses of the chosen day.
-    private func daySection(_ day: Date, entries: [LedgerEntry]) -> some View {
+    /// The expenses of the chosen day under its date and total, the same total that colors its cell.
+    private func daySection(_ day: Date, entries: [LedgerEntry], total: Int) -> some View {
         let expenses = SpendingCalendar.expenses(on: day, entries: entries)
-        return Section(AppDate.numeric(day)) {
+        return Section {
             if expenses.isEmpty {
                 Text(L("Keine Ausgaben an diesem Tag", "No spending on this day")).foregroundStyle(.secondary)
             }
             ForEach(expenses) { entry in
                 TransactionRow(entry: entry, accounts: accounts, holdings: holdings, ledgerEntries: entries)
+            }
+        } header: {
+            HStack {
+                Text(AppDate.numeric(day))
+                Spacer()
+                Text(Money.string(cents: -total))
+                    .font(.headline.monospacedDigit())
+                    .foregroundStyle(total > 0 ? Color.red : Color.secondary)
+                    .textCase(nil)
             }
         }
         .appGlassRow()

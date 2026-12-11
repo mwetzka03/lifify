@@ -46,7 +46,8 @@
 - **Period review:** spending per category against the average of earlier
   periods, largest differences first.
 - **Spending calendar** (under More): a month calendar with each day shaded
-  red by its spending; a tap on a day lists its expenses.
+  red by its spending; a tap on a day lists its expenses under its date and
+  day total.
 - **More:** budget pools, expense groups, debts, period review, and spending
   calendar sit on one page behind the tile "More" on the finance page, the
   same tile as "More" in the depot; the
@@ -1220,7 +1221,7 @@ full to be right, the statement has to be imported again after a rule change.
   und Vergleich des Depots auf einer Seite hinter „Weitere“ im Depot.
 - **Ausgaben-Kalender** (unter Weitere Bereiche): ein Monatskalender, jeder Tag
   nach seinen Ausgaben rot eingefärbt; ein Tipp auf den Tag listet seine
-  Ausgaben.
+  Ausgaben unter Datum und Tagessumme.
 - **Prognosen:** optionale Zinsen auf das Depot-Verrechnungskonto (2,5 % pro
   Jahr, solange nicht geändert), monatlich mit Zinseszins.
 - **Face ID:** Der Finanzen-Tab lässt sich sperren; er bleibt entsperrt, bis
