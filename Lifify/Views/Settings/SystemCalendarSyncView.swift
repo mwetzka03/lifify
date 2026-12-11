@@ -50,9 +50,7 @@ struct SystemCalendarSyncView: View {
                     ForEach(lists) { Text($0.title).tag($0.id) }
                 }
             } header: {
-                Text(L("Erinnerungen", "Reminders"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Erinnerungen", "Reminders"), info: L(
                     "In diese Liste legt Lifify neue Challenges als Erinnerung an. Automatisch heißt: eine Liste namens To-Do, sonst die Standardliste. Bestehende Erinnerungen bleiben in ihrer Liste.",
                     "Lifify creates new challenges as reminders in this list. Automatic means a list named To-Do, else the default list. Existing reminders stay in their list."
                 ))

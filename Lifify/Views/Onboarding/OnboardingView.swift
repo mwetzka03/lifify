@@ -269,9 +269,7 @@ struct OnboardingView: View {
             }
             StepGoalField()
         } header: {
-            Text(OnboardingSteps.welcome)
-        } footer: {
-            Text(L(
+            InfoHeader(OnboardingSteps.welcome, info: L(
                 "Der Name wird nur lokal für deine Begrüßung verwendet. Stell das Geburtsdatum auf deinen Tag, dann geht es weiter. Größe, Gewicht und Ziel kannst du auch später unter Nutzereinstellungen setzen. Sie bestimmen das Kalorienziel. Das Schrittziel wird zur Challenge, sobald Apple Health unter Einstellungen, Gesundheit an ist. Am Geburtstag gibt es einmal im Jahr 500 Coins.",
                 "The name is stored locally only for your greeting. Set the date of birth to your day, then you can continue. Height, weight, and the goal can also be set later under User settings. They set the calorie target. The step goal becomes a challenge once Apple Health is on under Settings, Health. Your birthday pays 500 coins once each year."
             ))
@@ -320,9 +318,7 @@ struct OnboardingView: View {
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
         } header: {
-            Text(OnboardingSteps.account)
-        } footer: {
-            Text(L("Das Hauptkonto ist verpflichtend und kann später nicht gelöscht werden.", "The main account is required and cannot be deleted later."))
+            InfoHeader(OnboardingSteps.account, info: L("Das Hauptkonto ist verpflichtend und kann später nicht gelöscht werden.", "The main account is required and cannot be deleted later."))
         }
         .appGlassRow()
         Section {
@@ -366,9 +362,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.green)
             }
         } header: {
-            Text(OnboardingSteps.bank)
-        } footer: {
-            Text(L(
+            InfoHeader(OnboardingSteps.bank, info: L(
                 "CSV oder CAMT aufs Hauptkonto. Du gibst den aktuellen Kontostand an, den Startsaldo rechnet Lifify zurück.",
                 "CSV or CAMT onto the main account. You enter the current balance, and Lifify works the opening backwards."
             ))
@@ -452,8 +446,8 @@ struct OnboardingView: View {
             backButton()
             nextButton { step = 8 }
                 .disabled(pendingDocument != nil && !tradeRepublicImported)
-        } footer: {
-            Text(firstPeriodNote)
+        } header: {
+            InfoHeader("", info: firstPeriodNote)
         }
         .appGlassRow()
     }
@@ -487,9 +481,7 @@ struct OnboardingView: View {
                 }
             }
         } header: {
-            Text(OnboardingSteps.broker)
-        } footer: {
-            Text(L(
+            InfoHeader(OnboardingSteps.broker, info: L(
                 "Trade Republic legt ein Girokonto an und verknüpft das Depot damit. Andere Broker folgen später.",
                 "Trade Republic creates a checking account and links the portfolio to it. Other brokers come later."
             ))

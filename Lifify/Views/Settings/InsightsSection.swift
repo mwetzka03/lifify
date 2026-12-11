@@ -24,9 +24,7 @@ struct InsightsSection: View {
                 ProgressView()
             }
         } header: {
-            Text(L("Erkenntnisse", "Insights"))
-        } footer: {
-            Text(L("Aus deinen eigenen Daten der letzten \(Insights.windowDays) Tage. Ein Zusammenhang sagt nichts über die Ursache und ist kein medizinischer Rat.",
+            InfoHeader(L("Erkenntnisse", "Insights"), info: L("Aus deinen eigenen Daten der letzten \(Insights.windowDays) Tage. Ein Zusammenhang sagt nichts über die Ursache und ist kein medizinischer Rat.",
                    "From your own data of the last \(Insights.windowDays) days. A link says nothing about cause and is no medical advice."))
         }
         .appGlassRow()

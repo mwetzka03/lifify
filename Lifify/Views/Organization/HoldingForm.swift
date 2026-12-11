@@ -53,12 +53,10 @@ struct HoldingForm: View {
                 TextField(L("Stückzahl", "Quantity"), text: $quantity).keyboardType(.decimalPad)
                 TextField(L("Kaufkurs", "Purchase price"), text: $purchasePrice).keyboardType(.decimalPad)
                 TextField(L("Aktueller Kurs (Fallback)", "Current price (fallback)"), text: $currentPrice).keyboardType(.decimalPad)
-                Text(L(
+                InfoNote(L(
                     "Der aktuelle Kurs wird anhand der ISIN online gesucht. Der Fallback bleibt erhalten, falls der Abruf fehlschlägt.",
                     "The current price is looked up online using the ISIN. The fallback remains if the request fails."
                 ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
                 if let validationMessage {
                     Text(validationMessage).foregroundStyle(.red)
                 }
@@ -79,12 +77,10 @@ struct HoldingForm: View {
     @ViewBuilder
     private var accountFields: some View {
         if portfolioAccounts.isEmpty {
-            Text(L(
+            InfoNote(L(
                 "Für eine Aktie brauchst du ein Depotkonto. Es wird als nicht liquide angelegt und mit einem Girokonto verknüpft.",
                 "A stock needs a portfolio account. It is created as non-liquid and linked to a checking account."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
             TextField(L("Depotname", "Portfolio name"), text: $depotName)
             checkingPicker(L("Verknüpftes Girokonto", "Linked checking account"))
         } else {

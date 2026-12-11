@@ -334,9 +334,7 @@ struct VariableBudgetForm: View {
                         .buttonStyle(.borderless)
                     }
                 } header: {
-                    Text(L("Konten", "Accounts"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("Konten", "Accounts"), info: L(
                         "Der Betrag wird gleichmäßig auf die gewählten Konten verteilt. Ohne Auswahl gilt er für alle Konten.",
                         "The amount is split evenly across the selected accounts. With no selection it applies to every account."
                     ))
@@ -427,8 +425,8 @@ private struct BudgetBookingAdder: View {
                         }
                         .buttonStyle(.plain)
                     }
-                } footer: {
-                    Text(L(
+                } header: {
+                    InfoHeader("", info: L(
                         "Gewählte Buchungen gehören danach zu dieser variablen Kosten, auch wenn sie vorher woanders zugeordnet waren.",
                         "Picked bookings then belong to this variable cost, even if they were assigned elsewhere before."
                     ))

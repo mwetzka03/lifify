@@ -179,9 +179,7 @@ private struct GeneralSettingsView: View {
                     ForEach(AppPalette.allCases) { Text($0.label).tag($0.rawValue) }
                 }
             } header: {
-                Text(L("Darstellung", "Appearance"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Darstellung", "Appearance"), info: L(
                     "Alles bleibt auf diesem Gerät. Es gibt kein Konto in der Cloud.",
                     "Everything stays on this device. There is no cloud account."
                 ))
@@ -211,8 +209,8 @@ private struct GeneralSettingsView: View {
                         Label(L("Wallet leeren", "Clear wallet"), systemImage: "trash")
                     }
                 }
-            } footer: {
-                Text(L(
+            } header: {
+                InfoHeader("", info: L(
                     "Der Tag gilt für Home, Challenges und den Kalender. Finanzen bleiben beim echten Datum.",
                     "The day applies to Home, challenges, and the calendar. Finance stays on the real date."
                 ))
@@ -260,8 +258,8 @@ private struct NotificationSettingsView: View {
                 ) {
                     briefingRevision += 1
                 }
-            } footer: {
-                Text(L(
+            } header: {
+                InfoHeader("", info: L(
                     "Tippe einen Tag an, um das Briefing an- oder auszuschalten. Die Uhrzeit steht darunter.",
                     "Tap a day to turn the briefing on or off. The time sits underneath."
                 ))
@@ -526,8 +524,8 @@ private struct PortfolioSettingsView: View {
                     Text("%").foregroundStyle(.secondary)
                 }
             }
-            } footer: {
-                Text(L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
+            } header: {
+                InfoHeader("", info: L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
             }
             .appGlassRow()
         }
@@ -606,9 +604,7 @@ private struct ChallengeSettingsView: View {
                 }
                 Button(L("Kategorie hinzufügen", "Add category")) { showingNewCategory = true }
             } header: {
-                Text(L("Kategorien", "Categories"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Kategorien", "Categories"), info: L(
                     "Sport, Abstinenz und Sonstiges gibt es immer. Eine eigene Kategorie kann eine eigene Überschrift bekommen.",
                     "Sport, abstinence, and other always exist. A custom category can have its own heading."
                 ))
@@ -652,9 +648,7 @@ private struct RewardSettingsView: View {
                 TextField(L("Faktor", "Factor"), text: $factorText)
                     .keyboardType(.numberPad)
             } header: {
-                Text(L("Streak-Freeze", "Streak freeze"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Streak-Freeze", "Streak freeze"), info: L(
                     "Ein Extra-Freeze kostet diesen Faktor mal die Basis-Belohnung. Standard ist 10.",
                     "An extra freeze costs this factor times the base reward. The default is 10."
                 ))
@@ -674,9 +668,7 @@ private struct RewardSettingsView: View {
                 MultiplierRow(threshold: pickedStreak)
                     .id(pickedStreak)
             } header: {
-                Text(L("Streak-Multiplikator", "Streak multiplier"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Streak-Multiplikator", "Streak multiplier"), info: L(
                     "Der Faktor gilt auf die Basis-Belohnung. Bei mehreren Stufen zählt nur die höchste.",
                     "The factor applies to the base reward. When several steps are reached, only the highest one counts."
                 ))
@@ -687,9 +679,7 @@ private struct RewardSettingsView: View {
                     MilestoneMultiplierRow(difficulty: difficulty)
                 }
             } header: {
-                Text(L("Meilenstein-Bonus", "Milestone bonus"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Meilenstein-Bonus", "Milestone bonus"), info: L(
                     "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal diesem Faktor, je nach Schwierigkeit des Meilensteins, auch bei Abstinenz.",
                     "Each milestone step reached pays XP and coins times this factor, by the milestone's difficulty, abstinence included."
                 ))
@@ -769,19 +759,16 @@ private struct MilestoneMultiplierRow: View {
 }
 
 /// One body measurement.
-/// A settings row label with a short explanation right under its title, so the hint sits at the
-/// control it explains instead of in a long footer under the whole section.
+/// A settings row label with its explanation behind an "i" right after the title, so the hint
+/// sits at the control it explains without small print under it.
 struct SettingLabel: View {
     let title: String
     let detail: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 4) {
             Text(title)
-            Text(detail)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            InfoButton(text: detail)
         }
     }
 }
@@ -838,9 +825,7 @@ private struct HealthSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             } header: {
-                Text(L("Ernährung", "Nutrition"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Ernährung", "Nutrition"), info: L(
                     "Fotos bleiben in der App. In die Galerie nur, wenn der Schalter an ist. Der Schlüssel bleibt auf dem Gerät.",
                     "Photos stay in the app. They reach the library only when the switch is on. The key stays on this device."
                 ))
@@ -857,9 +842,7 @@ private struct HealthSettingsView: View {
                     LabeledContent(L("Gewichtsstufe", "Weight step"), value: "\(WorkoutFormat.weight(overloadStep)) kg")
                 }
             } header: {
-                Text(L("Training", "Training"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Training", "Training"), info: L(
                     "Der Ton beendet die Satzpause. Die Stufe erhöht den Gewichtsvorschlag, wenn im letzten Training alle Wiederholungen geschafft wurden.",
                     "The chime ends a rest period. The step raises the suggested weight when the last workout reached every rep."
                 ))

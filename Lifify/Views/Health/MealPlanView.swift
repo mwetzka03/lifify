@@ -135,9 +135,7 @@ private struct PlannedMealEditor: View {
                 Section {
                     TextEditor(text: $ingredients).frame(minHeight: 140)
                 } header: {
-                    Text(L("Zutaten", "Ingredients"))
-                } footer: {
-                    Text(L("Eine Zutat pro Zeile, z. B. „200 g Reis“.", "One ingredient per line, such as “200 g rice”."))
+                    InfoHeader(L("Zutaten", "Ingredients"), info: L("Eine Zutat pro Zeile, z. B. „200 g Reis“.", "One ingredient per line, such as “200 g rice”."))
                 }
             }
             .navigationTitle(L("Mahlzeit planen", "Plan a meal"))

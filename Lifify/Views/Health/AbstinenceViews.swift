@@ -173,9 +173,7 @@ struct AbstinenceDetailView: View {
                     }
                 }
             } header: {
-                Text(L("Boni", "Bonuses"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Boni", "Bonuses"), info: L(
                     "Jede erreichte Stufe zahlt ihren Bonus, nicht nur die höchste; die Schwierigkeit erhöht ihn. Ein Rückfall nimmt alle Coins und XP dieses Laufs zurück.",
                     "Every reached step pays its bonus, not only the highest; the difficulty raises it. A relapse takes back all coins and XP of this run."
                 ))
@@ -192,9 +190,7 @@ struct AbstinenceDetailView: View {
                         }
                     }
                 } header: {
-                    Text(L("Ausnahmen", "Exceptions"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("Ausnahmen", "Exceptions"), info: L(
                         "Eine eingelöste Belohnung stoppt den Timer nicht.",
                         "A redeemed reward does not stop the timer."
                     ))

@@ -28,9 +28,7 @@ struct AssignmentReviewView: View {
                         Section {
                             ForEach(rows) { row($0) }
                         } header: {
-                            Text(title(of: source))
-                        } footer: {
-                            Text(footer(of: source))
+                            InfoHeader(title(of: source), info: footer(of: source))
                         }
                     }
                 }

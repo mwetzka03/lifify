@@ -118,9 +118,7 @@ private struct ExpenseGroupDetailView: View {
                     }
                 }
             } header: {
-                Text("\(L("Summe", "Total")): \(Money.string(cents: assigned.reduce(0) { $0 + abs($1.amountCents) }))")
-            } footer: {
-                Text(L(
+                InfoHeader("\(L("Summe", "Total")): \(Money.string(cents: assigned.reduce(0) { $0 + abs($1.amountCents) }))", info: L(
                     "Die Gruppe gilt nur hier. Die Buchung selbst bleibt unverändert.",
                     "The group applies only here. The transaction itself stays unchanged."
                 ))

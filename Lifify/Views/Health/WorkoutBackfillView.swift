@@ -36,8 +36,8 @@ struct WorkoutBackfillView: View {
                 }
                 Section {
                     Toggle(L("Standardwerte übernehmen", "Use the usual values"), isOn: $usesPlanValues)
-                } footer: {
-                    Text(L(
+                } header: {
+                    InfoHeader("", info: L(
                         "Übernimmt Gewichte und Wiederholungen, wie sie der Plan gerade zeigt; sie folgen den letzten Trainings. Ausgeschaltet trägst du jeden Satz selbst ein.",
                         "Takes weights and repetitions as the plan shows them now; they follow the last trainings. Turned off, you enter each set yourself."
                     ))

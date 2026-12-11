@@ -60,8 +60,8 @@ struct RebalanceBalancingView: View {
                 Text(L("Kein Anker", "No anchor")).tag("")
                 ForEach(candidates) { Text($0.name).tag($0.id) }
             }
-        } footer: {
-            Text(L(
+        } header: {
+            InfoHeader("", info: L(
                 "Der Anker bleibt, wie er ist, und legt das Ziel-Depot fest: Anker-Wert ÷ Anker-Ziel. Ist der MSCI World 10.000 € wert bei 50 % Ziel, rechnet Lifify mit 20.000 € und zeigt, was die übrigen Positionen dafür brauchen.",
                 "The anchor stays as it is and sets the target depot: anchor value ÷ anchor target. If the MSCI World is worth 10,000 € at a 50 % target, Lifify works with 20,000 € and shows what the other positions need."
             ))
@@ -83,9 +83,7 @@ private struct RebalanceTradesSections: View {
         Section {
             ForEach(rows) { RebalanceDeviationRow(row: $0) }
         } header: {
-            Text(L("Positionen", "Positions"))
-        } footer: {
-            Text(L(
+            InfoHeader(L("Positionen", "Positions"), info: L(
                 "Im Rahmen ist eine Position bis \(RebalanceFormat.percent(RebalanceOptions.toleranceBasisPoints)) Abweichung (Einstellungen › Depot). Werte von heute, ohne Gebühren und Steuern.",
                 "A position is within range up to a gap of \(RebalanceFormat.percent(RebalanceOptions.toleranceBasisPoints)) (Settings › Depot). Today's values, without fees and taxes."
             ))
@@ -169,8 +167,8 @@ private struct RebalanceSavingsSections: View {
             }
             Toggle(L("Aktien mit besparen", "Also save into stocks"), isOn: Binding(get: { RebalanceOptions.savesStocks }, set: { RebalanceOptions.savesStocks = $0; revision += 1 }))
             Toggle(L("Krypto mit besparen", "Also save into crypto"), isOn: Binding(get: { RebalanceOptions.savesCrypto }, set: { RebalanceOptions.savesCrypto = $0; revision += 1 }))
-        } footer: {
-            Text(L("ETFs werden immer bespart. Ein Monat hat vier Ausführungen, wie bei Trade Republic. Leer lassen nimmt die heutigen Sparpläne.",
+        } header: {
+            InfoHeader("", info: L("ETFs werden immer bespart. Ein Monat hat vier Ausführungen, wie bei Trade Republic. Leer lassen nimmt die heutigen Sparpläne.",
                    "ETFs are always saved. A month has four executions, as at Trade Republic. Leave empty to use today's savings plans."))
         }
     }

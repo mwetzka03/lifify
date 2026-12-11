@@ -48,8 +48,8 @@ struct PeriodReviewView: View {
                 if review.comparedPeriods > 0 {
                     LabeledContent(L("Durchschnitt", "Average"), value: Money.string(cents: review.averageTotalCents))
                 }
-            } footer: {
-                Text(comparisonNote(review.comparedPeriods))
+            } header: {
+                InfoHeader("", info: comparisonNote(review.comparedPeriods))
             }
             .appGlassRow()
             Section(L("Nach Kategorie", "By category")) {

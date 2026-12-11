@@ -16,9 +16,7 @@ struct EmergencyFundSection: View {
                 LabeledContent(L("Grün über", "Green above"), value: L("\(green) Monaten", "\(green) months"))
             }
         } header: {
-            Text(L("Notgroschen", "Emergency fund"))
-        } footer: {
-            Text(L(
+            InfoHeader(L("Notgroschen", "Emergency fund"), info: L(
                 "Der Notgroschen-Meilenstein zeigt, wie viele Monate fixer und variabler Kosten er deckt. Darunter ist die Ampel rot.",
                 "The emergency-fund milestone shows how many months of fixed and variable costs it covers. Below yellow the light is red."
             ))

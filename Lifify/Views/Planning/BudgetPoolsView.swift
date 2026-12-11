@@ -127,12 +127,10 @@ private struct BudgetPoolDetailView: View {
                         .appAccentTint()
                     }
                 }
-                Text(L(
+                InfoNote(L(
                     "Plus oben rechts verknüpft eine bestehende Buchung. Es entsteht keine neue Buchung.",
                     "The plus at the top right links an existing transaction. No new booking is created."
                 ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
             .appGlassRow()
         }
@@ -210,12 +208,10 @@ private struct BudgetPoolForm: View {
                     ForEach(BudgetPeriodMode.allCases) { Text($0.label).tag($0) }
                 }
                 Toggle(L("Skalierbar", "Scalable"), isOn: $scalable)
-                Text(L(
+                InfoNote(L(
                     "Bleibt Geld übrig, wird es in den nächsten Zeitraum mitgenommen. Der Pool gehört zu keinem Konto.",
                     "Money left over is carried into the next period. The pool is not tied to an account."
                 ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
                 PayeeRulesSection(rules: $rules, newRule: $newRule, showingPicker: $showingPayeePicker, isExclusive: false)
             }
             .payeeRulePicker(isPresented: $showingPayeePicker, rules: $rules)

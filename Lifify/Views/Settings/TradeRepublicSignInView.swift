@@ -587,8 +587,8 @@ struct TradeRepublicSampleView: View {
                     Label(TradeRepublicCopy.pasteExtract, systemImage: "doc.on.clipboard")
                 }
                 .disabled(exporting || importing)
-            } footer: {
-                Text(TradeRepublicCopy.sampleNote)
+            } header: {
+                InfoHeader("", info: TradeRepublicCopy.sampleNote)
             }
             .appGlassRow()
             Section {

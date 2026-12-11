@@ -155,8 +155,8 @@ struct ChallengeForm: View {
             Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
                 ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
             }
-        } footer: {
-            Text(L(
+        } header: {
+            InfoHeader("", info: L(
                 "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
                 "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
             ))
@@ -214,12 +214,10 @@ struct ChallengeForm: View {
                 .multilineTextAlignment(.trailing)
         }
         let daily = AbstinenceRewards.dailyCoins(rewardCoins)
-        Text(L(
+        InfoNote(L(
             "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt ein Drittel der Basis, also \(daily) Coins und \(ExperienceRules.abstinenceDayXP) XP; das meiste bringen die Zeitstufen.",
             "The timer runs from this moment. Each day pays a third of the base, so \(daily) coins and \(ExperienceRules.abstinenceDayXP) XP; most comes from the time steps."
         ))
-        .font(.caption)
-        .foregroundStyle(.secondary)
     }
 
     /// The streak switch: among the essentials for a repeating challenge, otherwise further down.
@@ -244,12 +242,10 @@ struct ChallengeForm: View {
             timeFields
         }
         linkFields
-        Text(L(
+        InfoNote(L(
             "Dauer und Termin legen die Challenge in einen Zeit-Slot. Die Gruppe gilt zusätzlich zu der, die ein Termin anlegt. „Für Termine vorschlagen“ zeigt sie beim Zuweisen zu einem Termin.",
             "Duration and event put the challenge into a time slot. The group adds to the one an event creates. \"Suggest for events\" offers it when you assign work to an event."
         ))
-        .font(.caption)
-        .foregroundStyle(.secondary)
     }
 
     /// The category picker with the button for an own category.

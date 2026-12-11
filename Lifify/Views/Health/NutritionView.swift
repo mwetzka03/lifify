@@ -648,8 +648,8 @@ private struct MealEditor: View {
                             Task { await keepFeedback() }
                         }
                         .disabled(rereading)
-                    } footer: {
-                        Text(MealRecognition.isConnected
+                    } header: {
+                        InfoHeader("", info: MealRecognition.isConnected
                             ? L(
                                 "Die Rückmeldung geht mit dem Foto noch einmal an die Erkennung. Stimmt übernimmt die Werte.",
                                 "The feedback goes back to recognition with the photo. Correct keeps the values."

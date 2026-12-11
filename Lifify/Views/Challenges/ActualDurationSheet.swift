@@ -35,12 +35,10 @@ struct ActualDurationSheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                     }
-                    Text(L(
+                    InfoNote(L(
                         "Die Minuten zählen mit. Der Termin wird ersetzt, sobald jede verknüpfte Challenge abgehakt ist.",
                         "These minutes count. The event is replaced once every linked challenge is checked off."
                     ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 }
                 .appGlassRow()
             }

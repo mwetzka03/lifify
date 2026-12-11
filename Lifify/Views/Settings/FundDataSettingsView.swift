@@ -25,9 +25,7 @@ struct FundDataSettingsView: View {
                 }
                 .disabled(isLoading || funds.isEmpty)
             } header: {
-                Text(L("Fonds", "Funds"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Fonds", "Funds"), info: L(
                     "Index-ETFs nutzen die Gewichte eines Fonds auf denselben Index. Automatisch höchstens einmal pro Woche, sobald du die Tiefenanalyse öffnest. Eine eigene CSV- oder Excel-Datei hat Vorrang.",
                     "Index ETFs use the weights of a fund on the same index. Automatic at most once a week when you open the deep analysis. Your own CSV or Excel file takes priority."
                 ))

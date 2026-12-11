@@ -76,9 +76,7 @@ struct FixedCostDetailView: View {
                         }
                     }
                 } header: {
-                    Text(L("Zugewiesene Buchungen", "Assigned transactions"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("Zugewiesene Buchungen", "Assigned transactions"), info: L(
                         "Entfernen löst nur die Zuweisung. Die Buchung bleibt bestehen.",
                         "Remove clears only the assignment. The transaction stays."
                     ))

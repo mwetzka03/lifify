@@ -60,12 +60,10 @@ struct DataManagementView: View {
                 } label: {
                     Label(L("Sicherung wiederherstellen", "Restore backup"), systemImage: "arrow.clockwise.icloud")
                 }
-                Text(L(
+                InfoNote(L(
                     "Eine Teilsicherung ersetzt nur diesen Bereich. Eine volle Sicherung ersetzt alles. Fotos sind nicht enthalten.",
                     "A partial backup replaces only that area. A full backup replaces everything. Photos are not included."
                 ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
             .appGlassRow()
 
@@ -256,12 +254,10 @@ struct FinanceImportSettings: View {
                     viewModel.cancelPendingBank()
                 }
             }
-            Text(L(
+            InfoNote(L(
                 "CSV oder CAMT. Schon importierte Tage werden übersprungen; zum Schluss gibst du den Kontostand an.",
                 "CSV or CAMT. Days already imported are skipped; at the end you enter the balance."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         } header: {
             Text(L("Bankimport", "Bank import"))
         }

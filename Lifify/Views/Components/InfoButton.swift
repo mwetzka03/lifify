@@ -22,9 +22,11 @@ struct InfoButton: View {
         .accessibilityLabel(L("Info", "Info"))
         .accessibilityHint(text)
         .popover(isPresented: $isShown, arrowEdge: .top) {
+            // Explicit colors: a section header would otherwise pass its gray into the bubble.
             Text(text)
                 .font(.callout)
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.primary)
+                .textCase(nil)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(16)
@@ -53,5 +55,23 @@ struct InfoHeader: View {
                     .textCase(nil)
             }
         }
+    }
+}
+
+/// An explanation inside a list or card where no title is near: only the "i" at the right edge,
+/// so the screen carries no small print.
+struct InfoNote: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        HStack {
+            Spacer(minLength: 0)
+            InfoButton(text: text)
+        }
+        .frame(minHeight: 28)
     }
 }

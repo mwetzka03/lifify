@@ -79,9 +79,7 @@ struct SavingsPlanWhatIfView: View {
                     .foregroundStyle(test.valueCents >= real.valueCents ? Color.green : Color.red)
             }
         } header: {
-            Text(L("In \(years) Jahren", "In \(years) years"))
-        } footer: {
-            Text(annualReturn == nil
+            InfoHeader(L("In \(years) Jahren", "In \(years) years"), info: annualReturn == nil
                 ? L("Ohne Kursentwicklung: Jede Ausführung kauft zum heutigen Kurs. Gespeichert wird nur der Betrag, wenn du ihn übernimmst.",
                     "Without price changes: each execution buys at today's price. Only the amount is stored, when you apply it.")
                 : L("Mit dem Renditeszenario von \(percent) pro Jahr. Gespeichert wird nur der Betrag, wenn du ihn übernimmst.",

@@ -104,12 +104,10 @@ struct HoldingTradeSheet: View {
         Toggle(L("Gebühr", "Fee"), isOn: $includeFee)
         if includeFee {
             TextField(L("Gebühr", "Fee"), text: $fee).keyboardType(.decimalPad)
-            Text(L(
+            InfoNote(L(
                 "Die Gebühr gilt einmal für diese Buchung, unabhängig von der Stückzahl.",
                 "The fee applies once to this booking, regardless of quantity."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
     }
 
@@ -142,12 +140,10 @@ struct HoldingTradeSheet: View {
             Picker(L("Girokonto", "Checking account"), selection: $checkingAccountID) {
                 ForEach(checkingAccounts) { Text($0.name).tag(Optional($0.id)) }
             }
-            Text(L(
+            InfoNote(L(
                 "Dieses Girokonto bleibt an dem Depot. Ein zweites Depot bekommt ein eigenes.",
                 "This checking account stays with this portfolio. A second portfolio gets its own."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
     }
 

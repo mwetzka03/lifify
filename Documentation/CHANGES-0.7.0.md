@@ -476,6 +476,16 @@ their migration and test.
   XP looked black. *Effect:* no stored data changes. *Tests:*
   `AgendaAndWalletTests` (abstinence never shows in a day list, also on a
   past paid day).
+- **Explanations behind an "i" instead of small print.** About 90 explanatory
+  texts left the screens: section footers moved behind an "i" at the right
+  edge of the section title (`InfoHeader`), the grey line under a setting's
+  title became an "i" after the title (`SettingLabel`), and loose captions in
+  forms and cards became a slim row with only the "i" (`InfoNote`). A tap
+  opens the text in a small bubble, like the plus menus. Status lines, errors,
+  and figures (last backup, Apple Health unavailable, "x to go", targets)
+  stay visible. The rule is in CLAUDE.md. *Why:* the small grey texts made
+  the screens busy. *Effect:* the same explanations, one tap away; no stored
+  data changes. *Tests:* build and the full suite.
 
 ## Deutsch
 
@@ -999,3 +1009,15 @@ Backup nennen ihre Migration und ihren Test.
   Tagesaufgabe; die XP wirkten schwarz. *Auswirkung:* Gespeicherte Daten
   ändern sich nicht. *Tests:* `AgendaAndWalletTests` (Abstinenz steht nie in
   einer Tagesliste, auch nicht an einem vergangenen bezahlten Tag).
+- **Erklärungen hinter einem „i“ statt Kleingedrucktem.** Rund 90
+  erklärende Texte verlassen die Bildschirme: Abschnitts-Fußzeilen liegen
+  hinter einem „i“ am rechten Rand der Abschnittsüberschrift (`InfoHeader`),
+  die graue Zeile unter dem Titel einer Einstellung wurde zu einem „i“ nach
+  dem Titel (`SettingLabel`), und lose Hinweise in Formularen und Karten
+  wurden zu einer schmalen Zeile nur mit dem „i“ (`InfoNote`). Ein Tipp
+  öffnet den Text in einer kleinen Blase, wie bei den Plus-Menüs.
+  Statuszeilen, Fehler und Zahlen (letzte Sicherung, Apple Health nicht
+  verfügbar, „noch x“, Ziele) bleiben sichtbar. Die Regel steht in CLAUDE.md.
+  *Warum:* Die kleinen grauen Texte machten die Bildschirme unruhig.
+  *Auswirkung:* Dieselben Erklärungen, einen Tipp entfernt; gespeicherte Daten
+  ändern sich nicht. *Tests:* Build und die volle Suite.

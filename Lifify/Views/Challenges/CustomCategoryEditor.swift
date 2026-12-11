@@ -25,12 +25,10 @@ struct CustomCategoryEditor: View {
                 Section {
                     TextField(L("Name", "Name"), text: $name)
                     Toggle(L("Separat anzeigen", "Show separately"), isOn: $separate)
-                    Text(L(
+                    InfoNote(L(
                         "Separat heißt: die Kategorie bekommt eine eigene Überschrift in der Liste der aktiven Challenges. Sonst liegt sie bei den übrigen.",
                         "Separate means the category gets its own heading in the active challenge list. Otherwise it stays with the rest."
                     ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 }
                 .appGlassRow()
             }

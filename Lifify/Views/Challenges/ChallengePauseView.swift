@@ -24,8 +24,8 @@ struct ChallengePauseView: View {
                 Button(L("Pause eintragen", "Add pause")) {
                     edited = ChallengePause(start: AppClock.now, end: AppClock.now, reason: .holiday)
                 }
-            } footer: {
-                Text(L(
+            } header: {
+                InfoHeader("", info: L(
                     "In einer Pause reißt keine Serie und kein Freeze wird verbraucht; verpasste Tage zählen nicht. Eine Woche, ein Monat oder ein Jahr mit nur einem Pflicht-Haken ist frei, sobald die Pause ihn berührt. Abstinenz und die Schritt-Challenge laufen weiter, die Kalorien-Challenge pausiert.",
                     "During a pause no streak breaks and no freeze is used; missed days do not count. A week, month, or year that asks for a single check-off is free once the pause touches it. Abstinence and the step challenge keep running; the calorie challenge pauses."
                 ))

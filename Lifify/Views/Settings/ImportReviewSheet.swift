@@ -26,9 +26,7 @@ struct ImportReviewSheet: View {
                             }
                         }
                     } header: {
-                        Text(L("Noch nicht gebucht", "Not booked yet"))
-                    } footer: {
-                        Text(L(
+                        InfoHeader(L("Noch nicht gebucht", "Not booked yet"), info: L(
                             "An diesem Tag hat die Datei mehr Zeilen als das Konto. Übernehmen ist an. Ausschalten lässt die Zeile weg.",
                             "This day has more rows in the file than on the account. Import is on. Turn it off to leave the row out."
                         ))
@@ -46,8 +44,8 @@ struct ImportReviewSheet: View {
                         } label: {
                             Text(L("Ähnliche Buchungen", "Similar transactions"))
                         }
-                    } footer: {
-                        Text(L(
+                    } header: {
+                        InfoHeader("", info: L(
                             "Gleicher Empfänger, gleicher Betrag, nahes Datum. Klappe die Liste auf, um eine trotzdem zu übernehmen.",
                             "Same payee, same amount, nearby date. Expand the list to import one anyway."
                         ))

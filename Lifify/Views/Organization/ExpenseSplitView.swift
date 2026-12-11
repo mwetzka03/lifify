@@ -37,9 +37,7 @@ struct ExpenseSplitView: View {
                         people.append((UUID(), "", ""))
                     }
                 } header: {
-                    Text(L("Wer schuldet dir was", "Who owes you what"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("Wer schuldet dir was", "Who owes you what"), info: L(
                         "Jeder Anteil wird eine Schuld an dich. Im Budget zählt nur dein Teil. Eine Rückzahlung buchst du bei den Schulden.",
                         "Each share becomes a debt owed to you. Only your part counts in the budget. Book a repayment under Debts."
                     ))
@@ -96,8 +94,8 @@ struct DebtRepaymentView: View {
                     LabeledContent(L("Offen", "Open"), value: Money.string(cents: openCents))
                     TextField(L("Betrag", "Amount"), text: $amount).keyboardType(.decimalPad)
                     AppDateField(title: L("Datum", "Date"), selection: $date)
-                } footer: {
-                    Text(L("Die Rückzahlung wird als neue Einnahme gebucht und der geteilten Ausgabe als Rückerstattung zugeordnet.",
+                } header: {
+                    InfoHeader("", info: L("Die Rückzahlung wird als neue Einnahme gebucht und der geteilten Ausgabe als Rückerstattung zugeordnet.",
                            "The repayment is booked as a new income and linked to the split expense as a refund."))
                 }
                 .appGlassRow()

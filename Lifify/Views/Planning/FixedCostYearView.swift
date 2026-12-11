@@ -22,8 +22,8 @@ struct FixedCostYearView: View {
                 ForEach(lines) { line in
                     lineRow(line)
                 }
-            } footer: {
-                Text(L(
+            } header: {
+                InfoHeader("", info: L(
                     "Hochgerechnet aus Betrag und Rhythmus. Sparpläne und beendete Fixkosten zählen nicht mit.",
                     "Projected from amount and cadence. Savings plans and ended fixed costs are left out."
                 ))

@@ -132,8 +132,8 @@ struct RebalancingView: View {
                 revision += 1
             }
             .disabled(snapshot.classTargets.values.reduce(0, +) == 0)
-        } footer: {
-            Text(L(
+        } header: {
+            InfoHeader("", info: L(
                 "Jede Klasse behält ihr Ziel. Innerhalb der Klasse bekommen Positionen mehr Gewicht, die Länder unter ihrem Ziel enthalten, und weniger, die Länder über ihrem Ziel enthalten. Ausgangspunkt ist das heutige Gewicht. Deine Handeingaben werden dabei überschrieben.",
                 "Each class keeps its target. Within a class, positions holding countries below their target gain weight and those holding countries above it lose weight, starting from today's weights. This replaces your manual entries."
             ))
@@ -191,8 +191,8 @@ struct RebalancingView: View {
             NavigationLink(value: FinanceRoute.rebalanceBalancing) {
                 Label(L("Ausgleich ansehen", "See how to balance"), systemImage: "arrow.left.arrow.right")
             }
-        } footer: {
-            Text(L("Kaufen und verkaufen oder über Sparraten, mit Anker und Wochenrate.",
+        } header: {
+            InfoHeader("", info: L("Kaufen und verkaufen oder über Sparraten, mit Anker und Wochenrate.",
                    "Buy and sell or through savings rates, with anchor and weekly rate."))
         }
     }
@@ -243,9 +243,7 @@ private struct CountryTargetSection: View {
                 }
             }
         } header: {
-            Text(L("Ziel je Land", "Target per country"))
-        } footer: {
-            Text(L(
+            InfoHeader(L("Ziel je Land", "Target per country"), info: L(
                 "Anteil am ganzen Depot. Länder ohne Ziel sind frei. 0 % entfernt ein Land. Die Länder stammen aus den ETF-Daten (Einstellungen › ETF-Daten) und bei Aktien aus der ISIN.",
                 "Share of the whole depot. Countries without a target are free. 0 % removes a country. The countries come from the ETF data (Settings › ETF data) and, for stocks, from the ISIN."
             ))

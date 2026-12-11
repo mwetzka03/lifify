@@ -32,9 +32,7 @@ struct AccountsSection: View {
                 Label(L("Konto anlegen", "Add account"), systemImage: "plus")
             }
         } header: {
-            Text(L("Konten", "Accounts"))
-        } footer: {
-            Text(L("Tippen bearbeitet ein Konto, Wischen löscht es. Das Hauptkonto bleibt.", "Tap to edit an account, swipe to delete it. The main account stays."))
+            InfoHeader(L("Konten", "Accounts"), info: L("Tippen bearbeitet ein Konto, Wischen löscht es. Das Hauptkonto bleibt.", "Tap to edit an account, swipe to delete it. The main account stays."))
         }
         .appGlassRow()
     }

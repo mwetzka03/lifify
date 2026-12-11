@@ -35,9 +35,7 @@ struct PayeeRulesSection: View {
                 Label(L("Aus Buchungen wählen", "Pick from bookings"), systemImage: "list.bullet.rectangle")
             }
         } header: {
-            Text(L("Automatisch zuordnen", "Assign automatically"))
-        } footer: {
-            Text(L(
+            InfoHeader(L("Automatisch zuordnen", "Assign automatically"), info: L(
                 "Ausgaben, deren Empfänger-IBAN passt oder deren Name den Text enthält, kommen hierher, egal auf welchem Konto: beim Speichern alle bisherigen ohne Zuordnung, danach jede neue aus Bankimport und Mitteilungen. Einzelne Buchungen lassen sich jederzeit anders zuordnen.",
                 "Expenses whose recipient IBAN fits or whose name contains the text land here, on any account: on saving all earlier ones without an assignment, then every new one from bank imports and notices. Single bookings can always be assigned differently."
             ) + (isExclusive ? " " + L(
@@ -113,8 +111,8 @@ struct PayeeRulePicker: View {
                         }
                         .buttonStyle(.plain)
                     }
-                } footer: {
-                    Text(L(
+                } header: {
+                    InfoHeader("", info: L(
                         "Ein Eintrag je Abbucher: die Empfänger-IBAN, sonst der Name. Beim Speichern werden alle bisherigen Buchungen dieses Abbuchers ohne Zuordnung übernommen.",
                         "One row per payee: the recipient IBAN, otherwise the name. On saving, all earlier bookings of the payee without an assignment are taken over."
                     ))

@@ -71,12 +71,10 @@ struct EventChallengeTimeSection: View {
             ForEach(visible) { challenge in
                 challengeToggle(challenge)
             }
-            Text(L(
+            InfoNote(L(
                 "Nur einmalige Challenges teilen sich einen Termin. Er behält seine Länge, bis jede verknüpfte Challenge abgehakt ist. Dann werden die echten Dauern addiert, das Ende ist der letzte Haken, und der alte Termin wird ersetzt. Sport und Abstinenz bleiben außen vor.",
                 "Only one-time challenges share an event. It keeps its length until every linked challenge is checked off. Then the real durations are added, the end is the last check-off, and the old event is replaced. Sport and abstinence stay out of this."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
     }
 

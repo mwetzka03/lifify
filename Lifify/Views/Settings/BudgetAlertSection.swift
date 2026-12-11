@@ -25,8 +25,8 @@ struct BudgetAlertSection: View {
                 }
                 Toggle(L("Tagesbudget überschritten", "Daily budget exceeded"), isOn: $daily)
             }
-        } footer: {
-            Text(L("Eine Mitteilung pro Schwelle und Zeitraum.", "One notice per threshold and period."))
+        } header: {
+            InfoHeader("", info: L("Eine Mitteilung pro Schwelle und Zeitraum.", "One notice per threshold and period."))
         }
         .appGlassRow()
     }

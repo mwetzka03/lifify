@@ -50,9 +50,7 @@ struct UserSettingsView: View {
             Section {
                 DatePicker(L("Geburtsdatum", "Date of birth"), selection: birthSelection, in: ...Date(), displayedComponents: .date)
             } header: {
-                Text(L("Persönlich", "Personal"))
-            } footer: {
-                Text(L("Dein Alter fließt ins Kalorienziel ein.", "Your age goes into the calorie target."))
+                InfoHeader(L("Persönlich", "Personal"), info: L("Dein Alter fließt ins Kalorienziel ein.", "Your age goes into the calorie target."))
             }
             .appGlassRow()
             Section {
@@ -65,9 +63,7 @@ struct UserSettingsView: View {
                     ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
                 }
             } header: {
-                Text(L("Körper", "Body"))
-            } footer: {
-                Text(L("Aus Größe, Gewicht, Alter und Geschlecht schätzt Lifify deinen Tagesbedarf. Das Ziel zieht davon 15 % ab oder legt 10 % drauf; an Trainingstagen gibt es etwas mehr.",
+                InfoHeader(L("Körper", "Body"), info: L("Aus Größe, Gewicht, Alter und Geschlecht schätzt Lifify deinen Tagesbedarf. Das Ziel zieht davon 15 % ab oder legt 10 % drauf; an Trainingstagen gibt es etwas mehr.",
                        "From height, weight, age, and sex, Lifify estimates what you need a day. The goal takes 15 % off or adds 10 %; training days get a little more."))
             }
             .appGlassRow()

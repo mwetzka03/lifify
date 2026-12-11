@@ -384,6 +384,13 @@ scheme and the stored palette.
 Liquid Glass is only for controls that float above content: they use
 `liquidGlassSurface()` or `boundedBubble()`, which draw real glass from iOS 26
 and a thin material before. Cards, rows, and backgrounds stay solid.
+Explanations never stand as small print under a section or a control: they
+sit behind an "i" at the right edge of the section title (`InfoHeader`),
+right after a row's title (`SettingLabel`, `InfoButton`), or in a slim row
+with only the "i" (`InfoNote`), and open in a small bubble. Status, errors,
+and figures stay visible. Every link to a settings page shows its symbol in a
+tinted circle (`SettingsCategoryLabel`), and the links of one page sit
+together in one section.
 
 ## Deutsch
 
@@ -775,4 +782,11 @@ Palette.
 Liquid Glass gibt es nur für Bedienelemente, die über dem Inhalt schweben:
 Sie nutzen `liquidGlassSurface()` oder `boundedBubble()`, die ab iOS 26 echtes
 Glas zeichnen und davor ein dünnes Material. Karten, Zeilen und Hintergründe
-bleiben fest.
+bleiben fest. Erklärungen stehen nie als Kleingedrucktes unter einem Abschnitt
+oder Bedienelement: Sie liegen hinter einem „i“ am rechten Rand der
+Abschnittsüberschrift (`InfoHeader`), direkt nach dem Titel einer Zeile
+(`SettingLabel`, `InfoButton`) oder in einer schmalen Zeile nur mit dem „i“
+(`InfoNote`) und öffnen sich in einer kleinen Blase. Status, Fehler und Zahlen
+bleiben sichtbar. Jeder Link auf eine Einstellungsseite zeigt sein Symbol in
+einem getönten Kreis (`SettingsCategoryLabel`), und die Links einer Seite
+stehen zusammen in einem Abschnitt.

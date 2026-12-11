@@ -15,9 +15,7 @@ struct FinanceLockSection: View {
                 Toggle(L("Finanzwerte in Widgets zeigen", "Show finance values in widgets"), isOn: widgetBinding)
             }
         } header: {
-            Text(L("Sperre", "Lock"))
-        } footer: {
-            Text(L(
+            InfoHeader(L("Sperre", "Lock"), info: L(
                 "Face ID oder Gerätecode öffnet Finanzen, bis die App in den Hintergrund geht.",
                 "Face ID or the passcode opens Finance until the app goes to the background."
             ))

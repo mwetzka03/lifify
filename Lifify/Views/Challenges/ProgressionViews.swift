@@ -141,12 +141,10 @@ struct MilestoneBoard: View {
                 .padding(14)
                 .appGlassCard(radius: 18)
             }
-            Text(L(
+            InfoNote(L(
                 "Meilensteine werden nicht abgehakt: Sie erfüllen sich selbst. Eigene über das Plus oben rechts. Jede erreichte Stufe bringt einmalig XP und Coins nach Schwierigkeit und bleibt erreicht.",
                 "Milestones are not checked off: they fill themselves. Add your own with the plus at the top right. Each step reached pays XP and coins once by difficulty and stays reached."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         .sheet(item: $edited, onDismiss: reload) { MilestoneLadderForm(ladder: $0) }
         .onAppear(perform: reload)
@@ -443,8 +441,8 @@ struct MilestoneLadderForm: View {
                         }
                         Toggle(L("Jeden Monat neu", "Starts again each month"), isOn: $refreshes)
                     }
-                } footer: {
-                    Text(L(
+                } header: {
+                    InfoHeader("", info: L(
                         "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
                         "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
                     ))
@@ -459,9 +457,12 @@ struct MilestoneLadderForm: View {
                             if ladder.kind.isMoney { Text("€").foregroundStyle(.secondary) }
                         }
                     } header: {
-                        Label(L("Stufen alle", "A step every"), systemImage: ladder.kind.symbol)
-                    } footer: {
-                        Text(L("Die Stufen gehen ohne Ende weiter, je eine nach diesem Abstand.", "The steps go on without end, one after each such step."))
+                        HStack {
+                            Label(L("Stufen alle", "A step every"), systemImage: ladder.kind.symbol)
+                            Spacer(minLength: 8)
+                            InfoButton(text: L("Die Stufen gehen ohne Ende weiter, je eine nach diesem Abstand.", "The steps go on without end, one after each such step."))
+                                .textCase(nil)
+                        }
                     }
                 } else {
                 Section {
@@ -507,9 +508,7 @@ struct MilestoneLadderForm: View {
                 }
             }
         } header: {
-            Text(L("Konten", "Accounts"))
-        } footer: {
-            Text(L("Zählt den heutigen Stand. Ohne Auswahl zählen alle Girokonten.", "Counts today's balance. Without a choice, all checking accounts count."))
+            InfoHeader(L("Konten", "Accounts"), info: L("Zählt den heutigen Stand. Ohne Auswahl zählen alle Girokonten.", "Counts today's balance. Without a choice, all checking accounts count."))
         }
     }
 

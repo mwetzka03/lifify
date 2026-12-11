@@ -13,8 +13,8 @@ struct EveningWrapUpSection: View {
             if enabled {
                 DatePicker(L("Uhrzeit", "Time"), selection: time, displayedComponents: .hourAndMinute)
             }
-        } footer: {
-            Text(L(
+        } header: {
+            InfoHeader("", info: L(
                 "Eine Mitteilung zur gewählten Zeit öffnet den Tagesabschluss. Ab 18 Uhr bietet Home ihn auch ohne Mitteilung an.",
                 "A notice at the chosen time opens the wrap-up. From 6 pm Home offers it without a notice too."
             ))

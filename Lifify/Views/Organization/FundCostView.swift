@@ -27,9 +27,7 @@ struct FundCostView: View {
             Section {
                 ForEach(summary.lines) { line($0) }
             } header: {
-                Text(L("Fonds", "Funds"))
-            } footer: {
-                Text(L(
+                InfoHeader(L("Fonds", "Funds"), info: L(
                     "Tipp rechts auf das Feld und trag die laufenden Kosten (TER) ein, z. B. 0,2. Sie stehen im Factsheet oder Basisinformationsblatt des Fonds und bei Trade Republic in der Fondsansicht. Sie werden täglich aus dem Fondsvermögen bezahlt, nicht gebucht. Werte von heute.",
                     "Tap the field on the right and enter the ongoing charges (TER), such as 0.2. They are in the fund's factsheet or key information document and in Trade Republic's fund view. They are paid daily out of the fund, not booked. Today's values."
                 ))

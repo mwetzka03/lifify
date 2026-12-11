@@ -145,12 +145,10 @@ struct ShopView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Label(L("Streak-Freezes", "Streak freezes"), systemImage: "snowflake")
                 .font(.headline)
-            Text(L(
+            InfoNote(L(
                 "Jede Challenge mit Streaks startet mit zwei Freezes. Eine weitere kostet das \(StreakSettings.freezeFactor)-Fache der Belohnung und gilt nur für diese Challenge.",
                 "Each challenge with streaks starts with two freezes. Another one costs \(StreakSettings.freezeFactor) times the reward and applies only to that challenge."
             ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
             ShopTileGrid(items: streakChallenges) { freezeTile($0) }
         }
         .padding(.horizontal, 16)
@@ -430,12 +428,10 @@ private struct RewardForm: View {
                         Text(challenge.title).tag(Optional(challenge.id))
                     }
                 }
-                Text(L(
+                InfoNote(L(
                     "Wird die Belohnung eingelöst, bleibt der Timer stehen. Der Kauf wird unter der Abstinenz als Ausnahme mit Zeitpunkt gespeichert.",
                     "Redeeming the reward leaves the timer running. The purchase is stored on the abstinence as an exception with its time."
                 ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
                 SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("Farbe", "Color"))

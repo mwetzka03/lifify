@@ -16,8 +16,8 @@ struct ReturnScenarioSettingsView: View {
         AppForm {
             Section {
                 Toggle(L("Renditeszenario", "Return scenario"), isOn: $isEnabled)
-            } footer: {
-                Text(L(
+            } header: {
+                InfoHeader("", info: L(
                     "ETFs wachsen in künftigen Zeiträumen mit ihrer eigenen Durchschnittsrendite aus 10 Jahren, sonst 5 Jahren, sonst 3 %. Vergangene Renditen sind keine Garantie.",
                     "ETFs grow in future periods at their own average return over 10 years, else 5 years, else 3 %. Past returns are no guarantee."
                 ))

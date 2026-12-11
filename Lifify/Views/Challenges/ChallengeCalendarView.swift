@@ -35,9 +35,7 @@ struct ChallengeCalendarView: View {
         let agenda = AgendaScroll.days(around: today)
         return VStack(spacing: 10) {
             HStack {
-                Text(L("Heute steht oben. Weiter oben liegt die Vergangenheit, darunter die Zukunft.", "Today sits at the top. The past is further up, and the future is below."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                InfoButton(text: L("Heute steht oben. Weiter oben liegt die Vergangenheit, darunter die Zukunft.", "Today sits at the top. The past is further up, and the future is below."))
                 Spacer()
                 Button(L("Heute", "Today")) {
                     selectedDate = today
@@ -391,12 +389,10 @@ private struct ChallengeEventForm: View {
                     MoreSettingsToggle(isExpanded: $showsMoreSettings)
                     if showsMoreSettings {
                         if let adoptedChallenge {
-                            Text(L(
+                            InfoNote(L(
                                 "Dieser Termin ist die Challenge „\(adoptedChallenge.title)“. Vorhandene Challenges lassen sich erst verknüpfen, wenn du diese Challenge löschst.",
                                 "This event is the challenge “\(adoptedChallenge.title)”. Existing challenges can be linked again after you delete that challenge."
                             ))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                         } else {
                             Text(L("Vorhandene Challenges", "Existing challenges"))
                                 .font(.caption.bold())
@@ -409,12 +405,10 @@ private struct ChallengeEventForm: View {
                                 )
                             }
                             if sportLocked {
-                                Text(L(
+                                InfoNote(L(
                                     "Sport und Abstinenz belegen den Termin allein. Weitere Challenges lassen sich nicht zuweisen.",
                                     "Sport and abstinence take the event on their own. More challenges cannot be added."
                                 ))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
                             }
                             if !sportLocked || !memberIDs.isEmpty {
                                 EventChallengeTimeSection(

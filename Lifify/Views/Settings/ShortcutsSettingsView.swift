@@ -30,12 +30,10 @@ struct ShortcutsSettingsView: View {
     var body: some View {
         List {
             Section {
-                Text(L(
+                InfoNote(L(
                     "In der Kurzbefehle-App: Wenn eine Mitteilung kommt, Aktion Bankmitteilung buchen, Konto Sparkasse oder Trade Republic, Mitteilung der Nachrichtentext. Hier sagst du, wie die Nachricht aussieht und was gebucht wird.",
                     "In the Shortcuts app: when a notice arrives, run Record bank notice, account Sparkasse or Trade Republic, notification as the text. Here you say what the message looks like and what to book."
                 ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
             }
             .appGlassRow()
             Section(L("PayPal", "PayPal")) {
@@ -216,9 +214,7 @@ private struct NoticeTemplateForm: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text(L("So sieht die Mitteilung aus", "What the notice looks like"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("So sieht die Mitteilung aus", "What the notice looks like"), info: L(
                         "Eine Beispielnachricht der Bank. Gleiche Wörter wie Abbuchung oder ausgegeben erkennen spätere Mitteilungen. Der Betrag kommt aus der neuen Nachricht.",
                         "An example bank notice. The same words, such as debit or spent, recognize later notices. The amount comes from the new message."
                     ))

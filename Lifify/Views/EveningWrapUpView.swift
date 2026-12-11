@@ -106,10 +106,8 @@ struct EveningWrapUpView: View {
     private var ratingStep: some View {
         ratingRow(L("Stimmung", "Mood"), value: $rating.mood)
         ratingRow(L("Energie", "Energy"), value: $rating.energy)
-        Text(L("1 = sehr niedrig, 5 = sehr hoch. Die Werte nutzen nur die Erkenntnisse im Profil.",
+        InfoNote(L("1 = sehr niedrig, 5 = sehr hoch. Die Werte nutzen nur die Erkenntnisse im Profil.",
                "1 = very low, 5 = very high. Only the insights in the profile use them."))
-            .font(.caption)
-            .foregroundStyle(.secondary)
     }
 
     /// One rating as five bubbles; tapping the chosen one again clears it.

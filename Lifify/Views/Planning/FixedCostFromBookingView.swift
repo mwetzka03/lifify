@@ -34,9 +34,7 @@ struct FixedCostFromBookingView: View {
                         bookingToggle(entry)
                     }
                 } header: {
-                    Text(L("Zugehörige Buchungen", "Related bookings"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("Zugehörige Buchungen", "Related bookings"), info: L(
                         "Gleicher Empfänger oder gleiche IBAN, auch mit anderem Betrag. Neue Buchungen dieses Empfängers werden beim Import automatisch zugeordnet und tragen das Symbol.",
                         "Same payee or IBAN, also with a different amount. New bookings of this payee are assigned on import and carry the icon."
                     ))
@@ -115,16 +113,12 @@ struct RefundLinkPicker: View {
                     }
                     ForEach(groups.suggested) { expenseButton($0) }
                 } header: {
-                    Text(L("Vorschläge", "Suggestions"))
-                } footer: {
-                    Text(L("Gleicher Name oder gleiche IBAN wie die Einnahme.", "Same name or IBAN as the income."))
+                    InfoHeader(L("Vorschläge", "Suggestions"), info: L("Gleicher Name oder gleiche IBAN wie die Einnahme.", "Same name or IBAN as the income."))
                 }
                 Section {
                     ForEach(groups.others) { expenseButton($0) }
                 } header: {
-                    Text(L("Alle Ausgaben", "All expenses"))
-                } footer: {
-                    Text(L(
+                    InfoHeader(L("Alle Ausgaben", "All expenses"), info: L(
                         "Die Einnahme zählt danach als Rückerstattung dieser Ausgabe. Ein späterer Import ändert die Verknüpfung nicht.",
                         "The income then counts as a refund of this expense. A later import does not change the link."
                     ))
