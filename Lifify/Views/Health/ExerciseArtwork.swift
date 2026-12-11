@@ -141,7 +141,7 @@ private struct ExerciseVideoSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(AppPlayfulCanvas())
+            .background { AppPlayfulCanvas() }
             .navigationTitle(name.isEmpty ? L("Übung", "Exercise") : name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

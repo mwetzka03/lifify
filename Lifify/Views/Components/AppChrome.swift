@@ -185,7 +185,7 @@ struct ChoiceBubble: View {
                     Capsule().fill(selected ? accent.opacity(0.22) : Color.clear)
                 }
             }
-            .overlay(Capsule().strokeBorder(selected ? accent.opacity(0.8) : Color.clear, lineWidth: 1.5))
+            .overlay { Capsule().strokeBorder(selected ? accent.opacity(0.8) : Color.clear, lineWidth: 1.5) }
     }
 }
 
@@ -328,7 +328,7 @@ struct CapsuleSwitch: View {
         }
         .padding(4)
         .background(style.cardFill, in: Capsule())
-        .overlay(Capsule().strokeBorder(style.cardStroke, lineWidth: 1))
+        .overlay { Capsule().strokeBorder(style.cardStroke, lineWidth: 1) }
     }
 }
 

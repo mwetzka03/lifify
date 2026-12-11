@@ -624,7 +624,7 @@ private struct FinanceSearchRow<MenuContent: View>: View {
             .padding(.horizontal, 14)
             .frame(height: 52)
             .appTintedCapsule()
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
+            .overlay { Capsule().strokeBorder(Color.primary.opacity(0.08)) }
             .clipShape(Capsule())
             Menu {
                 menu

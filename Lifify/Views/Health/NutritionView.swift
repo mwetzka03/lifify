@@ -323,12 +323,13 @@ struct NutritionBoard: View {
         let favorites = MealFavorites.all()
         let recent = MealFavorites.recent(in: meals)
         if !favorites.isEmpty || !recent.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(favorites) { quickAddChip($0, symbol: "heart.fill", dayKey: dayKey) }
                     ForEach(recent) { quickAddChip($0, symbol: "clock.arrow.circlepath", dayKey: dayKey) }
                 }
             }
+            .scrollIndicators(.hidden)
             .accessibilityLabel(L("Favoriten und zuletzt gegessen", "Favorites and recent meals"))
         }
     }

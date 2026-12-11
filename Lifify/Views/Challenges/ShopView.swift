@@ -88,10 +88,10 @@ struct ShopView: View {
         }
         .padding(14)
         .appGlassCard(radius: 16)
-        .overlay(
+        .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(.red.opacity(0.55), lineWidth: 1)
-        )
+        }
         .accessibilityElement(children: .combine)
         .padding(.horizontal, 16)
         .padding(.top, 16)
@@ -187,7 +187,7 @@ struct ShopView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Self.freezeGradient)
+            .background { Self.freezeGradient }
             HStack(spacing: 10) {
                 Label("\(streak)", systemImage: "flame.fill").foregroundStyle(.orange)
                 Label("\(freezes)", systemImage: "snowflake").foregroundStyle(Color(red: 0.22, green: 0.55, blue: 0.9))
@@ -220,10 +220,10 @@ struct ShopView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .appGlassCard(radius: 20)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
+        .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(Color(red: 0.36, green: 0.74, blue: 0.95).opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
-        )
+        }
     }
 
     /// One reward tile.
@@ -304,10 +304,10 @@ struct ShopView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .appGlassCard(radius: 20)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
+        .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(accent.opacity(0.45), lineWidth: 1)
-        )
+        }
         .contextMenu {
             Button { edited = reward } label: {
                 Label(L("Bearbeiten", "Edit"), systemImage: "pencil")

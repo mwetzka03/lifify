@@ -294,7 +294,7 @@ extension View {
         self
             .scrollContentBackground(.hidden)
             .listStyle(.insetGrouped)
-            .background(AppPlayfulCanvas())
+            .background { AppPlayfulCanvas() }
             .appAccentTint()
     }
 
@@ -328,27 +328,36 @@ extension View {
         font(AppChrome.font(role))
     }
 
-    /// Applies a glass surface.
+    /// Gives a floating control its glass: real Liquid Glass that reacts to touch from iOS 26, and a
+    /// thin material with a hairline before, so older systems keep today's look.
     @ViewBuilder
     func liquidGlassSurface(prominent: Bool = false) -> some View {
-        self
-            .foregroundStyle(.primary)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(prominent ? 0.22 : 0.12)))
-            .clipShape(Capsule())
+        controlGlass(in: Capsule(), strokeOpacity: prominent ? 0.22 : 0.12)
     }
 
-    /// Applies a bounded bubble.
+    /// The same control glass as a circle, or as a capsule when `circle` is false.
     @ViewBuilder
     func boundedBubble(circle: Bool = false) -> some View {
         if circle {
+            controlGlass(in: Circle(), strokeOpacity: 0.22)
+        } else {
+            liquidGlassSurface()
+        }
+    }
+
+    /// Control glass in any shape; the fallback strokes the edge, which system glass draws itself.
+    @ViewBuilder
+    private func controlGlass<S: InsettableShape>(in shape: S, strokeOpacity: Double) -> some View {
+        if #available(iOS 26.0, *) {
             self
                 .foregroundStyle(.primary)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Color.primary.opacity(0.22)))
-                .clipShape(Circle())
+                .glassEffect(.regular.interactive(), in: shape)
         } else {
-            self.liquidGlassSurface()
+            self
+                .foregroundStyle(.primary)
+                .background(.ultraThinMaterial, in: shape)
+                .overlay { shape.strokeBorder(Color.primary.opacity(strokeOpacity)) }
+                .clipShape(shape)
         }
     }
 }
@@ -392,7 +401,7 @@ private struct AppJoinedCardModifier: ViewModifier {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppJoinedCardFill(edge: edge))
+            .background { AppJoinedCardFill(edge: edge) }
             .overlay(alignment: .bottom) {
                 if !edge.roundsBottom {
                     Divider().padding(.leading, 44)
@@ -442,7 +451,7 @@ private struct AppTintedCapsuleFill: View {
     var body: some View {
         let fill = style.cardFill
         let stroke = style.cardStroke
-        return Capsule().fill(fill).overlay(Capsule().strokeBorder(stroke, lineWidth: 1))
+        return Capsule().fill(fill).overlay { Capsule().strokeBorder(stroke, lineWidth: 1) }
     }
 }
 

@@ -446,6 +446,16 @@ their migration and test.
   amounts stay. *Tests:* `NoticeVoiceTests` (stable pick, rotation across
   days, every open-challenge wording names the challenge); the scenario and
   step tests now check what a notice must say instead of its exact words.
+- **Real Liquid Glass on floating controls.** The buttons that float above
+  content (Refresh quotes, the buy and sell buttons of a holding, Unlock
+  finance, the round plus buttons) draw Apple's Liquid Glass from iOS 26 and
+  react to touch; iOS 17 to 25 keep today's thin material. Cards and rows stay
+  solid, as the design rules want. Forms that the iOS 27 SDK deprecates
+  (`overlay`/`background` with a view argument, `ScrollView(showsIndicators:)`)
+  now use their closure forms. *Why:* these controls imitated glass with a
+  blur. *Effect:* only those controls look different on iOS 26 and later.
+  *Tests:* build and the glass linter (0 errors, 0 warnings); no storage
+  change.
 
 ## Deutsch
 
@@ -936,3 +946,14 @@ Backup nennen ihre Migration und ihren Test.
   jede Fassung des Abendstupses nennt die Challenge); die Szenario- und
   Schritt-Tests prüfen jetzt, was eine Mitteilung sagen muss, statt ihres
   genauen Wortlauts.
+- **Echtes Liquid Glass auf schwebenden Bedienelementen.** Die Knöpfe, die
+  über dem Inhalt schweben (Kurse aktualisieren, Kaufen und Verkaufen einer
+  Position, Finanzen entsperren, die runden Plus-Knöpfe), zeichnen ab iOS 26
+  Apples Liquid Glass und reagieren auf Berührung; iOS 17 bis 25 behalten das
+  heutige dünne Material. Karten und Zeilen bleiben fest, wie es die
+  Designregeln wollen. Formen, die das iOS-27-SDK abkündigt
+  (`overlay`/`background` mit einer View als Argument,
+  `ScrollView(showsIndicators:)`), nutzen jetzt ihre Closure-Form. *Warum:*
+  Diese Bedienelemente ahmten Glas mit Unschärfe nach. *Auswirkung:* Nur diese
+  Bedienelemente sehen ab iOS 26 anders aus. *Tests:* Build und der
+  Glas-Linter (0 Fehler, 0 Warnungen); keine Speicheränderung.

@@ -381,6 +381,9 @@ own colors. Views read the style colors through `@AppStyle private var style`
 (`style.accent`, `style.cardFill`, `style.cardStroke`) or the modifiers
 `appAccentTint()` and `appAccentForeground()`, never by repeating the color
 scheme and the stored palette.
+Liquid Glass is only for controls that float above content: they use
+`liquidGlassSurface()` or `boundedBubble()`, which draw real glass from iOS 26
+and a thin material before. Cards, rows, and backgrounds stay solid.
 
 ## Deutsch
 
@@ -769,3 +772,7 @@ behalten ihre eigene Farbe. Views lesen die Stilfarben über
 `style.cardStroke`) oder die Modifier `appAccentTint()` und
 `appAccentForeground()`, nie durch wiederholtes Farbschema und gespeicherte
 Palette.
+Liquid Glass gibt es nur für Bedienelemente, die über dem Inhalt schweben:
+Sie nutzen `liquidGlassSurface()` oder `boundedBubble()`, die ab iOS 26 echtes
+Glas zeichnen und davor ein dünnes Material. Karten, Zeilen und Hintergründe
+bleiben fest.

@@ -151,7 +151,7 @@ struct HoldingDetailView: View {
             .contentMargins(.top, 4, for: .scrollContent)
             .listSectionSpacing(10)
             .safeAreaInset(edge: .top, spacing: 0) { tradeButtons }
-            .background(AppPlayfulCanvas())
+            .background { AppPlayfulCanvas() }
             .navigationTitle(holding.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarTitleDisplayMode(.inline)
