@@ -364,6 +364,31 @@ their migration and test.
   the bottom the holiday and sick pause, which left Settings. *Why:* the depot
   had grown to five links, and the ETF data overloaded the analysis.
   *Effect:* no behavior changes; only places and symbols.
+- **Faster start: no more rewriting of unchanged data.** Measured with
+  `LaunchTrace` on the owner's iPhone (iPhone Air, iOS 27, real data), each
+  value the median of four launches after the first:
+
+  | | 0.6.0 | 0.7.0 before | 0.7.0 now |
+  |---|---|---|---|
+  | Main thread blocked in the first 20 s | 4.6 s | 7.1–16.1 s | 1.4 s |
+  | Longest single stall | 0.9 s | 2.5–4.5 s | 0.5 s |
+  | Home's progression ready | 1.0 s | 1.6–8.0 s | 0.6–0.9 s |
+
+  *Why:* SwiftData keeps a history of every change and works through it on the
+  main thread when another context saves. Lifify wrote values again even when
+  nothing had changed: every link row of a kind on each change, all training
+  links deleted and inserted again, calendar events with equal values, and
+  repeat rules and return rates as JSON whose key order differed on each
+  launch, so the stored text never matched. On the owner's phone that was
+  about 10,000 history entries a day and 160,000 in all. *Effect:* values are
+  assigned only when they differ (`assignIfChanged`), JSON is written with
+  sorted keys (`StableJSON`), repeat rules are compared by value, training
+  links are updated in place in a fixed order, and history older than two days
+  is deleted after the first frame (`HistoryPruning`, iOS 18 and newer). The
+  goal of a free main thread within one second is met. No stored data
+  changes. *Tests:* `HistoryChurnTests` (one changed link gives one history
+  change, an equal value none, training links and repeat rules are not
+  written again).
 
 ## Deutsch
 
@@ -764,3 +789,30 @@ Backup nennen ihre Migration und ihren Test.
   hierher kam. *Warum:* Das Depot war auf fünf Links gewachsen, und die
   ETF-Daten überluden die Analyse. *Auswirkung:* Kein geändertes Verhalten,
   nur Orte und Symbole.
+- **Schnellerer Start: unveränderte Daten werden nicht mehr neu geschrieben.**
+  Gemessen mit `LaunchTrace` auf dem iPhone des Eigentümers (iPhone Air,
+  iOS 27, echte Daten), jeder Wert der Median von vier Starts nach dem ersten:
+
+  | | 0.6.0 | 0.7.0 vorher | 0.7.0 jetzt |
+  |---|---|---|---|
+  | Hauptthread blockiert in den ersten 20 s | 4,6 s | 7,1–16,1 s | 1,4 s |
+  | Längster einzelner Hänger | 0,9 s | 2,5–4,5 s | 0,5 s |
+  | Fortschritt auf Home bereit | 1,0 s | 1,6–8,0 s | 0,6–0,9 s |
+
+  *Warum:* SwiftData führt eine Historie jeder Änderung und arbeitet sie auf
+  dem Hauptthread ab, wenn ein anderer Kontext speichert. Lifify schrieb Werte
+  auch ohne Änderung neu: bei jeder Änderung alle Verknüpfungen einer Art, alle
+  Trainingsverknüpfungen gelöscht und neu angelegt, Kalendertermine mit
+  gleichen Werten, dazu Wiederholungsregeln und Renditen als JSON, dessen
+  Schlüsselreihenfolge bei jedem Start anders war, so dass der gespeicherte
+  Text nie passte. Auf dem Telefon des Eigentümers waren das etwa 10.000
+  Historien-Einträge am Tag und 160.000 insgesamt. *Auswirkung:* Werte werden
+  nur zugewiesen, wenn sie sich unterscheiden (`assignIfChanged`), JSON wird
+  mit sortierten Schlüsseln geschrieben (`StableJSON`), Wiederholungsregeln
+  werden nach Wert verglichen, Trainingsverknüpfungen in fester Reihenfolge an
+  Ort und Stelle aktualisiert, und Historie älter als zwei Tage wird nach dem
+  ersten Bild gelöscht (`HistoryPruning`, ab iOS 18). Das Ziel, den
+  Hauptthread innerhalb einer Sekunde freizugeben, ist erreicht. Gespeicherte
+  Daten ändern sich nicht. *Tests:* `HistoryChurnTests` (eine geänderte
+  Verknüpfung ergibt eine Änderung in der Historie, ein gleicher Wert keine;
+  Trainingsverknüpfungen und Wiederholungsregeln werden nicht neu geschrieben).
