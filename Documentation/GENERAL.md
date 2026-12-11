@@ -90,12 +90,14 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 
 - Settings keep each area short and put the details on pages of their own:
   General (appearance, Notifications with the daily briefing and the evening
-  wrap-up, developer mode, version), Finance (accounts, then Import and Trade
-  Republic, Shortcuts and notices, Portfolio with fee, ETF data, rebalancing
+  wrap-up, developer mode, version), Finance (accounts, then Bank import and
+  Trade Republic, Shortcuts and notices, Portfolio with fee, ETF data, rebalancing
   tolerance, returns, dividends and interest, Budget and alerts with the
   budget alert, emergency fund and period review, then the lock),
   Achievements (categories, calendar sync, Rewards with streak freeze, streak
-  multiplier and milestone bonus), Health, and Data.
+  multiplier and milestone bonus), Health, and Data. Every link to a page
+  has its symbol in a tinted circle, and the links of one level sit together
+  in one table, like the first settings page.
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
@@ -256,12 +258,15 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 - Die Einstellungen halten jeden Bereich kurz und legen die Details auf eigene
   Seiten: Allgemein (Darstellung, Mitteilungen mit täglichem Briefing und
-  Tagesabschluss, Entwicklermodus, Version), Finanzen (Konten, dann Import und
-  Trade Republic, Kurzbefehle und Mitteilungen, Depot mit Gebühr, ETF-Daten,
+  Tagesabschluss, Entwicklermodus, Version), Finanzen (Konten, dann Bank-Import
+  und Trade Republic, Kurzbefehle und Mitteilungen, Depot mit Gebühr, ETF-Daten,
   Rebalancing-Toleranz, Rendite, Dividenden und Zinsen, Budget und Hinweise mit
   Budgetwarnung, Notgroschen und Zeitraumsrückblick, dann die Sperre), Erfolge
   (Kategorien, Kalenderabgleich, Belohnungen mit Streak-Freeze,
-  Streak-Multiplikator und Meilenstein-Bonus), Gesundheit und Daten.
+  Streak-Multiplikator und Meilenstein-Bonus), Gesundheit und Daten. Jeder
+  Link auf eine Seite hat sein Symbol in einem getönten Kreis, und die Links
+  einer Ebene stehen zusammen in einer Tabelle wie auf der ersten
+  Einstellungsseite.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für

@@ -73,7 +73,7 @@ struct DataManagementView: View {
                 NavigationLink {
                     AutoBackupSettingsView()
                 } label: {
-                    Label(L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath")
+                    SettingsCategoryLabel(title: L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath")
                 }
             } footer: {
                 Text(AutoBackup.statusText())

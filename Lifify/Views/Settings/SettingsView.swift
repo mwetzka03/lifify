@@ -89,11 +89,13 @@ enum EditorCopy {
     static let moreStartsClosed = true
 }
 
-/// One settings entry.
-private struct SettingsCategoryLabel: View {
+/// One settings entry: a symbol in a tinted circle, the title, and an optional value. Every link
+/// to a settings page uses it, so all levels look like the first one.
+struct SettingsCategoryLabel: View {
     @AppStyle private var style
     let title: String
     let systemImage: String
+    var value: String?
 
     /// The row's symbol at the size of the others; an app asset is scaled to fit, since a font
     /// size only sizes system symbols.
@@ -120,6 +122,10 @@ private struct SettingsCategoryLabel: View {
             Text(title)
                 .foregroundStyle(.primary)
             Spacer(minLength: 0)
+            if let value {
+                Text(value)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -185,8 +191,7 @@ private struct GeneralSettingsView: View {
                 NavigationLink {
                     NotificationSettingsView()
                 } label: {
-                    SettingLabel(title: L("Mitteilungen", "Notifications"),
-                                 detail: L("Tägliches Briefing und Tagesabschluss.", "Daily briefing and evening wrap-up."))
+                    SettingsCategoryLabel(title: L("Mitteilungen", "Notifications"), systemImage: "bell.badge.fill")
                 }
             }
             .appGlassRow()
@@ -198,7 +203,7 @@ private struct GeneralSettingsView: View {
                     NavigationLink {
                         TradeRepublicSampleView()
                     } label: {
-                        Label(TradeRepublicCopy.extract, systemImage: "doc.on.doc")
+                        SettingsCategoryLabel(title: TradeRepublicCopy.extract, systemImage: "doc.on.doc.fill")
                     }
                     Button(role: .destructive) {
                         confirmsWalletReset = true
@@ -376,26 +381,22 @@ private struct FinanceSettingsView: View {
                 NavigationLink {
                     FinanceImportSettingsView()
                 } label: {
-                    SettingLabel(title: L("Import und Trade Republic", "Import and Trade Republic"),
-                                 detail: L("Bankdateien, Trade-Republic-Anmeldung und PDF.", "Bank files, Trade Republic sign-in, and PDF."))
+                    SettingsCategoryLabel(title: L("Bank-Import und Trade Republic", "Bank import and Trade Republic"), systemImage: "square.and.arrow.down.fill")
                 }
                 NavigationLink {
                     ShortcutsSettingsView()
                 } label: {
-                    SettingLabel(title: L("Kurzbefehle und Mitteilungen", "Shortcuts and notices"),
-                                 detail: L("Bankmitteilungen als Buchung.", "Bank notices as bookings."))
+                    SettingsCategoryLabel(title: L("Kurzbefehle und Mitteilungen", "Shortcuts and notices"), systemImage: "bolt.fill")
                 }
                 NavigationLink {
                     PortfolioSettingsView()
                 } label: {
-                    SettingLabel(title: L("Depot", "Portfolio"),
-                                 detail: L("Gebühr, ETF-Daten, Rebalancing, Rendite, Dividenden, Zinsen.", "Fee, ETF data, rebalancing, returns, dividends, interest."))
+                    SettingsCategoryLabel(title: L("Depot", "Portfolio"), systemImage: "chart.line.uptrend.xyaxis")
                 }
                 NavigationLink {
                     FinanceAlertsSettingsView()
                 } label: {
-                    SettingLabel(title: L("Budget und Hinweise", "Budget and alerts"),
-                                 detail: L("Budgetwarnung, Notgroschen, Zeitraumsrückblick.", "Budget alert, emergency fund, period review."))
+                    SettingsCategoryLabel(title: L("Budget und Hinweise", "Budget and alerts"), systemImage: "gauge.with.needle.fill")
                 }
             }
             .appGlassRow()
@@ -426,7 +427,7 @@ private struct FinanceImportSettingsView: View {
             ) {}
         }
         .appGlassList()
-        .navigationTitle(L("Import", "Import"))
+        .navigationTitle(L("Bank-Import", "Bank import"))
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
             isPresented: $importingTradeRepublic,
@@ -474,6 +475,20 @@ private struct PortfolioSettingsView: View {
     var body: some View {
         AppForm {
             Section {
+                NavigationLink {
+                    FundDataSettingsView()
+                } label: {
+                    SettingsCategoryLabel(title: L("ETF-Daten", "ETF data"), systemImage: "doc.text.magnifyingglass")
+                }
+                NavigationLink {
+                    ReturnScenarioSettingsView()
+                } label: {
+                    SettingsCategoryLabel(title: L("Renditeszenario", "Return scenario"), systemImage: "percent",
+                                          value: scenarioEnabled ? L("An", "On") : L("Aus", "Off"))
+                }
+            }
+            .appGlassRow()
+            Section {
             HStack {
                 SettingLabel(
                     title: L("Gebühr pro Buchung", "Fee per booking"),
@@ -486,22 +501,6 @@ private struct PortfolioSettingsView: View {
                     .frame(maxWidth: 90)
                 Text("€")
                     .foregroundStyle(.secondary)
-            }
-            NavigationLink {
-                FundDataSettingsView()
-            } label: {
-                SettingLabel(
-                    title: L("ETF-Daten", "ETF data"),
-                    detail: L("Zusammensetzungen aktualisieren oder eigene Dateien laden.", "Refresh holdings or load your own files.")
-                )
-            }
-            NavigationLink {
-                ReturnScenarioSettingsView()
-            } label: {
-                LabeledContent(
-                    L("Renditeszenario", "Return scenario"),
-                    value: scenarioEnabled ? L("An", "On") : L("Aus", "Off")
-                )
             }
             RebalanceToleranceRow()
             Toggle(isOn: $dividendsAsIncome) {
@@ -619,16 +618,12 @@ private struct ChallengeSettingsView: View {
                 NavigationLink {
                     SystemCalendarSyncView()
                 } label: {
-                    Label(L("Kalender & Erinnerungen", "Calendar & Reminders"), systemImage: "arrow.triangle.2.circlepath")
+                    SettingsCategoryLabel(title: L("Kalender & Erinnerungen", "Calendar & Reminders"), systemImage: "arrow.triangle.2.circlepath")
                 }
-            }
-            .appGlassRow()
-            Section {
                 NavigationLink {
                     RewardSettingsView()
                 } label: {
-                    SettingLabel(title: L("Belohnungen", "Rewards"),
-                                 detail: L("Streak-Freeze, Streak-Multiplikator und Meilenstein-Bonus.", "Streak freeze, streak multiplier, and milestone bonus."))
+                    SettingsCategoryLabel(title: L("Belohnungen", "Rewards"), systemImage: "gift.fill")
                 }
             }
             .appGlassRow()
@@ -855,7 +850,8 @@ private struct HealthSettingsView: View {
                 NavigationLink {
                     RestChimePicker(selection: $restChimeID)
                 } label: {
-                    LabeledContent(L("Klingelton", "Chime"), value: RestChime.tones.first { $0.id == restChimeID }?.name ?? RestChime.selectedName)
+                    SettingsCategoryLabel(title: L("Klingelton", "Chime"), systemImage: "bell.fill",
+                                          value: RestChime.tones.first { $0.id == restChimeID }?.name ?? RestChime.selectedName)
                 }
                 Stepper(value: $overloadStep, in: 0.5...10, step: 0.5) {
                     LabeledContent(L("Gewichtsstufe", "Weight step"), value: "\(WorkoutFormat.weight(overloadStep)) kg")

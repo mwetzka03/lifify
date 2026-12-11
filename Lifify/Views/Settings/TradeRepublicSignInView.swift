@@ -97,7 +97,7 @@ struct TradeRepublicSignInControls: View {
                 NavigationLink {
                     TradeRepublicSampleView()
                 } label: {
-                    Label(TradeRepublicCopy.extract, systemImage: "doc.on.doc")
+                    SettingsCategoryLabel(title: TradeRepublicCopy.extract, systemImage: "doc.on.doc.fill")
                 }
             }
             if let note, phase == .idle {
