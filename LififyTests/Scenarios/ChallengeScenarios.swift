@@ -803,7 +803,7 @@ enum ChallengeScenarios {
             && cheer.contains("Rauchfrei")
             && (cheer.contains("24 Stunden") || cheer.contains("24 hours"))
             && cheer.contains("20")
-            && (cheerTitle == "Ein ganzer Tag!" || cheerTitle == "A whole day!")
+            && (cheerTitle.contains("Tag") || cheerTitle.contains("day"))
             && !quiet.contains("+")
         return result(
             "Auf der Startseite steht nur der Abstinenz-Bonus von heute",
@@ -842,7 +842,8 @@ enum ChallengeScenarios {
             && eveningParts?.minute == 0
             && clockParts?.hour == 18
             && clockParts?.minute == 30
-            && (evening?.title == "Noch offen" || evening?.title == "Still open")
+            && evening?.title.isEmpty == false
+            && evening?.body.contains("Lesen") == true
             && (clock?.body.contains("18:30") == true)
             && !requests.contains { $0.id.contains("clock") && $0.id.hasSuffix(".20.0") }
         return result(
@@ -907,7 +908,7 @@ enum ChallengeScenarios {
             && tooEarly == nil
             && quiet == nil
             && (warning?.body.contains("4") == true)
-            && (warning?.title == "Serie in Gefahr" || warning?.title == "Streak at risk")
+            && warning?.title.isEmpty == false
             && nextParts?.year == 2026
             && nextParts?.month == 11
             && nextParts?.day == 20
@@ -918,7 +919,7 @@ enum ChallengeScenarios {
             && followingParts?.day == 20
             && followingParts?.hour == 9
             && cheer.contains("500")
-            && (BirthdayCheer.title() == "Alles Gute!" || BirthdayCheer.title() == "Happy birthday!")
+            && !BirthdayCheer.title().isEmpty
         return result(
             "Eine Serie wird nur am letzten Tag gewarnt",
             .challenge,

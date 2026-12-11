@@ -214,9 +214,9 @@ public enum ContractTermsStore {
             guard date > now else { return nil }
             return (
                 id: "\(reminderPrefix)\(cost.id.uuidString)",
-                title: L("Kündigungsfrist: \(cost.name)", "Notice period: \(cost.name)"),
-                body: L("Kündigen bis \(AppDate.numeric(deadline.lastCancelDay)), sonst verlängert sich der Vertrag am \(AppDate.numeric(deadline.termEnd)).",
-                        "Cancel by \(AppDate.numeric(deadline.lastCancelDay)), or the contract renews on \(AppDate.numeric(deadline.termEnd))."),
+                title: L("Kündigungsfrist naht: \(cost.name) ✂️", "Notice period ahead: \(cost.name) ✂️"),
+                body: L("Noch gewollt? Kündigen bis \(AppDate.numeric(deadline.lastCancelDay)), sonst verlängert sich der Vertrag am \(AppDate.numeric(deadline.termEnd)).",
+                        "Still wanted? Cancel by \(AppDate.numeric(deadline.lastCancelDay)), or the contract renews on \(AppDate.numeric(deadline.termEnd))."),
                 date: date
             )
         }

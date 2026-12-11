@@ -180,8 +180,9 @@ public enum PeriodReviewNotifier {
         guard await LififyNotifications.requestAccess() else { return }
         LififyNotifications.send(
             id: "lifify.periodReview.\(period.id)",
-            title: L("Dein Rückblick ist da", "Your review is ready"),
-            body: L("Sieh dir an, wo du im letzten Zeitraum mehr oder weniger ausgegeben hast.", "See where you spent more or less last period."),
+            title: L("Dein Rückblick ist da 📊", "Your review is ready 📊"),
+            body: L("Wo ist das Geld hin? Zwei Minuten, und du weißt, wo du mehr oder weniger ausgegeben hast.",
+                    "Where did the money go? Two minutes, and you know where you spent more or less."),
             route: route
         )
     }

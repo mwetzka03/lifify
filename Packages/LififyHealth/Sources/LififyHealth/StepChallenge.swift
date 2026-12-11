@@ -89,22 +89,23 @@ public enum StepChallenge {
         guard goal > 0 else { return nil }
         guard let steps, let readAt else {
             return CalorieNudge.Note(
-                title: L("Schrittziel", "Step goal"),
-                body: L("Heute sind \(goal.formatted()) Schritte das Ziel. Öffne Lifify, damit sie zählen.",
-                        "Today's goal is \(goal.formatted()) steps. Open Lifify so they count.")
+                title: L("Deine Schritte warten 👟", "Your steps are waiting 👟"),
+                body: L("Heute sind \(goal.formatted()) Schritte das Ziel. Kurz Lifify öffnen, damit sie zählen.",
+                        "Today's goal is \(goal.formatted()) steps. Open Lifify for a second so they count.")
             )
         }
         let time = readAt.formatted(date: .omitted, time: .shortened)
         guard steps < goal else {
             return CalorieNudge.Note(
                 title: L("Schrittziel erreicht", "Step goal reached"),
-                body: L("\(steps.formatted()) Schritte (Stand \(time)). Stark!", "\(steps.formatted()) steps (as of \(time)). Strong!")
+                body: L("\(steps.formatted()) Schritte (Stand \(time)). Deine Sneaker sind stolz auf dich 🥳",
+                        "\(steps.formatted()) steps (as of \(time)). Your sneakers are proud of you 🥳")
             )
         }
         return CalorieNudge.Note(
-            title: L("Noch ein paar Schritte", "A few more steps"),
-            body: L("\(steps.formatted()) von \(goal.formatted()) Schritten (Stand \(time)). Noch \((goal - steps).formatted()) bis zum Ziel.",
-                    "\(steps.formatted()) of \(goal.formatted()) steps (as of \(time)). \((goal - steps).formatted()) to go.")
+            title: L("Fast geschafft 👟", "Almost there 👟"),
+            body: L("\(steps.formatted()) von \(goal.formatted()) Schritten (Stand \(time)). Noch \((goal - steps).formatted()), eine Runde um den Block und das Ziel gehört dir.",
+                    "\(steps.formatted()) of \(goal.formatted()) steps (as of \(time)). \((goal - steps).formatted()) to go, one lap around the block and the goal is yours.")
         )
     }
 

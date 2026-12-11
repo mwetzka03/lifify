@@ -360,11 +360,18 @@ public enum ProgressionNotices {
         let coins = LevelRules.coins(for: level)
         if let rank = ExperienceRank.allCases.first(where: { $0.level == level }), rank != .bronze {
             return (
-                L("Neuer Rang: \(rank.title)", "New rank: \(rank.title)"),
-                L("Level \(level) erreicht. +\(coins) Coins.", "Reached level \(level). +\(coins) coins.")
+                L("Neuer Rang: \(rank.title) 🏆", "New rank: \(rank.title) 🏆"),
+                L("Level \(level) geknackt. +\(coins) Coins, und der Rang steht dir richtig gut.",
+                  "Level \(level) cracked. +\(coins) coins, and the rank looks great on you.")
             )
         }
-        return (L("Level \(level)", "Level \(level)"), L("Weiter so! +\(coins) Coins.", "Keep going! +\(coins) coins."))
+        let title = NoticeVoice.pick([
+            L("Level \(level)! 🎉", "Level \(level)! 🎉"),
+            L("Level-up: \(level) 🚀", "Level up: \(level) 🚀"),
+            L("Zack, Level \(level) ⚡️", "Boom, level \(level) ⚡️")
+        ], seed: "level-\(level)")
+        return (title, L("+\(coins) Coins landen im Wallet. Wer soll dich jetzt noch aufhalten?",
+                         "+\(coins) coins land in your wallet. Who could stop you now?"))
     }
 
     /// Title and text for a milestone step reached; a step with a badge names it.
@@ -372,14 +379,15 @@ public enum ProgressionNotices {
         let reward = MilestoneRules.reward(ladder, step: step)
         if let badge = MilestoneBadges.badge(kind: ladder.kind, threshold: step) {
             return (
-                "\(MilestoneBadges.familyTitle(of: ladder.kind)): \(badge.name)",
-                "\(badge.detail) +\(reward.xp) XP, +\(reward.coins) Coins."
+                "\(MilestoneBadges.familyTitle(of: ladder.kind)): \(badge.name) 🏅",
+                L("\(badge.detail) +\(reward.xp) XP, +\(reward.coins) Coins. Ab in die Vitrine damit!",
+                  "\(badge.detail) +\(reward.xp) XP, +\(reward.coins) coins. Straight into the trophy case!")
             )
         }
         return (
-            L("Meilenstein: \(ladder.title)", "Milestone: \(ladder.title)"),
-            L("\(MilestoneFormat.value(step, ladder: ladder)) erreicht. +\(reward.xp) XP, +\(reward.coins) Coins.",
-              "Reached \(MilestoneFormat.value(step, ladder: ladder)). +\(reward.xp) XP, +\(reward.coins) coins.")
+            L("Meilenstein geknackt: \(ladder.title) 🎯", "Milestone cracked: \(ladder.title) 🎯"),
+            L("\(MilestoneFormat.value(step, ladder: ladder)) erreicht! +\(reward.xp) XP, +\(reward.coins) Coins. Die nächste Stufe schaut schon rüber.",
+              "\(MilestoneFormat.value(step, ladder: ladder)) reached! +\(reward.xp) XP, +\(reward.coins) coins. The next step is already peeking over.")
         )
     }
 }

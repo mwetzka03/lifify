@@ -6,16 +6,16 @@ public enum AbstinenceCheer {
     /// The notification title of a milestone.
     public static func title(for milestone: AbstinenceMilestone) -> String {
         switch milestone {
-        case .hour1: L("Los geht's!", "Here we go!")
+        case .hour1: L("Los geht's! 💪", "Here we go! 💪")
         case .hour2: L("Weiter so!", "Keep going!")
         case .hour4: L("Schon vier Stunden!", "Four hours already!")
         case .hour8: L("Acht Stunden, stark!", "Eight hours, nice!")
-        case .hour24: L("Ein ganzer Tag!", "A whole day!")
+        case .hour24: L("Ein ganzer Tag! 🌅", "A whole day! 🌅")
         case .hour72: L("Drei Tage am Stück!", "Three days straight!")
-        case .day7: L("Eine Woche!", "One week!")
+        case .day7: L("Eine Woche! 🔥", "One week! 🔥")
         case .day14: L("Zwei Wochen!", "Two weeks!")
-        case .day30: L("Ein ganzer Monat!", "A whole month!")
-        case .year1: L("Ein ganzes Jahr!", "A whole year!")
+        case .day30: L("Ein ganzer Monat! 🏆", "A whole month! 🏆")
+        case .year1: L("Ein ganzes Jahr! 👑", "A whole year! 👑")
         }
     }
 

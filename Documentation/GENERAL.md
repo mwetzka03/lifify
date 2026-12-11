@@ -80,7 +80,11 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   warnings, abstinence milestones, new levels, ranks, and milestone steps,
   price rises of fixed costs, the last day to cancel a contract, budget alerts at 80 % and 100 % and for the
   daily budget, the calorie and step notes, and an optional note for the
-  period review.
+  period review. They speak in one playful voice: short, warm, a little
+  cheeky, one emoji, and always the fact that matters. The briefing title and
+  the evening note of an open challenge rotate between several wordings by
+  day (`NoticeVoice`), so the same notice stays the same when it is scheduled
+  again.
 
 ### Settings and data
 
@@ -242,7 +246,11 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Meilensteinstufen, Preiserhöhungen von Fixkosten, der letzte Kündigungstag
   eines Vertrags, Budget-Warnungen bei 80 % und 100 %
   und fürs Tagesbudget, die Kalorien- und Schritt-Mitteilungen und optional
-  eine Mitteilung zum Zeitraumsrückblick.
+  eine Mitteilung zum Zeitraumsrückblick. Sie sprechen in einem verspielten
+  Ton: kurz, warm, ein wenig frech, ein Emoji und immer das, was zählt. Der
+  Titel des Briefings und der Abendstups einer offenen Challenge wechseln je
+  Tag zwischen mehreren Fassungen (`NoticeVoice`); dieselbe Mitteilung bleibt
+  gleich, wenn sie neu geplant wird.
 
 ### Einstellungen und Daten
 

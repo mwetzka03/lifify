@@ -185,8 +185,8 @@ public enum BudgetAlerts {
     /// - Returns: Title and text, or `nil` without warnings.
     public static func message(for alerts: [BudgetAlert]) -> (title: String, body: String)? {
         guard let first = alerts.first else { return nil }
-        guard alerts.count > 1 else { return (L("Budget-Warnung", "Budget warning"), first.text) }
-        return (L("\(alerts.count) Budget-Warnungen", "\(alerts.count) budget warnings"), alerts.map(\.text).joined(separator: "\n"))
+        guard alerts.count > 1 else { return (L("Budget-Alarm 🚨", "Budget alert 🚨"), first.text) }
+        return (L("\(alerts.count) Budget-Alarme 🚨", "\(alerts.count) budget alerts 🚨"), alerts.map(\.text).joined(separator: "\n"))
     }
 }
 

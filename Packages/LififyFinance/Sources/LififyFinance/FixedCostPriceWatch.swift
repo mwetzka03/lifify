@@ -40,10 +40,10 @@ public enum FixedCostPriceWatch {
             LinkTable.set(.priceIncreaseNotice, key: rise.costID.uuidString, value: String(rise.chargedCents))
             LififyNotifications.send(
                 id: "price-\(rise.costID.uuidString)-\(rise.chargedCents)",
-                title: L("\(rise.name) ist teurer geworden", "\(rise.name) got pricier"),
+                title: L("\(rise.name) will mehr Geld 💸", "\(rise.name) wants more money 💸"),
                 body: L(
-                    "\(Money.string(cents: rise.chargedCents)) statt \(Money.string(cents: rise.plannedCents)). Fixkosten bei Bedarf anpassen.",
-                    "\(Money.string(cents: rise.chargedCents)) instead of \(Money.string(cents: rise.plannedCents)). Adjust the fixed cost if needed."
+                    "\(Money.string(cents: rise.chargedCents)) statt \(Money.string(cents: rise.plannedCents)). Noch jeden Cent wert? Sonst Fixkosten anpassen.",
+                    "\(Money.string(cents: rise.chargedCents)) instead of \(Money.string(cents: rise.plannedCents)). Still worth every cent? If not, adjust the fixed cost."
                 ),
                 route: ""
             )

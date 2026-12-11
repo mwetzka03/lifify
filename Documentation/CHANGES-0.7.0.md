@@ -433,6 +433,19 @@ their migration and test.
   its own topic. *Effect:* every setting is still there, one tap deeper; no
   setting, key, or stored value changes. *Tests:* build and the progression
   suites; no storage change.
+- **Notifications in a playful voice.** Every notice was rewritten in one
+  tone, like Duolingo: short, warm, a little cheeky, with one emoji, and
+  always with the fact that matters. Examples: "🔥 Your streak is wobbling",
+  "Milestone cracked: … 🎯", "Level 12! 🎉", "Netflix wants more money 💸",
+  "Notice period ahead: … ✂️", "Calling it a day? 🌙". The briefing title, the
+  evening note of an open challenge, and the level title rotate between
+  several wordings through the new `NoticeVoice.pick`, which chooses by a
+  stable seed (the day or the level), so a notice rescheduled for the same day
+  keeps its words. The rule is in CLAUDE.md. *Why:* the notices read like
+  system messages. *Effect:* only the texts change; times, triggers, and
+  amounts stay. *Tests:* `NoticeVoiceTests` (stable pick, rotation across
+  days, every open-challenge wording names the challenge); the scenario and
+  step tests now check what a notice must say instead of its exact words.
 
 ## Deutsch
 
@@ -908,3 +921,18 @@ Backup nennen ihre Migration und ihren Test.
   ein eigenes Thema. *Auswirkung:* Jede Einstellung ist noch da, einen Tipp
   tiefer; keine Einstellung, kein Schlüssel und kein gespeicherter Wert ändert
   sich. *Tests:* Build und die Fortschritts-Suites; keine Speicheränderung.
+- **Mitteilungen in verspieltem Ton.** Jede Mitteilung ist in einem Ton neu
+  geschrieben, wie bei Duolingo: kurz, warm, ein wenig frech, mit einem Emoji
+  und immer mit dem, was zählt. Beispiele: „🔥 Deine Serie wackelt“,
+  „Meilenstein geknackt: … 🎯“, „Level 12! 🎉“, „Netflix will mehr Geld 💸“,
+  „Kündigungsfrist naht: … ✂️“, „Feierabend für heute? 🌙“. Der Titel des
+  Briefings, der Abendstups einer offenen Challenge und der Level-Titel
+  wechseln zwischen mehreren Fassungen über das neue `NoticeVoice.pick`, das
+  nach einem festen Seed wählt (Tag oder Level); eine für denselben Tag neu
+  geplante Mitteilung behält also ihren Wortlaut. Die Regel steht in
+  CLAUDE.md. *Warum:* Die Mitteilungen lasen sich wie Systemmeldungen.
+  *Auswirkung:* Nur die Texte ändern sich; Zeiten, Auslöser und Beträge
+  bleiben. *Tests:* `NoticeVoiceTests` (feste Wahl, Wechsel über die Tage,
+  jede Fassung des Abendstupses nennt die Challenge); die Szenario- und
+  Schritt-Tests prüfen jetzt, was eine Mitteilung sagen muss, statt ihres
+  genauen Wortlauts.

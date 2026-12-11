@@ -37,8 +37,9 @@ public enum CalorieNudge {
         case .maintain: L("rund \(target) kcal", "about \(target) kcal")
         }
         return Note(
-            title: L("Ernährung", "Nutrition"),
-            body: L("Noch keine Mahlzeit eingetragen. Dein Ziel heute: \(aim).", "No meal entered yet. Your goal today: \(aim).")
+            title: L("Hunger auf Daten? 🍽️", "Hungry for data? 🍽️"),
+            body: L("Noch keine Mahlzeit eingetragen. Dein Ziel heute: \(aim). Ein Foto genügt.",
+                    "No meal entered yet. Your goal today: \(aim). A photo is enough.")
         )
     }
 
@@ -52,7 +53,7 @@ public enum CalorieNudge {
             )
         }
         return Note(
-            title: L("Bisher gut gemacht", "Well done so far"),
+            title: L("Bisher top 👌", "Nailing it so far 👌"),
             body: L("\(eaten) von \(target) kcal. Du hast noch \(target - eaten) kcal Luft.",
                     "\(eaten) of \(target) kcal. You still have \(target - eaten) kcal to spare.")
         )
@@ -67,7 +68,7 @@ public enum CalorieNudge {
             )
         }
         return Note(
-            title: L("Da geht noch was rein", "Room for more"),
+            title: L("Da geht noch was rein 🍝", "Room for more 🍝"),
             body: L("\(eaten) von \(target) kcal. Es fehlen noch \(target - eaten) kcal, hau rein.",
                     "\(eaten) of \(target) kcal. \(target - eaten) kcal still to go, eat up.")
         )
@@ -90,7 +91,7 @@ public enum CalorieNudge {
             )
         }
         return Note(
-            title: L("Im Zielbereich", "In range"),
+            title: L("Volltreffer 🎯", "Bullseye 🎯"),
             body: L("\(eaten) von \(target) kcal. Genau richtig.", "\(eaten) of \(target) kcal. Just right.")
         )
     }

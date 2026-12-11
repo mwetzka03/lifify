@@ -65,6 +65,11 @@ Apple developer account are described to the owner, never guessed.
 - No third-party dependencies and no secrets in the repository.
 - Amounts are whole cents.
 - Texts in both languages through `L("Deutsch", "English")`.
+- Notifications speak in a playful voice, like Duolingo: short, warm, a
+  little cheeky, with one emoji, and always with the fact that matters (what,
+  how much, until when). Never shaming, never medical. Several wordings of the
+  same notice rotate through `NoticeVoice.pick` with a stable seed. A new
+  notification follows this voice.
 - Network only where needed: Yahoo Finance, Gemini with the person's key,
   Trade Republic, the ETF holdings files of Xtrackers, VanEck, and
   iShares, and Open Food Facts for barcodes (from 0.7.0). Every external source is named in the README under privacy.
@@ -434,6 +439,11 @@ geraten.
 - Keine Drittanbieter-Abhängigkeiten und keine Secrets im Repository.
 - Beträge sind ganze Cent.
 - Texte in beiden Sprachen über `L("Deutsch", "English")`.
+- Mitteilungen sprechen verspielt, wie Duolingo: kurz, warm, ein wenig frech,
+  mit einem Emoji und immer mit dem, was zählt (was, wie viel, bis wann). Nie
+  beschämend, nie medizinisch. Mehrere Fassungen derselben Mitteilung wechseln
+  über `NoticeVoice.pick` mit festem Seed. Eine neue Mitteilung folgt diesem
+  Ton.
 - Netzwerk nur, wo nötig: Yahoo Finance, Gemini mit dem Schlüssel der Person,
   Trade Republic, die Bestandslisten von Xtrackers, VanEck und iShares sowie
   Open Food Facts für Barcodes (ab 0.7.0). Jede externe Quelle steht in der README unter Datenschutz.
