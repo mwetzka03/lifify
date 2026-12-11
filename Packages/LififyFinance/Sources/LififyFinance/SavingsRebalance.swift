@@ -1,80 +1,137 @@
 import Foundation
 
-/// One position's savings rate while the depot catches up with its targets.
+/// One position's weekly savings rate while the depot catches up with its targets.
 public struct SavingsRebalanceLine: Identifiable, Equatable, Sendable {
     /// The ISIN, as in ``RebalanceRow``.
     public let id: String
     public let name: String
-    /// What the active savings plans put into the position per month today.
-    public let currentMonthlyCents: Int
-    /// The suggested monthly rate until the targets are reached.
-    public let catchUpMonthlyCents: Int
-    /// The monthly rate after that, which keeps the target split.
-    public let keepMonthlyCents: Int
+    /// What the active savings plans put into the position per week today.
+    public let currentWeeklyCents: Int
+    /// The suggested weekly rate until the targets are reached.
+    public let catchUpWeeklyCents: Int
+    /// The weekly rate after that, which keeps the target split.
+    public let keepWeeklyCents: Int
+    /// Whether this is the anchor, whose rate the owner sets.
+    public var isAnchor = false
 }
 
-/// How the monthly savings money is split so underweight positions catch up without selling.
+/// How the weekly savings money is split so underweight positions catch up without selling.
 public struct SavingsRebalancePlan: Equatable, Sendable {
     public var lines: [SavingsRebalanceLine] = []
-    /// The months until every position with a target is at or above it, or `nil` without plan money.
-    public var months: Int?
-    /// The money the savings plans invest per month.
-    public var monthlyCents = 0
+    /// The weeks until every saved position is at its target, or `nil` without money or when it
+    /// takes longer than ten years.
+    public var weeks: Int?
+    /// The money the savings plans may invest per week, the anchor's rate included.
+    public var weeklyCents = 0
     /// Positions with value but no target: only a sale brings them down, so they get no money.
     public var sellOnly: [String] = []
+    /// Positions with a target that are left out of the savings, such as stocks while only ETFs
+    /// are saved.
+    public var notSaved: [String] = []
+
+    /// The months until the targets, at four executions a month as Trade Republic runs them.
+    public var months: Int? { weeks.map { Int((Double($0) / Double(SavingsRebalance.weeksPerMonth)).rounded(.up)) } }
 }
 
-/// Rebalancing through the savings rates instead of selling.
+/// What the savings plan is built from.
+public struct SavingsRebalanceInput: Sendable {
+    public var rows: [RebalanceRow]
+    /// The most the owner saves per week, the anchor's rate included.
+    public var weeklyCents: Int
+    /// Today's weekly rate per ISIN from the active plans.
+    public var currentRates: [String: Int] = [:]
+    /// The ISINs that may receive money; the others keep their value.
+    public var eligible: Set<String>
+    /// The anchor's ISIN, whose rate is fixed and whose value sets the target depot.
+    public var anchor: String?
+    /// The anchor's weekly rate.
+    public var anchorWeeklyCents = 0
+
+    /// Creates the input.
+    public init(rows: [RebalanceRow], weeklyCents: Int, currentRates: [String: Int] = [:], eligible: Set<String>,
+                anchor: String? = nil, anchorWeeklyCents: Int = 0) {
+        self.rows = rows
+        self.weeklyCents = weeklyCents
+        self.currentRates = currentRates
+        self.eligible = eligible
+        self.anchor = anchor
+        self.anchorWeeklyCents = anchorWeeklyCents
+    }
+}
+
+/// Rebalancing through the weekly savings rates instead of selling.
 ///
-/// The idea: positions above their target get no new money until the depot has grown around
-/// them. After `k` months of saving `M`, position `i` is at its target when
-/// `value_i = target_i × (V + k × M)`. The overweight position that needs the longest sets `k`;
-/// until then each position receives exactly what lifts it to its target by that month, which
-/// adds up to `M` per month. Afterwards the money follows the target split.
+/// The positions with a target make up the reference depot. After `k` weeks it is worth
+/// `V + k × W` (or, with an anchor, anchor value after `k` weeks ÷ anchor target). Position `i`
+/// should then hold `target_i × depot`. The smallest `k` at which the missing money of all saved
+/// positions fits into `k` weeks of savings sets the catch-up; until then each saved position
+/// receives its share of what is missing. Positions above their target get nothing and are
+/// diluted. Afterwards the money follows the target split.
 public enum SavingsRebalance {
-    /// Builds the plan for the rows of the depot.
+    /// Trade Republic runs a weekly plan four times a month.
+    public static let weeksPerMonth = 4
+    /// Ten years; a catch-up that takes longer counts as out of reach.
+    static let maxWeeks = 520
+
+    /// Builds the plan.
     ///
-    /// - Parameters:
-    ///   - rows: The rebalancing rows with today's values and targets.
-    ///   - monthlyCents: The plan money per month.
-    ///   - currentRates: Today's monthly rate per ISIN from the active plans.
-    /// - Returns: The rates during and after the catch-up, and the months it takes.
-    public static func plan(rows: [RebalanceRow], monthlyCents: Int, currentRates: [String: Int]) -> SavingsRebalancePlan {
-        let eligible = rows.filter { $0.targetBasisPoints > 0 }
-        var plan = SavingsRebalancePlan(monthlyCents: monthlyCents)
-        plan.sellOnly = rows.filter { $0.targetBasisPoints <= 0 && $0.valueCents > 0 }.map(\.name)
-        let targetSum = Double(eligible.reduce(0) { $0 + $1.targetBasisPoints })
-        guard monthlyCents > 0, targetSum > 0 else { return plan }
-        let shares = eligible.map { Double($0.targetBasisPoints) / targetSum }
-        let values = eligible.map { Double($0.valueCents) }
-        let months = catchUpMonths(values: values, shares: shares, monthly: Double(monthlyCents))
-        let horizon = Double(max(months, 1))
-        let total = values.reduce(0, +) + horizon * Double(monthlyCents)
-        let needed = zip(values, shares).map { max(0, $1 * total - $0) / horizon }
-        let catchUp = distribute(needed, total: monthlyCents)
-        let keep = distribute(shares.map { $0 * Double(monthlyCents) }, total: monthlyCents)
-        plan.months = months
-        plan.lines = eligible.indices.map { index in
-            let row = eligible[index]
-            return SavingsRebalanceLine(
-                id: row.id, name: row.name, currentMonthlyCents: currentRates[row.id] ?? 0,
-                catchUpMonthlyCents: catchUp[index], keepMonthlyCents: keep[index]
-            )
+    /// - Parameter input: The rows, the weekly money, the saved positions, and the anchor.
+    /// - Returns: The rates during and after the catch-up, and the weeks it takes.
+    public static func plan(_ input: SavingsRebalanceInput) -> SavingsRebalancePlan {
+        var plan = SavingsRebalancePlan(weeklyCents: input.weeklyCents)
+        plan.sellOnly = input.rows.filter { $0.targetBasisPoints <= 0 && $0.valueCents > 0 }.map(\.name)
+        let anchor = anchorRow(input)
+        let saved = input.rows.filter { $0.targetBasisPoints > 0 && input.eligible.contains($0.id) && $0.id != anchor?.id }
+        plan.notSaved = input.rows.filter { $0.targetBasisPoints > 0 && !input.eligible.contains($0.id) && $0.id != anchor?.id }.map(\.name)
+        let anchorRate = anchor == nil ? 0 : min(max(input.anchorWeeklyCents, 0), input.weeklyCents)
+        let budget = input.weeklyCents - anchorRate
+        guard budget > 0, !saved.isEmpty else {
+            plan.lines = anchorLine(anchor, rate: anchorRate, input: input)
+            return plan
+        }
+        let depot = { (week: Int) in depotValue(after: week, input: input, anchor: anchor, anchorRate: anchorRate) }
+        let missing = { (week: Int) in saved.map { max(0, Double($0.targetBasisPoints) * depot(week) / 10_000 - Double($0.valueCents)) } }
+        let weeks = (0...maxWeeks).first { week in missing(week).reduce(0, +) <= Double(week * budget) + 0.5 }
+        plan.weeks = weeks
+        let horizon = weeks ?? maxWeeks
+        let needed = horizon == 0 ? saved.map { Double($0.targetBasisPoints) } : missing(horizon)
+        let catchUp = distribute(needed.reduce(0, +) > 0 ? needed : saved.map { Double($0.targetBasisPoints) }, total: budget)
+        let keep = distribute(saved.map { Double($0.targetBasisPoints) }, total: budget)
+        plan.lines = anchorLine(anchor, rate: anchorRate, input: input) + saved.indices.map { index in
+            SavingsRebalanceLine(id: saved[index].id, name: saved[index].name, currentWeeklyCents: input.currentRates[saved[index].id] ?? 0,
+                                 catchUpWeeklyCents: catchUp[index], keepWeeklyCents: keep[index])
         }
         return plan
     }
 
-    /// Today's monthly plan money per ISIN.
-    public static func currentRates(_ plans: [SavingsPlanRecord]) -> [String: Int] {
-        plans.filter(\.active).reduce(into: [:]) { $0[$1.isin, default: 0] += $1.monthlyCostCents }
+    /// The anchor row, when one is chosen and it has a target and a value.
+    static func anchorRow(_ input: SavingsRebalanceInput) -> RebalanceRow? {
+        guard let anchor = input.anchor else { return nil }
+        return input.rows.first { $0.id == anchor && $0.targetBasisPoints > 0 && $0.valueCents > 0 }
     }
 
-    /// The whole months until no position is above its target, at least 0.
-    static func catchUpMonths(values: [Double], shares: [Double], monthly: Double) -> Int {
-        let total = values.reduce(0, +)
-        let longest = zip(values, shares).map { ($0 / $1 - total) / monthly }.max() ?? 0
-        // A tiny tolerance keeps rounding noise from adding a month.
-        return max(0, Int((longest - 0.000_001).rounded(.up)))
+    /// The value of the reference depot after some weeks of saving.
+    static func depotValue(after weeks: Int, input: SavingsRebalanceInput, anchor: RebalanceRow?, anchorRate: Int) -> Double {
+        if let anchor {
+            return Double(anchor.valueCents + weeks * anchorRate) * 10_000 / Double(anchor.targetBasisPoints)
+        }
+        let targeted = input.rows.filter { $0.targetBasisPoints > 0 }
+        let value = Double(targeted.reduce(0) { $0 + $1.valueCents } + weeks * input.weeklyCents)
+        let share = Double(targeted.reduce(0) { $0 + $1.targetBasisPoints })
+        return share > 0 ? value * 10_000 / share : 0
+    }
+
+    /// The anchor's own line, whose rate stays as the owner set it.
+    static func anchorLine(_ anchor: RebalanceRow?, rate: Int, input: SavingsRebalanceInput) -> [SavingsRebalanceLine] {
+        guard let anchor else { return [] }
+        return [SavingsRebalanceLine(id: anchor.id, name: anchor.name, currentWeeklyCents: input.currentRates[anchor.id] ?? 0,
+                                     catchUpWeeklyCents: rate, keepWeeklyCents: rate, isAnchor: true)]
+    }
+
+    /// Today's weekly plan money per ISIN: the monthly cost spread over four executions.
+    public static func currentRates(_ plans: [SavingsPlanRecord]) -> [String: Int] {
+        plans.filter(\.active).reduce(into: [:]) { $0[$1.isin, default: 0] += $1.monthlyCostCents }
+            .mapValues { Int((Double($0) / Double(weeksPerMonth)).rounded()) }
     }
 
     /// Rounds amounts to whole cents that add up to the total, by the largest remainders.

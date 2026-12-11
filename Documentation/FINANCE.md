@@ -988,54 +988,73 @@ full to be right, the statement has to be imported again after a rule change.
 
 ### Rebalancing
 
-- Depot › More › Rebalancing first sets a target per asset class (ETFs and
-  funds, stocks and other, crypto; `AssetClass`: crypto by an ISIN starting
-  with XF000, funds as the deep analysis finds them, the rest stocks). Each
-  class is then split among its positions as 100 % of the class. A position's
-  stored target is class target × share in the class, so it stays the share
-  of the whole depot (`ClassRebalancing`, `ClassSplit`).
+- Depot › More › Rebalancing sets the target split in three layers on one
+  page: a target per asset class (ETFs and funds, stocks and other, crypto;
+  `AssetClass`: crypto by an ISIN starting with XF000, funds as the deep
+  analysis finds them, the rest stocks), a target per country as a share of
+  the whole depot, and the positions of each class as 100 % of the class. A
+  position's stored target is class target × share in the class, so it stays
+  the share of the whole depot (`ClassRebalancing`, `ClassSplit`).
 - Changing a class target scales its positions in their current proportions;
   while they have none, by today's values. "Split by today's weights" does the
   same on purpose. Rounding goes to the largest position, so the parts add up
   to the class target.
+- "Spread over positions automatically" (`CountryWeighting.distribute`) sets
+  all position targets from the class and country targets. Each class starts
+  from today's weights. In 200 rounds every position is multiplied by
+  Π (country target ÷ country share reached)^(share of the position in that
+  country), limited to 0.8–1.25 per round, and each class is scaled back to
+  its target. Class targets therefore always hold; only the split inside a
+  class moves toward the country targets. Countries without a target are free.
+  The country share of a position comes from the ETF data (look-through) and,
+  for single stocks, from the ISIN; a fund on two accounts counts once.
+- Hints (`CountryWeighting.warnings`) name: class targets that do not add up
+  to 100 %, a class whose positions do not add up to 100 % of the class (more
+  than 0.1 point off), country targets above 100 % together, and every country
+  whose share under the target split (Σ position target × country share)
+  differs from its target by more than the tolerance. Each country row shows
+  today's share and the share under the target split.
 - Without stored class targets, a class target is the sum of its positions'
   targets, so a split set before class targets existed keeps working. Class
-  and country targets are rows of the same table with the keys
-  `class:<class>` and `country:<ISO code>`.
-- Country targets are only compared: today's share comes from the country
-  split of the deep analysis, and the position with the largest share of the
-  country is named. They change no position target, because a fund holds many
-  countries. A gap of one point or more is shown.
+  targets, country targets, and the options are rows of the same table with
+  the keys `class:<class>`, `country:<ISO code>`, and `option:<name>`.
 - Position targets are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
-  finance backup as link kind `rebalanceTarget`), so one fund held on two accounts counts once. The total
-  should be 100 %; another total is shown in red.
-- For each ISIN Lifify compares today's share of the whole depot (today's
-  values, without future savings plans) with the target. A gap of five
-  percentage points or more counts as off and shows the trade that evens it
-  out: buy (green) = target share × depot value − position value, sell (red)
-  the other way. Fees and taxes are not part of it.
+  finance backup as link kind `rebalanceTarget`), so one fund held on two accounts counts once.
+- "See how to balance" opens its own page with the anchor, a switch between
+  **with sales** and **through savings**, and the result.
+- **Tolerance:** a position is within range while |today's share − target| is
+  at most the tolerance, 0.25 percentage points unless changed in
+  Settings › Depot (0.05–5 points, `RebalanceOptions.toleranceBasisPoints`).
+- **Anchor** (optional, `RebalanceOptions.anchor`): the anchor position keeps
+  its value and sets the target depot = anchor value ÷ anchor target. Without
+  an anchor the target depot is today's depot value. The anchor gets no trade.
+- **With sales:** buy (green) = target share × target depot − position value,
+  sell (red) the other way, for each position outside the tolerance, with the
+  sums of buys and sells. Today's values; fees and taxes are not part of it.
 - A position without a target counts as 0 % once any target exists. Without
   targets nothing is off. The link in the depot shows how many positions are
   off.
-- Each row shows today's share and value under the name, so the 0 in an empty
-  field reads as "no target yet". While no target exists, a note explains the
-  screen and "Use today's split as target" fills every field with today's
-  share; rounding is evened out on the largest position, so the total is
-  exactly 100 % (`Rebalancing.currentSplit`).
-- A switch chooses between **with sales** (the buy and sell amounts above) and
-  **through savings** (`SavingsRebalance`): the monthly plan money M (all
-  active plans, per month) is split so underweight positions catch up without
-  selling.
-  - Only positions with a target count; their targets are scaled to 100 %. A
-    position with value but no target gets nothing and is named: only a sale
-    makes it smaller.
-  - Months k = the largest (value ÷ target share − depot value) ÷ M over all
-    positions, rounded up to whole months, at least 0.
-  - During those months each position gets (target share × (depot value +
-    k × M) − value) ÷ k per month; the rates add up to M, rounded to cents by
-    the largest remainders. Afterwards M follows the target split.
-  - Today's prices without price changes; nothing is stored, the plans stay as
-    they are.
+- While no target exists, a note explains the screen and "Use today's split
+  as target" fills every field with today's share; rounding is evened out on
+  the largest position, so the total is exactly 100 % (`Rebalancing.currentSplit`).
+- **Through savings** (`SavingsRebalance`) works per week: the most the owner
+  saves per week W (entered; empty = today's active plans, monthly cost ÷ 4,
+  because Trade Republic runs a weekly plan four times a month). ETFs are
+  always saved; stocks and crypto each by a switch. Positions of other classes
+  keep their value and are named as not saved.
+  - The reference depot after k weeks is (value of the positions with a
+    target + k × W) ÷ their target sum, or with an anchor (anchor value +
+    k × anchor rate) ÷ anchor target. The anchor rate is entered and taken from
+    W first.
+  - Weeks k = the smallest k (up to 520) at which the missing money of all
+    saved positions, Σ max(0, target × depot(k) − value), fits into k × (W −
+    anchor rate). Months = k ÷ 4, rounded up.
+  - Until then each saved position gets its share of the missing money per
+    week; the rates add up to W − anchor rate, rounded to cents by the largest
+    remainders. Positions above their target get nothing and are diluted.
+    Afterwards the money follows the target split.
+  - Today's prices without price changes; only the options are stored, the
+    plans stay as they are.
 
 ### What if for a savings plan
 
@@ -2180,54 +2199,76 @@ Auszug nach einer Regeländerung neu importiert werden.
 
 ### Rebalancing
 
-- Depot › Weitere › Rebalancing legt zuerst je Anlageklasse ein Ziel fest
-  (ETFs und Fonds, Aktien und Sonstiges, Krypto; `AssetClass`: Krypto an einer
-  ISIN, die mit XF000 beginnt, Fonds wie in der Tiefenanalyse erkannt, der
-  Rest Aktien). Danach wird jede Klasse als 100 % auf ihre Positionen
-  verteilt. Das gespeicherte Ziel einer Position ist Klassenziel × Anteil in
+- Depot › Weitere › Rebalancing setzt die Zielaufteilung auf einer Seite in
+  drei Ebenen: ein Ziel je Anlageklasse (ETFs und Fonds, Aktien und
+  Sonstiges, Krypto; `AssetClass`: Krypto an einer ISIN, die mit XF000
+  beginnt, Fonds wie in der Tiefenanalyse erkannt, der Rest Aktien), ein Ziel
+  je Land als Anteil am ganzen Depot und die Positionen jeder Klasse als 100 %
+  der Klasse. Das gespeicherte Ziel einer Position ist Klassenziel × Anteil in
   der Klasse und bleibt so ihr Anteil am ganzen Depot (`ClassRebalancing`,
   `ClassSplit`).
 - Ändert sich ein Klassenziel, werden ihre Positionen im bisherigen
   Verhältnis skaliert; ohne bisherige Ziele nach dem heutigen Wert. „Nach
   heutigem Gewicht verteilen“ macht das gezielt. Rundung geht an die größte
   Position, so dass die Teile das Klassenziel ergeben.
+- „Positionen automatisch verteilen“ (`CountryWeighting.distribute`) setzt
+  alle Positionsziele aus Klassen- und Länderzielen. Jede Klasse beginnt beim
+  heutigen Gewicht. In 200 Runden wird jede Position mit
+  Π (Länderziel ÷ erreichter Länderanteil)^(Anteil der Position an dem Land)
+  multipliziert, je Runde auf 0,8–1,25 begrenzt, und jede Klasse wird wieder
+  auf ihr Ziel skaliert. Die Klassenziele gelten also immer; nur die Aufteilung
+  in einer Klasse rückt zu den Länderzielen. Länder ohne Ziel sind frei. Der
+  Länderanteil einer Position kommt aus den ETF-Daten (Durchsicht) und bei
+  Einzelaktien aus der ISIN; ein Fonds auf zwei Konten zählt einmal.
+- Hinweise (`CountryWeighting.warnings`) nennen: Klassenziele, die nicht
+  100 % ergeben, eine Klasse, deren Positionen nicht 100 % der Klasse ergeben
+  (mehr als 0,1 Punkte daneben), Länderziele über 100 % zusammen und jedes
+  Land, dessen Anteil mit der Zielaufteilung (Σ Positionsziel ×
+  Länderanteil) um mehr als die Toleranz vom Ziel abweicht. Jede Länderzeile
+  zeigt den heutigen Anteil und den Anteil mit der Zielaufteilung.
 - Ohne gespeicherte Klassenziele ist ein Klassenziel die Summe der Ziele
-  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Klassen- und
-  Länderziele sind Zeilen derselben Tabelle mit den Schlüsseln
-  `class:<Klasse>` und `country:<ISO-Code>`.
-- Länderziele werden nur verglichen: Der heutige Anteil kommt aus der
-  Länderaufteilung der Tiefenanalyse, und die Position mit dem größten Anteil
-  des Landes wird genannt. Sie ändern keine Positionsziele, weil ein Fonds
-  viele Länder hält. Ab einem Punkt Abstand steht die Abweichung da.
+  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Klassen-,
+  Länderziele und Optionen sind Zeilen derselben Tabelle mit den Schlüsseln
+  `class:<Klasse>`, `country:<ISO-Code>` und `option:<Name>`.
 - Positionsziele werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im
   Finanz-Backup als Verknüpfungsart `rebalanceTarget`), ein Fonds auf zwei Konten zählt
-  also einmal. Die Summe sollte 100 % ergeben; eine andere Summe steht in Rot.
-- Je ISIN vergleicht Lifify den heutigen Anteil am gesamten Depot (Werte von
-  heute, ohne künftige Sparpläne) mit dem Ziel. Ab fünf Prozentpunkten
-  Abweichung gilt eine Position als abweichend und zeigt den Ausgleich: Kaufen
-  (grün) = Zielanteil × Depotwert − Positionswert, Verkaufen (rot)
-  umgekehrt. Gebühren und Steuern sind nicht enthalten.
+  also einmal.
+- „Ausgleich ansehen“ öffnet eine eigene Seite mit Anker, dem Umschalter
+  **mit Verkauf** oder **über Sparraten** und dem Ergebnis.
+- **Toleranz:** Im Rahmen ist eine Position, solange |heutiger Anteil − Ziel|
+  höchstens die Toleranz ist, 0,25 Prozentpunkte, wenn in Einstellungen ›
+  Depot nicht anders gesetzt (0,05–5 Punkte, `RebalanceOptions.toleranceBasisPoints`).
+- **Anker** (optional, `RebalanceOptions.anchor`): Die Anker-Position behält
+  ihren Wert und legt das Ziel-Depot fest = Anker-Wert ÷ Anker-Ziel. Ohne Anker
+  ist das Ziel-Depot der heutige Depotwert. Der Anker bekommt keinen Ausgleich.
+- **Mit Verkauf:** Kaufen (grün) = Zielanteil × Ziel-Depot − Positionswert,
+  Verkaufen (rot) umgekehrt, für jede Position außerhalb der Toleranz, mit den
+  Summen aus Käufen und Verkäufen. Werte von heute; Gebühren und Steuern sind
+  nicht enthalten.
 - Eine Position ohne Ziel zählt als 0 %, sobald es ein Ziel gibt. Ohne Ziele
   weicht nichts ab. Der Link im Depot zeigt, wie viele Positionen abweichen.
-- Jede Zeile zeigt unter dem Namen den heutigen Anteil und Wert, die 0 in einem
-  leeren Feld heißt also „noch kein Ziel“. Solange es kein Ziel gibt, erklärt
-  ein Hinweis die Seite, und „Heutige Aufteilung als Ziel übernehmen“ füllt
-  jedes Feld mit dem heutigen Anteil; Rundung wird bei der größten Position
-  ausgeglichen, die Summe ist also genau 100 % (`Rebalancing.currentSplit`).
-- Ein Umschalter wählt zwischen **mit Verkauf** (die Kauf- und
-  Verkaufsbeträge oben) und **über Sparraten** (`SavingsRebalance`): Das
-  monatliche Sparplan-Geld M (alle aktiven Pläne, je Monat) wird so verteilt,
-  dass untergewichtete Positionen ohne Verkauf aufholen.
-  - Es zählen nur Positionen mit Ziel; ihre Ziele werden auf 100 % skaliert.
-    Eine Position mit Wert, aber ohne Ziel bekommt nichts und wird genannt:
-    Kleiner wird sie nur durch Verkauf.
-  - Monate k = das größte (Wert ÷ Zielanteil − Depotwert) ÷ M über alle
-    Positionen, auf ganze Monate aufgerundet, mindestens 0.
-  - In diesen Monaten bekommt jede Position (Zielanteil × (Depotwert + k × M)
-    − Wert) ÷ k pro Monat; die Raten ergeben zusammen M, auf Cent nach den
-    größten Resten gerundet. Danach folgt M der Zielaufteilung.
-  - Heutige Kurse ohne Kursentwicklung; gespeichert wird nichts, die Pläne
-    bleiben, wie sie sind.
+- Solange es kein Ziel gibt, erklärt ein Hinweis die Seite, und „Heutige
+  Aufteilung als Ziel übernehmen“ füllt jedes Feld mit dem heutigen Anteil;
+  Rundung wird bei der größten Position ausgeglichen, die Summe ist also genau
+  100 % (`Rebalancing.currentSplit`).
+- **Über Sparraten** (`SavingsRebalance`) rechnet je Woche: das Höchste, was
+  pro Woche gespart wird, W (eingetragen; leer = heutige aktive Pläne,
+  Monatskosten ÷ 4, weil Trade Republic einen Wochenplan viermal im Monat
+  ausführt). ETFs werden immer bespart, Aktien und Krypto je per Schalter.
+  Positionen anderer Klassen behalten ihren Wert und werden als nicht bespart
+  genannt.
+  - Das Bezugsdepot nach k Wochen ist (Wert der Positionen mit Ziel + k × W) ÷
+    ihre Zielsumme, mit Anker (Anker-Wert + k × Anker-Rate) ÷ Anker-Ziel. Die
+    Anker-Rate wird eingetragen und zuerst von W genommen.
+  - Wochen k = das kleinste k (bis 520), bei dem das fehlende Geld aller
+    besparten Positionen, Σ max(0, Ziel × Depot(k) − Wert), in k × (W −
+    Anker-Rate) passt. Monate = k ÷ 4, aufgerundet.
+  - Bis dahin bekommt jede besparte Position ihren Anteil am fehlenden Geld
+    pro Woche; die Raten ergeben zusammen W − Anker-Rate, auf Cent nach den
+    größten Resten gerundet. Positionen über ihrem Ziel bekommen nichts und
+    werden verdünnt. Danach folgt das Geld der Zielaufteilung.
+  - Heutige Kurse ohne Kursentwicklung; gespeichert werden nur die Optionen,
+    die Pläne bleiben, wie sie sind.
 
 ### Was wäre wenn beim Sparplan
 

@@ -14,12 +14,16 @@ public struct RebalanceRow: Equatable, Identifiable, Sendable {
     public let targetBasisPoints: Int
     /// The money to buy (positive) or sell (negative) to reach the target.
     public let tradeCents: Int
+    /// The largest gap that still counts as within range, in basis points.
+    public var toleranceBasisPoints = Rebalancing.standardToleranceBasisPoints
+    /// Whether this position is the anchor the other targets are measured from.
+    public var isAnchor = false
 
     /// The gap between today's and the wanted share, in basis points.
     public var deviationBasisPoints: Int { currentBasisPoints - targetBasisPoints }
 
-    /// Whether the gap is large enough to act on.
-    public var isOff: Bool { abs(deviationBasisPoints) >= Rebalancing.toleranceBasisPoints }
+    /// Whether the gap is larger than the tolerance. The anchor is never traded.
+    public var isOff: Bool { !isAnchor && abs(deviationBasisPoints) > toleranceBasisPoints }
 }
 
 /// Compares the depot with a target split and says how far each position is off.
@@ -29,8 +33,8 @@ public struct RebalanceRow: Equatable, Identifiable, Sendable {
 /// exists; with no target at all nothing is off.
 @MainActor
 public enum Rebalancing {
-    /// A gap of five percentage points or more counts as off.
-    public nonisolated static let toleranceBasisPoints = 500
+    /// A gap of more than a quarter percentage point counts as off, unless the owner sets another.
+    public nonisolated static let standardToleranceBasisPoints = 25
 
     /// The stored targets by ISIN, in basis points. Class and country targets share the table
     /// under their own key prefixes and are left out here.
@@ -50,11 +54,20 @@ public enum Rebalancing {
 
     /// Builds the rows from position values and targets.
     ///
+    /// Without an anchor the wanted values are target × today's depot. With an anchor its value
+    /// stays as it is and fixes the depot the targets refer to: anchor value ÷ anchor target. The
+    /// other positions are then bought or sold toward that depot, and the anchor gets no trade.
+    ///
     /// - Parameters:
     ///   - positions: ISIN, name, and today's value of each position; equal ISINs are added up.
     ///   - targets: The wanted shares by ISIN, in basis points.
+    ///   - tolerance: The largest gap that still counts as within range.
+    ///   - anchor: The ISIN of the anchor position, if one is chosen.
     /// - Returns: One row per ISIN, largest value first, with share, gap, and trade amount.
-    public nonisolated static func rows(positions: [(isin: String, name: String, valueCents: Int)], targets: [String: Int]) -> [RebalanceRow] {
+    public nonisolated static func rows(
+        positions: [(isin: String, name: String, valueCents: Int)], targets: [String: Int],
+        tolerance: Int = standardToleranceBasisPoints, anchor: String? = nil
+    ) -> [RebalanceRow] {
         var values: [String: Int] = [:]
         var names: [String: String] = [:]
         for position in positions {
@@ -62,27 +75,39 @@ public enum Rebalancing {
             names[position.isin] = names[position.isin] ?? position.name
         }
         let total = values.values.reduce(0, +)
+        let base = targetDepot(total: total, values: values, targets: targets, anchor: anchor)
         return values.keys.map { isin in
             let value = values[isin] ?? 0
             let target = targets[isin] ?? 0
             let current = total > 0 ? Int((Double(value) * 10_000 / Double(total)).rounded()) : 0
-            let wanted = Int((Double(total) * Double(target) / 10_000).rounded())
+            let wanted = Int((base * Double(target) / 10_000).rounded())
+            let isAnchor = isin == anchor && base != Double(total)
             return RebalanceRow(
                 id: isin, name: names[isin] ?? isin, valueCents: value,
-                currentBasisPoints: current, targetBasisPoints: target, tradeCents: wanted - value
+                currentBasisPoints: current, targetBasisPoints: target, tradeCents: isAnchor ? 0 : wanted - value,
+                toleranceBasisPoints: tolerance, isAnchor: isAnchor
             )
         }
         .sorted { $0.valueCents > $1.valueCents }
     }
 
-    /// The rows of today's depot with the stored targets.
+    /// The depot value the targets refer to: today's total, or anchor value ÷ anchor target.
+    nonisolated static func targetDepot(total: Int, values: [String: Int], targets: [String: Int], anchor: String?) -> Double {
+        guard let anchor, let target = targets[anchor], target > 0, let value = values[anchor], value > 0 else {
+            return Double(total)
+        }
+        return Double(value) * 10_000 / Double(target)
+    }
+
+    /// The rows of today's depot with the stored targets, tolerance, and anchor.
     public static func rows(holdings: [PortfolioHolding], now: Date = FinanceClock.now) -> [RebalanceRow] {
         let positions = holdings.map { holding in
             (isin: holding.symbol.isEmpty ? holding.id.uuidString : holding.symbol,
              name: holding.name,
              valueCents: HoldingMaintenance.marketValue(of: holding, through: now, holdings: holdings))
         }
-        return rows(positions: positions, targets: targets())
+        return rows(positions: positions, targets: targets(), tolerance: RebalanceOptions.toleranceBasisPoints,
+                    anchor: RebalanceOptions.anchor)
     }
 
     /// Takes today's shares as the target split, as a starting point to adjust from.
@@ -133,15 +158,16 @@ public enum AssetClass: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The keys of class and country targets in the rebalancing table. Position targets keep their
-/// ISIN as key, so the stored meaning of existing rows does not change.
+/// The keys of class and country targets and of the options in the rebalancing table. Position
+/// targets keep their ISIN as key, so the stored meaning of existing rows does not change.
 enum RebalanceKey {
     static let classPrefix = "class:"
     static let countryPrefix = "country:"
+    static let optionPrefix = "option:"
 
-    /// Whether a key belongs to a class or country target.
+    /// Whether a key belongs to a class or country target or an option rather than a position.
     static func isGroupKey(_ key: String) -> Bool {
-        key.hasPrefix(classPrefix) || key.hasPrefix(countryPrefix)
+        key.hasPrefix(classPrefix) || key.hasPrefix(countryPrefix) || key.hasPrefix(optionPrefix)
     }
 }
 
@@ -205,6 +231,37 @@ public enum ClassRebalancing {
         let target = classTargets(classes: classes)[kind] ?? 0
         let spread = ClassSplit.scale(current: [:], values: Dictionary(uniqueKeysWithValues: members.map { ($0.id, $0.valueCents) }), to: target)
         for (isin, value) in spread { Rebalancing.setTarget(value, for: isin) }
+    }
+
+    /// Sets all position targets from the class and country targets (``CountryWeighting``).
+    ///
+    /// - Parameters:
+    ///   - rows: Today's rows of all positions.
+    ///   - classes: The class of each position by ISIN.
+    ///   - exposure: The share of each position in each targeted country.
+    public static func distributeByCountries(rows: [RebalanceRow], classes: [String: AssetClass], exposure: [String: [String: Double]]) {
+        let targets = CountryWeighting.distribute(
+            values: Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0.valueCents) }), classes: classes,
+            classTargets: classTargets(classes: classes), exposure: exposure, countryTargets: countryTargets()
+        )
+        for row in rows { Rebalancing.setTarget(targets[row.id] ?? 0, for: row.id) }
+    }
+
+    /// The share of each position in each country code, from the ETF data and the ISINs.
+    ///
+    /// - Parameters:
+    ///   - positions: The depot positions with their fund holdings.
+    ///   - codes: The country codes to look up.
+    /// - Returns: For each ISIN the share per code, where 1 is the whole position.
+    public static func exposure(positions: [LookThroughPosition], codes: [String]) -> [String: [String: Double]] {
+        positions.reduce(into: [String: [String: Double]]()) { result, position in
+            for code in codes {
+                let label = CountryNames.display(code: code) ?? code
+                let share = DepotBreakdown.countryShare(label, in: position)
+                // The same fund on two accounts has the same split, so it is set, not added.
+                if share > 0 { result[position.isin, default: [:]][code] = share }
+            }
+        }
     }
 
     /// The country targets by ISO code, in basis points.

@@ -469,6 +469,7 @@ private struct FinanceSettingsView: View {
                     value: scenarioEnabled ? L("An", "On") : L("Aus", "Off")
                 )
             }
+            RebalanceToleranceRow()
             Toggle(isOn: $dividendsAsIncome) {
                 SettingLabel(
                     title: L("Dividenden einplanen", "Plan dividends"),

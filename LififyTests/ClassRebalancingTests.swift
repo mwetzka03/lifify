@@ -100,5 +100,78 @@ extension LififyRuleTests {
             #expect(PercentField.percent(from: "150") == .some(100))
             #expect(PercentField.percent(from: "abc") == nil)
         }
+
+        @Test func euroInputReadsCentsAndKeepsAnEmptyFieldApart() {
+            #expect(EuroField.cents(from: "12,50") == .some(1_250))
+            #expect(EuroField.cents(from: "") == .some(nil))
+            #expect(EuroField.cents(from: "abc") == nil)
+        }
+
+        @Test func anAnchorFixesTheTargetDepotAndIsNeverTraded() {
+            let rows = Rebalancing.rows(
+                positions: [("W", "Welt", 1_000_000), ("E", "Schwellenländer", 600_000)],
+                targets: ["W": 5_000, "E": 5_000], anchor: "W"
+            )
+            let world = rows.first { $0.id == "W" }
+            #expect(world?.isAnchor == true)
+            #expect(world?.tradeCents == 0)
+            #expect(world?.isOff == false)
+            // 1,000,000 ÷ 50 % = 2,000,000, so emerging should hold 1,000,000.
+            #expect(rows.first { $0.id == "E" }?.tradeCents == 400_000)
+            let free = Rebalancing.rows(positions: [("W", "Welt", 1_000_000), ("E", "Schwellenländer", 600_000)],
+                                        targets: ["W": 5_000, "E": 5_000])
+            #expect(free.first { $0.id == "E" }?.tradeCents == 200_000)
+        }
+
+        @Test func countryTargetsShiftWeightInsideAClassButKeepTheClassTarget() {
+            let classes: [String: AssetClass] = ["W": .etf, "U": .etf, "B": .crypto]
+            let exposure: [String: [String: Double]] = ["W": ["US": 0.7], "U": ["US": 1.0]]
+            let targets = CountryWeighting.distribute(
+                values: ["W": 500_000, "U": 500_000, "B": 50_000], classes: classes,
+                classTargets: [.etf: 9_500, .crypto: 500], exposure: exposure, countryTargets: ["US": 7_000]
+            )
+            #expect((targets["W"] ?? 0) + (targets["U"] ?? 0) == 9_500)
+            #expect(targets["B"] == 500)
+            #expect((targets["W"] ?? 0) > (targets["U"] ?? 0))
+            let reached = CountryWeighting.projected(weights: targets.mapValues(Double.init), exposure: exposure, codes: ["US"])
+            #expect(abs((reached["US"] ?? 0) - 7_000) < 30)
+        }
+
+        @Test func warningsNameMissedClassAndCountryTargets() {
+            let warnings = CountryWeighting.warnings(
+                targets: ["W": 6_000, "B": 300], classes: ["W": .etf, "B": .crypto],
+                classTargets: [.etf: 6_000, .crypto: 500], exposure: ["W": ["US": 0.7]],
+                countryTargets: ["US": 3_000, "JP": 8_000], labels: ["US": "USA"], tolerance: 25
+            )
+            #expect(warnings.contains(.classSum(6_500)))
+            #expect(warnings.contains(.classSplit(.crypto, 6_000)))
+            #expect(warnings.contains(.country(label: "USA", projected: 4_200, target: 3_000)))
+            #expect(warnings.contains(.countrySum(11_000)))
+            #expect(!warnings.contains { if case .classSplit(.etf, _) = $0 { true } else { false } })
+        }
+
+        @Test func optionsAreStoredBesideTheTargetsAndTravelWithTheBackup() async throws {
+            try await withTestStore { _ in
+                Rebalancing.setTarget(6_000, for: "W")
+                #expect(RebalanceOptions.toleranceBasisPoints == 25)
+                RebalanceOptions.toleranceBasisPoints = 50
+                RebalanceOptions.anchor = "W"
+                RebalanceOptions.anchorWeeklyCents = 2_500
+                RebalanceOptions.weeklyBudgetCents = 15_000
+                RebalanceOptions.savesStocks = true
+                #expect(Rebalancing.targets() == ["W": 6_000])
+                #expect(RebalanceOptions.savedClasses == [.etf, .stock])
+                let records = LinkTable.exportRecords()
+                LinkTable.clear(.rebalanceTarget)
+                #expect(RebalanceOptions.anchor == nil)
+                records.forEach(LinkTable.restore)
+                #expect(RebalanceOptions.toleranceBasisPoints == 50)
+                #expect(RebalanceOptions.anchor == "W")
+                #expect(RebalanceOptions.anchorWeeklyCents == 2_500)
+                #expect(RebalanceOptions.weeklyBudgetCents == 15_000)
+                RebalanceOptions.anchor = nil
+                #expect(RebalanceOptions.anchor == nil)
+            }
+        }
     }
 }

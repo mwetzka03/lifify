@@ -198,28 +198,38 @@ their migration and test.
   (`SecurityProfiles.json`), not in the backup, because they can be loaded
   again. *Tests:* `FundAnalysisTests`, `ClassRebalancingTests` (merged names,
   stocks and crypto in the breakdown).
-- **Rebalancing by asset class and through savings rates.** The target split
-  is set per asset class first (ETFs and funds, stocks and other, crypto),
-  then each class is split among its positions as 100 % of the class; "Split
-  by today's weights" fills a class at once. Country targets can be added and
-  are compared with today's look-through split, naming the position with the
-  largest share of the country; they change no position target, because a
-  fund holds many countries. The percent fields keep their text while typing
-  and save on "Done"; before, every keystroke rebuilt the screen and the field
-  lost focus, so no value could be entered. Rebalancing gets a switch between
-  with sales (buy and sell amounts, as before) and through savings: how to
-  split the monthly plan money so underweight positions catch up without
-  selling, with today's rate, the rate until the targets are met, the rate
-  afterwards, and the months it takes. *Why:* selling costs taxes and fees;
-  steering new money is often enough. *Effect:* positions without a target are
-  named, because only a sale makes them smaller. Nothing is stored for the
-  savings mode. *Storage:* class and country targets are rows of the existing
-  rebalancing table with the keys `class:<class>` and `country:<ISO code>`; a
-  position's target keeps its ISIN key and its meaning (share of the whole
-  depot), so no migration is needed and targets set before keep working. They
-  travel in the finance backup like the position targets. *Tests:* four new
-  cases in `RebalancingTests`, `ClassRebalancingTests` (spreading, storage,
-  older targets, input parsing).
+- **Rebalancing by asset class, country, and anchor, through savings per week.**
+  The target split is set on one page: a target per asset class (ETFs and
+  funds, stocks and other, crypto), a target per country, and the positions of
+  each class as 100 % of the class. "Spread over positions automatically"
+  turns class and country targets into position targets: each class keeps its
+  target, and inside it positions holding countries short of their target gain
+  weight. Every change can then be fine-tuned by hand, and hints name each
+  class or country the split misses (for example "USA: the target split gives
+  68 %, target 60 %. 8 % too much"). The buy and sell amounts or the savings
+  rates moved to their own page, "See how to balance". There an anchor
+  position can be chosen: it keeps its value and fixes the target depot
+  (anchor value ÷ anchor target), and the other positions are measured from
+  it; the anchor can still be saved with an entered rate. Through savings now
+  works per week with an entered weekly maximum, four executions a month as at
+  Trade Republic, and switches to also save stocks and crypto. A position
+  counts as within range only up to 0.25 percentage points (before 5 points,
+  so Bitcoin at 3.7 % against 5 % was "within range"); the tolerance can be
+  changed in Settings › Depot. The percent fields keep their text while typing
+  and save each valid value at once; before, every keystroke rebuilt the
+  screen and the field lost focus, so no value could be entered. *Why:* the
+  owner sets a strategy by class and region and wants to steer new money
+  instead of selling, which costs taxes and fees. *Effect:* positions without a
+  target are named, because only a sale makes them smaller. Plans stay as they
+  are. *Storage:* class targets, country targets, and options (tolerance,
+  anchor, anchor rate, weekly maximum, stock and crypto switches) are rows of
+  the existing rebalancing table with the keys `class:<class>`,
+  `country:<ISO code>`, and `option:<name>`; a position's target keeps its ISIN
+  key and its meaning (share of the whole depot), so no migration is needed and
+  targets set before keep working. All of them travel in the finance backup.
+  *Tests:* `RebalancingTests` (tolerance, weekly savings, anchor rate,
+  eligible classes), `ClassRebalancingTests` (spreading, country weighting,
+  hints, anchor trades, option storage and backup round trip, input parsing).
 - **Cost ratio of the funds.** A new depot screen lists the funds with a field
   for their cost ratio (TER) and shows the value-weighted ratio and what the
   funds cost per year; the depot link shows the weighted ratio. *Why:* fund
@@ -604,31 +614,41 @@ Backup nennen ihre Migration und ihren Test.
   sich jederzeit neu laden lassen. *Tests:* `FundAnalysisTests`,
   `ClassRebalancingTests` (zusammengeführte Namen, Aktien und Krypto in der
   Aufteilung).
-- **Rebalancing nach Anlageklassen und über Sparraten.** Die Zielaufteilung
-  wird zuerst je Anlageklasse gesetzt (ETFs und Fonds, Aktien und Sonstiges,
-  Krypto), danach wird jede Klasse als 100 % auf ihre Positionen verteilt;
-  „Nach heutigem Gewicht verteilen“ füllt eine Klasse auf einmal. Länderziele
-  lassen sich hinzufügen und werden mit der heutigen Aufteilung der
-  Tiefenanalyse verglichen, mit der Position, die das Land am stärksten
-  enthält; sie ändern keine Positionsziele, weil ein Fonds viele Länder hält.
-  Die Prozentfelder behalten ihren Text beim Tippen und speichern mit
-  „Fertig“; vorher baute jeder Tastendruck den Bildschirm neu, das Feld verlor
-  den Fokus und kein Wert ließ sich eingeben. Das Rebalancing bekommt einen
-  Umschalter
-  zwischen mit Verkauf (Kauf- und Verkaufsbeträge, wie bisher) und über
-  Sparraten: wie das monatliche Sparplan-Geld verteilt wird, damit
-  untergewichtete Positionen ohne Verkauf aufholen, mit der heutigen Rate, der
-  Rate bis zum Ziel, der Rate danach und den Monaten bis dahin. *Warum:*
-  Verkaufen kostet Steuern und Gebühren; neues Geld zu lenken reicht oft.
-  *Auswirkung:* Positionen ohne Ziel werden genannt, weil nur ein Verkauf sie
-  verkleinert. Für den Sparraten-Modus wird nichts gespeichert. *Speicher:*
-  Klassen- und Länderziele sind Zeilen der bestehenden Rebalancing-Tabelle mit
-  den Schlüsseln `class:<Klasse>` und `country:<ISO-Code>`; das Ziel einer
-  Position behält ihren ISIN-Schlüssel und ihre Bedeutung (Anteil am ganzen
-  Depot). Es braucht also keine Migration, und vorher gesetzte Ziele gelten
-  weiter. Sie kommen wie die Positionsziele ins Finanz-Backup. *Tests:* vier
-  neue Fälle in `RebalancingTests`, `ClassRebalancingTests` (Verteilen,
-  Speicher, ältere Ziele, Eingabe).
+- **Rebalancing nach Anlageklasse, Land und Anker, über Sparraten je Woche.**
+  Die Zielaufteilung wird auf einer Seite gesetzt: ein Ziel je Anlageklasse
+  (ETFs und Fonds, Aktien und Sonstiges, Krypto), ein Ziel je Land und die
+  Positionen jeder Klasse als 100 % der Klasse. „Positionen automatisch
+  verteilen“ macht aus Klassen- und Länderzielen Positionsziele: Jede Klasse
+  behält ihr Ziel, und in ihr bekommen Positionen mehr Gewicht, die Länder
+  unter ihrem Ziel enthalten. Danach lässt sich alles von Hand nachjustieren,
+  und Hinweise nennen jede Klasse und jedes Land, das die Aufteilung verfehlt
+  (etwa „USA: Die Zielaufteilung ergibt 68 %, Ziel 60 %. 8 % zu viel“). Die
+  Kauf- und Verkaufsbeträge oder Sparraten stehen auf einer eigenen Seite,
+  „Ausgleich ansehen“. Dort lässt sich eine Anker-Position wählen: Sie behält
+  ihren Wert und legt das Ziel-Depot fest (Anker-Wert ÷ Anker-Ziel), die
+  übrigen Positionen werden an ihr gemessen; besparen lässt sich der Anker mit
+  einer eingetragenen Rate trotzdem. Über Sparraten rechnet jetzt je Woche mit
+  einem eingetragenen Wochenhöchstbetrag, vier Ausführungen im Monat wie bei
+  Trade Republic und Schaltern, die auch Aktien und Krypto besparen. Im Rahmen
+  ist eine Position nur bis 0,25 Prozentpunkte Abweichung (vorher 5 Punkte,
+  so dass Bitcoin mit 3,7 % bei Ziel 5 % „im Rahmen“ war); die Toleranz lässt
+  sich in Einstellungen › Depot ändern. Die Prozentfelder behalten ihren Text
+  beim Tippen und speichern jeden gültigen Wert sofort; vorher baute jeder
+  Tastendruck den Bildschirm neu, das Feld verlor den Fokus und kein Wert ließ
+  sich eingeben. *Warum:* Der Eigentümer legt eine Strategie nach Klasse und
+  Region fest und will neues Geld lenken statt zu verkaufen, was Steuern und
+  Gebühren kostet. *Auswirkung:* Positionen ohne Ziel werden genannt, weil nur
+  ein Verkauf sie verkleinert. Die Pläne bleiben, wie sie sind. *Speicher:*
+  Klassenziele, Länderziele und Optionen (Toleranz, Anker, Anker-Rate,
+  Wochenhöchstbetrag, Schalter für Aktien und Krypto) sind Zeilen der
+  bestehenden Rebalancing-Tabelle mit den Schlüsseln `class:<Klasse>`,
+  `country:<ISO-Code>` und `option:<Name>`; das Ziel einer Position behält
+  ihren ISIN-Schlüssel und ihre Bedeutung (Anteil am ganzen Depot). Es braucht
+  also keine Migration, und vorher gesetzte Ziele gelten weiter. Alle kommen
+  ins Finanz-Backup. *Tests:* `RebalancingTests` (Toleranz, Sparraten je
+  Woche, Anker-Rate, besparte Klassen), `ClassRebalancingTests` (Verteilen,
+  Länder-Gewichtung, Hinweise, Anker-Ausgleich, Speicher der Optionen und
+  Backup-Kreislauf, Eingabe).
 - **Kostenquote der Fonds.** Ein neuer Depot-Bildschirm listet die Fonds mit
   einem Feld für ihre Kostenquote (TER) und zeigt die wertgewichtete Quote und
   was die Fonds im Jahr kosten; der Link im Depot zeigt die gewichtete Quote.
