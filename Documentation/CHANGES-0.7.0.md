@@ -226,7 +226,9 @@ their migration and test.
   costs are invisible because they are never booked. *Effect:* the ratio is
   entered from the factsheet; funds without one are named and not counted.
   The field uses the same input as the rebalancing, so a value like 0.22 can
-  be typed (before, the field lost focus after the first digit). Yahoo Finance
+  be typed (before, the field lost focus after the first digit). Each valid
+  value is saved while typing, so going back with the keyboard open keeps it.
+  Yahoo Finance
   gives the ratio only through a session token that needs a workaround of its
   access control, so Lifify does not fetch it.
   Fund detection is now one shared function for the deep analysis and this
@@ -634,7 +636,9 @@ Backup nennen ihre Migration und ihren Test.
   *Auswirkung:* Die Quote wird aus dem Factsheet eingetragen; Fonds ohne Quote
   werden genannt und nicht mitgezählt. Das Feld nutzt dieselbe Eingabe wie das
   Rebalancing, so dass sich ein Wert wie 0,22 tippen lässt (vorher verlor das
-  Feld nach der ersten Ziffer den Fokus). Yahoo Finance gibt die Quote nur über
+  Feld nach der ersten Ziffer den Fokus). Jeder gültige Wert wird schon beim
+  Tippen gespeichert, so dass er auch beim Zurückgehen mit offener Tastatur
+  bleibt. Yahoo Finance gibt die Quote nur über
   ein Sitzungs-Token heraus, das eine Umgehung seiner Zugriffssperre braucht;
   Lifify ruft sie deshalb nicht ab. Die Fonds-Erkennung ist jetzt eine
   gemeinsame Funktion für Tiefenanalyse und diesen Bildschirm. *Speicher:* neue

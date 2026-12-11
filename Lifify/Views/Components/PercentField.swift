@@ -1,11 +1,11 @@
 import LififyCore
 import SwiftUI
 
-/// A percent input that keeps its own text while typing and hands the value over only when the
-/// field loses focus or the keyboard's done button is tapped.
+/// A percent input that keeps its own text while typing and hands each valid value over at once.
 ///
-/// A field bound straight to stored data wrote on every keystroke; the screen then rebuilt and
-/// the field lost focus, so a value like 12.5 or 0.22 could not be typed at all.
+/// The text is never rewritten while the field has focus, so "0," stays "0," on the way to
+/// "0,22". Saving on each keystroke matters: a field that saved only on focus loss lost its value
+/// when the person went back with the keyboard still open.
 struct PercentField: View {
     /// The value in percent, or `nil` while none is set.
     let percent: Double?
@@ -31,9 +31,13 @@ struct PercentField: View {
         .onChange(of: percent) { _, value in
             if !focused { text = Self.text(value, digits: digits) }
         }
+        .onChange(of: text) { _, typed in
+            if focused { handOver(typed) }
+        }
         .onChange(of: focused) { _, isFocused in
             if !isFocused { commit() }
         }
+        .onDisappear { handOver(text) }
         .toolbar {
             if focused {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -44,7 +48,13 @@ struct PercentField: View {
         }
     }
 
-    /// Hands over the typed value; text that is no number keeps the old value.
+    /// Hands over typed text that reads as a number and differs from the stored value.
+    private func handOver(_ typed: String) {
+        guard let value = Self.percent(from: typed), value != percent else { return }
+        onCommit(value)
+    }
+
+    /// Hands over the typed value and tidies the text; text that is no number keeps the old value.
     private func commit() {
         guard let value = Self.percent(from: text) else {
             text = Self.text(percent, digits: digits)
