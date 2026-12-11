@@ -114,7 +114,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 - Home and calendar: past days show only the challenges that were done, so a
   missed training does not stay in the history; today and later days show all
   due ones. A check-off on a day the challenge was not planned for, such as a
-  training on a free Saturday, shows on that day too. Done challenges of today
+  training on a free Saturday, shows on that day too. Abstinence never shows
+  there; it runs on its own timer. Done challenges of today
   and later days are faded. Each row names how it repeats, such as "Weekly ·
   Mon, Wed". In the day and week views and on every day of the calendar,
   challenges that repeat every day sit below the others in their own "Daily" tile with a done count, folded by
@@ -285,7 +286,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   verpasstes Training bleibt also nicht im Verlauf stehen; heute und künftige
   Tage zeigen alle fälligen. Ein Haken an einem Tag, für den die Challenge
   nicht geplant war, etwa ein Training an einem freien Samstag, steht auch an
-  diesem Tag. Erledigte Challenges von heute und künftigen Tagen sind
+  diesem Tag. Abstinenz steht dort nie; sie läuft mit eigenem Timer.
+  Erledigte Challenges von heute und künftigen Tagen sind
   verblasst. Jede Zeile nennt ihre Wiederholung, etwa „Wöchentlich · Mo, Mi“.
   In Tag und Woche und an jedem Tag im Kalender stehen täglich wiederkehrende Challenges unter den übrigen
   in einer eigenen Kachel „Täglich“ mit Erledigt-Zähler, standardmäßig

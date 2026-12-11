@@ -241,11 +241,16 @@ struct AbstinenceDetailView: View {
 struct AbstinenceRewardLabel: View {
     let coins: Int
     let xp: Int
+    @AppStyle private var style
 
     var body: some View {
         HStack(spacing: 6) {
             CoinAmountView(amount: coins, showsPlus: true)
-            Text("+\(xp) XP").monospacedDigit()
+            // XP use the style color, as on every challenge card.
+            Text("+\(xp) XP")
+                .fontWeight(.semibold)
+                .foregroundStyle(style.accent)
+                .monospacedDigit()
         }
     }
 }

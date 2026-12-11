@@ -856,7 +856,7 @@ struct HomeView: View {
     /// Lists a day's due challenges.
     /// The challenges of a day without abstinence; a past day only shows those that were done.
     private func dueChallenges(on day: Date) -> [ChallengeItem] {
-        ChallengeService.agenda(challenges.filter { $0.category != .abstinence }, on: day, completions: completions)
+        ChallengeService.agenda(challenges, on: day, completions: completions)
     }
 
     /// Moves the shown week.

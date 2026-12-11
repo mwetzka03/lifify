@@ -467,6 +467,15 @@ their migration and test.
   the percentage alone did not say which companies double up. *Effect:* no
   stored data changes. *Tests:* `FundAnalysisTests` (shared companies, their
   weights, and that they add up to the overlap).
+- **Abstinence stays out of the calendar, and its XP use the style color.**
+  The challenge calendar no longer lists abstinence challenges on a day, as
+  Home already did; the rule now sits in `ChallengeService.agenda`, so every
+  day list follows it. The XP beside the coins on the abstinence card, detail,
+  and step bonuses use the style color like the XP on other challenges.
+  *Why:* abstinence runs on its own timer and is not a task of the day; the
+  XP looked black. *Effect:* no stored data changes. *Tests:*
+  `AgendaAndWalletTests` (abstinence never shows in a day list, also on a
+  past paid day).
 
 ## Deutsch
 
@@ -981,3 +990,12 @@ Backup nennen ihre Migration und ihren Test.
   Gespeicherte Daten ändern sich nicht. *Tests:* `FundAnalysisTests`
   (gemeinsame Firmen, ihre Gewichte und dass sie zusammen die Überschneidung
   ergeben).
+- **Abstinenz bleibt aus dem Kalender, und ihre XP nutzen die Stilfarbe.** Der
+  Challenge-Kalender listet Abstinenz-Challenges nicht mehr an einem Tag, wie
+  Home es schon tat; die Regel steht jetzt in `ChallengeService.agenda`, damit
+  jede Tagesliste ihr folgt. Die XP neben den Coins auf Karte, Detail und
+  Stufen-Boni der Abstinenz nutzen die Stilfarbe wie die XP anderer
+  Challenges. *Warum:* Abstinenz läuft mit eigenem Timer und ist keine
+  Tagesaufgabe; die XP wirkten schwarz. *Auswirkung:* Gespeicherte Daten
+  ändern sich nicht. *Tests:* `AgendaAndWalletTests` (Abstinenz steht nie in
+  einer Tagesliste, auch nicht an einem vergangenen bezahlten Tag).

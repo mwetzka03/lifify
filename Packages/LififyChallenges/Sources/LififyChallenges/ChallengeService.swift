@@ -78,7 +78,8 @@ public enum ChallengeService {
 
     /// The challenges a day's agenda shows: those due or done that day, and on a past day only those
     /// that were done, so a missed training does not linger. A check-off on a day the challenge was
-    /// not planned for, such as a training on a free Saturday, still shows on that day.
+    /// not planned for, such as a training on a free Saturday, still shows on that day. Abstinence
+    /// never shows: it runs on its own timer.
     ///
     /// - Parameters:
     ///   - challenges: The challenges to look at.
@@ -87,6 +88,8 @@ public enum ChallengeService {
     ///   - now: Today, which is still open.
     /// - Returns: The challenges in their given order.
     public static func agenda(_ challenges: [ChallengeItem], on day: Date, completions: [ChallengeCompletion], now: Date = AppClock.now) -> [ChallengeItem] {
+        // Abstinence runs on its own timer and is never a task of the day, so no day list shows it.
+        let challenges = challenges.filter { $0.category != .abstinence }
         let done = { (challenge: ChallengeItem) in isCompleted(challenge, on: day, completions: completions) }
         guard Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: now) else {
             return challenges.filter { isDue($0, on: day) || done($0) }
