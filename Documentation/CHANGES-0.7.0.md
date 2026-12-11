@@ -509,6 +509,17 @@ their migration and test.
   *Storage:* the existing style setting gets the new value `brass`; older
   values stay valid, no migration. *Tests:* `FeatureScenariosTests` (five
   styles, each with its own light and dark surface).
+- **Level page with every rank, level, and what earned it.** A tap on the
+  level card opens a rank-up page: Bronze to Legend with all their levels,
+  each with its XP threshold, its coin reward, and the day it was reached;
+  levels ahead show the XP still missing. A reached level folds open to the
+  challenges, abstinence days and steps, and milestone steps that earned XP
+  while it was the current level, merged by name with their count. The
+  history by day moved to a link at the top of this page. *How:* the new
+  `ExperienceTimeline` lists every XP payment with its day; the XP total is
+  now the sum of these events, so the card and the page cannot disagree.
+  *Effect:* no stored data changes. *Tests:* `ProgressionTests` (XP land in
+  the level they were earned in, the total equals the timeline).
 
 ## Deutsch
 
@@ -1070,3 +1081,15 @@ Backup nennen ihre Migration und ihren Test.
   bestehende Stil-Einstellung erhält den neuen Wert `brass`; ältere Werte
   bleiben gültig, keine Migration. *Tests:* `FeatureScenariosTests` (fünf
   Stile, je mit eigener heller und dunkler Fläche).
+- **Level-Seite mit jedem Rang, jedem Level und dem, was es brachte.** Ein
+  Tipp auf die Level-Karte öffnet eine Aufstiegsseite: Bronze bis Legende mit
+  allen Leveln, je mit XP-Schwelle, Coin-Belohnung und dem Tag, an dem es
+  erreicht wurde; kommende Level zeigen die fehlenden XP. Ein erreichtes Level
+  klappt auf zu den Challenges, Abstinenz-Tagen und -Stufen und
+  Meilenstein-Stufen, die XP brachten, solange es das aktuelle Level war, nach
+  Name zusammengefasst mit Anzahl. Der Verlauf nach Tagen ist ein Link oben auf
+  dieser Seite. *Wie:* Das neue `ExperienceTimeline` listet jede XP-Zahlung mit
+  ihrem Tag; die XP-Summe ist jetzt die Summe dieser Ereignisse, Karte und
+  Seite können also nicht voneinander abweichen. *Auswirkung:* Gespeicherte
+  Daten ändern sich nicht. *Tests:* `ProgressionTests` (XP landen im Level, in
+  dem sie verdient wurden; die Summe entspricht der Zeitleiste).

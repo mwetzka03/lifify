@@ -274,5 +274,38 @@ extension LififyRuleTests {
                 #expect(!MilestoneStore.hasChallengeLadder(gym))
             }
         }
+
+        @Test func theLevelListSortsEarnedXPIntoTheLevelItWasEarnedIn() {
+            let day = Date(timeIntervalSince1970: 1_800_000_000)
+            let events = [
+                ExperienceEvent(date: day, title: "Lesen", source: .challenge, xp: 15),
+                ExperienceEvent(date: day.addingTimeInterval(60), title: "Lesen", source: .challenge, xp: 10),
+                ExperienceEvent(date: day.addingTimeInterval(120), title: "Depot · 1.000 €", source: .milestone, xp: 40),
+            ]
+            let levels = ExperienceTimeline.levels(events: events, through: 10)
+            #expect(levels.count == 10)
+            #expect(levels.map(\.threshold) == (1...10).map(LevelRules.xpToReach))
+            // 15 XP stay in level 1; the second check-off (25 in all) reaches level 2, so the
+            // milestone counts in level 2 and lifts the total to 65.
+            #expect(levels[0].items == [LevelHistoryItem(title: "Lesen", source: .challenge, count: 2, xp: 25)])
+            #expect(levels[1].reachedAt == day.addingTimeInterval(60))
+            #expect(levels[1].items.map(\.title) == ["Depot · 1.000 €"])
+            let current = LevelRules.progress(totalXP: 65).level
+            #expect(levels.filter(\.isReached).count == current)
+            #expect(levels[current].reachedAt == nil && levels[current].items.isEmpty)
+        }
+
+        @Test func theTotalIsTheSumOfTheTimeline() async throws {
+            try await withTestStore { _ in
+                let now = Date()
+                let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-26 * 3_600))
+                let read = ChallengeItem(title: "Lesen", recurrence: .daily, rewardCoins: 10)
+                let checks = (1...3).map { ChallengeCompletion(challengeID: read.id, date: now.addingTimeInterval(Double(-$0) * 86_400), earnedCoins: 10) }
+                let events = ExperienceTimeline.events(challenges: [quit, read], completions: checks, now: now)
+                #expect(events.map(\.date) == events.map(\.date).sorted())
+                #expect(events.contains { $0.source == .abstinence })
+                #expect(ExperienceRules.total(challenges: [quit, read], completions: checks, now: now) == events.reduce(0) { $0 + $1.xp })
+            }
+        }
     }
 }

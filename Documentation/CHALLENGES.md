@@ -133,8 +133,15 @@
   form; "Accept" fills the form, "Dismiss" hides one for good. The buttons stay
   on one line below the title.
 - **Challenges tab:** all challenges show at once, groups as one card with
-  their members; there is no filter any more. The "History" link tile below
-  the level bar opens the finished challenges by day, as tiles like the
+  their members; there is no filter any more. A tap on the level card opens
+  the **level page**: every rank from Bronze to Legend with its levels, each
+  with its XP threshold, its coin reward, and the day it was reached. A
+  reached level is a folded tile; opened, it lists what earned XP while it was
+  the current level: challenges with how often they were checked, abstinence
+  days and steps, and milestone steps, the most XP first
+  (`ExperienceTimeline`; the XP total is the sum of the same events, so card
+  and page always agree). An "i" next to each rank explains it. "History by
+  day" at the top of the level page opens the finished challenges by day, as tiles like the
   challenge cards with the same lines: repetition, calendar link, and the XP
   and coins of that check-off (`ExperienceRules.paidXP`). The history shows
   no streak: next to an old check-off it would read like today's streak,
@@ -353,8 +360,16 @@
   Formular einer neuen Challenge; „Übernehmen“ füllt das Formular, „Ablehnen“
   blendet einen für immer aus. Die Knöpfe stehen einzeilig unter dem Titel.
 - **Challenges-Tab:** Alle Challenges stehen zusammen, Gruppen als eine Karte
-  mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Die Link-Kachel
-  „Verlauf“ unter dem Level-Balken öffnet die erledigten Challenges nach Tag,
+  mit ihren Mitgliedern; einen Filter gibt es nicht mehr. Ein Tipp auf die
+  Level-Karte öffnet die **Level-Seite**: jeder Rang von Bronze bis Legende mit
+  seinen Leveln, je mit XP-Schwelle, Coin-Belohnung und dem Tag, an dem es
+  erreicht wurde. Ein erreichtes Level ist eine eingeklappte Kachel; geöffnet
+  listet sie, was XP brachte, solange es das aktuelle Level war: Challenges
+  mit Anzahl der Haken, Abstinenz-Tage und -Stufen sowie Meilenstein-Stufen,
+  die meisten XP zuerst (`ExperienceTimeline`; die XP-Summe ist die Summe
+  derselben Ereignisse, Karte und Seite stimmen also immer überein). Ein „i“
+  neben jedem Rang erklärt ihn. „Verlauf nach Tagen“ oben auf der Level-Seite
+  öffnet die erledigten Challenges nach Tag,
   als Kacheln wie die Challenge-Karten mit denselben Zeilen: Wiederholung,
   Terminverknüpfung sowie XP und Coins dieses Hakens
   (`ExperienceRules.paidXP`). Der Verlauf zeigt keine Streak: Neben einem

@@ -5,16 +5,33 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
-/// The level card on top of Challenges: rank, level, the way to the next level and rank, a link
-/// tile to the history, and at the bottom this week's double-XP challenges.
+/// The level card on top of Challenges: rank, level, and the way to the next level and rank. A tap
+/// opens the rank-up page with every level and what earned XP in it; at the bottom sit this week's
+/// double-XP challenges.
 struct LevelCard: View {
     let progress: LevelProgress
     var challenges: [ChallengeItem] = []
     var completions: [ChallengeCompletion] = []
-    /// Opens the history of done challenges; without it the link tile is left out.
-    var onHistory: (() -> Void)?
+    /// Opens the rank-up page; without it the card does not react to taps.
+    var onLevels: (() -> Void)?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let onLevels {
+                Button(action: onLevels) { levelSummary(chevron: true) }
+                    .buttonStyle(.plain)
+            } else {
+                levelSummary(chevron: false)
+            }
+            WeeklyBonusList(challenges: challenges, completions: completions)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appGlassCard(radius: 18)
+    }
+
+    /// Rank, level, total XP, and the bar to the next level, with a chevron when it opens the levels.
+    private func levelSummary(chevron: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: progress.rank.symbol)
@@ -30,6 +47,11 @@ struct LevelCard: View {
                         .monospacedDigit()
                 }
                 Spacer()
+                if chevron {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
             }
             ProgressView(value: progress.fraction)
                 .appAccentTint()
@@ -43,18 +65,8 @@ struct LevelCard: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
-            if let onHistory {
-                Button(action: onHistory) {
-                    LinkTileLabel { Label(L("Verlauf", "History"), systemImage: "clock.arrow.circlepath") }
-                }
-                .buttonStyle(.plain)
-                .appTintedPlate(radius: 14)
-            }
-            WeeklyBonusList(challenges: challenges, completions: completions)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlassCard(radius: 18)
+        .contentShape(Rectangle())
     }
 }
 

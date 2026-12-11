@@ -20,6 +20,7 @@ struct ChallengesView: View {
     @EnvironmentObject private var workouts: WorkoutStore
     @State private var model = ChallengeBoardModel()
     @State private var showingHistory = false
+    @State private var showingLevels = false
     @State private var createCategory: ChallengeCategory?
     @State private var showingNewGroup = false
     @State private var edited: ChallengeItem?
@@ -58,7 +59,7 @@ struct ChallengesView: View {
         .modifier(ChallengeBoardPresentations(board: self))
         .navigationDestination(isPresented: $showingShop) { ShopView() }
         .navigationDestination(isPresented: $showingWallet) { WalletView() }
-        .navigationDestination(isPresented: $showingHistory) { historyScreen }
+        .navigationDestination(isPresented: $showingLevels) { levelScreen }
         .appGlassCanvas()
         .onAppear { commitSimulatedDay() }
         .onChange(of: developerDay) { commitSimulatedDay() }
@@ -76,7 +77,7 @@ struct ChallengesView: View {
                 progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)),
                 challenges: challenges,
                 completions: completions,
-                onHistory: { showingHistory = true }
+                onLevels: { showingLevels = true }
             )
             if showsMilestones {
                 MilestoneBoard(
@@ -377,6 +378,19 @@ struct ChallengesView: View {
     }
 
     /// The finished challenges by day and the abstinence runs, opened from the toolbar.
+    /// The rank-up page with every level through Legend and what earned XP in each.
+    private var levelScreen: some View {
+        let events = ExperienceTimeline.events(challenges: challenges, completions: completions)
+        let total = events.reduce(0) { $0 + $1.xp }
+        return LevelLadderView(
+            entries: ExperienceTimeline.levels(events: events, through: ExperienceRank.legend.level),
+            progress: LevelRules.progress(totalXP: total),
+            onDayHistory: { showingHistory = true }
+        )
+        .navigationDestination(isPresented: $showingHistory) { historyScreen }
+    }
+
+    /// The done challenges and abstinence runs day by day, newest first.
     private var historyScreen: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
