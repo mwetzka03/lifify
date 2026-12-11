@@ -108,6 +108,35 @@ public enum AbstinenceService {
         }
     }
 
+    /// Changes an abstinence challenge's difficulty and books the coin difference of the steps the
+    /// running run has already reached, so their coins follow the new difficulty as their XP do.
+    ///
+    /// - Parameters:
+    ///   - challenge: The abstinence challenge.
+    ///   - difficulty: The new difficulty.
+    ///   - context: The database context.
+    ///   - now: The booking date.
+    /// - Returns: The booked difference in coins, 0 when nothing changed.
+    @discardableResult
+    public static func changeDifficulty(_ challenge: ChallengeItem, to difficulty: AbstinenceDifficulty, context: ModelContext, now: Date = AppClock.now) -> Int {
+        let old = AbstinenceSettings.difficulty(for: challenge.id)
+        AbstinenceSettings.setDifficulty(difficulty, for: challenge.id)
+        guard challenge.category == .abstinence, old != difficulty else { return 0 }
+        let reached = AbstinenceSettings.awarded(for: challenge.id).compactMap(AbstinenceMilestone.init(rawValue:))
+        let difference = reached.reduce(0) {
+            $0 + MilestoneBonus.abstinenceCoins($1, difficulty) - MilestoneBonus.abstinenceCoins($1, old)
+        }
+        guard difference != 0 else { return 0 }
+        SimulatedDayLedger.book(CoinTransaction(
+            date: now,
+            title: "\(L("Schwierigkeit angepasst", "Difficulty changed")): \(challenge.title)",
+            amount: difference,
+            referenceID: challenge.id
+        ), in: context)
+        try? context.save()
+        return difference
+    }
+
     /// Books the coins a run paid back out, capped so the wallet does not drop below zero.
     static func bookForfeit(_ challenge: ChallengeItem, runStart: Date, context: ModelContext, now: Date) {
         let transactions = (try? context.fetch(FetchDescriptor<CoinTransaction>())) ?? []

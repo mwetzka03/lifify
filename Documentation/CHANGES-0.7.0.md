@@ -486,6 +486,18 @@ their migration and test.
   stay visible. The rule is in CLAUDE.md. *Why:* the small grey texts made
   the screens busy. *Effect:* the same explanations, one tap away; no stored
   data changes. *Tests:* build and the full suite.
+- **Abstinence: a new difficulty also moves the coins, and steps pay half as
+  many XP as coins.** Changing an abstinence challenge's difficulty now books
+  the coin difference of the steps the running run has reached ("Difficulty
+  changed: …"), positive or negative, as their XP already followed the
+  difficulty (`AbstinenceService.changeDifficulty`). A step pays half its
+  coins as XP, rounded half up (1 h: 9 coins, 5 XP; 1 year: 2,100 coins,
+  1,050 XP, before difficulty), so abstinence pays mostly coins like a
+  challenge while its steps still bring far more XP than a check-off. The
+  edit form is titled "Abstinence". *Effect:* XP are derived, so the XP of
+  reached steps drop to half once and the level can fall. No stored data
+  changes. *Tests:* `CalendarPathTests` (difficulty change books and
+  reverses the difference), `ProgressionTests` (half XP).
 
 ## Deutsch
 
@@ -1021,3 +1033,16 @@ Backup nennen ihre Migration und ihren Test.
   *Warum:* Die kleinen grauen Texte machten die Bildschirme unruhig.
   *Auswirkung:* Dieselben Erklärungen, einen Tipp entfernt; gespeicherte Daten
   ändern sich nicht. *Tests:* Build und die volle Suite.
+- **Abstinenz: Eine neue Schwierigkeit bewegt auch die Coins, und Stufen
+  zahlen halb so viele XP wie Coins.** Eine geänderte Schwierigkeit bucht
+  jetzt die Coin-Differenz der Stufen, die der laufende Lauf erreicht hat
+  („Schwierigkeit angepasst: …“), positiv oder negativ, so wie die XP schon
+  der Schwierigkeit folgten (`AbstinenceService.changeDifficulty`). Eine Stufe
+  zahlt die Hälfte ihrer Coins als XP, kaufmännisch gerundet (1 h: 9 Coins,
+  5 XP; 1 Jahr: 2.100 Coins, 1.050 XP, vor Schwierigkeit), damit Abstinenz
+  wie eine Challenge vor allem Coins zahlt, ihre Stufen aber weit mehr XP
+  bringen als ein Haken. Das Bearbeiten-Formular heißt „Abstinenz“.
+  *Auswirkung:* XP werden abgeleitet, daher sinken die XP erreichter Stufen
+  einmal auf die Hälfte, und das Level kann fallen. Gespeicherte Daten ändern
+  sich nicht. *Tests:* `CalendarPathTests` (Schwierigkeitswechsel bucht und
+  storniert die Differenz), `ProgressionTests` (halbe XP).

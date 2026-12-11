@@ -385,6 +385,26 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aNewDifficultyBooksTheCoinDifferenceOfReachedSteps() async throws {
+            try await withTestStore { store in
+                let start = date(2026, 3, 1, 11)
+                let challenge = ChallengeItem(title: "Rauchfrei", category: .abstinence, startDate: start, rewardCoins: 9)
+                store.context.insert(challenge)
+                AbstinenceSettings.setDifficulty(.easy, for: challenge.id)
+                AbstinenceService.settle(context: store.context, now: date(2026, 3, 2, 12))
+                let reached = AbstinenceSettings.awarded(for: challenge.id).compactMap(AbstinenceMilestone.init(rawValue:))
+                #expect(!reached.isEmpty)
+                let before = try store.wallet()
+                let expected = reached.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .hard) - MilestoneBonus.abstinenceCoins($1, .easy) }
+                #expect(AbstinenceService.changeDifficulty(challenge, to: .hard, context: store.context) == expected)
+                try #expect(store.wallet() == before + expected)
+                // Back to easy takes the same amount out again; the same difficulty books nothing.
+                AbstinenceService.changeDifficulty(challenge, to: .easy, context: store.context)
+                try #expect(store.wallet() == before)
+                #expect(AbstinenceService.changeDifficulty(challenge, to: .easy, context: store.context) == 0)
+            }
+        }
+
         @Test func abstinenceDaysPayAThirdAndStepsThreeTimesAsMuch() {
             #expect(AbstinenceRewards.dailyCoins(9) == 3)
             #expect(AbstinenceRewards.dailyCoins(1) == 1)

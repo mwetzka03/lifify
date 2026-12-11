@@ -13,7 +13,8 @@
   are checked.
 - Abstinence runs a timer, pays a third of its base coins and 10 XP each
   clean day, and pays large bonuses at its time steps (9 to 2,100 coins and
-  XP each, times the difficulty). A relapse starts the timer again, resets the
+  half as many XP, times the difficulty). Changing the difficulty books the
+  coin difference of the steps already reached, as their XP change too. A relapse starts the timer again, resets the
   steps, and takes back everything the run paid: its day and bonus coins,
   booked as one "Relapse" entry but at most down to a balance of zero, and its
   XP, which then no longer count (clean days before the new run's first day
@@ -113,7 +114,7 @@
   0.5, 0.6, 0.75, 0.9), so a challenge always pays more coins than XP. Each
   further check-off of a recurring challenge pays 2 % less XP, down to 30 %,
   while the coins keep rising with the streak. Each clean abstinence day pays
-  10 XP; abstinence steps pay XP and coins evenly. XP are counted from all
+  10 XP; abstinence steps pay half as many XP as coins. XP are counted from all
   check-offs, so a change of coins or difficulty applies to the past and the
   level may change. The form shows the XP before saving; each tile shows the
   XP of its next check-off under the coins.
@@ -199,7 +200,7 @@
   400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
   multiplier (Settings › Achievements › Rewards › Milestone bonus, ×1, ×1.5, ×2.5 by
   default); built-in ladders pay a twentieth of that in coins. Abstinence pays
-  XP and coins evenly: 9 to 2,100 each, times the multiplier. A step stays reached
+  coins from 9 to 2,100 and half as many XP, times the multiplier. A step stays reached
   when the value falls. Steps reached before this feature count for XP but pay
   no coins.
 - **Weekly bonus:** each week a tenth of the challenges earns double XP,
@@ -223,8 +224,10 @@
   mehrere einmalige Challenges können ihn teilen, und er rückt auf die echte
   Dauer, sobald alle abgehakt sind.
 - Abstinenz läuft mit Timer, zahlt je abstinentem Tag ein Drittel ihrer
-  Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (je 9 bis 2.100
-  Coins und XP, mal Schwierigkeit). Ein Rückfall startet den Timer neu, setzt
+  Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (9 bis 2.100
+  Coins und halb so viele XP, mal Schwierigkeit). Eine geänderte
+  Schwierigkeit bucht die Coin-Differenz der schon erreichten Stufen, wie sich
+  auch ihre XP ändern. Ein Rückfall startet den Timer neu, setzt
   die Stufen zurück und nimmt alles zurück, was der Lauf gezahlt hat: seine
   Tages- und Bonus-Coins, gebucht als ein Eintrag „Rückfall“, aber höchstens
   bis zu einem Guthaben von null, und seine XP, die danach nicht mehr zählen
@@ -330,7 +333,7 @@
   (0,4, 0,5, 0,6, 0,75, 0,9), eine Challenge bringt also immer mehr Coins als
   XP. Jeder weitere Haken einer wiederkehrenden Challenge bringt 2 % weniger
   XP, bis 30 %, während die Coins mit der Streak weiter steigen. Jeder
-  abstinente Tag bringt 10 XP; Abstinenzstufen zahlen XP und Coins gleich. XP
+  abstinente Tag bringt 10 XP; Abstinenzstufen zahlen halb so viele XP wie Coins. XP
   werden aus allen Haken gezählt, eine Änderung von Coins oder Schwierigkeit
   gilt also auch rückwirkend und das Level kann sich ändern. Das Formular zeigt
   die XP vor dem Speichern; jede Kachel zeigt unter den Coins die XP des
@@ -423,7 +426,7 @@
   50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
   mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus,
   standard ×1, ×1,5, ×2,5); eingebaute Leitern zahlen ein Zwanzigstel davon als
-  Coins. Abstinenz zahlt XP und Coins gleich: je 9 bis 2.100, mal Faktor. Eine
+  Coins. Abstinenz zahlt 9 bis 2.100 Coins und halb so viele XP, mal Faktor. Eine
   Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
   zählen für XP, bringen aber keine Coins.
 - **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges doppelte XP,

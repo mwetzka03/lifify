@@ -126,10 +126,11 @@ public enum ExperienceRules {
         return xp(of: challenge, index: count) * (doubled ? 2 : 1)
     }
 
-    /// The base XP of reaching a bonus step of an abstinence run, before its difficulty: the same as
-    /// its coins, because abstinence rewards both evenly.
+    /// The base XP of reaching a bonus step of an abstinence run, before its difficulty: half its
+    /// coins, rounded half up. Abstinence pays mostly coins, like a challenge, while its steps still
+    /// bring far more XP than a single check-off.
     public static func abstinenceStepXP(_ milestone: AbstinenceMilestone) -> Int {
-        MilestoneBonus.abstinenceBaseCoins(milestone)
+        max(1, Int((Double(MilestoneBonus.abstinenceBaseCoins(milestone)) / 2).rounded(.toNearestOrAwayFromZero)))
     }
 
     /// All XP earned so far: check-offs, abstinence steps of every run, and milestone steps.

@@ -201,6 +201,16 @@ struct ChallengeForm: View {
             .foregroundStyle(.secondary)
     }
 
+    /// The title names what is edited: an abstinence or a challenge, new or existing.
+    private var formTitle: String {
+        switch (isAbstinence, existing == nil) {
+        case (true, true): L("Neue Abstinenz", "New abstinence")
+        case (true, false): L("Abstinenz", "Abstinence")
+        case (false, true): L("Neue Challenge", "New challenge")
+        case (false, false): L("Challenge", "Challenge")
+        }
+    }
+
     /// Whether the form edits an abstinence challenge, which has its own fields.
     private var isAbstinence: Bool { categoryKey == ChallengeCategory.abstinence.rawValue }
 
@@ -317,7 +327,7 @@ struct ChallengeForm: View {
             }
             .disabled(existing?.isReadOnly == true)
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neue Challenge", "New challenge") : L("Challenge", "Challenge"))
+            .navigationTitle(formTitle)
             .onAppear(perform: separateEventGroup)
             .onChange(of: formEvents.count) { _, _ in separateEventGroup() }
             .sheet(isPresented: $showingNewCategory) {
@@ -551,7 +561,7 @@ struct ChallengeForm: View {
     private func storeStreakSettings(of challenge: ChallengeItem, abstinence: Bool) {
         if abstinence {
             StreakSettings.setEnabled(false, for: challenge.id)
-            AbstinenceSettings.setDifficulty(difficulty, for: challenge.id)
+            AbstinenceService.changeDifficulty(challenge, to: difficulty, context: context)
         } else {
             StreakSettings.setEnabled(streaksEnabled, for: challenge.id)
             AbstinenceSettings.remove(for: challenge.id)

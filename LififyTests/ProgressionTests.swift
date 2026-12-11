@@ -66,9 +66,10 @@ extension LififyRuleTests {
                 let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-2 * 3_600))
                 AbstinenceSettings.recordRelapse(AbstinenceRelapse(id: UUID(), date: now.addingTimeInterval(-3 * 3_600), lasted: 25 * 3_600), for: quit.id)
                 AbstinenceSettings.setDifficulty(.easy, for: quit.id)
-                // XP equal coins. The old run ended in a relapse and counts nothing; the running one
-                // reached 1h and 2h (9 + 15).
-                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 24)
+                // Step XP are half the coins, rounded half up. The old run ended in a relapse and counts
+                // nothing; the running one reached 1h and 2h (5 + 8).
+                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 13)
+                #expect(ExperienceRules.abstinenceStepXP(.year1) == 1_050)
             }
         }
 
