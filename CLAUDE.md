@@ -371,7 +371,7 @@ damage or lose data, on update or through a backup.
 
 ### Design
 
-The selected style is Green, Blue, Bordeaux, or Violet, and Appearance is
+The selected style is Green, Blue, Bordeaux, Violet, or Brass, and Appearance is
 still System, Light, or Dark. The tab bar, the Home period control, settings
 icons, links, highlighted rows, cards, and list or form rows use that style.
 Do not leave system blue, or a plain black or white list background, on those
@@ -767,7 +767,7 @@ darf keine Version Daten beschädigen oder verlieren, weder beim Update noch
 
 ### Design
 
-Der gewählte Stil ist Grün, Blau, Bordeaux oder Violett, und das
+Der gewählte Stil ist Grün, Blau, Bordeaux, Violett oder Messing, und das
 Erscheinungsbild bleibt System, Hell oder Dunkel. Die Tableiste, die
 Zeitraumwahl auf Home, die Symbole in den Einstellungen, Links, hervorgehobene
 Zeilen, Karten und die Zeilen von Listen oder Formularen nutzen diesen Stil.

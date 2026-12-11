@@ -88,7 +88,9 @@ enum FeatureScenarios {
         let bordeaux = AppLook.accent(.light, palette: .bordeaux)
         let violet = AppLook.accent(.light, palette: .violet)
         let passed = AppPalette.allCases.allSatisfy(AppLook.modesDiffer(palette:))
-            && labels.count == 4
+            && labels.count == 5
+            && (labels[4] == "Messing" || labels[4] == "Brass")
+            && AppLook.accent(.dark, palette: .brass).red > AppLook.accent(.dark, palette: .brass).blue
             && (labels[0] == "Grün" || labels[0] == "Green")
             && (labels[1] == "Blau" || labels[1] == "Blue")
             && labels[2] == "Bordeaux"

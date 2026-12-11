@@ -7,7 +7,7 @@
 Lifify 0.7.0 is a local iPhone app for finance, challenges, and training. It
 is built with SwiftUI and SwiftData, and it needs neither a backend nor a user
 account. German and English, and light, dark, and system appearance, can be
-switched in Settings. Style adds Green, Blue, Bordeaux, and Violet, each with
+switched in Settings. Style adds Green, Blue, Bordeaux, Violet, and Brass, each with
 its own light and dark wash. Cards keep their own fill. Finance uses the same
 wash and the same card fill, and it keeps its tile arrangement. Positive
 amounts stay green and negative amounts stay red. The links under More are
@@ -218,8 +218,8 @@ notice do not both count.
 Lifify 0.7.0 ist eine lokale iPhone-App für Finanzen, Challenges und Training.
 Sie ist mit SwiftUI und SwiftData gebaut, braucht kein Backend und kein
 Benutzerkonto. Deutsch und Englisch sowie Hell, Dunkel und System lassen sich
-in den Einstellungen umschalten. Der Stil ergänzt Grün, Blau, Bordeaux und
-Violett, jeweils mit eigener heller und dunkler Fläche. Die Karten behalten
+in den Einstellungen umschalten. Der Stil ergänzt Grün, Blau, Bordeaux, Violett
+und Messing, jeweils mit eigener heller und dunkler Fläche. Die Karten behalten
 eine eigene Füllung. Finanzen nutzt dieselbe Fläche und dieselbe Kartenfarbe
 und behält die Anordnung der Kacheln. Positive Beträge bleiben grün, negative
 rot. Die Links unter Weitere Bereiche sind eine Stufe größer als die Kacheltitel.

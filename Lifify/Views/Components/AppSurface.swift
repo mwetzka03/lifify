@@ -41,6 +41,8 @@ enum AppPalette: String, CaseIterable, Identifiable {
     case blue
     case bordeaux
     case violet
+    /// Obsidian ash, antique brass, and ivory vapor.
+    case brass
 
     static let storageKey = "appPalette"
     var id: String { rawValue }
@@ -51,6 +53,7 @@ enum AppPalette: String, CaseIterable, Identifiable {
         case .blue: L("Blau", "Blue")
         case .bordeaux: L("Bordeaux", "Bordeaux")
         case .violet: L("Violett", "Violet")
+        case .brass: L("Messing", "Brass")
         }
     }
 
@@ -115,6 +118,7 @@ enum AppLook {
         case .blue: .blue
         case .bordeaux: .bordeaux
         case .violet: .violet
+        case .brass: .brass
         }
     }
 }
@@ -233,6 +237,25 @@ private struct PalettePaint {
         darkStroke: AppColor(red: 0.76, green: 0.64, blue: 0.92, opacity: 0.28),
         lightAccent: AppColor(red: 0.36, green: 0.22, blue: 0.62, opacity: 1),
         darkAccent: AppColor(red: 0.72, green: 0.58, blue: 0.92, opacity: 1)
+    )
+
+    /// Obsidian ash (#222222), antique brass (#CAC426), and ivory vapor (#FFFEEC). The light accent
+    /// is a deeper brass, since the pure brass is too pale for text on ivory.
+    static let brass = PalettePaint(
+        lightTop: AppColor(red: 1.0, green: 0.996, blue: 0.925, opacity: 1),
+        darkTop: AppColor(red: 0.133, green: 0.133, blue: 0.133, opacity: 1),
+        lightBottom: AppColor(red: 0.97, green: 0.96, blue: 0.84, opacity: 1),
+        darkBottom: AppColor(red: 0.10, green: 0.10, blue: 0.09, opacity: 1),
+        lightOrb: AppColor(red: 0.79, green: 0.77, blue: 0.15, opacity: 0.45),
+        lightOrbAlt: AppColor(red: 0.90, green: 0.88, blue: 0.55, opacity: 0.40),
+        darkOrb: AppColor(red: 0.62, green: 0.60, blue: 0.12, opacity: 0.60),
+        darkOrbAlt: AppColor(red: 0.36, green: 0.35, blue: 0.10, opacity: 0.50),
+        lightCard: AppColor(red: 1.0, green: 0.998, blue: 0.96, opacity: 0.94),
+        darkCard: AppColor(red: 0.19, green: 0.19, blue: 0.17, opacity: 0.94),
+        lightStroke: AppColor(red: 1, green: 1, blue: 1, opacity: 0.85),
+        darkStroke: AppColor(red: 0.79, green: 0.77, blue: 0.15, opacity: 0.30),
+        lightAccent: AppColor(red: 0.50, green: 0.48, blue: 0.06, opacity: 1),
+        darkAccent: AppColor(red: 0.79, green: 0.77, blue: 0.15, opacity: 1)
     )
 }
 

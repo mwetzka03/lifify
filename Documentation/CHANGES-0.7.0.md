@@ -502,6 +502,13 @@ their migration and test.
   under its date and the day's total, the same sum that colors its cell.
   *Effect:* no stored data changes. *Tests:* build; the sum comes from
   `SpendingCalendar.days`, covered by its existing tests.
+- **New style "Brass".** Obsidian ash (#222222), antique brass (#CAC426),
+  and ivory vapor (#FFFEEC): ivory surfaces with brass glows in light mode,
+  ash surfaces with brass accents in dark mode. The light accent is a deeper
+  brass so text stays legible on ivory. Widgets use the brass accent as well.
+  *Storage:* the existing style setting gets the new value `brass`; older
+  values stay valid, no migration. *Tests:* `FeatureScenariosTests` (five
+  styles, each with its own light and dark surface).
 
 ## Deutsch
 
@@ -1055,3 +1062,11 @@ Backup nennen ihre Migration und ihren Test.
   einfärbt. *Auswirkung:* Gespeicherte Daten ändern sich nicht. *Tests:*
   Build; die Summe stammt aus `SpendingCalendar.days`, das seine Tests schon
   abdecken.
+- **Neuer Stil „Messing“.** Obsidian Ash (#222222), Antique Brass (#CAC426)
+  und Ivory Vapor (#FFFEEC): im hellen Modus elfenbeinfarbene Flächen mit
+  Messing-Schimmer, im dunklen Modus aschgraue Flächen mit Messing-Akzenten.
+  Der helle Akzent ist ein tieferes Messing, damit Text auf Elfenbein lesbar
+  bleibt. Die Widgets nutzen den Messing-Akzent ebenfalls. *Speicher:* Die
+  bestehende Stil-Einstellung erhält den neuen Wert `brass`; ältere Werte
+  bleiben gültig, keine Migration. *Tests:* `FeatureScenariosTests` (fünf
+  Stile, je mit eigener heller und dunkler Fläche).

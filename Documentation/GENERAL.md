@@ -99,7 +99,7 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   has its symbol in a tinted circle, and the links of one level sit together
   in one table, like the first settings page.
 - Language (German, English), appearance (system, light, dark), and style
-  (green, blue, bordeaux, violet).
+  (green, blue, bordeaux, violet, brass).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
   or remove), the name edited in place, rank with tier and level, and a level
   bar. Below it a statistics grid (XP, coins, longest streak, trainings,
@@ -269,7 +269,7 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   einer Ebene stehen zusammen in einer Tabelle wie auf der ersten
   Einstellungsseite.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
-  (Grün, Blau, Bordeaux, Violett).
+  (Grün, Blau, Bordeaux, Violett, Messing).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für
   Kamera, Galerie oder Entfernen), der Name direkt änderbar, Rang mit Stufe und
   Level sowie ein Level-Balken. Darunter ein Statistik-Raster (XP, Coins,

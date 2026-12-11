@@ -66,6 +66,7 @@ private func accent(_ snapshot: WidgetSnapshot?) -> Color {
     case "blue": Color(red: 0.31, green: 0.49, blue: 0.67)
     case "bordeaux": Color(red: 0.55, green: 0.18, blue: 0.27)
     case "violet": Color(red: 0.48, green: 0.38, blue: 0.66)
+    case "brass": Color(red: 0.62, green: 0.60, blue: 0.10)
     default: Color(red: 0.18, green: 0.62, blue: 0.48)
     }
 }
