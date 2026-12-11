@@ -48,7 +48,8 @@
 - **Spending calendar** (under More): a month calendar with each day shaded
   red by its spending; a tap on a day lists its expenses.
 - **More:** budget pools, expense groups, debts, period review, and spending
-  calendar sit on one page behind the link "More" on the finance page; the
+  calendar sit on one page behind the tile "More" on the finance page, the
+  same tile as "More" in the depot; the
   depot's shares, rebalancing, cost ratio, and benchmark sit on a page behind
   "More" in the depot.
 - **Forecasts:** optional interest on the depot's cash account (2.5 % a year
@@ -1159,8 +1160,11 @@ full to be right, the statement has to be imported again after a rule change.
 - 100 % means the same companies in the same weights; 0 % means no common
   company. The screen lists every pair of funds with holdings data, largest
   first, graded strong (from 50 %), medium (from 20 %), or low; pairs under
-  1 % are counted but hidden. It appears from two such funds on, above the
-  chart of the deep analysis.
+  1 % are counted but hidden. A pair folds open to the companies both funds
+  hold, the largest shared part first, with the company's weight in each fund
+  (`FundOverlap.sharedCompanies`); these shared parts add up to the overlap.
+  The link appears from two such funds on, in the deep analysis below the
+  view switch and above the table of shares.
 
 ## Deutsch
 
@@ -1212,7 +1216,7 @@ full to be right, the statement has to be imported again after a rule change.
   Zeiträume, größte Abweichungen zuerst.
 - **Weitere Bereiche:** Budgetpools, Ausgabengruppen, Schulden,
   Zeitraumsrückblick und Ausgaben-Kalender liegen auf einer Seite hinter dem
-  Link „Weitere Bereiche“ der Finanzseite; Anteile, Rebalancing, Kostenquote
+  Link „Weitere“ der Finanzseite, der genauso aussieht wie „Weitere“ im Depot; Anteile, Rebalancing, Kostenquote
   und Vergleich des Depots auf einer Seite hinter „Weitere“ im Depot.
 - **Ausgaben-Kalender** (unter Weitere Bereiche): ein Monatskalender, jeder Tag
   nach seinen Ausgaben rot eingefärbt; ein Tipp auf den Tag listet seine
@@ -2385,5 +2389,9 @@ Auszug nach einer Regeländerung neu importiert werden.
 - 100 % heißt gleiche Firmen mit gleichen Gewichten, 0 % keine gemeinsame
   Firma. Der Bildschirm listet jedes Paar von Fonds mit Bestandsdaten, das
   größte zuerst, eingestuft als stark (ab 50 %), mittel (ab 20 %) oder gering;
-  Paare unter 1 % werden gezählt, aber ausgeblendet. Er erscheint ab zwei
-  solchen Fonds über dem Diagramm der Tiefenanalyse.
+  Paare unter 1 % werden gezählt, aber ausgeblendet. Ein Paar klappt auf zu
+  den Firmen, die beide Fonds halten, der größte gemeinsame Teil zuerst, mit
+  dem Gewicht der Firma in jedem Fonds (`FundOverlap.sharedCompanies`); diese
+  gemeinsamen Teile ergeben zusammen die Überschneidung. Der Link erscheint ab
+  zwei solchen Fonds in der Tiefenanalyse unter der Ansichtswahl und über der
+  Tabelle der Anteile.

@@ -131,9 +131,9 @@ struct PortfolioShareChartView: View {
                 )
                 .appGlassRow()
             } else {
-                if mode == .deep { overlapSection }
                 chartSection(content.pieShares, displayed: displayed)
                 modeSection
+                if mode == .deep { overlapSection }
                 listSection(content, displayed: displayed)
             }
         }

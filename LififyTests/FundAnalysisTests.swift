@@ -68,6 +68,11 @@ extension LififyRuleTests {
             let matrix = FundOverlap.matrix([world, tech])
             #expect(matrix[0][0] == 1)
             #expect(matrix[0][1] == matrix[1][0])
+            // The shared companies add up to the overlap, biggest first, with each fund's weight.
+            let shared = FundOverlap.sharedCompanies(world, tech)
+            #expect(shared.map(\.name) == ["Alphabet Inc Class A", "Apple"])
+            #expect(abs(shared[0].firstWeight - 0.04) < 0.000_001 && abs(shared[0].secondWeight - 0.10) < 0.000_001)
+            #expect(abs(shared.reduce(0) { $0 + $1.overlap } - FundOverlap.overlap(world, tech)) < 0.000_001)
         }
     }
 }

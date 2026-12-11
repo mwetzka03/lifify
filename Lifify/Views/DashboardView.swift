@@ -752,56 +752,12 @@ private struct FinanceDestinationRegistration: ViewModifier {
     }
 }
 
-/// The link to the page with the further finance areas.
+/// The link to the page with the further finance areas: the same tile as the depot's "More".
 private struct FinanceMoreSection: View {
     var path: Binding<NavigationPath>?
 
     var body: some View {
-        sectionLink(FinanceMoreDirectory.entry)
-            .appTintedPlate(radius: 14)
-    }
-
-    /// One link section.
-    private func sectionLink(_ link: FinanceMoreLink) -> some View {
-        Group {
-            if let path {
-                Button {
-                    path.wrappedValue.append(link.route)
-                } label: {
-                    row(link)
-                }
-            } else {
-                NavigationLink(value: link.route) {
-                    row(link)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// One link row.
-    private func row(_ link: FinanceMoreLink) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: link.symbol)
-                .frame(width: 32)
-                .foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(link.title)
-                    .font(FinanceMoreDirectory.font(FinanceMoreDirectory.rowFontName))
-                    .foregroundStyle(.primary)
-                Text(FinanceMoreDirectory.summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(FinanceMoreDirectory.font(FinanceMoreDirectory.chevronFontName))
-                .foregroundStyle(.tertiary)
-        }
-        .padding(.horizontal, FinanceMoreDirectory.rowHorizontalPadding)
-        .padding(.vertical, FinanceMoreDirectory.rowVerticalPadding)
-        .contentShape(Rectangle())
+        PortfolioCardLink(path: path, route: .financeMore) { DepotTool.moreLabel }
     }
 }
 

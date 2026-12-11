@@ -41,7 +41,7 @@ struct FinanceMoreLink: Identifiable, Equatable {
 
 /// Titles and type for Weitere Bereiche. The row type matches the finance tiles.
 enum FinanceMoreDirectory {
-    static let title = L("Weitere Bereiche", "More")
+    static let title = L("Weitere", "More")
     static let sectionFontName = "headline"
     static let rowFontName = "body"
     static let chevronFontName = "footnote"
@@ -58,27 +58,6 @@ enum FinanceMoreDirectory {
             FinanceMoreLink(title: L("Zeitraumsrückblick", "Period review"), symbol: "calendar.badge.clock", route: .periodReview),
             FinanceMoreLink(title: L("Ausgaben-Kalender", "Spending calendar"), symbol: "calendar", route: .spendingCalendar)
         ]
-    }
-
-    /// The one link on the finance page that opens the page with all rows.
-    static var entry: FinanceMoreLink {
-        FinanceMoreLink(title: title, symbol: "ellipsis.circle", route: .financeMore)
-    }
-
-    /// The names of the rows, as the entry's caption.
-    static var summary: String {
-        rows.map(\.title).joined(separator: " · ")
-    }
-
-    /// Returns the font of a link.
-    static func font(_ name: String) -> Font {
-        switch name {
-        case "footnote": .footnote
-        case "headline": .headline
-        case "body": .body
-        case "subheadline": .subheadline
-        default: .body
-        }
     }
 }
 

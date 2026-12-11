@@ -209,6 +209,41 @@ extension DepotBreakdown {
     }
 }
 
+/// One company two funds both hold, with its weight in each, where 1 is the whole fund.
+public struct SharedCompany: Identifiable, Equatable, Sendable {
+    public let name: String
+    public let firstWeight: Double
+    public let secondWeight: Double
+
+    public var id: String { name }
+    /// What this company adds to the pair's overlap: the smaller of the two weights.
+    public var overlap: Double { min(firstWeight, secondWeight) }
+}
+
+extension FundOverlap {
+    /// The companies two funds both hold, the largest shared part first.
+    ///
+    /// Companies merge as in `overlap(_:_:)`, so the shared parts add up to the pair's overlap.
+    /// - Parameters:
+    ///   - first: The first fund's holdings.
+    ///   - second: The second fund's holdings.
+    /// - Returns: Every company with a weight in both funds.
+    public static func sharedCompanies(_ first: [FundConstituent], _ second: [FundConstituent]) -> [SharedCompany] {
+        var merger = CompanyMerger()
+        var weights: [Int: (first: Double, second: Double)] = [:]
+        for item in first {
+            weights[merger.add(name: item.name, isin: item.isin, ticker: item.ticker, cents: 0), default: (0, 0)].first += item.weight
+        }
+        for item in second {
+            weights[merger.add(name: item.name, isin: item.isin, ticker: item.ticker, cents: 0), default: (0, 0)].second += item.weight
+        }
+        return weights
+            .filter { $0.value.first > 0 && $0.value.second > 0 }
+            .map { SharedCompany(name: merger.groups[$0.key].label, firstWeight: $0.value.first, secondWeight: $0.value.second) }
+            .sorted { $0.overlap > $1.overlap }
+    }
+}
+
 /// Two funds and how far they hold the same companies.
 public struct FundOverlapPair: Identifiable, Equatable, Sendable {
     public let first: String

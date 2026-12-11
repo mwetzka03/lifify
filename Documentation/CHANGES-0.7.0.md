@@ -456,6 +456,15 @@ their migration and test.
   blur. *Effect:* only those controls look different on iOS 26 and later.
   *Tests:* build and the glass linter (0 errors, 0 warnings); no storage
   change.
+- **ETF overlap shows the shared companies.** Each pair of funds is a tile that
+  folds open to the companies both funds hold, the largest shared part first,
+  with the company's weight in fund 1 and fund 2. The link to the overlap sits
+  in the deep analysis below the view switch, above the table of shares; its
+  explanation moved behind an "i". The finance page's "More" is now the same
+  tile as the depot's "More", and its page is titled "More" as well. *Why:*
+  the percentage alone did not say which companies double up. *Effect:* no
+  stored data changes. *Tests:* `FundAnalysisTests` (shared companies, their
+  weights, and that they add up to the overlap).
 
 ## Deutsch
 
@@ -957,3 +966,14 @@ Backup nennen ihre Migration und ihren Test.
   Diese Bedienelemente ahmten Glas mit Unschärfe nach. *Auswirkung:* Nur diese
   Bedienelemente sehen ab iOS 26 anders aus. *Tests:* Build und der
   Glas-Linter (0 Fehler, 0 Warnungen); keine Speicheränderung.
+- **Die ETF-Überschneidung zeigt die gemeinsamen Firmen.** Jedes Paar von
+  Fonds ist eine Kachel, die zu den Firmen aufklappt, die beide Fonds halten,
+  der größte gemeinsame Teil zuerst, mit dem Gewicht der Firma in Fonds 1 und
+  Fonds 2. Der Link zur Überschneidung steht in der Tiefenanalyse unter der
+  Ansichtswahl und über der Tabelle der Anteile; seine Erklärung liegt hinter
+  einem „i“. „Weitere“ auf der Finanzseite ist jetzt dieselbe Kachel wie
+  „Weitere“ im Depot, und ihre Seite heißt ebenfalls „Weitere“. *Warum:* Die
+  Prozentzahl allein sagte nicht, welche Firmen doppelt sind. *Auswirkung:*
+  Gespeicherte Daten ändern sich nicht. *Tests:* `FundAnalysisTests`
+  (gemeinsame Firmen, ihre Gewichte und dass sie zusammen die Überschneidung
+  ergeben).
