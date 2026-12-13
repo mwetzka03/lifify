@@ -442,7 +442,7 @@ public enum MilestoneStore {
     }
 
     /// Every reached step of a ladder over all periods, with its period for a refreshing one.
-    static func reachedEntries(_ ladder: MilestoneLadder) -> [(step: Int, period: String?, date: Date)] {
+    public static func reachedEntries(_ ladder: MilestoneLadder) -> [(step: Int, period: String?, date: Date)] {
         RecordTable.map(StoredMilestoneStep.self).compactMap { key, date in
             let parts = key.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
             guard parts.count >= 2, parts[0] == ladder.id.uuidString, let step = Int(parts[1]) else { return nil }
@@ -597,7 +597,8 @@ public enum MilestoneStore {
         }
         RecordTable.replace(StoredMilestoneStep.self, with: map)
         LinkTable.set(.levelRewarded, key: "milestones", value: "1")
-        if !newly.isEmpty { try? context.save() }
+        let corrected = firstCheck ? 0 : MilestoneLedger.reconcile(ladders: all(), context: context)
+        if !newly.isEmpty || corrected != 0 { try? context.save() }
         return newly
     }
 }

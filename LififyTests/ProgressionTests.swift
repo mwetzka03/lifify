@@ -141,6 +141,35 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aStepBookedTwiceInOnePeriodKeepsOneBookingAtTodaysReward() async throws {
+            try await withTestStore { store in
+                MilestoneStore.ensureBuiltIns(available: [.stepsYear])
+                let year = try #require(MilestoneStore.all().first { $0.kind == .stepsYear })
+                let step = try #require(year.thresholds.first)
+                let reachedAt = date(2026, 12, 9, 17)
+                var map = RecordTable.map(StoredMilestoneStep.self)
+                map[MilestoneStore.reachedKey(year, step: step, now: reachedAt)] = reachedAt
+                RecordTable.replace(StoredMilestoneStep.self, with: map)
+                let title = "Meilenstein: \(year.title) · \(MilestoneFormat.value(step, ladder: year))"
+                store.context.insert(CoinTransaction(date: date(2026, 12, 9, 0), title: title, amount: 4))
+                store.context.insert(CoinTransaction(date: reachedAt, title: title, amount: 99))
+                // The same step in another year is its own period and stays.
+                store.context.insert(CoinTransaction(date: date(2025, 6, 1, 12), title: title, amount: 7))
+                MilestoneLedger.reconcile(ladders: MilestoneStore.all(), context: store.context)
+                let left = try store.context.fetch(FetchDescriptor<CoinTransaction>()).filter { $0.title == title }
+                #expect(left.count == 2)
+                #expect(left.first { $0.date == reachedAt }?.amount == MilestoneRules.reward(year, step: step).coins)
+                #expect(left.contains { $0.amount == 7 })
+            }
+        }
+
+        @Test func sameMomentBookingsListTheHighestLevelFirst() {
+            let now = Date(timeIntervalSinceReferenceDate: 1_000)
+            let bookings = [7, 12, 9].map { CoinTransaction(date: now, title: "Level \($0) erreicht", amount: $0) }
+                + [CoinTransaction(date: now.addingTimeInterval(60), title: "Shop", amount: -5)]
+            #expect(CoinLedgerOrder.sorted(bookings).map(\.title) == ["Shop", "Level 12 erreicht", "Level 9 erreicht", "Level 7 erreicht"])
+        }
+
         @Test func everyRankHasItsOwnSymbol() {
             let symbols = ExperienceRank.allCases.map(\.symbol)
             #expect(Set(symbols).count == symbols.count)

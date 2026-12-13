@@ -584,6 +584,17 @@ their migration and test.
   mark booked nothing. The floor is stored once (`levelRewarded/floor`); for
   existing stores it is one below the lowest booked level. *Tests:*
   `ProgressionTests` (amounts, floor, lost levels, pay again).
+- **Each milestone step pays once per period, and the wallet lists levels in
+  order.** The one-time move of the month and year step ladders to periods
+  dropped their reached marks but kept the coins, so steps of the running
+  year were reached and paid a second time. On every milestone check,
+  `MilestoneLedger.reconcile` now keeps one booking per ladder, step, and
+  period (the one closest to the reached mark), removes the rest, and sets a
+  step with a reached mark to today's reward; steps paid under earlier rules
+  without a mark keep their amounts. In the wallet, bookings of the same
+  moment go from the highest level or step down instead of in random order
+  (`CoinLedgerOrder`). *Tests:* `ProgressionTests` (duplicate in one period,
+  another year stays, same-moment order).
 
 ## Deutsch
 
@@ -1227,3 +1238,16 @@ Backup nennen ihre Migration und ihren Test.
   für bestehende Stores liegt sie eins unter dem niedrigsten gebuchten Level.
   *Tests:* `ProgressionTests` (Beträge, Untergrenze, verlorene Level, erneute
   Zahlung).
+- **Jede Meilenstein-Stufe zahlt einmal je Zeitraum, und das Wallet listet
+  Level in Reihenfolge.** Die einmalige Umstellung der Monats- und
+  Jahresleitern auf Zeiträume hat ihre Erreicht-Marken gelöscht, die Coins
+  aber behalten, so dass Stufen des laufenden Jahres ein zweites Mal erreicht
+  und bezahlt wurden. Bei jeder Meilenstein-Prüfung behält
+  `MilestoneLedger.reconcile` jetzt eine Buchung je Leiter, Stufe und
+  Zeitraum (die der Erreicht-Marke am nächsten), entfernt die übrigen und
+  setzt eine Stufe mit Marke auf die aktuelle Belohnung; nach früheren Regeln
+  bezahlte Stufen ohne Marke behalten ihre Beträge. Im Wallet stehen
+  gleichzeitige Buchungen vom höchsten Level oder der höchsten Stufe abwärts
+  statt in zufälliger Reihenfolge (`CoinLedgerOrder`). *Tests:*
+  `ProgressionTests` (Doppelung in einem Zeitraum, anderes Jahr bleibt,
+  Reihenfolge gleichzeitiger Buchungen).

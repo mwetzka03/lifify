@@ -25,8 +25,9 @@
   and steps of ended runs pay no XP).
 - Automatic challenges: the calorie challenge follows the meals, and the step
   challenge follows Apple Health. Neither can be checked by hand.
-- A reward shop and a wallet. The wallet may go below zero; the shop is then
-  locked. Rewards can be one-time or repeatable.
+- A reward shop and a wallet. The wallet lists bookings newest first; ones of
+  the same moment go from the highest level or step down. The wallet may go
+  below zero; the shop is then locked. Rewards can be one-time or repeatable.
 - iPhone reminders appear as suggestions and become challenges only when you
   take them; their done state is written back.
 - Up to four challenges can be pinned. Symbols can be chosen freely.
@@ -210,6 +211,9 @@
   month, steps in a year the running year. They start again each
   period and pay a fifth of the normal reward each time. An own milestone can
   start again each month too; its value then counts from zero each month.
+  Each step pays once per period: on every check a second booking of the
+  same step and period goes, and a step with a reached mark carries today's
+  reward (`MilestoneLedger`).
 - **Milestone rewards:** modest and mostly XP. A fixed step pays 50, 100, 200,
   400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
   multiplier (Settings › Achievements › Rewards › Milestone bonus, ×1, ×1.5, ×2.5 by
@@ -253,8 +257,9 @@
   Läufe bringen keine XP).
 - Automatische Challenges: Die Kalorien-Challenge folgt den Mahlzeiten, die
   Schritt-Challenge Apple Health. Beide lassen sich nicht von Hand abhaken.
-- Belohnungsshop und Wallet. Das Wallet darf ins Minus; dann ist der Shop
-  gesperrt. Belohnungen sind einmalig oder mehrfach einlösbar.
+- Belohnungsshop und Wallet. Das Wallet listet die neuesten Buchungen zuerst;
+  gleichzeitige stehen vom höchsten Level oder der höchsten Stufe abwärts.
+  Das Wallet darf ins Minus; dann ist der Shop gesperrt. Belohnungen sind einmalig oder mehrfach einlösbar.
 - iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch
   Übernahme zu Challenges; ihr Erledigt-Status wird zurückgeschrieben.
 - Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.
@@ -451,7 +456,10 @@
   laufenden Monat, Schritte im Jahr das laufende Jahr. Sie
   beginnen jeden Zeitraum neu und zahlen jedes Mal ein Fünftel der normalen
   Belohnung. Auch ein eigener Meilenstein kann jeden Monat neu beginnen; sein
-  Wert zählt dann jeden Monat ab null.
+  Wert zählt dann jeden Monat ab null. Jede Stufe zahlt einmal je Zeitraum:
+  Bei jeder Prüfung entfällt eine zweite Buchung derselben Stufe im selben
+  Zeitraum, und eine Stufe mit Erreicht-Marke trägt die aktuelle Belohnung
+  (`MilestoneLedger`).
 - **Meilenstein-Belohnungen:** maßvoll und vor allem XP. Eine feste Stufe bringt
   50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
   mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus,

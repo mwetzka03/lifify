@@ -31,7 +31,7 @@ struct WalletView: View {
             .appGlassRow()
 
             Section(L("Transaktionen", "Transactions")) {
-                ForEach(transactions) { transaction in
+                ForEach(CoinLedgerOrder.sorted(transactions)) { transaction in
                     HStack {
                         VStack(alignment: .leading) {
                             Text(transaction.title)
