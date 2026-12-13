@@ -73,9 +73,9 @@ struct HealthView: View {
                 Label(L("Training anlegen", "Create workout"), systemImage: "plus")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
-                    .appGlassCard(radius: 18)
+                    .appActionTile()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bouncy)
             if store.plans.isEmpty {
                 Text(L("Noch kein Trainingsplan.", "No workout plan yet."))
                     .foregroundStyle(.secondary)
@@ -93,7 +93,7 @@ struct HealthView: View {
         NavigationLink(value: HealthRoute.pauses) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Label(L("Pause: Urlaub & Krankheit", "Pause: holiday & sick"), systemImage: "pause.circle")
+                    Label(L("Pause: Urlaub & Krankheit", "Pause: holiday & sick"), systemImage: "pause.fill")
                         .font(.headline)
                         .foregroundStyle(.primary)
                     Text(pauseStatus)
@@ -102,13 +102,13 @@ struct HealthView: View {
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.bold))
+                    .appAccentForeground()
             }
             .padding(14)
-            .appGlassCard(radius: 18)
+            .appActionTile()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bouncy)
     }
 
     /// Whether a pause runs today, otherwise what the pause does.

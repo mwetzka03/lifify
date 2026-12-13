@@ -288,6 +288,12 @@ struct AppPlayfulCanvas: View {
                 .frame(width: 260, height: 260)
                 .blur(radius: 36)
                 .offset(x: 170, y: 320)
+            // A small glow of the style color in the middle keeps long pages from looking flat.
+            Circle()
+                .fill(style.accent.opacity(appearance == .light ? 0.10 : 0.16))
+                .frame(width: 180, height: 180)
+                .blur(radius: 50)
+                .offset(x: 150, y: -40)
         }
         .ignoresSafeArea()
     }
@@ -347,6 +353,12 @@ extension View {
     /// Applies a glass card.
     func appGlassCard(radius: CGFloat = 22) -> some View {
         modifier(AppGlassCardModifier(radius: radius))
+    }
+
+    /// Marks a tile that starts something (open a page, create, start a flow): a wash and outline in
+    /// the style color and a soft glow, so actions stand out from cards that only show figures.
+    func appActionTile(radius: CGFloat = 18) -> some View {
+        modifier(AppActionTileModifier(radius: radius))
     }
 
     /// Applies a text role.
@@ -463,10 +475,13 @@ private struct AppTintedPlate: View {
     @AppStyle private var style
 
     var body: some View {
-        let fill = style.cardFill
-        let stroke = style.cardStroke
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return shape.fill(fill).overlay(shape.strokeBorder(stroke, lineWidth: 1))
+        let shape = RoundedRectangle(cornerRadius: radius + 2, style: .continuous)
+        return shape.fill(style.cardFill)
+            .overlay(shape.strokeBorder(LinearGradient(
+                colors: [style.cardStroke, style.accent.opacity(0.14)],
+                startPoint: .top,
+                endPoint: .bottom
+            ), lineWidth: 1))
     }
 }
 
@@ -505,13 +520,82 @@ private struct AppGlassCardModifier: ViewModifier {
     @AppStyle private var style
 
     func body(content: Content) -> some View {
-        let appearance = style.appearance
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let light = style.appearance == .light
+        let accent = style.accent
+        let shape = RoundedRectangle(cornerRadius: radius + 2, style: .continuous)
         content
-            .background(style.cardFill, in: shape)
-            .overlay(shape.strokeBorder(style.cardStroke, lineWidth: 1))
-            .shadow(color: appearance == .light ? Color.black.opacity(0.08) : .clear, radius: 14, y: 8)
+            .background {
+                // A faint wash of the style color from the top corner makes cards feel warm, not grey.
+                shape.fill(style.cardFill)
+                    .overlay(shape.fill(LinearGradient(
+                        colors: [accent.opacity(light ? 0.07 : 0.10), .clear],
+                        startPoint: .topLeading,
+                        endPoint: .center
+                    )))
+            }
+            .overlay(shape.strokeBorder(LinearGradient(
+                colors: [style.cardStroke, accent.opacity(light ? 0.16 : 0.22)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ), lineWidth: 1))
+            .shadow(color: accent.opacity(light ? 0.12 : 0.0), radius: 16, y: 8)
     }
+}
+
+/// The look of an action tile: the card fill under a gradient of the style color, an accent outline,
+/// and a glow in the accent.
+private struct AppActionTileModifier: ViewModifier {
+    var radius: CGFloat
+    @AppStyle private var style
+
+    func body(content: Content) -> some View {
+        let light = style.appearance == .light
+        let accent = style.accent
+        let shape = RoundedRectangle(cornerRadius: radius + 2, style: .continuous)
+        content
+            .labelStyle(ActionIconLabelStyle())
+            .background {
+                shape.fill(style.cardFill)
+                    .overlay(shape.fill(LinearGradient(
+                        colors: [accent.opacity(light ? 0.22 : 0.30), accent.opacity(light ? 0.06 : 0.10)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )))
+            }
+            .overlay(shape.strokeBorder(accent.opacity(light ? 0.45 : 0.55), lineWidth: 1.2))
+            .shadow(color: accent.opacity(light ? 0.22 : 0.28), radius: 12, y: 6)
+    }
+}
+
+/// A label whose symbol sits in a small filled circle of the style color, as on action tiles.
+struct ActionIconLabelStyle: LabelStyle {
+    @AppStyle private var style
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 10) {
+            configuration.icon
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(style.accent.gradient, in: Circle())
+            configuration.title
+                .fontWeight(.semibold)
+        }
+    }
+}
+
+/// A press that shrinks a tile a little and lets it spring back, so taps feel alive.
+struct BouncyPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(response: 0.28, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == BouncyPressStyle {
+    /// The springy press of action tiles.
+    static var bouncy: BouncyPressStyle { BouncyPressStyle() }
 }
 
 /// Reports a card's height to its pair.

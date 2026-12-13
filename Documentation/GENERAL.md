@@ -102,6 +102,12 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   in one table, like the first settings page. Every section has a title, and
   its explanation sits behind an "i" next to the title or at the end of the
   row it explains, never in a row of its own.
+- The look is playful rather than cool: rounded type throughout, cards with a
+  faint wash and glow of the style color, and a third soft glow on the
+  background. Tiles that start something (create a workout, the evening
+  wrap-up, the meal plan, the depot and level links, badges) are action tiles:
+  a gradient and outline in the style color, the symbol in a filled circle,
+  and a springy press.
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet, brass).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
@@ -277,6 +283,12 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Einstellungsseite. Jeder Abschnitt hat eine Überschrift, und seine Erklärung
   liegt hinter einem „i“ neben der Überschrift oder am Ende der Zeile, die es
   erklärt, nie in einer eigenen Zeile.
+- Der Look ist verspielt statt kühl: runde Schrift überall, Karten mit einem
+  leichten Schimmer und Schein in der Stilfarbe und ein dritter weicher
+  Schein im Hintergrund. Kacheln, die etwas starten (Training anlegen,
+  Tagesabschluss, Wochenplan, die Links im Depot und zur Level-Seite,
+  Abzeichen), sind Aktionskacheln: Verlauf und Rand in der Stilfarbe, das
+  Symbol in einem gefüllten Kreis und ein federnder Druck.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett, Messing).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für

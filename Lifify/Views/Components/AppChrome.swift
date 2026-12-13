@@ -22,8 +22,8 @@ enum AppChrome {
     /// The font of a text role.
     static func font(_ role: AppTextRole) -> Font {
         switch role {
-        case .screenTitle: .title2.weight(.semibold)
-        case .section: .headline
+        case .screenTitle: .title2.weight(.bold)
+        case .section: .title3.weight(.bold)
         case .row: .body
         case .caption: .caption
         case .value: .title3.weight(.semibold)

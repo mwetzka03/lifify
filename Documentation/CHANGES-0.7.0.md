@@ -557,6 +557,15 @@ their migration and test.
   abstinence" and "Create sport" buttons under their sections are gone; both
   stay in the plus menu at the top right. *Tests:* `ProgressionTests`,
   `CalendarPathTests`, `FeatureScenariosTests`.
+- **A warmer, more playful look with highlighted action tiles.** Type is
+  rounded across the app, section titles are bolder, cards carry a faint
+  wash, outline, and glow of the style color instead of a grey shadow, and
+  the background gains a third soft glow. Tiles that start something (create
+  a workout, the evening wrap-up, the meal plan, photo and manual meals, the
+  depot links, the day history on the level page, badges, the pause) are now
+  action tiles (`appActionTile`): a gradient and outline in the style color,
+  the symbol in a filled circle, an accent chevron, and a springy press
+  (`.bouncy`). No function was removed. *Tests:* build and the full suite.
 
 ## Deutsch
 
@@ -1171,3 +1180,13 @@ Backup nennen ihre Migration und ihren Test.
   anlegen“ unter ihren Abschnitten entfallen; beides bleibt im Plus-Menü oben
   rechts. *Tests:* `ProgressionTests`, `CalendarPathTests`,
   `FeatureScenariosTests`.
+- **Ein wärmerer, verspielterer Look mit hervorgehobenen Aktionskacheln.** Die
+  Schrift ist überall rund, Abschnittstitel sind kräftiger, Karten tragen statt
+  eines grauen Schattens einen leichten Schimmer, Rand und Schein in der
+  Stilfarbe, und der Hintergrund bekommt einen dritten weichen Schein.
+  Kacheln, die etwas starten (Training anlegen, Tagesabschluss, Wochenplan,
+  Foto und manuelle Mahlzeit, die Depot-Links, der Tagesverlauf auf der
+  Level-Seite, Abzeichen, die Pause), sind jetzt Aktionskacheln
+  (`appActionTile`): Verlauf und Rand in der Stilfarbe, das Symbol in einem
+  gefüllten Kreis, ein Pfeil in der Akzentfarbe und ein federnder Druck
+  (`.bouncy`). Keine Funktion entfällt. *Tests:* Build und die volle Suite.

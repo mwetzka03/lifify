@@ -79,6 +79,8 @@ struct RootView: View {
         .environmentObject(financeFilters)
         .environment(financeLock)
         .preferredColorScheme(colorScheme)
+        // Rounded type throughout gives the app a friendlier, more playful voice.
+        .fontDesign(.rounded)
         .appAccentTint()
         .task {
             LaunchTrace.mark("root task")

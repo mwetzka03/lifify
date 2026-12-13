@@ -59,9 +59,9 @@ struct NutritionBoard: View {
                 Label(L("Wochenplan", "Meal plan"), systemImage: "calendar")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
-                    .appGlassCard(radius: 18)
+                    .appActionTile()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bouncy)
         }
         .onAppear(perform: reload)
         .onChange(of: day) {
@@ -291,9 +291,9 @@ struct NutritionBoard: View {
                 Label(recognizing ? NutritionCopy.recognizing : L("Foto", "Photo"), systemImage: recognizing ? "hourglass" : "camera")
                     .frame(maxWidth: .infinity)
                     .padding(14)
-                    .appGlassCard(radius: 18)
+                    .appActionTile()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bouncy)
             .disabled(recognizing)
             .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
             .sheet(isPresented: $showsBarcode) {
@@ -311,9 +311,9 @@ struct NutritionBoard: View {
                 Label(L("Manuell", "Manual"), systemImage: "square.and.pencil")
                     .frame(maxWidth: .infinity)
                     .padding(14)
-                    .appGlassCard(radius: 18)
+                    .appActionTile()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bouncy)
         }
     }
 

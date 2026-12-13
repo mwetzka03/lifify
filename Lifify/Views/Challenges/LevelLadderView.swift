@@ -18,8 +18,8 @@ struct LevelLadderView: View {
                 Button(action: onDayHistory) {
                     LinkTileLabel { Label(L("Verlauf nach Tagen", "History by day"), systemImage: "clock.arrow.circlepath") }
                 }
-                .buttonStyle(.plain)
-                .appGlassCard(radius: 14)
+                .buttonStyle(.bouncy)
+                .appActionTile(radius: 14)
                 ForEach(ExperienceRank.allCases) { rank in
                     rankSection(rank)
                 }

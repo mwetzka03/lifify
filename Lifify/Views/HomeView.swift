@@ -101,21 +101,21 @@ struct HomeView: View {
                 if EveningWrapUp.isEvening(AppClock.now), DayRatingStore.rating(on: AppClock.now.dayKey) == nil {
                     Button { NotificationRoute.open(EveningWrapUp.route) } label: {
                         HStack {
-                            Label(L("Tagesabschluss verfügbar", "Evening wrap-up ready"), systemImage: "moon.stars")
+                            Label(L("Tagesabschluss verfügbar", "Evening wrap-up ready"), systemImage: "moon.stars.fill")
                                 .foregroundStyle(.primary)
                             Spacer(minLength: 8)
                             Text(L("Hier starten", "Start here"))
-                                .fontWeight(.semibold)
+                                .fontWeight(.bold)
                                 .appAccentForeground()
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.bold))
                                 .appAccentForeground()
                         }
                         .font(.subheadline)
                         .padding(12)
-                        .appGlassCard(radius: 16)
+                        .appActionTile(radius: 16)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bouncy)
                 }
                 let snapshot = budget
                 NavigationLink {

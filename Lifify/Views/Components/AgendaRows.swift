@@ -124,8 +124,8 @@ struct LinkTileLabel<Title: View>: View {
                 .foregroundStyle(.primary)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(.caption.weight(.bold))
+                .appAccentForeground()
         }
         .padding(12)
         .contentShape(Rectangle())

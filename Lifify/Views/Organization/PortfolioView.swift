@@ -240,9 +240,9 @@ struct PortfolioCardLink<Title: View>: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bouncy)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appTintedPlate(radius: 14)
+        .appActionTile(radius: 14)
     }
 
     /// The title with its chevron.

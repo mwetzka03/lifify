@@ -35,9 +35,9 @@ struct StepsCard: View {
                         .contentShape(Rectangle())
                         .gesture(DragGesture(minimumDistance: 24).onEnded(swiped))
                     BadgeLink(family: .walking)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.bouncy)
                         .padding(10)
-                        .appTintedPlate(radius: 12)
+                        .appActionTile(radius: 12)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
