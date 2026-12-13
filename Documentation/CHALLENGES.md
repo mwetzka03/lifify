@@ -13,8 +13,12 @@
   are checked.
 - Abstinence runs a timer, pays a third of its base coins and 10 XP each
   clean day, and pays large bonuses at its time steps (4 to 840 coins and
-  half as many XP, times the difficulty). Changing the difficulty books the
-  coin difference of the steps already reached, as their XP change too. A relapse starts the timer again, resets the
+  half as many XP, times the difficulty). The bonuses of the running run
+  always follow today's step table and difficulty: on every settle-up Lifify
+  sets each reached step's bonus booking to its current amount, so a new
+  difficulty or a new table changes the booked coins in place, as their XP
+  change too. Earlier runs stay as booked, since their relapse already took
+  their coins back. A relapse starts the timer again, resets the
   steps, and takes back everything the run paid: its day and bonus coins,
   booked as one "Relapse" entry but at most down to a balance of zero, and its
   XP, which then no longer count (clean days before the new run's first day
@@ -232,9 +236,13 @@
   Dauer, sobald alle abgehakt sind.
 - Abstinenz läuft mit Timer, zahlt je abstinentem Tag ein Drittel ihrer
   Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (4 bis 840
-  Coins und halb so viele XP, mal Schwierigkeit). Eine geänderte
-  Schwierigkeit bucht die Coin-Differenz der schon erreichten Stufen, wie sich
-  auch ihre XP ändern. Ein Rückfall startet den Timer neu, setzt
+  Coins und halb so viele XP, mal Schwierigkeit). Die Boni des laufenden
+  Laufs folgen immer der aktuellen Stufentabelle und Schwierigkeit: Bei jedem
+  Abgleich setzt Lifify die Bonus-Buchung jeder erreichten Stufe auf ihren
+  aktuellen Betrag, so dass eine neue Schwierigkeit oder eine neue Tabelle die
+  gebuchten Coins an Ort und Stelle ändert, wie sich auch ihre XP ändern.
+  Frühere Läufe bleiben, wie gebucht, weil ihr Rückfall ihre Coins schon
+  zurückgenommen hat. Ein Rückfall startet den Timer neu, setzt
   die Stufen zurück und nimmt alles zurück, was der Lauf gezahlt hat: seine
   Tages- und Bonus-Coins, gebucht als ein Eintrag „Rückfall“, aber höchstens
   bis zu einem Guthaben von null, und seine XP, die danach nicht mehr zählen

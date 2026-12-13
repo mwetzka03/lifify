@@ -405,6 +405,30 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func stepBonusesFollowTheCurrentTableRetroactively() async throws {
+            try await withTestStore { store in
+                let start = date(2026, 3, 1, 11)
+                let challenge = ChallengeItem(title: "Rauchfrei", category: .abstinence, startDate: start, rewardCoins: 9)
+                store.context.insert(challenge)
+                AbstinenceSettings.setDifficulty(.medium, for: challenge.id)
+                AbstinenceService.settle(context: store.context, now: date(2026, 3, 2, 12))
+                let reached = AbstinenceSettings.awarded(for: challenge.id).compactMap(AbstinenceMilestone.init(rawValue:))
+                let target = reached.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .medium) }
+                // A bonus booked under an older, higher table and an old correction are brought in line.
+                let bonuses = try store.context.fetch(FetchDescriptor<CoinTransaction>()).filter { $0.title.hasPrefix("Bonus: ") }
+                bonuses.first?.amount += 100
+                store.context.insert(CoinTransaction(date: date(2026, 3, 2, 9), title: "Schwierigkeit angepasst: Rauchfrei", amount: 40, referenceID: challenge.id))
+                let before = try store.wallet()
+                #expect(AbstinenceService.reconcileStepCoins(challenge, context: store.context, now: date(2026, 3, 2, 12)) == -140)
+                try #expect(store.wallet() == before - 140)
+                let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
+                    .filter { $0.referenceID == challenge.id && $0.title.hasPrefix("Bonus: ") }
+                    .reduce(0) { $0 + $1.amount }
+                #expect(paid == target)
+                #expect(AbstinenceService.reconcileStepCoins(challenge, context: store.context, now: date(2026, 3, 2, 12)) == 0)
+            }
+        }
+
         @Test func abstinenceDaysPayAThirdAndStepsThreeTimesAsMuch() {
             #expect(AbstinenceRewards.dailyCoins(9) == 3)
             #expect(AbstinenceRewards.dailyCoins(1) == 1)

@@ -487,17 +487,21 @@ their migration and test.
   the screens busy. *Effect:* the same explanations, one tap away; no stored
   data changes. *Tests:* build and the full suite.
 - **Abstinence: a new difficulty also moves the coins, and steps pay half as
-  many XP as coins.** Changing an abstinence challenge's difficulty now books
-  the coin difference of the steps the running run has reached ("Difficulty
-  changed: …"), positive or negative, as their XP already followed the
-  difficulty (`AbstinenceService.changeDifficulty`). A step pays half its
+  many XP as coins.** The bonus bookings of the
+  running run now always match today's step table and difficulty: on every
+  settle-up, and right after a difficulty change, each reached step's bonus is
+  set to its current amount in place, a missing one is booked, and older
+  "Difficulty changed" corrections of the run are removed
+  (`AbstinenceService.reconcileStepCoins`). Earlier runs stay as booked,
+  since their relapse took their coins back. A step pays half its
   coins as XP, rounded half up (1 h: 9 coins, 5 XP; 1 year: 2,100 coins,
   1,050 XP, before difficulty), so abstinence pays mostly coins like a
   challenge while its steps still bring far more XP than a check-off. The
   edit form is titled "Abstinence". *Effect:* XP are derived, so the XP of
   reached steps drop to half once and the level can fall. No stored data
   changes. *Tests:* `CalendarPathTests` (difficulty change books and
-  reverses the difference), `ProgressionTests` (half XP).
+  reverses the difference; an old bonus and correction are brought in line,
+  and a second run changes nothing), `ProgressionTests` (half XP).
 - **Spending calendar shows the day total.** A tapped day lists its expenses
   under its date and the day's total, the same sum that colors its cell.
   *Effect:* no stored data changes. *Tests:* build; the sum comes from
@@ -552,8 +556,8 @@ their migration and test.
 - **Lower abstinence step coins, and no create buttons in the challenge
   list.** An abstinence step now pays 40 % of the earlier base coins: 4 for
   the first hour up to 840 for a year (was 9 to 2,100), times the difficulty;
-  XP stay half the coins. Coins already booked stay as they are; the XP of
-  reached steps follow at once, since they are derived. The "Create
+  XP stay half the coins. The bonuses already booked in the running run
+  change to the new amounts on the next start, and their XP follow at once. The "Create
   abstinence" and "Create sport" buttons under their sections are gone; both
   stay in the plus menu at the top right. *Tests:* `ProgressionTests`,
   `CalendarPathTests`, `FeatureScenariosTests`.
@@ -565,7 +569,10 @@ their migration and test.
   depot links, the day history on the level page, badges, the pause) are now
   action tiles (`appActionTile`): a gradient and outline in the style color,
   the symbol in a filled circle, an accent chevron, and a springy press
-  (`.bouncy`). No function was removed. *Tests:* build and the full suite.
+  (`.bouncy`). Home notices that ask for something (check off today, buy a
+  streak freeze) are action tiles too, with a filled "Buy in the shop"
+  capsule; notices that only report (reward, reached step) stay calm. No
+  function was removed. *Tests:* build and the full suite.
 
 ## Deutsch
 
@@ -1102,10 +1109,13 @@ Backup nennen ihre Migration und ihren Test.
   *Auswirkung:* Dieselben Erklärungen, einen Tipp entfernt; gespeicherte Daten
   ändern sich nicht. *Tests:* Build und die volle Suite.
 - **Abstinenz: Eine neue Schwierigkeit bewegt auch die Coins, und Stufen
-  zahlen halb so viele XP wie Coins.** Eine geänderte Schwierigkeit bucht
-  jetzt die Coin-Differenz der Stufen, die der laufende Lauf erreicht hat
-  („Schwierigkeit angepasst: …“), positiv oder negativ, so wie die XP schon
-  der Schwierigkeit folgten (`AbstinenceService.changeDifficulty`). Eine Stufe
+  zahlen halb so viele XP wie Coins.** Die Bonus-Buchungen des laufenden
+  Laufs passen jetzt immer zur aktuellen Stufentabelle und Schwierigkeit: Bei
+  jedem Abgleich und direkt nach einer neuen Schwierigkeit wird der Bonus jeder
+  erreichten Stufe an Ort und Stelle auf seinen aktuellen Betrag gesetzt, ein
+  fehlender gebucht, und ältere Korrekturen „Schwierigkeit angepasst“ des
+  Laufs entfallen (`AbstinenceService.reconcileStepCoins`). Frühere Läufe
+  bleiben, wie gebucht, weil ihr Rückfall ihre Coins zurückgenommen hat. Eine Stufe
   zahlt die Hälfte ihrer Coins als XP, kaufmännisch gerundet (1 h: 9 Coins,
   5 XP; 1 Jahr: 2.100 Coins, 1.050 XP, vor Schwierigkeit), damit Abstinenz
   wie eine Challenge vor allem Coins zahlt, ihre Stufen aber weit mehr XP
@@ -1174,9 +1184,9 @@ Backup nennen ihre Migration und ihren Test.
 - **Niedrigere Coins der Abstinenz-Stufen, und keine Anlegen-Buttons in der
   Challenge-Liste.** Eine Abstinenz-Stufe zahlt jetzt 40 % der bisherigen
   Basis-Coins: 4 für die erste Stunde bis 840 für ein Jahr (bisher 9 bis
-  2.100), mal Schwierigkeit; die XP bleiben halb so hoch wie die Coins. Schon
-  gebuchte Coins bleiben, wie sie sind; die XP erreichter Stufen folgen sofort,
-  weil sie abgeleitet werden. Die Buttons „Abstinenz anlegen“ und „Sport
+  2.100), mal Schwierigkeit; die XP bleiben halb so hoch wie die Coins. Die schon
+  gebuchten Boni des laufenden Laufs ändern sich beim nächsten Start auf die
+  neuen Beträge, ihre XP folgen sofort. Die Buttons „Abstinenz anlegen“ und „Sport
   anlegen“ unter ihren Abschnitten entfallen; beides bleibt im Plus-Menü oben
   rechts. *Tests:* `ProgressionTests`, `CalendarPathTests`,
   `FeatureScenariosTests`.
@@ -1189,4 +1199,7 @@ Backup nennen ihre Migration und ihren Test.
   Level-Seite, Abzeichen, die Pause), sind jetzt Aktionskacheln
   (`appActionTile`): Verlauf und Rand in der Stilfarbe, das Symbol in einem
   gefüllten Kreis, ein Pfeil in der Akzentfarbe und ein federnder Druck
-  (`.bouncy`). Keine Funktion entfällt. *Tests:* Build und die volle Suite.
+  (`.bouncy`). Hinweise auf Home, die etwas verlangen (heute abhaken,
+  Streak-Freeze kaufen), sind ebenfalls Aktionskacheln, mit einer gefüllten
+  Kapsel „Im Shop kaufen“; Hinweise, die nur berichten (Belohnung, erreichte
+  Stufe), bleiben ruhig. Keine Funktion entfällt. *Tests:* Build und die volle Suite.
