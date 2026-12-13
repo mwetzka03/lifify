@@ -34,9 +34,6 @@ struct StepsCard: View {
                     }
                         .contentShape(Rectangle())
                         .gesture(DragGesture(minimumDistance: 24).onEnded(swiped))
-                    Text(L("Wischen zeigt frühere Zeiträume. Durchschnitte ohne heute und ohne Tage ohne Daten.", "Swipe for earlier ranges. Averages leave out today and days without data."))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
                     BadgeLink(family: .walking)
                         .buttonStyle(.plain)
                         .padding(10)
@@ -114,6 +111,7 @@ struct StepsCard: View {
             Text(pageTitle(days))
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
+            InfoButton(text: L("Wische über das Diagramm oder nutze die Pfeile für frühere Zeiträume. Durchschnitte lassen den heutigen Tag und Tage ohne Daten weg, damit ein angefangener Tag sie nicht drückt.", "Swipe the chart or use the arrows for earlier ranges. Averages leave out today and days without data, so a day in progress does not pull them down."))
             Spacer()
             Button { page -= 1 } label: { Image(systemName: "chevron.right") }
                 .disabled(page == 0)
@@ -216,13 +214,15 @@ struct AppleHealthSection: View {
                 }
             ))
             StepGoalField()
-        } footer: {
-            Text(failed
-                ? L("Apple Health ist auf diesem Gerät nicht verfügbar.", "Apple Health is not available on this device.")
-                : L(
-                    "Liest Gewicht und Schritte und schreibt jedes beendete Training als Workout nach Apple Health. Mit einem Schrittziel gibt es eine Challenge mit \(StepChallenge.rewardCoins) Coins pro Tag, Streak und Freezes; 0 schaltet sie ab. Die Daten bleiben auf dem Gerät.",
-                    "Reads weight and steps and writes each finished workout to Apple Health. A step goal adds a challenge with \(StepChallenge.rewardCoins) coins a day, streak, and freezes; 0 turns it off. The data stays on this device."
-                ))
+            if failed {
+                Text(L("Apple Health ist auf diesem Gerät nicht verfügbar.", "Apple Health is not available on this device."))
+                    .foregroundStyle(.red)
+            }
+        } header: {
+            InfoHeader(L("Apple Health und Schritte", "Apple Health and steps"), info: L(
+                "Mit Apple Health liest Lifify dein Gewicht und deine Schritte und schreibt jedes beendete Training als Workout nach Apple Health. Beim ersten Einschalten fragt iOS, was Lifify lesen und schreiben darf. Mit einem Schrittziel entsteht eine automatische Challenge: \(StepChallenge.rewardCoins) Coins an jedem Tag, an dem du das Ziel erreichst, mit Streak und Freezes; du hakst sie nicht selbst ab. 0 schaltet sie ab. Die Daten bleiben auf dem Gerät.",
+                "With Apple Health, Lifify reads your weight and steps and writes each finished workout to Apple Health. The first time you turn it on, iOS asks what Lifify may read and write. A step goal adds an automatic challenge: \(StepChallenge.rewardCoins) coins on every day you reach the goal, with streak and freezes; you do not check it off yourself. 0 turns it off. The data stays on this device."
+            ))
         }
         .appGlassRow()
         .onChange(of: isEnabled) { StepChallenge.sync(context: context) }

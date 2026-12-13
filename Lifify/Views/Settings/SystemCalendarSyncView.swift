@@ -51,8 +51,8 @@ struct SystemCalendarSyncView: View {
                 }
             } header: {
                 InfoHeader(L("Erinnerungen", "Reminders"), info: L(
-                    "In diese Liste legt Lifify neue Challenges als Erinnerung an. Automatisch heißt: eine Liste namens To-Do, sonst die Standardliste. Bestehende Erinnerungen bleiben in ihrer Liste.",
-                    "Lifify creates new challenges as reminders in this list. Automatic means a list named To-Do, else the default list. Existing reminders stay in their list."
+                    "In diese Liste der Erinnerungen-App legt Lifify neue Challenges an, damit du sie auch dort abhaken kannst. „Automatisch“ nimmt eine Liste namens To-Do, sonst deine Standardliste. Erinnerungen, die es schon gibt, bleiben in ihrer Liste, wenn du hier wechselst.",
+                    "Lifify adds new challenges to this list of the Reminders app, so you can check them off there too. \"Automatic\" uses a list named To-Do, else your default list. Reminders that already exist stay in their list when you switch here."
                 ))
             }
             .appGlassRow()

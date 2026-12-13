@@ -59,7 +59,7 @@ struct TradeRepublicSignInControls: View {
                         variant: TradeRepublicCopy.variantA,
                         title: L("Kontoauszug hochladen", "Upload statement"),
                         systemImage: "doc.badge.plus",
-                        hint: TradeRepublicCopy.variantAHint
+                        hint: nil
                     )
                 }
                 .buttonStyle(.plain)
@@ -68,7 +68,7 @@ struct TradeRepublicSignInControls: View {
                         variant: TradeRepublicCopy.variantB,
                         title: TradeRepublicCopy.signIn,
                         systemImage: "person.badge.key.fill",
-                        hint: TradeRepublicCopy.variantBHint
+                        hint: nil
                     )
                 }
                 .buttonStyle(.plain)
@@ -110,15 +110,14 @@ struct TradeRepublicSignInControls: View {
             }
         } header: {
             if onUploadStatement != nil {
-                Text("Trade Republic")
+                InfoHeader("Trade Republic", info: L(
+                    "Zwei Wege zum selben Stand. A, Kontoauszug: Lade in der Trade-Republic-App die PDF-Umsatzübersicht herunter und lies sie hier ein; das geht ohne Anmeldung. B, Anmelden: Lifify holt mit Telefonnummer und PIN dein Live-Depot und den aktuellen Cash-Stand. PIN und Sitzung werden nicht gespeichert, und Lifify ruft nie von allein etwas ab.",
+                    "Two ways to the same data. A, statement: download the PDF transaction overview in the Trade Republic app and read it here; no sign-in needed. B, sign in: with phone number and PIN, Lifify fetches your live portfolio and current cash. PIN and session are not stored, and Lifify never fetches anything on its own."
+                ))
             } else if showsSkip {
-                Text(OnboardingSteps.tradeRepublicSignIn)
-            }
-        } footer: {
-            if onUploadStatement != nil {
-                Text("\(TradeRepublicCopy.twoUpdatePaths) \(TradeRepublicCopy.footnote)")
+                InfoHeader(OnboardingSteps.tradeRepublicSignIn, info: TradeRepublicCopy.footnote)
             } else {
-                Text(TradeRepublicCopy.footnote)
+                InfoHeader("Trade Republic", info: TradeRepublicCopy.footnote)
             }
         }
         .appGlassRow()
@@ -588,7 +587,7 @@ struct TradeRepublicSampleView: View {
                 }
                 .disabled(exporting || importing)
             } header: {
-                InfoHeader("", info: TradeRepublicCopy.sampleNote)
+                InfoHeader(L("Auszug", "Extract"), info: TradeRepublicCopy.sampleNote)
             }
             .appGlassRow()
             Section {

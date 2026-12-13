@@ -104,10 +104,10 @@ struct HoldingTradeSheet: View {
         Toggle(L("Gebühr", "Fee"), isOn: $includeFee)
         if includeFee {
             TextField(L("Gebühr", "Fee"), text: $fee).keyboardType(.decimalPad)
-            InfoNote(L(
-                "Die Gebühr gilt einmal für diese Buchung, unabhängig von der Stückzahl.",
-                "The fee applies once to this booking, regardless of quantity."
-            ))
+                .infoAccessory(L(
+                    "Die Gebühr gilt einmal für diese Buchung, unabhängig von der Stückzahl, und wird mit dem Kauf oder Verkauf vom Girokonto gebucht. Den Vorschlag stellst du unter Einstellungen › Finanzen › Depot ein.",
+                    "The fee applies once to this booking, regardless of quantity, and is booked with the buy or sale on the checking account. Set the suggestion under Settings › Finance › Portfolio."
+                ))
         }
     }
 
@@ -137,13 +137,14 @@ struct HoldingTradeSheet: View {
             Text(L("Lege zuerst ein Girokonto an.", "Create a checking account first."))
                 .foregroundStyle(.secondary)
         } else {
-            Picker(L("Girokonto", "Checking account"), selection: $checkingAccountID) {
+            Picker(selection: $checkingAccountID) {
                 ForEach(checkingAccounts) { Text($0.name).tag(Optional($0.id)) }
+            } label: {
+                SettingLabel(title: L("Girokonto", "Checking account"), detail: L(
+                    "Auf dieses Girokonto fließt der Verkaufserlös. Es bleibt mit dem Depot verknüpft; ein zweites Depot bekommt ein eigenes.",
+                    "The sale proceeds go to this checking account. It stays linked to the portfolio; a second portfolio gets its own."
+                ))
             }
-            InfoNote(L(
-                "Dieses Girokonto bleibt an dem Depot. Ein zweites Depot bekommt ein eigenes.",
-                "This checking account stays with this portfolio. A second portfolio gets its own."
-            ))
         }
     }
 

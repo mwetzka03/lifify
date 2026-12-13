@@ -26,7 +26,10 @@ struct BudgetAlertSection: View {
                 Toggle(L("Tagesbudget überschritten", "Daily budget exceeded"), isOn: $daily)
             }
         } header: {
-            InfoHeader("", info: L("Eine Mitteilung pro Schwelle und Zeitraum.", "One notice per threshold and period."))
+            InfoHeader(L("Budget-Warnungen", "Budget warnings"), info: L(
+                "Lifify meldet sich, wenn eine variable Kostenposition oder ein Pool einen Teil seines Budgets erreicht: zuerst bei der ersten Schwelle (Standard 80 %), dann bei der zweiten (Standard 100 %). „Tagesbudget überschritten“ meldet, wenn du heute mehr ausgegeben hast, als dein Tagesbudget erlaubt. Jede Schwelle meldet sich nur einmal pro Zeitraum.",
+                "Lifify notifies you when a variable cost or a pool reaches part of its budget: first at the first threshold (80 % by default), then at the second (100 % by default). \"Daily budget exceeded\" tells you when you spent more today than your daily budget allows. Each threshold notifies only once per period."
+            ))
         }
         .appGlassRow()
     }

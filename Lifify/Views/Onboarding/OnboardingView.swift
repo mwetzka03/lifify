@@ -447,7 +447,7 @@ struct OnboardingView: View {
             nextButton { step = 8 }
                 .disabled(pendingDocument != nil && !tradeRepublicImported)
         } header: {
-            InfoHeader("", info: firstPeriodNote)
+            InfoHeader(L("Erster Zeitraum", "First period"), info: firstPeriodNote)
         }
         .appGlassRow()
     }

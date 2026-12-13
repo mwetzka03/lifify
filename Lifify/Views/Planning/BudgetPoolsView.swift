@@ -97,7 +97,7 @@ private struct BudgetPoolDetailView: View {
                 LabeledContent(L("Skalierbar", "Scalable"), value: pool.isScalable ? L("Ja", "Yes") : L("Nein", "No"))
             }
             .appGlassRow()
-            Section(L("Buchungen", "Transactions")) {
+            Section {
                 if assignedEntries.isEmpty {
                     Text(L("In diesem Zeitraum ist nichts zugeordnet.", "Nothing is assigned in this period."))
                         .foregroundStyle(.secondary)
@@ -127,9 +127,10 @@ private struct BudgetPoolDetailView: View {
                         .appAccentTint()
                     }
                 }
-                InfoNote(L(
-                    "Plus oben rechts verknüpft eine bestehende Buchung. Es entsteht keine neue Buchung.",
-                    "The plus at the top right links an existing transaction. No new booking is created."
+            } header: {
+                InfoHeader(L("Buchungen", "Transactions"), info: L(
+                    "Hier stehen die Buchungen, die diesem Pool im gewählten Zeitraum zugeordnet sind. Das Plus oben rechts verknüpft eine bestehende Buchung; es entsteht keine neue. Nach links wischen bearbeitet eine Zuordnung.",
+                    "These are the bookings assigned to this pool in the chosen period. The plus at the top right links an existing booking; no new one is created. Swipe to edit an assignment."
                 ))
             }
             .appGlassRow()
@@ -204,14 +205,14 @@ private struct BudgetPoolForm: View {
             AppForm {
                 TextField(L("Name", "Name"), text: $name)
                 TextField(L("Budget", "Budget"), text: $amount).keyboardType(.decimalPad)
+                    .infoAccessory(L(
+                        "Ein Pool ist ein Budget für mehrere Ausgaben über Konten hinweg, etwa Urlaub oder Geschenke. Bleibt am Ende des Zeitraums Geld übrig, wird es in den nächsten Zeitraum mitgenommen. Der Pool gehört zu keinem Konto.",
+                        "A pool is a budget for several expenses across accounts, such as holidays or gifts. Money left over at the end of a period is carried into the next one. The pool is not tied to an account."
+                    ))
                 Picker(L("Zeitraum", "Period"), selection: $mode) {
                     ForEach(BudgetPeriodMode.allCases) { Text($0.label).tag($0) }
                 }
                 Toggle(L("Skalierbar", "Scalable"), isOn: $scalable)
-                InfoNote(L(
-                    "Bleibt Geld übrig, wird es in den nächsten Zeitraum mitgenommen. Der Pool gehört zu keinem Konto.",
-                    "Money left over is carried into the next period. The pool is not tied to an account."
-                ))
                 PayeeRulesSection(rules: $rules, newRule: $newRule, showingPicker: $showingPayeePicker, isExclusive: false)
             }
             .payeeRulePicker(isPresented: $showingPayeePicker, rules: $rules)

@@ -95,7 +95,7 @@ struct DebtRepaymentView: View {
                     TextField(L("Betrag", "Amount"), text: $amount).keyboardType(.decimalPad)
                     AppDateField(title: L("Datum", "Date"), selection: $date)
                 } header: {
-                    InfoHeader("", info: L("Die Rückzahlung wird als neue Einnahme gebucht und der geteilten Ausgabe als Rückerstattung zugeordnet.",
+                    InfoHeader(L("Rückzahlung", "Repayment"), info: L("Die Rückzahlung wird als neue Einnahme gebucht und der geteilten Ausgabe als Rückerstattung zugeordnet.",
                            "The repayment is booked as a new income and linked to the split expense as a refund."))
                 }
                 .appGlassRow()

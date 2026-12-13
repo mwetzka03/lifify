@@ -51,7 +51,7 @@ struct DepotBenchmarkView: View {
             LabeledContent("MSCI World") { percentText(last.index - 1) }
             LabeledContent(L("Unterschied", "Difference")) { percentText(last.depot - last.index, points: true) }
         } header: {
-            InfoHeader("", info: L(
+            InfoHeader(L("Rendite im Zeitraum", "Return in the period"), info: L(
                 "Zeitgewichtet: Ein- und Auszahlungen zählen nicht als Gewinn, so ist das Depot mit dem Index vergleichbar. Den MSCI World misst der iShares Core MSCI World (EUNL, Xetra) in Euro mit wieder angelegten Dividenden. Verkaufte und gelöschte Positionen fehlen; Ausschüttungen aufs Konto zählen nicht mit.",
                 "Time-weighted: deposits and withdrawals do not count as gain, so the depot compares with the index. The MSCI World is measured by iShares Core MSCI World (EUNL, Xetra) in euros with dividends reinvested. Sold and deleted positions are missing; payouts to the account are not counted."
             ))

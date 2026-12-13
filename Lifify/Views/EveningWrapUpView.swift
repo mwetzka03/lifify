@@ -104,16 +104,21 @@ struct EveningWrapUpView: View {
     /// Mood and energy, each from 1 to 5.
     @ViewBuilder
     private var ratingStep: some View {
-        ratingRow(L("Stimmung", "Mood"), value: $rating.mood)
-        ratingRow(L("Energie", "Energy"), value: $rating.energy)
-        InfoNote(L("1 = sehr niedrig, 5 = sehr hoch. Die Werte nutzen nur die Erkenntnisse im Profil.",
-               "1 = very low, 5 = very high. Only the insights in the profile use them."))
+        ratingRow(L("Stimmung", "Mood"), value: $rating.mood, info: L(
+            "Wie ging es dir heute, von 1 (sehr schlecht) bis 5 (sehr gut)? Ein zweiter Tipp auf dieselbe Zahl nimmt sie zurück. Die Werte bleiben auf dem Gerät und fließen nur in die Erkenntnisse im Profil ein, z. B. ob deine Stimmung an Trainingstagen höher ist.",
+            "How did you feel today, from 1 (very bad) to 5 (very good)? Tapping the same number again clears it. The values stay on the device and only feed the insights in the profile, such as whether your mood is higher on training days."))
+        ratingRow(L("Energie", "Energy"), value: $rating.energy, info: L(
+            "Wie viel Energie hattest du heute, von 1 (sehr wenig) bis 5 (sehr viel)? Auch dieser Wert fließt nur in die Erkenntnisse im Profil ein.",
+            "How much energy did you have today, from 1 (very little) to 5 (a lot)? This value also only feeds the insights in the profile."))
     }
 
     /// One rating as five bubbles; tapping the chosen one again clears it.
-    private func ratingRow(_ title: String, value: Binding<Int?>) -> some View {
+    private func ratingRow(_ title: String, value: Binding<Int?>, info: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold))
+            HStack(spacing: 4) {
+                Text(title).font(.subheadline.weight(.semibold))
+                InfoButton(text: info)
+            }
             HStack(spacing: 8) {
                 ForEach(Array(DayRating.range), id: \.self) { number in
                     Button { value.wrappedValue = value.wrappedValue == number ? nil : number } label: {

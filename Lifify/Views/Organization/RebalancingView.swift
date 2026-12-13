@@ -133,7 +133,7 @@ struct RebalancingView: View {
             }
             .disabled(snapshot.classTargets.values.reduce(0, +) == 0)
         } header: {
-            InfoHeader("", info: L(
+            InfoHeader(L("Automatisch verteilen", "Spread automatically"), info: L(
                 "Jede Klasse behält ihr Ziel. Innerhalb der Klasse bekommen Positionen mehr Gewicht, die Länder unter ihrem Ziel enthalten, und weniger, die Länder über ihrem Ziel enthalten. Ausgangspunkt ist das heutige Gewicht. Deine Handeingaben werden dabei überschrieben.",
                 "Each class keeps its target. Within a class, positions holding countries below their target gain weight and those holding countries above it lose weight, starting from today's weights. This replaces your manual entries."
             ))
@@ -177,10 +177,12 @@ struct RebalancingView: View {
                 revision += 1
             }
         } header: {
-            Text("\(kind.label) · \(RebalanceFormat.percent(classTarget))")
+            InfoHeader("\(kind.label) · \(RebalanceFormat.percent(classTarget))", info: L(
+                "Die Ziele hier sind Anteile innerhalb der Klasse: 100 % ist die ganze Klasse, nicht das ganze Depot. Zusammen sollten sie 100 % ergeben.",
+                "These targets are shares within the class: 100 % is the whole class, not the whole portfolio. Together they should add up to 100 %."
+            ))
         } footer: {
-            Text(L("Anteile innerhalb der Klasse; 100 % ist die ganze Klasse. Summe \(RebalanceFormat.percent(sum)).",
-                   "Shares within the class; 100 % is the whole class. Total \(RebalanceFormat.percent(sum))."))
+            Text(L("Summe \(RebalanceFormat.percent(sum))", "Total \(RebalanceFormat.percent(sum))"))
                 .foregroundStyle(abs(sum - 10_000) <= 10 ? Color.secondary : Color.red)
         }
     }
@@ -192,7 +194,7 @@ struct RebalancingView: View {
                 Label(L("Ausgleich ansehen", "See how to balance"), systemImage: "arrow.left.arrow.right")
             }
         } header: {
-            InfoHeader("", info: L("Kaufen und verkaufen oder über Sparraten, mit Anker und Wochenrate.",
+            InfoHeader(L("Ausgleich", "Balancing"), info: L("Kaufen und verkaufen oder über Sparraten, mit Anker und Wochenrate.",
                    "Buy and sell or through savings rates, with anchor and weekly rate."))
         }
     }

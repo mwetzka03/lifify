@@ -63,12 +63,6 @@ struct ForecastDetailView: View {
 
     private var singleAssignmentSection: some View {
         Section {
-            Text(L(
-                "Eine zugewiesene Buchung ersetzt diese Prognose für den ganzen Zeitraum. Die anderen Termine bleiben bestehen. Automatisch erkannte Buchungen gelten weiterhin.",
-                "An assigned transaction replaces this forecast for the whole period. The other dates stay. Bookings recognized automatically still apply."
-            ))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
             if item.refKind == .shopping {
                 if shoppingAssignments.isEmpty {
                     Text(L("Noch keine Buchung zugeordnet.", "No transaction is assigned yet."))
@@ -92,19 +86,13 @@ struct ForecastDetailView: View {
             }
             assignmentPicker
         } header: {
-            Text(L("Buchung zuweisen", "Assign transaction"))
+            InfoHeader(L("Buchung zuweisen", "Assign transaction"), info: L("Eine zugewiesene Buchung ersetzt diese Prognose für den ganzen Zeitraum. Die anderen Termine bleiben bestehen. Automatisch erkannte Buchungen gelten weiterhin.", "An assigned transaction replaces this forecast for the whole period. The other dates stay. Bookings recognized automatically still apply."))
         }
         .appGlassRow()
     }
 
     private var variableSection: some View {
         Section {
-            Text(L(
-                "Jede zugeordnete Buchung mindert den reservierten Betrag. Weitere Buchungen bleiben möglich, bis der Betrag aufgebraucht ist.",
-                "Each assigned transaction reduces the reserved amount. More transactions can be added until the amount is used up."
-            ))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
             if variableAssignments.isEmpty {
                 Text(L("Noch keine Buchung zugeordnet.", "No transaction is assigned yet."))
                     .foregroundStyle(.secondary)
@@ -126,7 +114,10 @@ struct ForecastDetailView: View {
             }
             assignmentPicker
         } header: {
-            Text(L("Buchungen zuweisen", "Assign transactions"))
+            InfoHeader(L("Buchungen zuweisen", "Assign transactions"), info: L(
+                "Jede zugeordnete Buchung mindert den reservierten Betrag dieser Prognose. Weitere Buchungen lassen sich zuordnen, bis der Betrag aufgebraucht ist; was übrig bleibt, bleibt für den Zeitraum reserviert.",
+                "Each assigned transaction reduces the amount this forecast reserves. More can be assigned until the amount is used up; what remains stays reserved for the period."
+            ))
         }
         .appGlassRow()
     }

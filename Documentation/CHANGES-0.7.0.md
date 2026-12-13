@@ -520,6 +520,29 @@ their migration and test.
   now the sum of these events, so the card and the page cannot disagree.
   *Effect:* no stored data changes. *Tests:* `ProgressionTests` (XP land in
   the level they were earned in, the total equals the timeline).
+- **Every "i" sits at a title, with fuller explanations, and settings are
+  grouped under headings.** No "i" takes a row of its own any more: it sits
+  next to a section title (`InfoHeader`), right after a row's title
+  (`SettingLabel`), or at the end of the field's row (the new
+  `infoAccessory`); `InfoNote` is gone. Every section with an "i" got a title
+  (e.g. Development, App, Apple Health and steps, Review, More settings), and
+  the bubbles now explain in full what a setting does, its rule, and an
+  example (developer mode, period review, briefing, fee, dividends, interest,
+  freezes, streak multiplier, backup, reset, bank import, Shortcuts, Trade
+  Republic, abstinence steps, and more). The general page groups
+  Notifications with the version under "App". Remaining grey hints (Apple
+  Health, steps chart, forecast assignments, class shares, the automatic
+  backup's status line on the data page) moved behind an "i"; the data page
+  shows the backup state as a short value, uses one symbol family for every
+  area, and drops "(training and meals)". *Effect:* no stored data changes.
+  *Tests:* build and the full suite.
+- **Bordeaux in arterial nocturne, petal inertia, and bleached bone.** The
+  Bordeaux style now uses #890105 as its accent and glow, petal pink #FEEAF6
+  and bone #F6F5E1 as light surfaces, and a near-black red with a lighter red
+  accent in dark mode; widgets use the new red. The stored style value stays
+  `bordeaux`, no migration. *Tests:* `FeatureScenariosTests`.
+- **Shorter evening wrap-up tile.** Home reads "Evening wrap-up ready" with
+  "Start here" in the style color instead of listing the steps.
 
 ## Deutsch
 
@@ -1093,3 +1116,29 @@ Backup nennen ihre Migration und ihren Test.
   Seite können also nicht voneinander abweichen. *Auswirkung:* Gespeicherte
   Daten ändern sich nicht. *Tests:* `ProgressionTests` (XP landen im Level, in
   dem sie verdient wurden; die Summe entspricht der Zeitleiste).
+- **Jedes „i“ sitzt an einem Titel, mit ausführlicheren Erklärungen, und die
+  Einstellungen sind unter Überschriften gruppiert.** Kein „i“ belegt mehr
+  eine eigene Zeile: Es sitzt neben einer Abschnittsüberschrift
+  (`InfoHeader`), direkt nach dem Titel einer Zeile (`SettingLabel`) oder am
+  Ende der Zeile eines Felds (das neue `infoAccessory`); `InfoNote` entfällt.
+  Jeder Abschnitt mit „i“ hat eine Überschrift (z. B. Entwicklung, App, Apple
+  Health und Schritte, Rückblick, Weitere Einstellungen), und die Blasen
+  erklären jetzt vollständig, was eine Einstellung tut, ihre Regel und ein
+  Beispiel (Entwicklermodus, Zeitraumsrückblick, Briefing, Gebühr,
+  Dividenden, Zinsen, Freezes, Streak-Multiplikator, Sicherung, Zurücksetzen,
+  Bankimport, Kurzbefehle, Trade Republic, Abstinenz-Stufen und mehr). Die
+  Seite Allgemein fasst Mitteilungen und Version unter „App“ zusammen. Übrige
+  graue Hinweise (Apple Health, Schritt-Diagramm, Prognose-Zuordnungen,
+  Klassenanteile, die Statuszeile der automatischen Sicherung auf der
+  Daten-Seite) liegen hinter einem „i“; die Daten-Seite zeigt den
+  Sicherungsstand als kurzen Wert, nutzt für alle Bereiche dieselbe
+  Symbolfamilie und lässt „(Training und Mahlzeiten)“ weg. *Auswirkung:*
+  Gespeicherte Daten ändern sich nicht. *Tests:* Build und die volle Suite.
+- **Bordeaux in Arterial Nocturne, Petal Inertia und Bleached Bone.** Der Stil
+  Bordeaux nutzt jetzt #890105 als Akzent und Schimmer, Rosé #FEEAF6 und
+  Knochenweiß #F6F5E1 als helle Flächen und im dunklen Modus ein fast
+  schwarzes Rot mit hellerem Rot als Akzent; die Widgets nutzen das neue Rot.
+  Der gespeicherte Stilwert bleibt `bordeaux`, keine Migration. *Tests:*
+  `FeatureScenariosTests`.
+- **Kürzere Tagesabschluss-Kachel.** Home zeigt „Tagesabschluss verfügbar“ mit
+  „Hier starten“ in der Stilfarbe, statt die Schritte aufzuzählen.

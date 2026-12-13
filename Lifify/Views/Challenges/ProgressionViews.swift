@@ -153,16 +153,32 @@ struct MilestoneBoard: View {
                 .padding(14)
                 .appGlassCard(radius: 18)
             }
-            InfoNote(L(
-                "Meilensteine werden nicht abgehakt: Sie erfüllen sich selbst. Eigene über das Plus oben rechts. Jede erreichte Stufe bringt einmalig XP und Coins nach Schwierigkeit und bleibt erreicht.",
-                "Milestones are not checked off: they fill themselves. Add your own with the plus at the top right. Each step reached pays XP and coins once by difficulty and stays reached."
-            ))
         }
         .sheet(item: $edited, onDismiss: reload) { MilestoneLadderForm(ladder: $0) }
         .onAppear(perform: reload)
     }
 
     /// One folding box of an area with its milestones; all start open.
+    /// What a milestone area holds, behind the "i" of its box.
+    private func areaInfo(_ area: MilestoneArea) -> String {
+        let common = L(
+            " Meilensteine werden nicht abgehakt, sie erfüllen sich selbst. Jede erreichte Stufe bringt einmal XP und Coins nach Schwierigkeit und bleibt erreicht. Eigene legst du über das Plus oben rechts an; gedrückt halten blendet einen aus.",
+            " Milestones are not checked off; they fill themselves. Each step reached pays XP and coins once by difficulty and stays reached. Add your own with the plus at the top right; press and hold to hide one."
+        )
+        switch area {
+        case .general:
+            return L("Haken, Streaks und eigene Ziele aus allen Bereichen.", "Check-offs, streaks, and your own goals from every area.") + common
+        case .abstinence:
+            return L("Jede Abstinenz mit ihrem Timer. Ihre Zeitstufen von 1 Stunde bis 1 Jahr zahlen vor allem Coins; ein Rückfall startet sie neu.",
+                     "Each abstinence with its timer. Its time steps from 1 hour to 1 year pay mostly coins; a relapse starts them over.") + common
+        case .finance:
+            return L("Depotwert und Notgroschen; der Notgroschen zeigt auch, wie viele Monate Kosten er deckt.",
+                     "Portfolio value and emergency fund; the emergency fund also shows how many months of costs it covers.") + common
+        case .health:
+            return L("Trainings und Schritte, auch pro Monat und Jahr.", "Workouts and steps, also per month and year.") + common
+        }
+    }
+
     private func areaBox(_ area: MilestoneArea, ladders: [MilestoneLadder], abstinence: [ChallengeItem]) -> some View {
         DisclosureGroup(isExpanded: Binding(
             get: { !collapsed.contains(area) },
@@ -189,9 +205,13 @@ struct MilestoneBoard: View {
             }
             .padding(.top, 8)
         } label: {
-            Label("\(area.title) (\(ladders.count + abstinence.count))", systemImage: area.symbol)
-                .font(.headline)
-                .foregroundStyle(.primary)
+            HStack {
+                Label("\(area.title) (\(ladders.count + abstinence.count))", systemImage: area.symbol)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                InfoButton(text: areaInfo(area))
+            }
         }
         .padding(14)
         .appGlassCard(radius: 18)
@@ -454,7 +474,7 @@ struct MilestoneLadderForm: View {
                         Toggle(L("Jeden Monat neu", "Starts again each month"), isOn: $refreshes)
                     }
                 } header: {
-                    InfoHeader("", info: L(
+                    InfoHeader(L("Belohnung", "Reward"), info: L(
                         "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
                         "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
                     ))

@@ -37,11 +37,10 @@ struct AutoBackupSettingsView: View {
                         Label(L("Ausschalten", "Turn off"), systemImage: "xmark.circle")
                     }
                 }
-            } footer: {
                 Text(AutoBackup.statusText())
-            }
-            Section {
-                InfoNote(L(
+                    .foregroundStyle(.secondary)
+            } header: {
+                InfoHeader(L("Ordner", "Folder"), info: L(
                     "Lifify legt einmal pro Woche eine volle Sicherung in diesen Ordner, beim Öffnen der App. Wähle einen Ordner in iCloud Drive, dann lädt iOS die Datei hoch. Die vier neuesten automatischen Dateien bleiben, ältere werden entfernt; andere Dateien im Ordner bleiben unberührt. Fotos sind nicht enthalten. Wiederherstellen geht wie bei jeder Sicherung unter Daten.",
                     "Once a week, when the app opens, Lifify puts a full backup into this folder. Choose a folder in iCloud Drive and iOS uploads the file. The four newest automatic files stay, older ones are removed; other files in the folder stay untouched. Photos are not included. Restore it like any backup under Data."
                 ))

@@ -45,9 +45,9 @@ struct ImportReviewSheet: View {
                             Text(L("Ähnliche Buchungen", "Similar transactions"))
                         }
                     } header: {
-                        InfoHeader("", info: L(
-                            "Gleicher Empfänger, gleicher Betrag, nahes Datum. Klappe die Liste auf, um eine trotzdem zu übernehmen.",
-                            "Same payee, same amount, nearby date. Expand the list to import one anyway."
+                        InfoHeader(L("Vermutlich schon gebucht", "Probably booked already"), info: L(
+                            "Diese Zeilen gleichen einer Buchung, die schon auf dem Konto steht: gleicher Empfänger, gleicher Betrag, nahes Datum. Sie werden deshalb nicht übernommen. Klappe die Liste auf und schalte eine Zeile ein, wenn sie doch eine eigene Buchung ist.",
+                            "These rows match a booking already on the account: same payee, same amount, nearby date, so they are left out. Expand the list and turn a row on if it is a booking of its own after all."
                         ))
                     }
                     .appGlassRow()

@@ -30,15 +30,16 @@ struct ActualDurationSheet: View {
         NavigationStack {
             AppForm {
                 Section {
-                    LabeledContent(L("Minuten", "Minutes")) {
+                    LabeledContent {
                         TextField("30", text: $text)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                    }
-                    InfoNote(L(
+                    } label: {
+                        SettingLabel(title: L("Minuten", "Minutes"), detail: L(
                         "Die Minuten zählen mit. Der Termin wird ersetzt, sobald jede verknüpfte Challenge abgehakt ist.",
                         "These minutes count. The event is replaced once every linked challenge is checked off."
                     ))
+                    }
                 }
                 .appGlassRow()
             }

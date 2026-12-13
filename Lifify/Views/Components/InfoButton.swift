@@ -58,20 +58,13 @@ struct InfoHeader: View {
     }
 }
 
-/// An explanation inside a list or card where no title is near: only the "i" at the right edge,
-/// so the screen carries no small print.
-struct InfoNote: View {
-    let text: String
-
-    init(_ text: String) {
-        self.text = text
-    }
-
-    var body: some View {
-        HStack {
-            Spacer(minLength: 0)
+extension View {
+    /// Puts an "i" at the right end of this row, for a field or picker whose explanation has no
+    /// title of its own to sit next to, so it never takes a row of its own.
+    func infoAccessory(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            self
             InfoButton(text: text)
         }
-        .frame(minHeight: 28)
     }
 }

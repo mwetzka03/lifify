@@ -143,12 +143,15 @@ struct ShopView: View {
     private var freezeSection: some View {
         let _ = freezeFactor
         return VStack(alignment: .leading, spacing: 10) {
-            Label(L("Streak-Freezes", "Streak freezes"), systemImage: "snowflake")
-                .font(.headline)
-            InfoNote(L(
-                "Jede Challenge mit Streaks startet mit zwei Freezes. Eine weitere kostet das \(StreakSettings.freezeFactor)-Fache der Belohnung und gilt nur für diese Challenge.",
-                "Each challenge with streaks starts with two freezes. Another one costs \(StreakSettings.freezeFactor) times the reward and applies only to that challenge."
-            ))
+            HStack {
+                Label(L("Streak-Freezes", "Streak freezes"), systemImage: "snowflake")
+                    .font(.headline)
+                Spacer()
+                InfoButton(text: L(
+                    "Ein Freeze rettet die Streak einer Challenge über einen verpassten Tag. Jede Challenge mit Streaks startet mit zwei Freezes. Ein weiterer kostet das \(StreakSettings.freezeFactor)-Fache ihrer Basis-Coins und gilt nur für diese Challenge. Den Faktor stellst du unter Einstellungen › Erfolge › Belohnungen ein.",
+                    "A freeze saves a challenge's streak across a missed day. Each challenge with streaks starts with two freezes. Another one costs \(StreakSettings.freezeFactor) times its base coins and applies only to that challenge. Set the factor under Settings › Achievements › Rewards."
+                ))
+            }
             ShopTileGrid(items: streakChallenges) { freezeTile($0) }
         }
         .padding(.horizontal, 16)
@@ -422,16 +425,17 @@ private struct RewardForm: View {
                     Text(ShopCopy.repeatable).tag(true)
                 }
                 TextField("URL", text: $url).keyboardType(.URL).textInputAutocapitalization(.never)
-                Picker(L("Abstinenz-Ausnahme", "Abstinence exception"), selection: $abstinenceID) {
+                Picker(selection: $abstinenceID) {
                     Text(L("Keine", "None")).tag(Optional<UUID>.none)
                     ForEach(challenges.filter { $0.category == .abstinence && !$0.isArchived }) { challenge in
                         Text(challenge.title).tag(Optional(challenge.id))
                     }
+                } label: {
+                    SettingLabel(title: L("Abstinenz-Ausnahme", "Abstinence exception"), detail: L(
+                        "Für Belohnungen wie „ein Bier am Wochenende“: Wird sie eingelöst, läuft der Timer der gewählten Abstinenz weiter, es zählt also nicht als Rückfall. Der Kauf wird unter der Abstinenz als Ausnahme mit Zeitpunkt gespeichert.",
+                        "For rewards like \"one beer at the weekend\": redeeming it keeps the chosen abstinence's timer running, so it does not count as a relapse. The purchase is stored on the abstinence as an exception with its time."
+                    ))
                 }
-                InfoNote(L(
-                    "Wird die Belohnung eingelöst, bleibt der Timer stehen. Der Kauf wird unter der Abstinenz als Ausnahme mit Zeitpunkt gespeichert.",
-                    "Redeeming the reward leaves the timer running. The purchase is stored on the abstinence as an exception with its time."
-                ))
                 SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L("Farbe", "Color"))

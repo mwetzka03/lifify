@@ -26,12 +26,15 @@ struct WorkoutLinkSection: View {
     var body: some View {
         let _ = revision
         VStack(alignment: .leading, spacing: 12) {
-            Text(L("Verknüpfungen", "Links"))
-                .font(.headline)
-            InfoNote(L(
+            HStack {
+                Text(L("Verknüpfungen", "Links"))
+                    .font(.headline)
+                Spacer()
+                InfoButton(text: L(
                 "Mehrere Trainings können dieselbe Challenge nutzen, ohne festem Wochentag. Ist an einem Tag eines davon fertig, wird die Challenge für diesen Tag abgehakt und nur der Kalendereintrag dieses Tages angepasst. Ohne eines dieser Trainings fällt der Eintrag nach dem Tag weg.",
                 "Several workouts can share one challenge, with no fixed weekday. Finishing any of them checks off the challenge for that day and updates only that day’s calendar entry. If none of those workouts happened, that entry is removed after the day."
             ))
+            }
             Button {
                 challengeSelection = Set(WorkoutLinkStore.challengeIDs(for: planID))
                 picker = .challenges

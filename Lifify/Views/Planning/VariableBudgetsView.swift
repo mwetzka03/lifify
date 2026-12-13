@@ -426,7 +426,7 @@ private struct BudgetBookingAdder: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    InfoHeader("", info: L(
+                    InfoHeader(L("Buchungen", "Bookings"), info: L(
                         "Gewählte Buchungen gehören danach zu dieser variablen Kosten, auch wenn sie vorher woanders zugeordnet waren.",
                         "Picked bookings then belong to this variable cost, even if they were assigned elsewhere before."
                     ))

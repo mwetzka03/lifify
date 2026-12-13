@@ -23,6 +23,27 @@ struct ShortcutsSettingsView: View {
         NoticeTemplateStore.save(templates)
     }
 
+    /// How the Shortcuts automation names an account, with an example notice; other accounts are
+    /// told that only Sparkasse and Trade Republic are chosen by name.
+    static func shortcutHint(for name: String) -> String {
+        if name.localizedCaseInsensitiveContains("sparkasse") {
+            return L(
+                "Im Kurzbefehl Konto „Sparkasse“ wählen. Eine Mitteilung sieht z. B. so aus: „Abbuchung 12,34 EUR REWE“. Tippe eine Vorlage an, um zu ändern, woran Lifify sie erkennt und was es bucht; wische, um sie zu löschen.",
+                "Choose account \"Sparkasse\" in the shortcut. A notice looks like \"Abbuchung 12,34 EUR REWE\". Tap a template to change how Lifify recognizes it and what it books; swipe to delete it."
+            )
+        }
+        if name.caseInsensitiveCompare("Trade Republic") == .orderedSame {
+            return L(
+                "Im Kurzbefehl Konto „Trade Republic“ wählen. Eine Mitteilung sieht z. B. so aus: „10,00 € bei Bäcker ausgegeben“. Tippe eine Vorlage an, um zu ändern, woran Lifify sie erkennt und was es bucht; wische, um sie zu löschen.",
+                "Choose account \"Trade Republic\" in the shortcut. A notice looks like \"10,00 € spent at Baker\". Tap a template to change how Lifify recognizes it and what it books; swipe to delete it."
+            )
+        }
+        return L(
+            "Die Kurzbefehle-App kennt die Konten Sparkasse und Trade Republic. Für dieses Girokonto wählt Lifify das Konto nicht allein aus dem Namen in der Mitteilung; die Vorlagen hier gelten, wenn der Kurzbefehl dieses Konto nennt.",
+            "The Shortcuts app knows the accounts Sparkasse and Trade Republic. For this checking account, Lifify does not pick the account from the name in the notice alone; the templates here apply when the shortcut names this account."
+        )
+    }
+
     private var checking: [Account] {
         accounts.filter { $0.kind == .checking }
     }
@@ -30,24 +51,17 @@ struct ShortcutsSettingsView: View {
     var body: some View {
         List {
             Section {
-                InfoNote(L(
-                    "In der Kurzbefehle-App: Wenn eine Mitteilung kommt, Aktion Bankmitteilung buchen, Konto Sparkasse oder Trade Republic, Mitteilung der Nachrichtentext. Hier sagst du, wie die Nachricht aussieht und was gebucht wird.",
-                    "In the Shortcuts app: when a notice arrives, run Record bank notice, account Sparkasse or Trade Republic, notification as the text. Here you say what the message looks like and what to book."
+                SettingLabel(title: L("Bankmitteilungen", "Bank notices"), detail: L(
+                    "In der Kurzbefehle-App unter Automation: „Wenn eine Mitteilung kommt“ von der Banking-App, dann die Aktion „Bankmitteilung buchen“ mit Konto Sparkasse oder Trade Republic und dem Nachrichtentext als Mitteilung. Lifify bucht sie sofort, ohne dass die App offen ist. Unten legst du je Konto fest, wie eine Mitteilung aussieht und was daraus gebucht wird.",
+                    "In the Shortcuts app under Automation: \"When a notification arrives\" from the banking app, then the action \"Record bank notice\" with account Sparkasse or Trade Republic and the message text as the notice. Lifify books it at once, without the app being open. Below you set per account what a notice looks like and what it books."
                 ))
+                SettingLabel(title: "PayPal", detail: L(
+                    "Automation „E-Mail“ in der Kurzbefehle-App: Absender service@paypal.de, Betreff enthält „Zahlung“. Aktion „Bankmitteilung buchen“, Konto PayPal, Mitteilung der Inhalt der E-Mail. Die Zahlung landet auf dem Konto PayPal; die spätere Lastschrift vom Girokonto wird zur Umbuchung zu PayPal. Für ältere Zahlungen: Aktivitäten in PayPal als CSV herunterladen und unter Finanzen › Bankimport öffnen.",
+                    "Automation \"Email\" in the Shortcuts app: sender service@paypal.de, subject contains \"payment\". Action \"Record bank notice\", account PayPal, notice the email content. The payment lands on the PayPal account; the later direct debit from the checking account becomes a transfer to PayPal. For older payments: download your PayPal activity as CSV and open it under Finance › Bank import."
+                ))
+            } header: {
+                Text(L("Einrichten", "Setup"))
             }
-            .appGlassRow()
-            Section(L("PayPal", "PayPal")) {
-                Text(L(
-                    "Automation „E-Mail“ in der Kurzbefehle-App: Absender service@paypal.de, Betreff enthält „Zahlung“. Aktion Bankmitteilung buchen, Konto PayPal, Mitteilung der Inhalt der E-Mail. Die Zahlung landet auf dem Konto PayPal; die spätere Lastschrift vom Girokonto wird zur Umbuchung zu PayPal.",
-                    "Automation \"Email\" in the Shortcuts app: sender service@paypal.de, subject contains \"payment\". Run Record bank notice, account PayPal, notification as the email content. The payment lands on the PayPal account; the later direct debit from the checking account becomes a transfer to PayPal."
-                ))
-                Text(L(
-                    "Für ältere Zahlungen: Aktivitäten in PayPal als CSV herunterladen und unter Finanzen › Bankimport öffnen. Lifify erkennt die PayPal-Datei und bucht auf das Konto PayPal.",
-                    "For older payments: download your PayPal activity as CSV and open it under Finance › Bank import. Lifify recognizes the PayPal file and books onto the PayPal account."
-                ))
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
             .appGlassRow()
             if checking.isEmpty {
                 Section {
@@ -102,24 +116,7 @@ struct ShortcutsSettingsView: View {
                         Label(L("Vorlage hinzufügen", "Add template"), systemImage: "plus")
                     }
                 } header: {
-                    Text(account.name)
-                } footer: {
-                    if account.name.localizedCaseInsensitiveContains("sparkasse") {
-                        Text(L(
-                            "Apple-Kurzbefehl: Konto Sparkasse. Beispiel: Abbuchung 12,34 EUR REWE.",
-                            "Apple Shortcut: account Sparkasse. Example: Abbuchung 12,34 EUR REWE."
-                        ))
-                    } else if account.name.caseInsensitiveCompare("Trade Republic") == .orderedSame {
-                        Text(L(
-                            "Apple-Kurzbefehl: Konto Trade Republic. Beispiel: 10,00 € bei Bäcker ausgegeben.",
-                            "Apple Shortcut: account Trade Republic. Example: 10,00 € spent at Baker."
-                        ))
-                    } else {
-                        Text(L(
-                            "Die Kurzbefehle-App kennt Sparkasse und Trade Republic. Andere Girokonten buchen über den passenden Namen in der Mitteilung nicht von allein.",
-                            "The Shortcuts app knows Sparkasse and Trade Republic. Other checking accounts are not chosen from the notice name alone."
-                        ))
-                    }
+                    InfoHeader(account.name, info: Self.shortcutHint(for: account.name))
                 }
             }
         }

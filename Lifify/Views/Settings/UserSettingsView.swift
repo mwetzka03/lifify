@@ -50,7 +50,7 @@ struct UserSettingsView: View {
             Section {
                 DatePicker(L("Geburtsdatum", "Date of birth"), selection: birthSelection, in: ...Date(), displayedComponents: .date)
             } header: {
-                InfoHeader(L("Persönlich", "Personal"), info: L("Dein Alter fließt ins Kalorienziel ein.", "Your age goes into the calorie target."))
+                InfoHeader(L("Persönlich", "Personal"), info: L("Dein Geburtsdatum ergibt dein Alter, und das Alter fließt in den geschätzten Tagesbedarf und damit ins Kalorienziel ein.", "Your date of birth gives your age, which goes into the estimated daily need and so into the calorie target."))
             }
             .appGlassRow()
             Section {
@@ -63,8 +63,8 @@ struct UserSettingsView: View {
                     ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
                 }
             } header: {
-                InfoHeader(L("Körper", "Body"), info: L("Aus Größe, Gewicht, Alter und Geschlecht schätzt Lifify deinen Tagesbedarf. Das Ziel zieht davon 15 % ab oder legt 10 % drauf; an Trainingstagen gibt es etwas mehr.",
-                       "From height, weight, age, and sex, Lifify estimates what you need a day. The goal takes 15 % off or adds 10 %; training days get a little more."))
+                InfoHeader(L("Körper", "Body"), info: L("Aus Größe, Gewicht, Alter und Geschlecht schätzt Lifify deinen Tagesbedarf an Kalorien. Das Ziel passt ihn an: „Fett verlieren“ zieht 15 % ab, „Muskeln aufbauen“ legt 10 % drauf, „Halten“ lässt ihn gleich. An Trainingstagen gibt es etwas mehr.",
+                       "From height, weight, age, and sex, Lifify estimates your daily calorie need. The goal adjusts it: \"Lose fat\" takes 15 % off, \"Build muscle\" adds 10 %, \"Maintain\" leaves it. Training days get a little more."))
             }
             .appGlassRow()
         }

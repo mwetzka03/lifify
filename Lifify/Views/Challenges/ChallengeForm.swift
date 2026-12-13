@@ -155,14 +155,6 @@ struct ChallengeForm: View {
             Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
                 ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
             }
-        } header: {
-            InfoHeader("", info: L(
-                "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
-                "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
-            ))
-        }
-        .appGlassRow()
-        Section {
             ForEach(AbstinenceMilestone.allCases) { milestone in
                 HStack {
                     Text(milestone.label)
@@ -174,7 +166,10 @@ struct ChallengeForm: View {
                 }
             }
         } header: {
-            Label(L("Stufen", "Steps"), systemImage: "hourglass")
+            InfoHeader(L("Zeitstufen", "Time steps"), info: L(
+                "Erreicht der Timer eine Stufe, gibt es einmal die Coins und XP daneben; die XP sind halb so hoch wie die Coins. Die Schwierigkeit vervielfacht beides mit dem Faktor aus Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus. Änderst du sie später, bucht Lifify die Coin-Differenz der schon erreichten Stufen nach. Ein Rückfall startet die Stufen neu und nimmt zurück, was der Lauf gezahlt hat.",
+                "When the timer reaches a step, it pays the coins and XP beside it once; the XP are half the coins. The difficulty multiplies both by the factor from Settings › Achievements › Rewards › Milestone bonus. If you change it later, Lifify books the coin difference of steps already reached. A relapse starts the steps over and takes back what the run paid."
+            ))
         }
         .appGlassRow()
     }
@@ -193,12 +188,15 @@ struct ChallengeForm: View {
                 .multilineTextAlignment(.trailing)
         }
         let xp = ExperienceRules.xp(coins: max(rewardCoins, 0), difficulty: challengeDifficulty, index: 0, recurring: recurrence != .none)
-        Text(recurrence == .none
-             ? L("Bringt \(xp) XP.", "Pays \(xp) XP.")
-             : L("Bringt anfangs \(xp) XP; jeder weitere Haken 2 % weniger, mindestens 30 %. Die Coins steigen mit der Streak.",
-                 "Pays \(xp) XP at first; each further check-off 2 % less, at least 30 %. Coins rise with the streak."))
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        LabeledContent {
+            Text("\(xp) XP").monospacedDigit()
+        } label: {
+            SettingLabel(title: L("XP", "XP"), detail: recurrence == .none
+                ? L("Ein Haken bringt diese XP; die Schwierigkeit setzt den Faktor auf die Coins. XP bringen dich im Level weiter.",
+                    "A check-off pays these XP; the difficulty sets the factor on the coins. XP move you up in level.")
+                : L("So viele XP bringt der erste Haken. Jeder weitere Haken bringt 2 % weniger, aber nie unter 30 %, damit neue Challenges sich lohnen. Die Coins dagegen steigen mit der Streak (Einstellungen › Erfolge › Belohnungen).",
+                    "The first check-off pays this many XP. Each further one pays 2 % less, but never below 30 %, so new challenges stay worth it. Coins instead rise with the streak (Settings › Achievements › Rewards)."))
+        }
     }
 
     /// The title names what is edited: an abstinence or a challenge, new or existing.
@@ -218,16 +216,17 @@ struct ChallengeForm: View {
     @ViewBuilder
     private var abstinenceEssentials: some View {
         AppDateField(title: L("Abstinent seit", "Abstinent since"), selection: $startDate, includesTime: true)
-        LabeledContent(L("Basis-Coins", "Base coins")) {
+        let daily = AbstinenceRewards.dailyCoins(rewardCoins)
+        LabeledContent {
             TextField("0", value: $rewardCoins, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
+        } label: {
+            SettingLabel(title: L("Basis-Coins", "Base coins"), detail: L(
+                "Der Timer läuft ab „Abstinent seit“. Jeder abstinente Tag zahlt ein Drittel der Basis-Coins, also \(daily) Coins, und \(ExperienceRules.abstinenceDayXP) XP. Das meiste bringen die Zeitstufen weiter unten. Abstinenz erscheint nicht in den Tageslisten und wird nicht abgehakt; nur ein Rückfall wird eingetragen.",
+                "The timer runs from \"Abstinent since\". Each clean day pays a third of the base coins, so \(daily) coins, and \(ExperienceRules.abstinenceDayXP) XP. Most comes from the time steps below. Abstinence does not appear in the day lists and is not checked off; only a relapse is recorded."
+            ))
         }
-        let daily = AbstinenceRewards.dailyCoins(rewardCoins)
-        InfoNote(L(
-            "Der Timer läuft ab diesem Zeitpunkt. Jeder Tag zahlt ein Drittel der Basis, also \(daily) Coins und \(ExperienceRules.abstinenceDayXP) XP; das meiste bringen die Zeitstufen.",
-            "The timer runs from this moment. Each day pays a third of the base, so \(daily) coins and \(ExperienceRules.abstinenceDayXP) XP; most comes from the time steps."
-        ))
     }
 
     /// The streak switch: among the essentials for a repeating challenge, otherwise further down.
@@ -252,10 +251,6 @@ struct ChallengeForm: View {
             timeFields
         }
         linkFields
-        InfoNote(L(
-            "Dauer und Termin legen die Challenge in einen Zeit-Slot. Die Gruppe gilt zusätzlich zu der, die ein Termin anlegt. „Für Termine vorschlagen“ zeigt sie beim Zuweisen zu einem Termin.",
-            "Duration and event put the challenge into a time slot. The group adds to the one an event creates. \"Suggest for events\" offers it when you assign work to an event."
-        ))
     }
 
     /// The category picker with the button for an own category.
@@ -279,22 +274,37 @@ struct ChallengeForm: View {
                 Toggle(L("In Apple Erinnerungen sichern", "Save to Apple Reminders"), isOn: $syncToReminders)
             }
         }
-        Picker(L("Gruppe", "Group"), selection: $groupID) {
+        Picker(selection: $groupID) {
             Text(L("Keine", "None")).tag(Optional<UUID>.none)
             ForEach(groups) { Text($0.title).tag(Optional($0.id)) }
+        } label: {
+            SettingLabel(title: L("Gruppe", "Group"), detail: L(
+                "Eine Gruppe zeigt mehrere Challenges als eine Karte. Liegen zwei oder mehr Challenges an einem Termin, entsteht die Gruppe „Termin – Tag“ von selbst; die Gruppe hier gilt zusätzlich.",
+                "A group shows several challenges as one card. When two or more challenges sit on one event, the group \"Event – Day\" forms by itself; the group here applies in addition."
+            ))
         }
         if ChallengeTimeRules.allowsTime(ChallengeCategory(rawValue: categoryKey) ?? .other) {
-            Toggle(L("Für Termine vorschlagen", "Suggest for events"), isOn: $offersEvents)
+            Toggle(isOn: $offersEvents) {
+                SettingLabel(title: L("Für Termine vorschlagen", "Suggest for events"), detail: L(
+                    "Wenn du einem Kalendertermin Challenges zuweist, steht diese oben in der Auswahl. Nur einmalige Challenges können sich einen Termin teilen.",
+                    "When you assign challenges to a calendar event, this one is offered first. Only one-time challenges can share an event."
+                ))
+            }
         }
     }
 
     /// The duration in minutes and the event the challenge sits in.
     @ViewBuilder
     private var timeFields: some View {
-        LabeledContent(L("Dauer in Minuten", "Duration in minutes")) {
+        LabeledContent {
             TextField(L("Optional", "Optional"), text: $durationText)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
+        } label: {
+            SettingLabel(title: L("Dauer in Minuten", "Duration in minutes"), detail: L(
+                "Die geschätzte Dauer legt die Challenge in einen Zeit-Slot: Ein Termin nimmt Challenges auf, bis seine Minuten verbraucht sind. Sind alle Challenges eines Termins abgehakt, rückt der Termin auf die echte Dauer.",
+                "The estimated duration puts the challenge into a time slot: an event takes challenges until its minutes are used up. Once all challenges of an event are checked off, the event moves to the real duration."
+            ))
         }
         NavigationLink {
             ChallengeEventPicker(selection: $linkedEventID, events: linkableEvents)

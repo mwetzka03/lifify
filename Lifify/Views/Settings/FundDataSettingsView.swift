@@ -26,8 +26,8 @@ struct FundDataSettingsView: View {
                 .disabled(isLoading || funds.isEmpty)
             } header: {
                 InfoHeader(L("Fonds", "Funds"), info: L(
-                    "Index-ETFs nutzen die Gewichte eines Fonds auf denselben Index. Automatisch höchstens einmal pro Woche, sobald du die Tiefenanalyse öffnest. Eine eigene CSV- oder Excel-Datei hat Vorrang.",
-                    "Index ETFs use the weights of a fund on the same index. Automatic at most once a week when you open the deep analysis. Your own CSV or Excel file takes priority."
+                    "Für die Tiefenanalyse (Firmen, Länder, Sektoren, Überschneidung) braucht Lifify die Zusammensetzung jedes Fonds. Sie kommt von Xtrackers, VanEck oder iShares; ein Index-ETF eines anderen Anbieters nutzt die Gewichte eines Fonds auf denselben Index. Lifify lädt sie automatisch höchstens einmal pro Woche, sobald du die Tiefenanalyse öffnest, oder sofort mit „Zusammensetzungen aktualisieren“. Eine eigene CSV- oder Excel-Datei an einem Fonds hat Vorrang.",
+                    "The deep analysis (companies, countries, sectors, overlap) needs each fund's holdings. They come from Xtrackers, VanEck, or iShares; an index ETF of another issuer uses the weights of a fund on the same index. Lifify loads them automatically at most once a week when you open the deep analysis, or at once with \"Refresh holdings\". Your own CSV or Excel file at a fund takes priority."
                 ))
             }
         }

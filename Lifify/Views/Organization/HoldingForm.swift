@@ -53,10 +53,10 @@ struct HoldingForm: View {
                 TextField(L("Stückzahl", "Quantity"), text: $quantity).keyboardType(.decimalPad)
                 TextField(L("Kaufkurs", "Purchase price"), text: $purchasePrice).keyboardType(.decimalPad)
                 TextField(L("Aktueller Kurs (Fallback)", "Current price (fallback)"), text: $currentPrice).keyboardType(.decimalPad)
-                InfoNote(L(
-                    "Der aktuelle Kurs wird anhand der ISIN online gesucht. Der Fallback bleibt erhalten, falls der Abruf fehlschlägt.",
-                    "The current price is looked up online using the ISIN. The fallback remains if the request fails."
-                ))
+                    .infoAccessory(L(
+                        "Lifify sucht den aktuellen Kurs anhand der ISIN bei Yahoo Finance. Schlägt der Abruf fehl, etwa ohne Netz, rechnet es mit diesem Kurs weiter.",
+                        "Lifify looks up the current price by ISIN at Yahoo Finance. If that fails, for example offline, it keeps using this price."
+                    ))
                 if let validationMessage {
                     Text(validationMessage).foregroundStyle(.red)
                 }
@@ -77,11 +77,11 @@ struct HoldingForm: View {
     @ViewBuilder
     private var accountFields: some View {
         if portfolioAccounts.isEmpty {
-            InfoNote(L(
-                "Für eine Aktie brauchst du ein Depotkonto. Es wird als nicht liquide angelegt und mit einem Girokonto verknüpft.",
-                "A stock needs a portfolio account. It is created as non-liquid and linked to a checking account."
-            ))
             TextField(L("Depotname", "Portfolio name"), text: $depotName)
+                .infoAccessory(L(
+                    "Für eine Position brauchst du ein Depotkonto. Lifify legt es mit diesem Namen als nicht liquides Konto an und verknüpft es mit dem Girokonto darunter.",
+                    "A position needs a portfolio account. Lifify creates it with this name as a non-liquid account and links it to the checking account below."
+                ))
             checkingPicker(L("Verknüpftes Girokonto", "Linked checking account"))
         } else {
             Picker(L("Depotkonto", "Portfolio account"), selection: $accountID) {

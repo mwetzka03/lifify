@@ -16,8 +16,8 @@ struct FinanceLockSection: View {
             }
         } header: {
             InfoHeader(L("Sperre", "Lock"), info: L(
-                "Face ID oder Gerätecode öffnet Finanzen, bis die App in den Hintergrund geht.",
-                "Face ID or the passcode opens Finance until the app goes to the background."
+                "Mit der Sperre öffnet Finanzen erst nach Face ID oder dem Gerätecode und bleibt offen, bis die App in den Hintergrund geht. Solange die Sperre an ist, zeigen die Widgets keine Beträge, außer du schaltest „Finanzwerte in Widgets zeigen“ ein.",
+                "With the lock, Finance opens only after Face ID or the passcode and stays open until the app goes to the background. While the lock is on, widgets show no amounts unless you turn on \"Show finance values in widgets\"."
             ))
         }
         .appGlassRow()

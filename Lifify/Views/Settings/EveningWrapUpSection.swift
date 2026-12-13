@@ -14,9 +14,9 @@ struct EveningWrapUpSection: View {
                 DatePicker(L("Uhrzeit", "Time"), selection: time, displayedComponents: .hourAndMinute)
             }
         } header: {
-            InfoHeader("", info: L(
-                "Eine Mitteilung zur gewählten Zeit öffnet den Tagesabschluss. Ab 18 Uhr bietet Home ihn auch ohne Mitteilung an.",
-                "A notice at the chosen time opens the wrap-up. From 6 pm Home offers it without a notice too."
+            InfoHeader(L("Tagesabschluss", "Evening wrap-up"), info: L(
+                "Ein kurzer Ablauf am Abend: offene Challenges abhaken, automatische Zuordnungen bestätigen, fehlende Mahlzeiten nachtragen und den Tag mit Stimmung und Energie bewerten. Jeder Schritt lässt sich überspringen. Die Mitteilung zur gewählten Uhrzeit öffnet ihn; ab 18 Uhr bietet Home ihn auch ohne Mitteilung an.",
+                "A short flow in the evening: check open challenges, confirm automatic assignments, add missing meals, and rate the day's mood and energy. Every step can be skipped. The notice at the chosen time opens it; from 6 pm Home offers it without a notice too."
             ))
         }
         .appGlassRow()

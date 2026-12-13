@@ -63,7 +63,14 @@ struct EventChallengeTimeSection: View {
             Picker(L("Filter", "Filter"), selection: $filter) {
                 ForEach(ChallengeTimeFilter.allCases) { Text($0.label).tag($0) }
             }
-            LabeledContent(L("Noch frei", "Still free"), value: "\(remaining) \(L("Min", "min"))")
+            LabeledContent {
+                Text("\(remaining) \(L("Min", "min"))")
+            } label: {
+                SettingLabel(title: L("Noch frei", "Still free"), detail: L(
+                "Nur einmalige Challenges teilen sich einen Termin. Er behält seine Länge, bis jede verknüpfte Challenge abgehakt ist. Dann werden die echten Dauern addiert, das Ende ist der letzte Haken, und der alte Termin wird ersetzt. Sport und Abstinenz bleiben außen vor.",
+                "Only one-time challenges share an event. It keeps its length until every linked challenge is checked off. Then the real durations are added, the end is the last check-off, and the old event is replaced. Sport and abstinence stay out of this."
+            ))
+            }
             if visible.isEmpty {
                 Text(L("Keine passende Challenge.", "No matching challenge."))
                     .foregroundStyle(.secondary)
@@ -71,10 +78,6 @@ struct EventChallengeTimeSection: View {
             ForEach(visible) { challenge in
                 challengeToggle(challenge)
             }
-            InfoNote(L(
-                "Nur einmalige Challenges teilen sich einen Termin. Er behält seine Länge, bis jede verknüpfte Challenge abgehakt ist. Dann werden die echten Dauern addiert, das Ende ist der letzte Haken, und der alte Termin wird ersetzt. Sport und Abstinenz bleiben außen vor.",
-                "Only one-time challenges share an event. It keeps its length until every linked challenge is checked off. Then the real durations are added, the end is the last check-off, and the old event is replaced. Sport and abstinence stay out of this."
-            ))
         }
     }
 

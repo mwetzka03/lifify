@@ -94,10 +94,18 @@ enum AutoBackup {
         }
     }
 
-    /// One line on the state, for the data settings.
+    /// One word or date on the state, shown at the link on the data page.
+    static func shortStatus() -> String {
+        guard isEnabled else { return L("Aus", "Off") }
+        if AppDefaults.store.string(forKey: lastErrorKey) != nil { return L("Fehler", "Failed") }
+        guard let lastRun else { return L("Wartet", "Waiting") }
+        return AppDate.numeric(lastRun)
+    }
+
+    /// The full state of the automatic backup for its own page: off, the last error, or the last run.
     static func statusText() -> String {
         guard isEnabled else {
-            return L("Aus. Sichert wöchentlich in einen Ordner, etwa in iCloud Drive.", "Off. Backs up weekly into a folder, such as in iCloud Drive.")
+            return L("Aus", "Off")
         }
         if let error = AppDefaults.store.string(forKey: lastErrorKey) {
             return L("Letzter Versuch fehlgeschlagen: \(error)", "Last try failed: \(error)")

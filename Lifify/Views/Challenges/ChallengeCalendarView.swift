@@ -389,26 +389,27 @@ private struct ChallengeEventForm: View {
                     MoreSettingsToggle(isExpanded: $showsMoreSettings)
                     if showsMoreSettings {
                         if let adoptedChallenge {
-                            InfoNote(L(
+                            Text(L("Verknüpft mit „\(adoptedChallenge.title)“", "Linked to “\(adoptedChallenge.title)”"))
+                                .infoAccessory(L(
                                 "Dieser Termin ist die Challenge „\(adoptedChallenge.title)“. Vorhandene Challenges lassen sich erst verknüpfen, wenn du diese Challenge löschst.",
                                 "This event is the challenge “\(adoptedChallenge.title)”. Existing challenges can be linked again after you delete that challenge."
                             ))
                         } else {
-                            Text(L("Vorhandene Challenges", "Existing challenges"))
-                                .font(.caption.bold())
-                                .foregroundStyle(.secondary)
+                            HStack(spacing: 4) {
+                                Text(L("Vorhandene Challenges", "Existing challenges"))
+                                    .font(.caption.bold())
+                                    .foregroundStyle(.secondary)
+                                InfoButton(text: L(
+                                    "Ein Termin ist ein Zeit-Slot: Ihm werden Challenges zugewiesen, bis seine Minuten verbraucht sind. Nur einmalige Challenges teilen sich einen Termin. Sport und Abstinenz belegen ihn immer allein; ist eine Sport-Challenge gewählt, lassen sich keine weiteren zuweisen.",
+                                    "An event is a time slot: challenges are assigned to it until its minutes are used up. Only one-time challenges share an event. Sport and abstinence always take it alone; once a sport challenge is chosen, no more can be added."
+                                ))
+                            }
                             if memberIDs.isEmpty || sportLocked {
                                 optionalPicker(
                                     L("Sport-Challenge", "Sport challenge"),
                                     selection: $linkedChallengeID,
                                     values: challenges.filter { $0.category == .sport && !$0.isArchived }.map { ($0.id, $0.title) }
                                 )
-                            }
-                            if sportLocked {
-                                InfoNote(L(
-                                    "Sport und Abstinenz belegen den Termin allein. Weitere Challenges lassen sich nicht zuweisen.",
-                                    "Sport and abstinence take the event on their own. More challenges cannot be added."
-                                ))
                             }
                             if !sportLocked || !memberIDs.isEmpty {
                                 EventChallengeTimeSection(

@@ -78,9 +78,9 @@ enum DeveloperCopy {
     static var toggle: String { L("Entwicklermodus", "Developer mode") }
 }
 
-/// Appearance, briefing, developer mode, then version last. The person lives under User.
+/// Appearance, then the app (notifications and version), then developer mode. The person lives under User.
 enum GeneralSettingsOrder {
-    static let sections = ["appearance", "briefing", "developer", "version"]
+    static let sections = ["appearance", "app", "developer"]
 }
 
 /// Texts of the editors.
@@ -180,8 +180,8 @@ private struct GeneralSettingsView: View {
                 }
             } header: {
                 InfoHeader(L("Darstellung", "Appearance"), info: L(
-                    "Alles bleibt auf diesem Gerät. Es gibt kein Konto in der Cloud.",
-                    "Everything stays on this device. There is no cloud account."
+                    "Sprache stellt alle Texte der App um. Erscheinungsbild „System“ folgt dem Hell- oder Dunkelmodus des iPhones, „Hell“ und „Dunkel“ legen ihn fest. Der Stil färbt Hintergrund, Karten, Tableiste, Links und Schalter, im hellen und im dunklen Modus je eigen; Einnahmen bleiben grün und Ausgaben rot. Alle Einstellungen und Daten bleiben auf diesem Gerät, es gibt kein Konto in der Cloud.",
+                    "Language switches every text of the app. Appearance \"System\" follows the iPhone's light or dark mode, \"Light\" and \"Dark\" fix it. The style colors the background, cards, tab bar, links, and switches, each with its own light and dark look; income stays green and expenses red. All settings and data stay on this device; there is no cloud account."
                 ))
             }
             .appGlassRow()
@@ -191,12 +191,25 @@ private struct GeneralSettingsView: View {
                 } label: {
                     SettingsCategoryLabel(title: L("Mitteilungen", "Notifications"), systemImage: "bell.badge.fill")
                 }
+                LabeledContent(L("Version", "Version"), value: AppChrome.version)
+            } header: {
+                Text(L("App", "App"))
             }
             .appGlassRow()
             Section {
-                Toggle(DeveloperCopy.toggle, isOn: developerModeBinding)
+                Toggle(isOn: developerModeBinding) {
+                    SettingLabel(title: DeveloperCopy.toggle, detail: L(
+                        "Zum Ausprobieren: Lifify tut so, als wäre ein anderer Tag. Haken, Coins und Streaks, die an diesem Tag entstehen, werden wieder entfernt, sobald du zum echten Tag zurückkehrst oder den Modus ausschaltest. Dein echtes Wallet ändert sich also nicht.",
+                        "For trying things out: Lifify acts as if it were another day. Check-offs, coins, and streaks made on that day are removed again once you return to the real day or turn the mode off, so your real wallet does not change."
+                    ))
+                }
                 if developerMode {
-                    DatePicker(L("Aktueller Tag", "Current day"), selection: simulatedDay, displayedComponents: .date)
+                    DatePicker(selection: simulatedDay, displayedComponents: .date) {
+                        SettingLabel(title: L("Aktueller Tag", "Current day"), detail: L(
+                            "Dieser Tag gilt für Home, Challenges und den Kalender. Finanzen rechnen weiter mit dem echten Datum, damit keine Buchung in einen falschen Zeitraum fällt.",
+                            "This day applies to Home, challenges, and the calendar. Finance keeps using the real date, so no booking lands in the wrong period."
+                        ))
+                    }
                     let _ = tradeRepublicSampleRevision
                     NavigationLink {
                         TradeRepublicSampleView()
@@ -210,14 +223,7 @@ private struct GeneralSettingsView: View {
                     }
                 }
             } header: {
-                InfoHeader("", info: L(
-                    "Der Tag gilt für Home, Challenges und den Kalender. Finanzen bleiben beim echten Datum.",
-                    "The day applies to Home, challenges, and the calendar. Finance stays on the real date."
-                ))
-            }
-            .appGlassRow()
-            Section {
-                LabeledContent(L("Version", "Version"), value: AppChrome.version)
+                Text(L("Entwicklung", "Development"))
             }
             .appGlassRow()
         }
@@ -259,9 +265,9 @@ private struct NotificationSettingsView: View {
                     briefingRevision += 1
                 }
             } header: {
-                InfoHeader("", info: L(
-                    "Tippe einen Tag an, um das Briefing an- oder auszuschalten. Die Uhrzeit steht darunter.",
-                    "Tap a day to turn the briefing on or off. The time sits underneath."
+                InfoHeader(L("Briefing am Morgen", "Morning briefing"), info: L(
+                    "Eine Mitteilung pro Tag mit dem, was ansteht: heutige Termine, offene Challenges und erwartete Ausgaben. Tippe einen Wochentag an, um ihn an- oder auszuschalten; darunter stellst du für jeden Tag die Uhrzeit ein. Der obere Schalter schaltet alle Tage zusammen aus.",
+                    "One notice a day with what is ahead: today's events, open challenges, and expected expenses. Tap a weekday to turn it on or off; below it you set the time for each day. The switch above turns all days off at once."
                 ))
             }
             .appGlassRow()
@@ -396,6 +402,8 @@ private struct FinanceSettingsView: View {
                 } label: {
                     SettingsCategoryLabel(title: L("Budget und Hinweise", "Budget and alerts"), systemImage: "gauge.with.needle.fill")
                 }
+            } header: {
+                Text(L("Weitere Einstellungen", "More settings"))
             }
             .appGlassRow()
             FinanceLockSection()
@@ -484,13 +492,15 @@ private struct PortfolioSettingsView: View {
                     SettingsCategoryLabel(title: L("Renditeszenario", "Return scenario"), systemImage: "percent",
                                           value: scenarioEnabled ? L("An", "On") : L("Aus", "Off"))
                 }
+            } header: {
+                Text(L("Daten und Prognose", "Data and forecast"))
             }
             .appGlassRow()
             Section {
             HStack {
                 SettingLabel(
                     title: L("Gebühr pro Buchung", "Fee per booking"),
-                    detail: L("Einmal pro Kauf oder Verkauf, nicht pro Stück.", "Once per buy or sale, not per share.")
+                    detail: L("Wird bei jedem Kauf und Verkauf, den du in Lifify einträgst, als Gebühr vorgeschlagen: einmal pro Buchung, nicht pro Stück. Bei Trade Republic ist das 1 €. Sparplan-Ausführungen sind meist gebührenfrei.", "Suggested as the fee for every buy and sale you enter in Lifify: once per booking, not per share. At Trade Republic it is 1 €. Savings plan executions are usually free.")
                 )
                 Spacer()
                 TextField("1,00", text: $feeText)
@@ -504,13 +514,13 @@ private struct PortfolioSettingsView: View {
             Toggle(isOn: $dividendsAsIncome) {
                 SettingLabel(
                     title: L("Dividenden einplanen", "Plan dividends"),
-                    detail: L("Erwartete Dividenden zählen als Einnahme.", "Expected dividends count as income.")
+                    detail: L("Die erwarteten Ausschüttungen deiner Positionen erscheinen in der Finanzprognose als Einnahme am Zahltag, auf dem Girokonto des Depots. Ohne den Schalter zählen nur Dividenden, die schon gebucht sind.", "The expected payouts of your positions show in the finance forecast as income on their pay day, on the portfolio's checking account. Without the switch, only dividends already booked count.")
                 )
             }
             Toggle(isOn: $interestEnabled) {
                 SettingLabel(
                     title: L("Zinsen einplanen", "Plan interest"),
-                    detail: L("Auf den erwarteten Monatsend-Stand des Depot-Girokontos, mit Zinseszins.", "On the expected month-end balance of the portfolio's checking account, compounded.")
+                    detail: L("Die Prognose rechnet Zinsen auf den erwarteten Stand des Depot-Girokontos am Monatsende, mit dem Zinssatz unten und Zinseszins. So siehst du, was das Guthaben über die Monate bringt.", "The forecast adds interest on the expected month-end balance of the portfolio's checking account, at the rate below and compounded, so you see what the cash earns over the months.")
                 )
             }
             if interestEnabled {
@@ -525,7 +535,7 @@ private struct PortfolioSettingsView: View {
                 }
             }
             } header: {
-                InfoHeader("", info: L("Jedes Depot hängt an einem Girokonto.", "Each portfolio is linked to one checking account."))
+                InfoHeader(L("Gebühren und Planung", "Fees and planning"), info: L("Jedes Depot hängt an einem Girokonto: Dort landen Dividenden und Zinsen, von dort gehen Käufe und Sparpläne ab. Das Girokonto wählst du beim Konto des Depots unter Finanzen › Konten.", "Each portfolio is linked to one checking account: dividends and interest land there, and buys and savings plans are paid from it. You pick it at the portfolio's account under Finance › Accounts."))
             }
             .appGlassRow()
         }
@@ -557,9 +567,11 @@ private struct FinanceAlertsSettingsView: View {
                 Toggle(isOn: $reviewNotice) {
                     SettingLabel(
                         title: L("Zeitraumsrückblick", "Period review"),
-                        detail: L("Eine Mitteilung, wenn ein Zeitraum endet.", "One notice when a period ends.")
+                        detail: L("Endet ein Zeitraum (Gehaltszeitraum oder Kalendermonat, wie auf Home gewählt), vergleicht der Rückblick deine Ausgaben je Kategorie mit dem Durchschnitt der bis zu sechs Zeiträume davor: rot, wo du mehr ausgegeben hast, grün, wo weniger. Der Schalter schickt dazu eine Mitteilung. Den Rückblick selbst findest du unter Finanzen › Weitere.", "When a period ends (salary period or calendar month, as chosen on Home), the review compares your spending per category with the average of up to six periods before: red where you spent more, green where less. The switch sends a notice for it. The review itself is under Finance › More.")
                     )
                 }
+            } header: {
+                Text(L("Rückblick", "Review"))
             }
             .appGlassRow()
         }
@@ -605,8 +617,8 @@ private struct ChallengeSettingsView: View {
                 Button(L("Kategorie hinzufügen", "Add category")) { showingNewCategory = true }
             } header: {
                 InfoHeader(L("Kategorien", "Categories"), info: L(
-                    "Sport, Abstinenz und Sonstiges gibt es immer. Eine eigene Kategorie kann eine eigene Überschrift bekommen.",
-                    "Sport, abstinence, and other always exist. A custom category can have its own heading."
+                    "Sport, Abstinenz und Sonstiges gibt es immer. Eigene Kategorien legst du hier an; tippen bearbeitet, wischen löscht. Eine Kategorie mit „Separat“ bekommt in Challenges eine eigene Überschrift, statt mit den übrigen zusammenzustehen.",
+                    "Sport, abstinence, and other always exist. Add your own categories here; tap to edit, swipe to delete. A category marked \"Separate\" gets its own heading in Challenges instead of standing with the others."
                 ))
             }
             .appGlassRow()
@@ -621,6 +633,8 @@ private struct ChallengeSettingsView: View {
                 } label: {
                     SettingsCategoryLabel(title: L("Belohnungen", "Rewards"), systemImage: "gift.fill")
                 }
+            } header: {
+                Text(L("Weitere Einstellungen", "More settings"))
             }
             .appGlassRow()
         }
@@ -649,8 +663,8 @@ private struct RewardSettingsView: View {
                     .keyboardType(.numberPad)
             } header: {
                 InfoHeader(L("Streak-Freeze", "Streak freeze"), info: L(
-                    "Ein Extra-Freeze kostet diesen Faktor mal die Basis-Belohnung. Standard ist 10.",
-                    "An extra freeze costs this factor times the base reward. The default is 10."
+                    "Ein Freeze rettet eine Streak über einen verpassten Tag. Einen zusätzlichen Freeze kaufst du im Shop; er kostet diesen Faktor mal ihre Basis-Coins, bei 10 Basis-Coins und Faktor 10 also 100 Coins. Standard ist 10.",
+                    "A freeze saves a streak across a missed day. You buy an extra freeze in the shop; it costs this factor times its base coins, so 100 coins at 10 base coins and factor 10. The default is 10."
                 ))
             }
             .appGlassRow()
@@ -669,8 +683,8 @@ private struct RewardSettingsView: View {
                     .id(pickedStreak)
             } header: {
                 InfoHeader(L("Streak-Multiplikator", "Streak multiplier"), info: L(
-                    "Der Faktor gilt auf die Basis-Belohnung. Bei mehreren Stufen zählt nur die höchste.",
-                    "The factor applies to the base reward. When several steps are reached, only the highest one counts."
+                    "Ab einer Streak-Länge (3×, 7× …) bringt jeder Haken mehr Coins: Basis-Coins mal Faktor. Wähle oben die Stufe und stelle darunter ihren Faktor ein. Sind mehrere Stufen erreicht, zählt nur die höchste; sie multiplizieren sich nicht.",
+                    "From a streak length on (3×, 7× …) every check-off pays more coins: base coins times the factor. Pick the step above and set its factor below. When several steps are reached, only the highest counts; they do not multiply."
                 ))
             }
             .appGlassRow()
@@ -680,8 +694,8 @@ private struct RewardSettingsView: View {
                 }
             } header: {
                 InfoHeader(L("Meilenstein-Bonus", "Milestone bonus"), info: L(
-                    "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal diesem Faktor, je nach Schwierigkeit des Meilensteins, auch bei Abstinenz.",
-                    "Each milestone step reached pays XP and coins times this factor, by the milestone's difficulty, abstinence included."
+                    "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal dem Faktor ihrer Schwierigkeit. Das gilt auch für die Zeitstufen einer Abstinenz. Änderst du einen Faktor, ändern sich auch die XP schon erreichter Stufen; ihre Coins bleiben, wie sie gebucht wurden.",
+                    "Each milestone step reached pays XP and coins times the factor of its difficulty. This includes an abstinence's time steps. A changed factor also changes the XP of steps already reached; their coins stay as they were booked."
                 ))
             }
             .appGlassRow()
@@ -758,7 +772,6 @@ private struct MilestoneMultiplierRow: View {
     }
 }
 
-/// One body measurement.
 /// A settings row label with its explanation behind an "i" right after the title, so the hint
 /// sits at the control it explains without small print under it.
 struct SettingLabel: View {
@@ -826,8 +839,8 @@ private struct HealthSettingsView: View {
                     .autocorrectionDisabled()
             } header: {
                 InfoHeader(L("Ernährung", "Nutrition"), info: L(
-                    "Fotos bleiben in der App. In die Galerie nur, wenn der Schalter an ist. Der Schlüssel bleibt auf dem Gerät.",
-                    "Photos stay in the app. They reach the library only when the switch is on. The key stays on this device."
+                    "Fotos von Mahlzeiten bleiben in der App; in die Galerie kommen neue Aufnahmen nur, wenn der Schalter an ist. Mit einem eigenen Gemini-Schlüssel schätzt Lifify Kalorien und Nährwerte aus dem Foto; dafür geht nur das Foto an Google. Der Schlüssel liegt im Schlüsselbund dieses Geräts und ist in keiner Sicherung.",
+                    "Meal photos stay in the app; new shots reach the library only when the switch is on. With your own Gemini key, Lifify estimates calories and nutrients from the photo; only the photo goes to Google. The key sits in this device's keychain and in no backup."
                 ))
             }
             .appGlassRow()
@@ -843,8 +856,8 @@ private struct HealthSettingsView: View {
                 }
             } header: {
                 InfoHeader(L("Training", "Training"), info: L(
-                    "Der Ton beendet die Satzpause. Die Stufe erhöht den Gewichtsvorschlag, wenn im letzten Training alle Wiederholungen geschafft wurden.",
-                    "The chime ends a rest period. The step raises the suggested weight when the last workout reached every rep."
+                    "Der Klingelton erklingt, wenn die Satzpause vorbei ist. Die Gewichtsstufe ist der Schritt, um den Lifify das Gewicht einer Übung erhöht, wenn du im letzten Training alle Wiederholungen geschafft hast, z. B. 2,5 kg. Stagniert eine Übung drei Trainings lang, schlägt Lifify stattdessen eine leichtere Woche vor.",
+                    "The chime plays when the rest between sets is over. The weight step is how much Lifify raises an exercise's weight once you reached every rep in the last workout, such as 2.5 kg. When an exercise stalls for three workouts, Lifify suggests a lighter week instead."
                 ))
             }
             .appGlassRow()

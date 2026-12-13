@@ -649,7 +649,7 @@ private struct MealEditor: View {
                         }
                         .disabled(rereading)
                     } header: {
-                        InfoHeader("", info: MealRecognition.isConnected
+                        InfoHeader(L("Rückmeldung", "Feedback"), info: MealRecognition.isConnected
                             ? L(
                                 "Die Rückmeldung geht mit dem Foto noch einmal an die Erkennung. Stimmt übernimmt die Werte.",
                                 "The feedback goes back to recognition with the photo. Correct keeps the values."

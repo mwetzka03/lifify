@@ -32,7 +32,7 @@ struct AccountsSection: View {
                 Label(L("Konto anlegen", "Add account"), systemImage: "plus")
             }
         } header: {
-            InfoHeader(L("Konten", "Accounts"), info: L("Tippen bearbeitet ein Konto, Wischen löscht es. Das Hauptkonto bleibt.", "Tap to edit an account, swipe to delete it. The main account stays."))
+            InfoHeader(L("Konten", "Accounts"), info: L("Tippen bearbeitet ein Konto, wischen löscht es. Das Hauptkonto ist das Girokonto, über das Gehalt und Fixkosten laufen; es lässt sich nicht löschen. Liquide Konten zählen zum verfügbaren Geld, ein Depot hängt an einem Girokonto, und Spartöpfe lassen sich unter einem Oberspartopf zusammenfassen.", "Tap to edit an account; swipe to delete it. The main account is the checking account that carries salary and fixed costs; it cannot be deleted. Liquid accounts count as available money, a portfolio is linked to a checking account, and savings pots can sit under a savings group."))
         }
         .appGlassRow()
     }

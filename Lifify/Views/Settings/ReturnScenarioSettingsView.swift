@@ -17,9 +17,9 @@ struct ReturnScenarioSettingsView: View {
             Section {
                 Toggle(L("Renditeszenario", "Return scenario"), isOn: $isEnabled)
             } header: {
-                InfoHeader("", info: L(
-                    "ETFs wachsen in künftigen Zeiträumen mit ihrer eigenen Durchschnittsrendite aus 10 Jahren, sonst 5 Jahren, sonst 3 %. Vergangene Renditen sind keine Garantie.",
-                    "ETFs grow in future periods at their own average return over 10 years, else 5 years, else 3 %. Past returns are no guarantee."
+                InfoHeader(L("Prognose", "Forecast"), info: L(
+                    "Ohne Szenario rechnet die Depot-Prognose ohne Kursentwicklung: Jede künftige Sparrate kauft zum heutigen Kurs. Mit Szenario wachsen ETFs in künftigen Zeiträumen mit ihrer eigenen Durchschnittsrendite der letzten 10 Jahre, ohne diese Daten der letzten 5 Jahre, sonst mit 3 % pro Jahr. Die Rendite jeder Position steht unten. Vergangene Renditen sind keine Garantie.",
+                    "Without the scenario the portfolio forecast has no price movement: every future savings rate buys at today's price. With it, ETFs grow in future periods at their own average return of the last 10 years, without that data of the last 5 years, else at 3 % a year. Each position's return is listed below. Past returns are no guarantee."
                 ))
             }
             .appGlassRow()

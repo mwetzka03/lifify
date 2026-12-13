@@ -24,8 +24,8 @@ struct InsightsSection: View {
                 ProgressView()
             }
         } header: {
-            InfoHeader(L("Erkenntnisse", "Insights"), info: L("Aus deinen eigenen Daten der letzten \(Insights.windowDays) Tage. Ein Zusammenhang sagt nichts über die Ursache und ist kein medizinischer Rat.",
-                   "From your own data of the last \(Insights.windowDays) days. A link says nothing about cause and is no medical advice."))
+            InfoHeader(L("Erkenntnisse", "Insights"), info: L("Lifify vergleicht Tage mit und ohne etwas, z. B. Training, wenig Schritte oder Fast Food, mit deinen Ausgaben, deiner Stimmung und Energie, aus deinen Daten der letzten \(Insights.windowDays) Tage. Ein Satz erscheint nur, wenn beide Seiten mindestens \(Insights.minimumDays) Tage haben und der Unterschied deutlich ist. Ein Zusammenhang sagt nichts über die Ursache und ist kein medizinischer Rat.",
+                   "Lifify compares days with and without something, such as training, few steps, or fast food, against your spending, mood, and energy, from your data of the last \(Insights.windowDays) days. A sentence appears only when both sides have at least \(Insights.minimumDays) days and the difference is clear. A link says nothing about cause and is no medical advice."))
         }
         .appGlassRow()
         .task { await load() }

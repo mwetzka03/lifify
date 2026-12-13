@@ -17,8 +17,8 @@ struct EmergencyFundSection: View {
             }
         } header: {
             InfoHeader(L("Notgroschen", "Emergency fund"), info: L(
-                "Der Notgroschen-Meilenstein zeigt, wie viele Monate fixer und variabler Kosten er deckt. Darunter ist die Ampel rot.",
-                "The emergency-fund milestone shows how many months of fixed and variable costs it covers. Below yellow the light is red."
+                "Der Notgroschen-Meilenstein zeigt, wie viele Monate deiner fixen und variablen Kosten das liquide Geld decken würde, mit einer Ampel: rot unter der gelben Schwelle, gelb dazwischen, grün über der grünen Schwelle. Üblich sind 3 bis 6 Monate.",
+                "The emergency-fund milestone shows how many months of your fixed and variable costs your liquid money would cover, with a traffic light: red below the yellow threshold, yellow in between, green above the green threshold. Three to six months is common."
             ))
         }
         .appGlassRow()

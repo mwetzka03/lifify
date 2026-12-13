@@ -39,6 +39,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ### Evening wrap-up
 
+- From 6 pm Home shows the tile "Evening wrap-up ready · Start here" until the
+  day is rated.
 - A short flow in four steps, each one skippable: check off today's open
   challenges (the ones Siri may check too), check waiting assignments of
   imports and notices, see today's meals with a way to the nutrition board,
@@ -89,15 +91,17 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 ### Settings and data
 
 - Settings keep each area short and put the details on pages of their own:
-  General (appearance, Notifications with the daily briefing and the evening
-  wrap-up, developer mode, version), Finance (accounts, then Bank import and
+  General (Appearance; App with Notifications, holding the daily briefing and
+  the evening wrap-up, and the version; Development with developer mode), Finance (accounts, then Bank import and
   Trade Republic, Shortcuts and notices, Portfolio with fee, ETF data, rebalancing
   tolerance, returns, dividends and interest, Budget and alerts with the
   budget alert, emergency fund and period review, then the lock),
   Achievements (categories, calendar sync, Rewards with streak freeze, streak
   multiplier and milestone bonus), Health, and Data. Every link to a page
   has its symbol in a tinted circle, and the links of one level sit together
-  in one table, like the first settings page.
+  in one table, like the first settings page. Every section has a title, and
+  its explanation sits behind an "i" next to the title or at the end of the
+  row it explains, never in a row of its own.
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet, brass).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
@@ -204,6 +208,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 ### Tagesabschluss
 
+- Ab 18 Uhr zeigt Home die Kachel „Tagesabschluss verfügbar · Hier starten“,
+  bis der Tag bewertet ist.
 - Ein kurzer Ablauf in vier Schritten, jeder überspringbar: offene Challenges
   von heute abhaken (die, die auch Siri abhaken darf), wartende Zuordnungen
   aus Importen und Mitteilungen prüfen, die Mahlzeiten von heute sehen, mit
@@ -258,8 +264,9 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 ### Einstellungen und Daten
 
 - Die Einstellungen halten jeden Bereich kurz und legen die Details auf eigene
-  Seiten: Allgemein (Darstellung, Mitteilungen mit täglichem Briefing und
-  Tagesabschluss, Entwicklermodus, Version), Finanzen (Konten, dann Bank-Import
+  Seiten: Allgemein (Darstellung; App mit Mitteilungen, darin tägliches
+  Briefing und Tagesabschluss, und der Version; Entwicklung mit dem
+  Entwicklermodus), Finanzen (Konten, dann Bank-Import
   und Trade Republic, Kurzbefehle und Mitteilungen, Depot mit Gebühr, ETF-Daten,
   Rebalancing-Toleranz, Rendite, Dividenden und Zinsen, Budget und Hinweise mit
   Budgetwarnung, Notgroschen und Zeitraumsrückblick, dann die Sperre), Erfolge
@@ -267,7 +274,9 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Streak-Multiplikator und Meilenstein-Bonus), Gesundheit und Daten. Jeder
   Link auf eine Seite hat sein Symbol in einem getönten Kreis, und die Links
   einer Ebene stehen zusammen in einer Tabelle wie auf der ersten
-  Einstellungsseite.
+  Einstellungsseite. Jeder Abschnitt hat eine Überschrift, und seine Erklärung
+  liegt hinter einem „i“ neben der Überschrift oder am Ende der Zeile, die es
+  erklärt, nie in einer eigenen Zeile.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett, Messing).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für

@@ -27,14 +27,9 @@ struct DataManagementView: View {
     @AppStorage(TradeFeePreference.storageKey) private var defaultTradeFeeCents = TradeFeePreference.defaultCents
     @AppStorage(TradeAccountPreference.storageKey) private var defaultCheckingAccountID = ""
 
-    /// A row label with the area's symbol from the tab bar, which may be an app asset.
-    private func areaLabel(_ title: String, _ symbol: String) -> some View {
-        Label { Text(title) } icon: { AppSymbol.image(symbol) }
-    }
-
     var body: some View {
         AppForm {
-            Section(L("JSON-Sicherung", "JSON backup")) {
+            Section {
                 Button {
                     createBackup(.all)
                 } label: {
@@ -48,21 +43,22 @@ struct DataManagementView: View {
                 Button {
                     createBackup(.challenges)
                 } label: {
-                    areaLabel(L("Challenges und Kalender exportieren", "Export challenges and calendar"), AppSymbol.achievements)
+                    Label(L("Challenges exportieren", "Export challenges"), systemImage: "trophy.circle")
                 }
                 Button {
                     createBackup(.training)
                 } label: {
-                    areaLabel(L("Gesundheit exportieren (Training und Mahlzeiten)", "Export health (training and meals)"), AppSymbol.health)
+                    Label(L("Gesundheit exportieren", "Export health"), systemImage: "heart.circle")
                 }
                 Button {
                     importingBackup = true
                 } label: {
                     Label(L("Sicherung wiederherstellen", "Restore backup"), systemImage: "arrow.clockwise.icloud")
                 }
-                InfoNote(L(
-                    "Eine Teilsicherung ersetzt nur diesen Bereich. Eine volle Sicherung ersetzt alles. Fotos sind nicht enthalten.",
-                    "A partial backup replaces only that area. A full backup replaces everything. Photos are not included."
+            } header: {
+                InfoHeader(L("Sicherung", "Backup"), info: L(
+                    "Exportieren legt eine JSON-Datei an, die du in der Dateien-App, in iCloud Drive oder per AirDrop ablegen kannst. „Gesamte App“ enthält alles; Finanzen, Challenges (mit Kalender, Shop und Coins) und Gesundheit (Training und Mahlzeiten) sichern nur ihren Bereich. Beim Wiederherstellen ersetzt eine Teilsicherung nur ihren Bereich, eine volle Sicherung ersetzt alles. Fotos und der Gemini-Schlüssel sind nicht enthalten.",
+                    "Export creates a JSON file you can keep in the Files app, iCloud Drive, or send by AirDrop. \"Entire app\" holds everything; finance, challenges (with calendar, shop, and coins), and health (training and meals) save only their area. On restore, a partial backup replaces only its area; a full backup replaces everything. Photos and the Gemini key are not included."
                 ))
             }
             .appGlassRow()
@@ -71,10 +67,9 @@ struct DataManagementView: View {
                 NavigationLink {
                     AutoBackupSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath")
+                    SettingsCategoryLabel(title: L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath",
+                                          value: AutoBackup.shortStatus())
                 }
-            } footer: {
-                Text(AutoBackup.statusText())
             }
             .appGlassRow()
 
@@ -87,12 +82,12 @@ struct DataManagementView: View {
                 Button(role: .destructive) {
                     destructiveAction = .deleteHealth
                 } label: {
-                    areaLabel(L("Gesundheit löschen (Training und Mahlzeiten)", "Delete health (training and meals)"), AppSymbol.health)
+                    Label(L("Gesundheit löschen", "Delete health"), systemImage: "heart.circle")
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteChallenges
                 } label: {
-                    areaLabel(L("Challenges löschen", "Delete challenges"), AppSymbol.achievements)
+                    Label(L("Challenges löschen", "Delete challenges"), systemImage: "trophy.circle")
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteData
@@ -105,7 +100,10 @@ struct DataManagementView: View {
                     Label(L("App zurücksetzen", "Reset app"), systemImage: "arrow.counterclockwise")
                 }
             } header: {
-                Text(L("Zurücksetzen", "Reset"))
+                InfoHeader(L("Zurücksetzen", "Reset"), info: L(
+                    "Löschen entfernt die Daten eines Bereichs endgültig; vorher fragt Lifify noch einmal nach. „Alle Daten löschen“ leert die Inhalte aller Bereiche, behält aber Konten, Sprache und Erscheinungsbild. „App zurücksetzen“ löscht auch Konten, Trainingsdaten und Einstellungen und startet die Einrichtung neu. Sichere vorher, wenn du etwas behalten willst.",
+                    "Delete removes an area's data for good; Lifify asks once more first. \"Delete all data\" empties the content of every area but keeps accounts, language, and appearance. \"Reset app\" also deletes accounts, workout data, and settings and starts setup again. Back up first if you want to keep anything."
+                ))
             }
             .appGlassRow()
         }
@@ -254,12 +252,11 @@ struct FinanceImportSettings: View {
                     viewModel.cancelPendingBank()
                 }
             }
-            InfoNote(L(
-                "CSV oder CAMT. Schon importierte Tage werden übersprungen; zum Schluss gibst du den Kontostand an.",
-                "CSV or CAMT. Days already imported are skipped; at the end you enter the balance."
-            ))
         } header: {
-            Text(L("Bankimport", "Bank import"))
+            InfoHeader(L("Bankimport", "Bank import"), info: L(
+                "Lade die Umsätze im Online-Banking als CSV oder CAMT-Datei herunter, wähle das Zielkonto und öffne die Datei hier; auch PayPal-Aktivitäten als CSV gehen. Tage, die schon importiert sind, überspringt Lifify; ähnliche Buchungen zeigt es dir vor dem Übernehmen zur Prüfung. Zum Schluss gibst du den heutigen Kontostand an, damit der Saldo stimmt.",
+                "Download your transactions from online banking as a CSV or CAMT file, pick the destination account, and open the file here; PayPal activity as CSV works too. Days already imported are skipped; similar bookings are shown for a check before they are taken over. At the end you enter today's balance so the account matches."
+            ))
         }
         .appGlassRow()
         .fileImporter(

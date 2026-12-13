@@ -386,9 +386,11 @@ Liquid Glass is only for controls that float above content: they use
 and a thin material before. Cards, rows, and backgrounds stay solid.
 Explanations never stand as small print under a section or a control: they
 sit behind an "i" at the right edge of the section title (`InfoHeader`),
-right after a row's title (`SettingLabel`, `InfoButton`), or in a slim row
-with only the "i" (`InfoNote`), and open in a small bubble. Status, errors,
-and figures stay visible. Every link to a settings page shows its symbol in a
+right after a row's title (`SettingLabel`, `InfoButton`), or at the end of
+a field's row (`infoAccessory`), and open in a small bubble. An "i" never
+takes a row of its own, and a section with an "i" always has a title. The
+bubble explains in full: what the setting does, its rule, and an example.
+Status, errors, and figures stay visible. Every link to a settings page shows its symbol in a
 tinted circle (`SettingsCategoryLabel`), and the links of one page sit
 together in one section.
 
@@ -785,8 +787,10 @@ Glas zeichnen und davor ein dünnes Material. Karten, Zeilen und Hintergründe
 bleiben fest. Erklärungen stehen nie als Kleingedrucktes unter einem Abschnitt
 oder Bedienelement: Sie liegen hinter einem „i“ am rechten Rand der
 Abschnittsüberschrift (`InfoHeader`), direkt nach dem Titel einer Zeile
-(`SettingLabel`, `InfoButton`) oder in einer schmalen Zeile nur mit dem „i“
-(`InfoNote`) und öffnen sich in einer kleinen Blase. Status, Fehler und Zahlen
-bleiben sichtbar. Jeder Link auf eine Einstellungsseite zeigt sein Symbol in
+(`SettingLabel`, `InfoButton`) oder am Ende der Zeile eines Felds
+(`infoAccessory`) und öffnen sich in einer kleinen Blase. Ein „i“ belegt nie
+eine eigene Zeile, und ein Abschnitt mit „i“ hat immer eine Überschrift. Die
+Blase erklärt vollständig: was die Einstellung tut, ihre Regel und ein
+Beispiel. Status, Fehler und Zahlen bleiben sichtbar. Jeder Link auf eine Einstellungsseite zeigt sein Symbol in
 einem getönten Kreis (`SettingsCategoryLabel`), und die Links einer Seite
 stehen zusammen in einem Abschnitt.

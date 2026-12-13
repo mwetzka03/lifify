@@ -112,7 +112,7 @@ struct PayeeRulePicker: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    InfoHeader("", info: L(
+                    InfoHeader(L("Abbucher", "Payees"), info: L(
                         "Ein Eintrag je Abbucher: die Empfänger-IBAN, sonst der Name. Beim Speichern werden alle bisherigen Buchungen dieses Abbuchers ohne Zuordnung übernommen.",
                         "One row per payee: the recipient IBAN, otherwise the name. On saving, all earlier bookings of the payee without an assignment are taken over."
                     ))
