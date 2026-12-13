@@ -70,12 +70,6 @@ enum DepotLoad {
     }
 }
 
-/// Labels for creating challenges.
-enum ChallengeCreateCopy {
-    static var abstinence: String { L("Abstinenz anlegen", "Create abstinence") }
-    static var sport: String { L("Sport anlegen", "Create sport") }
-}
-
 /// The plus menu on the challenges page.
 enum ChallengeCreateMenu {
     static var challenge: String { L("Challenge", "Challenge") }

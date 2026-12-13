@@ -409,7 +409,7 @@ extension LififyRuleTests {
             #expect(AbstinenceRewards.dailyCoins(9) == 3)
             #expect(AbstinenceRewards.dailyCoins(1) == 1)
             #expect(AbstinenceRewards.dailyCoins(0) == 0)
-            #expect(MilestoneBonus.abstinenceBaseCoins(.hour1) == 9)
+            #expect(MilestoneBonus.abstinenceBaseCoins(.hour1) == 4)
             #expect(MilestoneBonus.standard(.hard) == 2.5)
             #expect(AbstinenceRewards.forfeit(paid: 120, balance: 80) == 80)
             #expect(AbstinenceRewards.forfeit(paid: 120, balance: -10) == 0)

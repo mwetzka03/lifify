@@ -162,8 +162,6 @@ enum FeatureScenarios {
             && symbols == ["dumbbell.fill", "fork.knife"]
             && CardBoard.toolbarMinHeight == 36
             && CardBoard.toolbarVerticalPadding == 3
-            && (ChallengeCreateCopy.abstinence == "Abstinenz anlegen" || ChallengeCreateCopy.abstinence == "Create abstinence")
-            && (ChallengeCreateCopy.sport == "Sport anlegen" || ChallengeCreateCopy.sport == "Create sport")
             && (duration == "Einmalig - 30 Minuten" || duration == "Once - 30 minutes")
             && bubbles.first == L("Alle Konten", "All accounts")
             && bubbles.last == L("Depot", "Portfolio")

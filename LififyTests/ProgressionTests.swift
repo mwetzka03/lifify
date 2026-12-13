@@ -67,9 +67,9 @@ extension LififyRuleTests {
                 AbstinenceSettings.recordRelapse(AbstinenceRelapse(id: UUID(), date: now.addingTimeInterval(-3 * 3_600), lasted: 25 * 3_600), for: quit.id)
                 AbstinenceSettings.setDifficulty(.easy, for: quit.id)
                 // Step XP are half the coins, rounded half up. The old run ended in a relapse and counts
-                // nothing; the running one reached 1h and 2h (5 + 8).
-                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 13)
-                #expect(ExperienceRules.abstinenceStepXP(.year1) == 1_050)
+                // nothing; the running one reached 1h and 2h (2 + 3).
+                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 5)
+                #expect(ExperienceRules.abstinenceStepXP(.year1) == 420)
             }
         }
 
@@ -174,7 +174,7 @@ extension LififyRuleTests {
                 #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 150)
                 books.focus = .coins
                 #expect(MilestoneRules.reward(books, step: 10).coins > MilestoneRules.reward(books, step: 10).xp)
-                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 900)
+                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 360)
             }
         }
 

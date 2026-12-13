@@ -349,11 +349,11 @@ public enum MilestoneBonus {
         Int((Double(base) * multiplier(difficulty)).rounded())
     }
 
-    /// The base coins of an abstinence step, before the difficulty: 9 for an hour up to 2,100 for a
-    /// year. Three times the amounts up to 0.7.0, because abstinence pays mostly through its steps
-    /// and only a third per day.
+    /// The base coins of an abstinence step, before the difficulty: 4 for an hour up to 840 for a
+    /// year. Abstinence pays mostly through its steps and only a third per day; the owner found the
+    /// earlier amounts (9 to 2,100) too high, so these are 40 % of them.
     public nonisolated static func abstinenceBaseCoins(_ milestone: AbstinenceMilestone) -> Int {
-        let table = [9, 15, 30, 45, 75, 120, 240, 390, 600, 2_100]
+        let table = [4, 6, 12, 18, 30, 48, 96, 156, 240, 840]
         let index = AbstinenceMilestone.allCases.firstIndex(of: milestone) ?? 0
         return table[min(index, table.count - 1)]
     }

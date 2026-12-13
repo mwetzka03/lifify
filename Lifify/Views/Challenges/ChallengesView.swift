@@ -581,32 +581,8 @@ struct ChallengesView: View {
                 Text(sectionTitle(section))
                     .appText(.section)
             }
-            VStack(spacing: 10) {
-                PairedCards(items: cards) { challengeCard($0) }
-                if section.id == "abstinence" {
-                    createChallengeButton(.abstinence)
-                }
-                if section.id == "sport" {
-                    createChallengeButton(.sport)
-                }
-            }
+            PairedCards(items: cards) { challengeCard($0) }
         }
-    }
-
-    /// The button that creates a challenge in a section.
-    private func createChallengeButton(_ category: ChallengeCategory) -> some View {
-        Button {
-            createCategory = category
-        } label: {
-            Label(
-                category == .abstinence ? ChallengeCreateCopy.abstinence : ChallengeCreateCopy.sport,
-                systemImage: "plus"
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .appGlassCard(radius: 18)
-        }
-        .buttonStyle(.plain)
     }
 
     /// The card that fits a challenge's category.

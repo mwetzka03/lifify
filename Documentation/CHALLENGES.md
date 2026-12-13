@@ -12,7 +12,7 @@
   one-time challenges can share it, and it moves to the real duration once all
   are checked.
 - Abstinence runs a timer, pays a third of its base coins and 10 XP each
-  clean day, and pays large bonuses at its time steps (9 to 2,100 coins and
+  clean day, and pays large bonuses at its time steps (4 to 840 coins and
   half as many XP, times the difficulty). Changing the difficulty books the
   coin difference of the steps already reached, as their XP change too. A relapse starts the timer again, resets the
   steps, and takes back everything the run paid: its day and bonus coins,
@@ -207,7 +207,7 @@
   400, 800, then 1,500 XP, an even step 150 XP, each times the difficulty
   multiplier (Settings › Achievements › Rewards › Milestone bonus, ×1, ×1.5, ×2.5 by
   default); built-in ladders pay a twentieth of that in coins. Abstinence pays
-  coins from 9 to 2,100 and half as many XP, times the multiplier. A step stays reached
+  coins from 4 to 840 and half as many XP, times the multiplier. A step stays reached
   when the value falls. Steps reached before this feature count for XP but pay
   no coins.
 - **Weekly bonus:** each week a tenth of the challenges earns double XP,
@@ -231,7 +231,7 @@
   mehrere einmalige Challenges können ihn teilen, und er rückt auf die echte
   Dauer, sobald alle abgehakt sind.
 - Abstinenz läuft mit Timer, zahlt je abstinentem Tag ein Drittel ihrer
-  Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (9 bis 2.100
+  Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (4 bis 840
   Coins und halb so viele XP, mal Schwierigkeit). Eine geänderte
   Schwierigkeit bucht die Coin-Differenz der schon erreichten Stufen, wie sich
   auch ihre XP ändern. Ein Rückfall startet den Timer neu, setzt
@@ -441,7 +441,7 @@
   50, 100, 200, 400, 800, dann 1.500 XP, eine gleichmäßige Stufe 150 XP, jeweils
   mal Schwierigkeitsfaktor (Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus,
   standard ×1, ×1,5, ×2,5); eingebaute Leitern zahlen ein Zwanzigstel davon als
-  Coins. Abstinenz zahlt 9 bis 2.100 Coins und halb so viele XP, mal Faktor. Eine
+  Coins. Abstinenz zahlt 4 bis 840 Coins und halb so viele XP, mal Faktor. Eine
   Stufe bleibt erreicht, wenn der Wert sinkt. Stufen von vor dieser Funktion
   zählen für XP, bringen aber keine Coins.
 - **Wochenbonus:** Jede Woche bringt ein Zehntel der Challenges doppelte XP,

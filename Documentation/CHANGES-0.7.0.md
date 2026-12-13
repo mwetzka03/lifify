@@ -549,6 +549,14 @@ their migration and test.
   to touch, with the selection sliding inside it; before iOS 26 it keeps the
   card look. The finance account filter stays as it is. *Tests:* build and
   the glass linter without findings.
+- **Lower abstinence step coins, and no create buttons in the challenge
+  list.** An abstinence step now pays 40 % of the earlier base coins: 4 for
+  the first hour up to 840 for a year (was 9 to 2,100), times the difficulty;
+  XP stay half the coins. Coins already booked stay as they are; the XP of
+  reached steps follow at once, since they are derived. The "Create
+  abstinence" and "Create sport" buttons under their sections are gone; both
+  stay in the plus menu at the top right. *Tests:* `ProgressionTests`,
+  `CalendarPathTests`, `FeatureScenariosTests`.
 
 ## Deutsch
 
@@ -1154,3 +1162,12 @@ Backup nennen ihre Migration und ihren Test.
   Glass, das auf Berührung reagiert, mit gleitender Auswahl; vor iOS 26 bleibt
   das Kartenaussehen. Der Kontofilter in Finanzen bleibt, wie er ist.
   *Tests:* Build und der Glas-Linter ohne Befund.
+- **Niedrigere Coins der Abstinenz-Stufen, und keine Anlegen-Buttons in der
+  Challenge-Liste.** Eine Abstinenz-Stufe zahlt jetzt 40 % der bisherigen
+  Basis-Coins: 4 für die erste Stunde bis 840 für ein Jahr (bisher 9 bis
+  2.100), mal Schwierigkeit; die XP bleiben halb so hoch wie die Coins. Schon
+  gebuchte Coins bleiben, wie sie sind; die XP erreichter Stufen folgen sofort,
+  weil sie abgeleitet werden. Die Buttons „Abstinenz anlegen“ und „Sport
+  anlegen“ unter ihren Abschnitten entfallen; beides bleibt im Plus-Menü oben
+  rechts. *Tests:* `ProgressionTests`, `CalendarPathTests`,
+  `FeatureScenariosTests`.
