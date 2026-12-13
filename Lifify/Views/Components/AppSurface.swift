@@ -205,21 +205,24 @@ private struct PalettePaint {
         darkAccent: AppColor(red: 0.55, green: 0.74, blue: 0.95, opacity: 1)
     )
 
+    /// Arterial nocturne (#890105), petal inertia (#FEEAF6), and bleached bone (#F6F5E1): petal and
+    /// bone surfaces with a deep red glow in light mode, near-black red with a lighter red accent in
+    /// dark mode, where the pure #890105 would be too dark for text.
     static let bordeaux = PalettePaint(
-        lightTop: AppColor(red: 0.96, green: 0.86, blue: 0.88, opacity: 1),
-        darkTop: AppColor(red: 0.12, green: 0.04, blue: 0.06, opacity: 1),
-        lightBottom: AppColor(red: 0.98, green: 0.90, blue: 0.86, opacity: 1),
-        darkBottom: AppColor(red: 0.10, green: 0.05, blue: 0.07, opacity: 1),
-        lightOrb: AppColor(red: 0.72, green: 0.32, blue: 0.40, opacity: 0.42),
-        lightOrbAlt: AppColor(red: 0.86, green: 0.55, blue: 0.48, opacity: 0.38),
-        darkOrb: AppColor(red: 0.48, green: 0.12, blue: 0.20, opacity: 0.75),
-        darkOrbAlt: AppColor(red: 0.42, green: 0.16, blue: 0.18, opacity: 0.50),
-        lightCard: AppColor(red: 0.99, green: 0.96, blue: 0.96, opacity: 0.94),
-        darkCard: AppColor(red: 0.24, green: 0.14, blue: 0.16, opacity: 0.94),
+        lightTop: AppColor(red: 0.996, green: 0.918, blue: 0.965, opacity: 1),
+        darkTop: AppColor(red: 0.13, green: 0.02, blue: 0.03, opacity: 1),
+        lightBottom: AppColor(red: 0.965, green: 0.961, blue: 0.882, opacity: 1),
+        darkBottom: AppColor(red: 0.09, green: 0.03, blue: 0.04, opacity: 1),
+        lightOrb: AppColor(red: 0.537, green: 0.004, blue: 0.020, opacity: 0.40),
+        lightOrbAlt: AppColor(red: 0.85, green: 0.55, blue: 0.62, opacity: 0.35),
+        darkOrb: AppColor(red: 0.537, green: 0.004, blue: 0.020, opacity: 0.75),
+        darkOrbAlt: AppColor(red: 0.40, green: 0.05, blue: 0.10, opacity: 0.50),
+        lightCard: AppColor(red: 1.0, green: 0.975, blue: 0.985, opacity: 0.94),
+        darkCard: AppColor(red: 0.22, green: 0.09, blue: 0.10, opacity: 0.94),
         lightStroke: AppColor(red: 1, green: 1, blue: 1, opacity: 0.85),
-        darkStroke: AppColor(red: 0.90, green: 0.62, blue: 0.66, opacity: 0.28),
-        lightAccent: AppColor(red: 0.55, green: 0.12, blue: 0.22, opacity: 1),
-        darkAccent: AppColor(red: 0.86, green: 0.45, blue: 0.52, opacity: 1)
+        darkStroke: AppColor(red: 0.996, green: 0.918, blue: 0.965, opacity: 0.22),
+        lightAccent: AppColor(red: 0.537, green: 0.004, blue: 0.020, opacity: 1),
+        darkAccent: AppColor(red: 0.94, green: 0.48, blue: 0.50, opacity: 1)
     )
 
     static let violet = PalettePaint(

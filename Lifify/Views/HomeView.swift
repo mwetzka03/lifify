@@ -100,11 +100,20 @@ struct HomeView: View {
                 noticeSection(homePopups)
                 if EveningWrapUp.isEvening(AppClock.now), DayRatingStore.rating(on: AppClock.now.dayKey) == nil {
                     Button { NotificationRoute.open(EveningWrapUp.route) } label: {
-                        Label(L("Tagesabschluss: Haken, Zuordnungen, Mahlzeiten, Bewertung", "Evening wrap-up: checks, assignments, meals, rating"), systemImage: "moon.stars")
-                            .font(.subheadline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(12)
-                            .appGlassCard(radius: 16)
+                        HStack {
+                            Label(L("Tagesabschluss verfügbar", "Evening wrap-up ready"), systemImage: "moon.stars")
+                                .foregroundStyle(.primary)
+                            Spacer(minLength: 8)
+                            Text(L("Hier starten", "Start here"))
+                                .fontWeight(.semibold)
+                                .appAccentForeground()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .appAccentForeground()
+                        }
+                        .font(.subheadline)
+                        .padding(12)
+                        .appGlassCard(radius: 16)
                     }
                     .buttonStyle(.plain)
                 }
