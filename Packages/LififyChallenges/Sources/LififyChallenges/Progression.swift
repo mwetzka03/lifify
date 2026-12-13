@@ -215,14 +215,14 @@ public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
     public var bonusCoins: Int {
         switch self {
         case .bronze: 0
-        case .silver: 100
-        case .gold: 250
-        case .platinum: 500
-        case .emerald: 1_000
-        case .sapphire: 1_500
-        case .ruby: 2_500
-        case .diamond: 3_500
-        case .legend: 5_000
+        case .silver: 40
+        case .gold: 100
+        case .platinum: 200
+        case .emerald: 400
+        case .sapphire: 600
+        case .ruby: 1_000
+        case .diamond: 1_400
+        case .legend: 2_000
         }
     }
 
@@ -293,41 +293,88 @@ public enum LevelRules {
         )
     }
 
-    /// The coins of reaching a level: five per level, plus a rank's bonus.
+    /// The coins of reaching a level: two per level, plus a rank's bonus. The owner found the earlier
+    /// five per level and rank bonuses too generous, so both are 40 % of them.
     public static func coins(for level: Int) -> Int {
         let rank = ExperienceRank.allCases.first { $0.level == level }
-        return 5 * level + (rank?.bonusCoins ?? 0)
+        return 2 * level + (rank?.bonusCoins ?? 0)
     }
 }
 
-/// Pays the coins of new levels once. Levels earned before this feature existed pay nothing, so
-/// the first start does not flood the wallet.
+/// Keeps the level coins in the wallet equal to the levels reached. Levels earned before this feature
+/// existed pay nothing, so the first start does not flood the wallet; above that floor every reached
+/// level has exactly one booking at today's amount. Because XP are derived, the level can drop (a
+/// changed difficulty or reward table); the bookings of levels no longer reached then go, and they
+/// pay again when the level is reached again.
 @MainActor
 public enum LevelRewards {
-    /// Books a coin transaction for every level above the last paid one.
+    /// Brings the level bookings in line with the current level and amounts.
     ///
     /// - Parameters:
     ///   - progress: The current level.
     ///   - context: The database context.
-    /// - Returns: The levels that were paid.
+    ///   - now: The date of new bookings.
+    /// - Returns: The levels newly paid, to announce them.
     @discardableResult
     public static func settle(_ progress: LevelProgress, context: ModelContext, now: Date = AppClock.now) -> [Int] {
-        let stored = LinkTable.map(.levelRewarded)["level"].flatMap(Int.init)
-        guard let paid = stored else {
-            LinkTable.set(.levelRewarded, key: "level", value: String(progress.level))
-            return []
+        let bookings = levelBookings(context: context)
+        let floor = floor(current: progress.level, booked: bookings.keys)
+        var paid: [Int] = []
+        for (level, booking) in bookings where level <= floor || level > progress.level {
+            context.delete(booking)
         }
-        guard progress.level > paid else { return [] }
-        let levels = Array((paid + 1)...progress.level)
-        for level in levels {
-            let rank = ExperienceRank.allCases.first { $0.level == level }
-            let title = rank.map { L("Rang \($0.title) · Level \(level)", "Rank \($0.title) · level \(level)") }
-                ?? L("Level \(level) erreicht", "Reached level \(level)")
-            context.insert(CoinTransaction(date: now, title: title, amount: LevelRules.coins(for: level)))
+        if progress.level > floor {
+            for level in (floor + 1)...progress.level {
+                let amount = LevelRules.coins(for: level)
+                if let booking = bookings[level] {
+                    if booking.amount != amount { booking.amount = amount }
+                } else {
+                    context.insert(CoinTransaction(date: now, title: title(for: level), amount: amount))
+                    paid.append(level)
+                }
+            }
         }
         LinkTable.set(.levelRewarded, key: "level", value: String(progress.level))
         try? context.save()
-        return levels
+        return paid
+    }
+
+    /// The booking title of a level; a rank level names its rank.
+    static func title(for level: Int) -> String {
+        let rank = ExperienceRank.allCases.first { $0.level == level }
+        return rank.map { L("Rang \($0.title) · Level \(level)", "Rank \($0.title) · level \(level)") }
+            ?? L("Level \(level) erreicht", "Reached level \(level)")
+    }
+
+    /// The highest level that pays nothing. It is stored on the first check: the level then, or for
+    /// stores from before it was kept, one below the lowest level already booked.
+    private static func floor(current: Int, booked: Dictionary<Int, CoinTransaction>.Keys) -> Int {
+        if let stored = LinkTable.map(.levelRewarded)["floor"].flatMap(Int.init) { return stored }
+        let value = booked.min().map { $0 - 1 } ?? current
+        LinkTable.set(.levelRewarded, key: "floor", value: String(value))
+        return value
+    }
+
+    /// The level bookings by level, read from their titles in either language. A second booking of
+    /// the same level is removed, so each level pays once.
+    private static func levelBookings(context: ModelContext) -> [Int: CoinTransaction] {
+        let all = (try? context.fetch(FetchDescriptor<CoinTransaction>(predicate: #Predicate { $0.referenceID == nil }))) ?? []
+        var byLevel: [Int: CoinTransaction] = [:]
+        for booking in all {
+            guard let level = level(inTitle: booking.title) else { continue }
+            if byLevel[level] == nil { byLevel[level] = booking } else { context.delete(booking) }
+        }
+        return byLevel
+    }
+
+    /// The level a booking title names: "Level 12 erreicht", "Reached level 12", "Rang Gold · Level 25".
+    public static func level(inTitle title: String) -> Int? {
+        let isLevel = (title.hasPrefix("Level ") && title.hasSuffix(" erreicht"))
+            || title.hasPrefix("Reached level ")
+            || ((title.hasPrefix("Rang ") || title.hasPrefix("Rank ")) && title.lowercased().contains("· level "))
+        guard isLevel else { return nil }
+        let digits = title.split(whereSeparator: { !$0.isNumber }).last
+        return digits.flatMap { Int($0) }
     }
 }
 

@@ -573,6 +573,17 @@ their migration and test.
   streak freeze) are action tiles too, with a filled "Buy in the shop"
   capsule; notices that only report (reward, reached step) stay calm. No
   function was removed. *Tests:* build and the full suite.
+- **Fewer level coins, and the wallet always holds the level rewards.** A new
+  level pays 2 coins per level instead of 5, and the rank bonuses drop to 40 %
+  (Silver 40 up to Legend 2,000). Level bookings now follow the level like the
+  abstinence bonuses: every reached level above the first-check floor has
+  exactly one booking at today's amount, a duplicate goes, and the bookings
+  of levels no longer reached go and pay again on the way back up
+  (`LevelRewards.settle`). Before, the paid mark stayed at the highest level,
+  so after the level dropped (half abstinence XP), new level-ups up to that
+  mark booked nothing. The floor is stored once (`levelRewarded/floor`); for
+  existing stores it is one below the lowest booked level. *Tests:*
+  `ProgressionTests` (amounts, floor, lost levels, pay again).
 
 ## Deutsch
 
@@ -1203,3 +1214,16 @@ Backup nennen ihre Migration und ihren Test.
   Streak-Freeze kaufen), sind ebenfalls Aktionskacheln, mit einer gefüllten
   Kapsel „Im Shop kaufen“; Hinweise, die nur berichten (Belohnung, erreichte
   Stufe), bleiben ruhig. Keine Funktion entfällt. *Tests:* Build und die volle Suite.
+- **Weniger Level-Coins, und das Wallet enthält die Levelbelohnungen immer.**
+  Ein neues Level zahlt 2 Coins je Level statt 5, und die Rang-Boni sinken auf
+  40 % (Silber 40 bis Legende 2.000). Level-Buchungen folgen jetzt dem Level
+  wie die Abstinenz-Boni: Jedes erreichte Level über der Untergrenze der
+  ersten Prüfung hat genau eine Buchung zum aktuellen Betrag, eine doppelte
+  entfällt, und die Buchungen nicht mehr erreichter Level entfallen und zahlen
+  beim Wiederaufstieg erneut (`LevelRewards.settle`). Vorher blieb die Marke
+  „bezahlt bis“ beim höchsten Level stehen, so dass nach einem gesunkenen
+  Level (halbe Abstinenz-XP) neue Aufstiege bis zu dieser Marke nichts
+  buchten. Die Untergrenze wird einmal gespeichert (`levelRewarded/floor`);
+  für bestehende Stores liegt sie eins unter dem niedrigsten gebuchten Level.
+  *Tests:* `ProgressionTests` (Beträge, Untergrenze, verlorene Level, erneute
+  Zahlung).

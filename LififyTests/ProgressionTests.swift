@@ -34,8 +34,8 @@ extension LififyRuleTests {
             #expect(ExperienceRank.tier(of: 200) == nil)
             #expect(ExperienceRank.label(level: 12) == "\(ExperienceRank.gold.title) IV")
             #expect(ExperienceRank.label(level: 250) == ExperienceRank.legend.title)
-            #expect(LevelRules.coins(for: 5) == 25 + 100)
-            #expect(LevelRules.coins(for: 6) == 30)
+            #expect(LevelRules.coins(for: 5) == 10 + 40)
+            #expect(LevelRules.coins(for: 6) == 12)
         }
 
         @Test func xpFollowCoinsAndDifficultyAndFallForRepeats() async throws {
@@ -116,6 +116,28 @@ extension LififyRuleTests {
                 let paid = LevelRewards.settle(LevelRules.progress(totalXP: LevelRules.xpToReach(11)), context: store.context)
                 #expect(paid == [11])
                 try #expect(store.context.fetch(FetchDescriptor<CoinTransaction>()).map(\.amount) == [LevelRules.coins(for: 11)])
+            }
+        }
+
+        @Test func levelCoinsFollowTheLevelAndTableRetroactively() async throws {
+            try await withTestStore { store in
+                // An older store: levels 6 to 12 paid at the old five per level, one twice.
+                for level in 6...12 {
+                    store.context.insert(CoinTransaction(title: "Level \(level) erreicht", amount: 5 * level))
+                }
+                store.context.insert(CoinTransaction(title: "Level 8 erreicht", amount: 40))
+                store.context.insert(CoinTransaction(title: "Shop", amount: -30))
+                #expect(LevelRewards.level(inTitle: "Rang Gold · Level 25") == 25)
+                #expect(LevelRewards.level(inTitle: "Reached level 7") == 7)
+                // The level dropped to 10: 11 and 12 go, 6 to 10 pay today's amounts, the floor is 5.
+                #expect(LevelRewards.settle(LevelRules.progress(totalXP: LevelRules.xpToReach(10)), context: store.context).isEmpty)
+                let levelCoins = { try store.context.fetch(FetchDescriptor<CoinTransaction>())
+                    .filter { LevelRewards.level(inTitle: $0.title) != nil }.reduce(0) { $0 + $1.amount } }
+                try #expect(levelCoins() == (6...10).reduce(0) { $0 + LevelRules.coins(for: $1) })
+                // Reaching 11 again pays it again.
+                #expect(LevelRewards.settle(LevelRules.progress(totalXP: LevelRules.xpToReach(11)), context: store.context) == [11])
+                try #expect(levelCoins() == (6...11).reduce(0) { $0 + LevelRules.coins(for: $1) })
+                try #expect(store.wallet() == levelCoins() - 30)
             }
         }
 

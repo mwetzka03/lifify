@@ -124,12 +124,15 @@
   XP of its next check-off under the coins.
 - **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
   level 5 after about 180, level 10 after about 680, level 50 after about
-  10,100, level 100 after about 31,500. Each new level pays 5 coins per level.
+  10,100, level 100 after about 31,500. Each new level pays 2 coins per level. The level
+  coins in the wallet always match the levels reached: amounts follow today's
+  table, and if the level drops (XP are derived), the bookings of the lost
+  levels go and pay again when reached again.
 - **Ranks**, ordered by worth, each with its own symbol and color: Bronze
   (level 1), Silver (5), Gold (10), Platinum (25), Emerald (50), Sapphire (75),
   Ruby (100), Diamond (125–199), and Legend (200). Every rank but Legend has
   the tiers IV (lowest) to I over four even parts of its levels, such as
-  Platinum IV 25–31 and Platinum I 44–49. A new rank pays 100 to 5,000 coins.
+  Platinum IV 25–31 and Platinum I 44–49. A new rank pays 40 to 2,000 coins more.
   Home shows "Lvl" with the rank symbol in the rank's color.
 - **Creating:** the plus at the top right offers Challenge (Sport challenge or
   Other challenge), Milestone (Abstinence or Other milestone), and Group.
@@ -355,13 +358,17 @@
   nächsten Hakens.
 - **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
   20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
-  10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 5 Coins je Level.
+  10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 2 Coins je Level. Die
+  Level-Coins im Wallet passen immer zu den erreichten Leveln: Die Beträge
+  folgen der aktuellen Tabelle, und sinkt das Level (XP werden abgeleitet),
+  entfallen die Buchungen der verlorenen Level und zahlen erneut, wenn sie
+  wieder erreicht werden.
 - **Ränge**, nach Wert geordnet, jeder mit eigenem Symbol und eigener Farbe:
   Bronze (Level 1), Silber (5), Gold (10), Platin (25), Smaragd (50), Saphir
   (75), Rubin (100), Diamant (125–199) und Legende (200). Jeder Rang außer
   Legende hat die Stufen IV (niedrigste) bis I über vier gleiche Teile seiner
-  Level, etwa Platin IV 25–31 und Platin I 44–49. Ein neuer Rang bringt 100
-  bis 5.000 Coins. Home zeigt „Lvl“ mit dem Rangsymbol in der Rangfarbe.
+  Level, etwa Platin IV 25–31 und Platin I 44–49. Ein neuer Rang bringt
+  zusätzlich 40 bis 2.000 Coins. Home zeigt „Lvl“ mit dem Rangsymbol in der Rangfarbe.
 - **Erstellen:** Das Plus oben rechts bietet Challenge (Sport-Challenge oder
   Sonstige Challenge), Meilenstein (Abstinenz oder Sonstiger Meilenstein) und
   Gruppe. Vorschläge aus Erinnerungen erscheinen als einklappbare Karte oben im

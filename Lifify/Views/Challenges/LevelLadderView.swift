@@ -50,8 +50,8 @@ struct LevelLadderView: View {
     /// The explanation behind a rank's "i": where it starts and what it pays.
     private func rankInfo(_ rank: ExperienceRank) -> String {
         L(
-            "\(rank.title) beginnt bei Level \(rank.level) (\(LevelRules.xpToReach(rank.level).formatted()) XP). Jedes neue Level zahlt 5 Coins je Level, der Aufstieg in den Rang zusätzlich \(rank.bonusCoins.formatted()) Coins. Die Stufen IV bis I teilen die Level eines Rangs in vier gleiche Teile.",
-            "\(rank.title) starts at level \(rank.level) (\(LevelRules.xpToReach(rank.level).formatted()) XP). Every new level pays 5 coins per level, and reaching the rank pays \(rank.bonusCoins.formatted()) coins more. Tiers IV to I split a rank's levels into four even parts."
+            "\(rank.title) beginnt bei Level \(rank.level) (\(LevelRules.xpToReach(rank.level).formatted()) XP). Jedes neue Level zahlt 2 Coins je Level (Level 20: 40 Coins), der Aufstieg in den Rang zusätzlich \(rank.bonusCoins.formatted()) Coins. Die Stufen IV bis I teilen die Level eines Rangs in vier gleiche Teile.",
+            "\(rank.title) starts at level \(rank.level) (\(LevelRules.xpToReach(rank.level).formatted()) XP). Every new level pays 2 coins per level (level 20: 40 coins), and reaching the rank pays \(rank.bonusCoins.formatted()) coins more. Tiers IV to I split a rank's levels into four even parts."
         )
     }
 }
