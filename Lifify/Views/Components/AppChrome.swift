@@ -297,11 +297,13 @@ enum SettingsDirectory {
 }
 
 /// A row of capsule tabs with a symbol each, the selected one in the style color; used where a screen
-/// switches between two or three boards, such as Health and Achievements.
+/// switches between two or three boards, such as Health and Achievements. It floats above the
+/// boards as a control, so from iOS 26 it is Liquid Glass with the selection sliding inside it.
 struct CapsuleSwitch: View {
     let items: [(title: String, symbol: String)]
     @Binding var selection: Int
     @AppStyle private var style
+    @Namespace private var pill
 
     var body: some View {
         let accent = style.accent
@@ -309,7 +311,7 @@ struct CapsuleSwitch: View {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 let selected = selection == index
                 Button {
-                    selection = index
+                    withAnimation(.snappy) { selection = index }
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: item.symbol)
@@ -320,15 +322,33 @@ struct CapsuleSwitch: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .foregroundStyle(selected ? accent : Color.secondary)
-                    .background(selected ? accent.opacity(0.18) : Color.clear, in: Capsule())
+                    .foregroundStyle(selected ? accent : Color.primary)
+                    .background {
+                        if selected {
+                            Capsule()
+                                .fill(accent.opacity(0.18))
+                                .matchedGeometryEffect(id: "pill", in: pill)
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(4)
-        .background(style.cardFill, in: Capsule())
-        .overlay { Capsule().strokeBorder(style.cardStroke, lineWidth: 1) }
+        .switchSurface(fill: style.cardFill, stroke: style.cardStroke)
+    }
+}
+
+private extension View {
+    /// Real glass from iOS 26; before it, the card fill with its hairline as until now.
+    @ViewBuilder
+    func switchSurface(fill: Color, stroke: Color) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            background(fill, in: Capsule())
+                .overlay { Capsule().strokeBorder(stroke, lineWidth: 1) }
+        }
     }
 }
 

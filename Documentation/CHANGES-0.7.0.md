@@ -543,6 +543,12 @@ their migration and test.
   `bordeaux`, no migration. *Tests:* `FeatureScenariosTests`.
 - **Shorter evening wrap-up tile.** Home reads "Evening wrap-up ready" with
   "Start here" in the style color instead of listing the steps.
+- **Liquid Glass on the board switch.** The switch at the top of
+  Achievements and Health (Challenges/Milestones and the like) floats above
+  the boards as a control, so from iOS 26 it is real Liquid Glass that reacts
+  to touch, with the selection sliding inside it; before iOS 26 it keeps the
+  card look. The finance account filter stays as it is. *Tests:* build and
+  the glass linter without findings.
 
 ## Deutsch
 
@@ -1142,3 +1148,9 @@ Backup nennen ihre Migration und ihren Test.
   `FeatureScenariosTests`.
 - **Kürzere Tagesabschluss-Kachel.** Home zeigt „Tagesabschluss verfügbar“ mit
   „Hier starten“ in der Stilfarbe, statt die Schritte aufzuzählen.
+- **Liquid Glass am Umschalter der Bereiche.** Der Umschalter oben in Erfolge
+  und Gesundheit (Challenges/Meilensteine und Ähnliches) schwebt als
+  Bedienelement über den Inhalten und ist deshalb ab iOS 26 echtes Liquid
+  Glass, das auf Berührung reagiert, mit gleitender Auswahl; vor iOS 26 bleibt
+  das Kartenaussehen. Der Kontofilter in Finanzen bleibt, wie er ist.
+  *Tests:* Build und der Glas-Linter ohne Befund.
