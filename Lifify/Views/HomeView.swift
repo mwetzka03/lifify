@@ -454,7 +454,7 @@ struct HomeView: View {
             }
         }
         .padding()
-        .appGlassCard(radius: 18)
+        .noticeSurface(asksForAction: popups.contains(where: \.asksForAction))
     }
 
     /// The popup card.
@@ -478,7 +478,7 @@ struct HomeView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlassCard(radius: 18)
+        .noticeSurface(asksForAction: popup.asksForAction)
     }
 
     /// The popup's rows.
@@ -524,10 +524,12 @@ struct HomeView: View {
                             .foregroundStyle(.orange)
                         }
                         Image(systemName: "circle")
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(paletteAccent)
                     }
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.bouncy)
             }
         case .reward(let event, let reward, let days):
             HStack {
@@ -554,9 +556,11 @@ struct HomeView: View {
                 NavigationLink {
                     ShopView()
                 } label: {
-                    Text(L("Im Shop kaufen", "Buy in the shop"))
-                        .font(.subheadline.weight(.semibold))
+                    Label(L("Im Shop kaufen", "Buy in the shop"), systemImage: "cart.fill")
+                        .labelStyle(.titleAndIcon)
+                        .appActionCapsule()
                 }
+                .buttonStyle(.bouncy)
             }
         case .abstinence(let notices):
             VStack(alignment: .leading, spacing: 8) {
@@ -576,6 +580,20 @@ struct HomeView: View {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /// The surface of a notice: an action tile when it asks for something (check off, buy a
+    /// freeze), a calm card when it only reports (a reward, a reached step).
+    struct NoticeSurfaceModifier: ViewModifier {
+        let asksForAction: Bool
+
+        func body(content: Content) -> some View {
+            if asksForAction {
+                content.appActionTile(radius: 18)
+            } else {
+                content.appGlassCard(radius: 18)
             }
         }
     }
@@ -1088,5 +1106,22 @@ private struct WeekToggleButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.55 : 1)
+    }
+}
+
+private extension View {
+    /// Gives a Home notice its surface (see `NoticeSurface`).
+    func noticeSurface(asksForAction: Bool) -> some View {
+        modifier(HomeView.NoticeSurfaceModifier(asksForAction: asksForAction))
+    }
+}
+
+private extension HomePopup {
+    /// Whether the notice asks the person to do something, so Home shows it as an action tile.
+    var asksForAction: Bool {
+        switch kind {
+        case .morning, .freeze: true
+        case .reward, .abstinence: false
+        }
     }
 }

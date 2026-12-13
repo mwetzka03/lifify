@@ -107,7 +107,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   background. Tiles that start something (create a workout, the evening
   wrap-up, the meal plan, the depot and level links, badges) are action tiles:
   a gradient and outline in the style color, the symbol in a filled circle,
-  and a springy press.
+  and a springy press. Home notices that ask for something (check off
+  today, buy a streak freeze) look the same.
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet, brass).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
@@ -288,7 +289,9 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Schein im Hintergrund. Kacheln, die etwas starten (Training anlegen,
   Tagesabschluss, Wochenplan, die Links im Depot und zur Level-Seite,
   Abzeichen), sind Aktionskacheln: Verlauf und Rand in der Stilfarbe, das
-  Symbol in einem gefüllten Kreis und ein federnder Druck.
+  Symbol in einem gefüllten Kreis und ein federnder Druck. Hinweise auf Home,
+  die etwas verlangen (heute abhaken, Streak-Freeze kaufen), sehen genauso
+  aus.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett, Messing).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für

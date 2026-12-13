@@ -361,6 +361,11 @@ extension View {
         modifier(AppActionTileModifier(radius: radius))
     }
 
+    /// A filled capsule in the style color for the one action inside a card, such as "Buy in the shop".
+    func appActionCapsule() -> some View {
+        modifier(AppActionCapsuleModifier())
+    }
+
     /// Applies a text role.
     func appText(_ role: AppTextRole) -> some View {
         font(AppChrome.font(role))
@@ -564,6 +569,21 @@ private struct AppActionTileModifier: ViewModifier {
             }
             .overlay(shape.strokeBorder(accent.opacity(light ? 0.45 : 0.55), lineWidth: 1.2))
             .shadow(color: accent.opacity(light ? 0.22 : 0.28), radius: 12, y: 6)
+    }
+}
+
+/// The filled accent capsule of an action inside a card.
+private struct AppActionCapsuleModifier: ViewModifier {
+    @AppStyle private var style
+
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(style.accent.gradient, in: Capsule())
+            .shadow(color: style.accent.opacity(0.3), radius: 6, y: 3)
     }
 }
 
