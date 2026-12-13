@@ -224,6 +224,9 @@ public enum AbstinenceSettings {
         if notices.count != storedNotices().count { saveNotices(notices) }
         var exceptions = exceptionMap()
         if exceptions.removeValue(forKey: challengeID.uuidString) != nil { saveExceptions(exceptions) }
+        if LinkTable.map(.abstinenceSavings)[challengeID.uuidString] != nil {
+            LinkTable.set(.abstinenceSavings, key: challengeID.uuidString, value: nil)
+        }
         var links = rewardLinks()
         let remaining = links.filter { $0.value != challengeID.uuidString }
         if remaining.count != links.count {
@@ -247,7 +250,8 @@ public enum AbstinenceSettings {
         cachedExceptions = [:]
         cachedRewardLinks = [:]
         AppDefaults.store.removeObject(forKey: multiplierKey)
-        [.abstinenceDifficulty, .abstinenceAwarded, .abstinenceRelapses, .abstinenceNotices, .abstinenceExceptions, .abstinenceRewardLink]
+        [.abstinenceDifficulty, .abstinenceAwarded, .abstinenceRelapses, .abstinenceNotices, .abstinenceExceptions, .abstinenceRewardLink,
+         .abstinenceSavings]
             .forEach(LinkTable.clear)
         bump()
     }

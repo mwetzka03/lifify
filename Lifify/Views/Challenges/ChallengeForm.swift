@@ -29,6 +29,7 @@ struct ChallengeForm: View {
     @State private var rewardCoins: Int
     @State private var streaksEnabled: Bool
     @State private var difficulty: AbstinenceDifficulty
+    @State private var savings: AbstinenceSavingsDraft
     @State private var challengeDifficulty: ChallengeDifficulty
     @State private var createsMilestone: Bool
     @State private var durationText: String
@@ -64,6 +65,7 @@ struct ChallengeForm: View {
         _createsMilestone = State(initialValue: challenge.map { MilestoneStore.hasChallengeLadder($0.id) } ?? true)
         _streaksEnabled = State(initialValue: challenge.map { StreakSettings.isEnabled(for: $0.id) } ?? false)
         _difficulty = State(initialValue: challenge.map { AbstinenceSettings.difficulty(for: $0.id) } ?? .medium)
+        _savings = State(initialValue: AbstinenceSavingsDraft(challenge.flatMap { AbstinenceSavingsStore.savings(for: $0.id) }))
         _durationText = State(initialValue: challenge.flatMap { ChallengeTimeStore.minutes(for: $0.id).map(String.init) } ?? "")
         _linkedEventID = State(initialValue: challenge.flatMap { ChallengeTimeStore.eventID(containing: $0.id) })
         _groupID = State(initialValue: challenge?.groupIDs.first)
@@ -167,8 +169,8 @@ struct ChallengeForm: View {
             }
         } header: {
             InfoHeader(L("Zeitstufen", "Time steps"), info: L(
-                "Erreicht der Timer eine Stufe, gibt es einmal die Coins und XP daneben; die XP sind halb so hoch wie die Coins. Die Schwierigkeit vervielfacht beides mit dem Faktor aus Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus. Änderst du sie später, bucht Lifify die Coin-Differenz der schon erreichten Stufen nach. Ein Rückfall startet die Stufen neu und nimmt zurück, was der Lauf gezahlt hat.",
-                "When the timer reaches a step, it pays the coins and XP beside it once; the XP are half the coins. The difficulty multiplies both by the factor from Settings › Achievements › Rewards › Milestone bonus. If you change it later, Lifify books the coin difference of steps already reached. A relapse starts the steps over and takes back what the run paid."
+                "Erreicht der Timer eine Stufe, gibt es einmal die Coins und XP daneben; die XP sind halb so hoch wie die Coins. Die Schwierigkeit vervielfacht beides mit dem Faktor aus Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus. Änderst du sie später, setzt Lifify die Boni der schon erreichten Stufen auf die neuen Beträge. Ein Rückfall startet die Stufen neu und nimmt zurück, was der Lauf gezahlt hat.",
+                "When the timer reaches a step, it pays the coins and XP beside it once; the XP are half the coins. The difficulty multiplies both by the factor from Settings › Achievements › Rewards › Milestone bonus. If you change it later, Lifify sets the bonuses of steps already reached to the new amounts. A relapse starts the steps over and takes back what the run paid."
             ))
         }
         .appGlassRow()
@@ -320,6 +322,7 @@ struct ChallengeForm: View {
                 essentialsSection
                 if isAbstinence {
                     abstinenceMilestoneSections
+                    AbstinenceSavingsSection(draft: $savings)
                 }
                 Section {
                     MoreSettingsToggle(isExpanded: $showsMoreSettings)
@@ -572,6 +575,7 @@ struct ChallengeForm: View {
         if abstinence {
             StreakSettings.setEnabled(false, for: challenge.id)
             AbstinenceService.changeDifficulty(challenge, to: difficulty, context: context)
+            AbstinenceSavingsStore.set(savings.stored, for: challenge.id)
         } else {
             StreakSettings.setEnabled(streaksEnabled, for: challenge.id)
             AbstinenceSettings.remove(for: challenge.id)

@@ -25,7 +25,15 @@
   and steps of ended runs pay no XP).
 - Automatic challenges: the calorie challenge follows the meals, and the step
   challenge follows Apple Health. Neither can be checked by hand.
-- A reward shop and a wallet. The wallet lists bookings newest first; ones of
+- An abstinence can show what it saves: turned on in its form with the price
+  of one unit (such as a pack), its name, and how long a unit lasted (hours,
+  days, or weeks). The detail view shows the money saved in the running run
+  and in total (earlier runs count up to their relapse), rounded down to the
+  cent: a pack of 8 € for 2 days saves 40 € over 10 days. Nothing is booked;
+  the setting is stored per challenge and goes into the backup.
+- A reward shop and a wallet. Each wallet line names its kind and symbol
+  before a colon: Milestone, Abstinence, Challenge, Level up, Shop, Birthday,
+  or Other, such as "Abstinence: cigarettes · 24 hours (bonus)". The wallet lists bookings newest first; ones of
   the same moment go from the highest level or step down. The wallet may go
   below zero; the shop is then locked. Rewards can be one-time or repeatable.
 - iPhone reminders appear as suggestions and become challenges only when you
@@ -257,7 +265,17 @@
   Läufe bringen keine XP).
 - Automatische Challenges: Die Kalorien-Challenge folgt den Mahlzeiten, die
   Schritt-Challenge Apple Health. Beide lassen sich nicht von Hand abhaken.
-- Belohnungsshop und Wallet. Das Wallet listet die neuesten Buchungen zuerst;
+- Eine Abstinenz kann zeigen, was sie spart: eingeschaltet in ihrem Formular
+  mit dem Preis einer Einheit (etwa einer Schachtel), ihrem Namen und wie
+  lange eine Einheit gereicht hat (Stunden, Tage oder Wochen). Die
+  Detailansicht zeigt das gesparte Geld im laufenden Lauf und insgesamt
+  (frühere Läufe zählen bis zu ihrem Rückfall), auf den Cent abgerundet: Eine
+  Schachtel für 8 € für 2 Tage spart in 10 Tagen 40 €. Gebucht wird nichts;
+  die Einstellung liegt je Challenge und kommt ins Backup.
+- Belohnungsshop und Wallet. Jede Wallet-Zeile nennt vor einem Doppelpunkt
+  ihre Art mit Symbol: Meilenstein, Abstinenz, Challenge, Levelaufstieg,
+  Shop, Geburtstag oder Sonstiges, etwa „Abstinenz: Zigaretten · 24 Stunden
+  (Bonus)“. Das Wallet listet die neuesten Buchungen zuerst;
   gleichzeitige stehen vom höchsten Level oder der höchsten Stufe abwärts.
   Das Wallet darf ins Minus; dann ist der Shop gesperrt. Belohnungen sind einmalig oder mehrfach einlösbar.
 - iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch

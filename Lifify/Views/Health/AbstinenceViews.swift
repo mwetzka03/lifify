@@ -65,6 +65,51 @@ struct AbstinenceSummary: View {
     }
 }
 
+/// What an abstinence saved: the running run large in green, the total over all runs beside it.
+struct AbstinenceSavingsCard: View {
+    let summary: AbstinenceSavingsSummary
+    let setting: AbstinenceSavings
+
+    var body: some View {
+        Section {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Dieser Lauf", "This run")).font(.caption).foregroundStyle(.secondary)
+                    Text(Money.string(cents: summary.currentRun))
+                        .font(.system(.title, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.green)
+                        .contentTransition(.numericText())
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(L("Insgesamt", "In total")).font(.caption).foregroundStyle(.secondary)
+                    Text(Money.string(cents: summary.total))
+                        .font(.headline)
+                        .monospacedDigit()
+                }
+            }
+            .padding(.vertical, 4)
+        } header: {
+            InfoHeader(L("Gespart", "Saved"), info: savingsInfo)
+        }
+        .appGlassRow()
+    }
+
+    /// Explains the figure with the stored price and duration.
+    private var savingsInfo: String {
+        let unit = setting.unitName.isEmpty ? L("eine Einheit", "one unit") : setting.unitName
+        let hours = setting.lastsHours
+        let lasts = hours.truncatingRemainder(dividingBy: 24) == 0
+            ? L("\(Int(hours / 24)) Tage", "\(Int(hours / 24)) days")
+            : L("\(Int(hours)) Stunden", "\(Int(hours)) hours")
+        return L(
+            "Gerechnet mit \(unit) für \(Money.string(cents: setting.priceCents)), die \(lasts) reicht, also \(Money.string(cents: setting.perMonth)) im Monat. „Dieser Lauf“ zählt seit dem letzten Neustart, „Insgesamt“ auch die Zeit früherer Läufe bis zu ihrem Rückfall. Ändern kannst du das unter Bearbeiten.",
+            "Counted with \(unit) at \(Money.string(cents: setting.priceCents)) that lasts \(lasts), so \(Money.string(cents: setting.perMonth)) a month. \"This run\" counts since the last restart, \"In total\" also the time of earlier runs up to their relapse. Change it under Edit."
+        )
+    }
+}
+
 /// Formats the running timer.
 enum AbstinenceClockText {
     /// Formats a time span.
@@ -158,6 +203,10 @@ struct AbstinenceDetailView: View {
                 .padding(.vertical, 8)
             }
             .appGlassRow()
+            if let saved = AbstinenceSavingsStore.summary(for: challenge, now: now),
+               let setting = AbstinenceSavingsStore.savings(for: challenge.id) {
+                AbstinenceSavingsCard(summary: saved, setting: setting)
+            }
             Section {
                 ForEach(AbstinenceMilestone.allCases) { milestone in
                     let reached = now >= milestone.due(from: start)

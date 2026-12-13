@@ -595,6 +595,21 @@ their migration and test.
   moment go from the highest level or step down instead of in random order
   (`CoinLedgerOrder`). *Tests:* `ProgressionTests` (duplicate in one period,
   another year stays, same-moment order).
+- **Abstinence savings, and wallet lines by kind.** An abstinence can show
+  the money it saves: its form gains a "Savings" section with a switch, the
+  price of one unit, the unit's name, and how long a unit lasted (hours,
+  days, weeks), plus what that is per month. The detail view then shows the
+  savings of the running run in large green figures and the total over all
+  runs, where earlier runs count up to their relapse
+  (`AbstinenceSavings`, `AbstinenceSavingsStore`). Nothing is booked. In the
+  wallet every booking now reads "Kind: message" with the kind's symbol in a
+  tinted circle: Milestone, Abstinence, Challenge, Level up, Shop, Birthday,
+  or Other, told apart by the booking's reference and title
+  (`CoinBookingClassifier`). *Storage:* a new link kind `abstinenceSavings`
+  in the challenge records, so it travels in the backup; an old backup
+  without it leaves savings off; no schema change. *Tests:*
+  `AbstinenceSavingsTests` (amounts, total with relapses, backup round trip
+  and removal, every wallet kind).
 
 ## Deutsch
 
@@ -1251,3 +1266,18 @@ Backup nennen ihre Migration und ihren Test.
   statt in zufälliger Reihenfolge (`CoinLedgerOrder`). *Tests:*
   `ProgressionTests` (Doppelung in einem Zeitraum, anderes Jahr bleibt,
   Reihenfolge gleichzeitiger Buchungen).
+- **Ersparnis bei Abstinenz und Wallet-Zeilen nach Art.** Eine Abstinenz kann
+  zeigen, wie viel Geld sie spart: Ihr Formular bekommt einen Abschnitt
+  „Ersparnis“ mit Schalter, Preis einer Einheit, Name der Einheit und wie
+  lange eine Einheit gereicht hat (Stunden, Tage, Wochen), dazu den Betrag pro
+  Monat. Die Detailansicht zeigt dann die Ersparnis des laufenden Laufs groß
+  in Grün und die Summe über alle Läufe, wobei frühere Läufe bis zu ihrem
+  Rückfall zählen (`AbstinenceSavings`, `AbstinenceSavingsStore`). Gebucht
+  wird nichts. Im Wallet lautet jede Buchung jetzt „Art: Nachricht“ mit dem
+  Symbol der Art in einem getönten Kreis: Meilenstein, Abstinenz, Challenge,
+  Levelaufstieg, Shop, Geburtstag oder Sonstiges, unterschieden über Bezug
+  und Titel der Buchung (`CoinBookingClassifier`). *Speicher:* eine neue
+  Link-Art `abstinenceSavings` in den Challenge-Datensätzen, damit sie im
+  Backup mitreist; ein altes Backup ohne sie lässt die Ersparnis aus; keine
+  Schemaänderung. *Tests:* `AbstinenceSavingsTests` (Beträge, Summe mit
+  Rückfällen, Backup-Kreislauf und Entfernen, jede Wallet-Art).

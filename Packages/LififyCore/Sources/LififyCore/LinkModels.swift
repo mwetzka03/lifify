@@ -101,6 +101,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case splitShare
     /// A repayment booking of a split share, keyed by the booking's ID, value the debt's ID.
     case debtRepayment
+    /// What an abstinence saves: price of one unit and how long it lasts, keyed by challenge.
+    case abstinenceSavings
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
@@ -110,7 +112,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
         .splitShare, .debtRepayment
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
-        .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges]
+        .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges,
+        .abstinenceSavings]
     /// Temporary developer data that a backup must never carry.
     public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }
