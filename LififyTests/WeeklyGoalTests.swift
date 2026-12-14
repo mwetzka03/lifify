@@ -66,6 +66,8 @@ extension LififyRuleTests {
             #expect(WeeklyTarget.automatic(weekdays: [2, 4, 6], eventDates: []) == 3)
             let dates = [date(2026, 12, 14), date(2026, 12, 16), date(2026, 12, 22)]
             #expect(WeeklyTarget.automatic(weekdays: [], eventDates: dates) == 2)
+            // Linked events win over weekdays, since the direct link sets the goal.
+            #expect(WeeklyTarget.automatic(weekdays: [2, 4, 6], eventDates: dates) == 2)
             #expect(WeeklyTarget.automatic(weekdays: [], eventDates: []) == nil)
         }
     }

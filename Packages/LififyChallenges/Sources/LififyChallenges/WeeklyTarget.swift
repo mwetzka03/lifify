@@ -20,7 +20,8 @@ public enum WeeklyTarget {
         LinkTable.set(.weeklyTarget, key: challengeID.uuidString, value: value)
     }
 
-    /// The goal read from the schedule: the chosen weekdays, else the most linked events in one week.
+    /// The goal read from the schedule: the most linked events in one week, else the chosen weekdays.
+    /// The events come first, since only the direct link sets the streak goal (a confirmed rule).
     ///
     /// - Parameters:
     ///   - weekdays: The challenge's chosen weekdays.
@@ -28,13 +29,15 @@ public enum WeeklyTarget {
     ///   - calendar: The calendar that sets the weeks.
     /// - Returns: The goal, or nil when the schedule gives none.
     public static func automatic(weekdays: Set<Int>, eventDates: [Date], calendar: Calendar = .current) -> Int? {
-        if !weekdays.isEmpty { return weekdays.count }
         var perWeek: [Date: Int] = [:]
+        var mondays = calendar
+        mondays.firstWeekday = 2
         for date in eventDates {
-            guard let week = calendar.dateInterval(of: .weekOfYear, for: date)?.start else { continue }
+            guard let week = mondays.dateInterval(of: .weekOfYear, for: date)?.start else { continue }
             perWeek[week, default: 0] += 1
         }
-        return perWeek.values.max().map { min($0, 7) }
+        if let busiest = perWeek.values.max() { return min(busiest, 7) }
+        return weekdays.isEmpty ? nil : weekdays.count
     }
 
     /// The goal of one week: the full goal, fewer in a first week that starts late or a week with
