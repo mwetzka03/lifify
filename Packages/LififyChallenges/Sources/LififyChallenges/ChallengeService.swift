@@ -116,7 +116,8 @@ public enum ChallengeService {
 
     /// The streak follows the challenge frequency. Three dates in a week need three
     /// completions on any days of that week. Once a month needs one day in that month.
-    /// A missed quota resets the streak when the period ends, unless a freeze covers it.
+    /// A missed quota resets the streak when the period ends, unless freezes cover it: one freeze
+    /// for each missing check-off, so three a week with one done needs two.
     /// Paused days (``ChallengePauseStore``) need nothing, so a pause neither breaks a streak nor
     /// uses a freeze.
     ///
@@ -219,12 +220,14 @@ public enum ChallengeService {
                 streak += done
                 continue
             }
-            if done >= required {
+            let shortfall = required - done
+            if shortfall <= 0 {
                 streak += done
-            } else if streak + done > 0, freezesLeft > 0 {
-                // A freeze protects a running or started streak; with nothing to protect it is kept.
-                freezesLeft -= 1
-                used.append(period.key)
+            } else if streak + done > 0, freezesLeft >= shortfall {
+                // One freeze covers one missing check-off: three a week with one done needs two.
+                // With nothing to protect, or too few freezes for the gap, none is spent.
+                freezesLeft -= shortfall
+                used += (1...shortfall).map { $0 == 1 ? period.key : "\(period.key)#\($0)" }
                 streak += done
             } else {
                 streak = 0

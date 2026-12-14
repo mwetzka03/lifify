@@ -37,14 +37,16 @@ extension LififyRuleTests {
                 let today = date(2026, 12, 14, 12)
                 let status = ChallengeService.status(for: gym, endingOn: today, completions: completions, events: events,
                                                      streakState: state(purchased: 0), usesStoredState: false, pauses: [])
-                // 1/3 and 0/3 cost both starting freezes; the streak keeps its 3.
+                // 1 of 3 needs both starting freezes; 0 of 3 the week after needs three, none are
+                // left, so the streak is 0. That is the owner's GYM case.
                 #expect(status.freezeKeys.count == 2)
-                #expect(status.count == 3)
+                #expect(status.count == 0)
                 #expect(status.required == 3)
-                // A third missed week has no freeze left and drops the streak to 0.
-                let later = ChallengeService.status(for: gym, endingOn: date(2026, 12, 21, 12), completions: completions,
-                                                    events: events, streakState: state(purchased: 0), usesStoredState: false, pauses: [])
-                #expect(later.count == 0)
+                // With three more freezes bought, the second week is covered as well.
+                let covered = ChallengeService.status(for: gym, endingOn: today, completions: completions, events: events,
+                                                      streakState: state(purchased: 3), usesStoredState: false, pauses: [])
+                #expect(covered.freezeKeys.count == 5)
+                #expect(covered.count == 3)
             }
         }
 

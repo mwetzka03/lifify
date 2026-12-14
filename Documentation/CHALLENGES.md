@@ -116,11 +116,19 @@
 ### Coins, streaks, and shop
 
 - Each check pays the challenge's coins. A running streak raises a coin
-  multiplier. A challenge starts with two freezes; a freeze covers a missed
-  day so the streak survives. At streak 0 with nothing done in the period, a
+  multiplier. A challenge starts with two freezes; a freeze covers one missing
+  check-off so the streak survives. A period needs one freeze per missing
+  check-off (three a week with one done needs two); with too few, none is
+  spent and the streak falls to 0. Freezes can be bought without limit while
+  the coins reach. At streak 0 with nothing done in the period, a
   missed day spends no freeze, because there is nothing to protect.
 - A suggestion can be dismissed with "Dismiss"; it then stays hidden. The
   dismissal is part of the challenge backup.
+- Automatic challenges (steps, calories) never become Apple reminders: the
+  form hides the switch for them. Saving one with the switch on used to
+  replace its mark, so a second challenge appeared; on launch Lifify gives
+  the mark back to the original, moves the copy's check-offs to it, and
+  deletes the copy (`AutomaticChallengeRepair`).
 - Adopting a calendar series as a challenge opens the full challenge form, so
   coins, symbol, and duration can be set right away.
 - Coins are pure gamification. The wallet may go below zero; the shop is then
@@ -387,11 +395,19 @@
 
 - Jeder Haken zahlt die Coins der Challenge. Ein laufender Streak erhöht einen
   Coin-Multiplikator. Eine Challenge startet mit zwei Freezes; ein Freeze deckt
-  einen verpassten Tag, damit der Streak hält. Bei Streak 0 ohne Fortschritt
+  einen fehlenden Haken, damit der Streak hält. Ein Zeitraum braucht je
+  fehlendem Haken einen Freeze (drei pro Woche, einer erledigt: zwei); reichen
+  sie nicht, wird keiner verbraucht und der Streak fällt auf 0. Freezes lassen
+  sich ohne Grenze kaufen, solange die Coins reichen. Bei Streak 0 ohne Fortschritt
   im Zeitraum verbraucht ein verpasster Tag keinen Freeze, weil nichts zu
   schützen ist.
 - Ein Vorschlag lässt sich mit „Ablehnen“ ausblenden und bleibt ausgeblendet.
   Die Ablehnung gehört zum Challenge-Backup.
+- Automatische Challenges (Schritte, Kalorien) werden nie zu Apple-Erinnerungen:
+  Das Formular blendet den Schalter für sie aus. Speichern mit eingeschaltetem
+  Schalter ersetzte früher ihre Kennung, und eine zweite Challenge entstand;
+  beim Start gibt Lifify die Kennung dem Original zurück, verschiebt die Haken
+  der Kopie dorthin und löscht die Kopie (`AutomaticChallengeRepair`).
 - Wird eine Kalenderserie als Challenge übernommen, öffnet sich das volle
   Challenge-Formular, damit Coins, Symbol und Dauer gleich gesetzt werden.
 - Coins sind reine Gamification. Das Wallet darf ins Minus; dann ist der Shop

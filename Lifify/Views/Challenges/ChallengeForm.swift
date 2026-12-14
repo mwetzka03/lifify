@@ -301,7 +301,9 @@ struct ChallengeForm: View {
     private var linkFields: some View {
         if !isAbstinence {
             if recurrence == .none { streakToggle }
-            if existing?.isReadOnly != true, !ChallengeTimeRules.isAdopted(existing?.externalIdentifier) {
+            // Automatic challenges keep their mark as identifier, so they never become a reminder.
+            if existing?.isReadOnly != true, !ChallengeTimeRules.isAdopted(existing?.externalIdentifier),
+               !ChallengeCheckoff.isAutomatic(existing?.externalIdentifier) {
                 Toggle(Strings.Challenges.saveToAppleReminders, isOn: $syncToReminders)
             }
         }
@@ -669,7 +671,7 @@ struct ChallengeForm: View {
             updateAdoptedReminder(externalIdentifier, of: challenge)
             return true
         }
-        guard syncToReminders else { return true }
+        guard syncToReminders, !ChallengeCheckoff.isAutomatic(challenge.externalIdentifier) else { return true }
         let linkedEvent = linkedEventID.flatMap { id in formEvents.first { $0.id == id } }
         guard let externalIdentifier = await EventKitSyncService.saveReminder(
             externalIdentifier: challenge.externalIdentifier,

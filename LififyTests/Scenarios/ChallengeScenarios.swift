@@ -215,8 +215,9 @@ enum ChallengeScenarios {
             endingOn: day(2026, 10, 26),
             purchasedFreezes: 0
         )
-        let passed = status.count == 0 && status.freezeKeys.count == 2
-        return result("Dritte verpasste Woche setzt die Serie auf 0", .streak, .integration, passed, "Serie \(status.count), Freezes verbraucht \(status.freezeKeys.count)")
+        // 2 of 3 costs one freeze; 0 of 3 needs three, one is left, so the streak falls to 0.
+        let passed = status.count == 0 && status.freezeKeys.count == 1
+        return result("Je fehlendem Haken ein Freeze; reichen sie nicht, fällt die Serie auf 0", .streak, .integration, passed, "Serie \(status.count), Freezes verbraucht \(status.freezeKeys.count)")
     }
 
     static func monthlyQuota() -> RuleScenario {

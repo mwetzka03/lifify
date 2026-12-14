@@ -32,6 +32,7 @@ public enum StepChallenge {
     /// - Returns: The active challenge, or `nil` without a goal or Apple Health.
     @discardableResult
     public static func sync(context: ModelContext) -> ChallengeItem? {
+        AutomaticChallengeRepair.restore(mark: challengeMark, context: context)
         let stored = ((try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []).first { $0.externalIdentifier == challengeMark }
         guard goal > 0, AppleHealthSync.isEnabled else {
             if let stored, !stored.isArchived {

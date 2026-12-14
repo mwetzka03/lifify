@@ -56,6 +56,7 @@ public enum NutritionLedger {
 
     /// Finds or creates the nutrition challenge.
     private static func ensureChallenge(context: ModelContext) -> ChallengeItem {
+        AutomaticChallengeRepair.restore(mark: challengeMark, titles: Set(NutritionCopy.automaticTitles), context: context)
         let stored = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         let goal = UserBody.current().goal
         let wanted = NutritionCopy.challengeTitle(for: goal)
