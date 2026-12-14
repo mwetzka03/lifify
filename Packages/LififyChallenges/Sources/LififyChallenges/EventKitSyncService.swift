@@ -54,7 +54,7 @@ public final class EventKitSyncService: ObservableObject {
             reconcileWorkoutLinks(context: context)
             if promptForAccess {
                 message = String(
-                    format: L("%d Termine und %d Erinnerungen synchronisiert.", "%d events and %d reminders synced."),
+                    format: Strings.Challenges.dEventsAndDRemindersSynced,
                     importedEvents,
                     importedReminders
                 )
@@ -85,11 +85,12 @@ public final class EventKitSyncService: ObservableObject {
         for snapshot in snapshots {
             storeRecurrence(of: snapshot)
             let model = localEvent(for: snapshot, existing: existing, matchedIDs: matchedIDs, context: context)
-            model.title = snapshot.title ?? model.title
-            model.details = snapshot.notes ?? ""
-            model.startDate = snapshot.startDate
-            model.endDate = snapshot.endDate
-            model.isAllDay = snapshot.isAllDay
+            // Only real changes are written; every assignment would land in the persistent history.
+            assignIfChanged(model, \.title, snapshot.title ?? model.title)
+            assignIfChanged(model, \.details, snapshot.notes ?? "")
+            assignIfChanged(model, \.startDate, snapshot.startDate)
+            assignIfChanged(model, \.endDate, snapshot.endDate)
+            assignIfChanged(model, \.isAllDay, snapshot.isAllDay)
             matchedIDs.insert(model.id)
         }
         for local in existing where CalendarSyncWindow.removesImportedEvent(
@@ -140,7 +141,7 @@ public final class EventKitSyncService: ObservableObject {
             }
         )
         let model = ChallengeCalendarEvent(
-            title: snapshot.title ?? L("Kalenderereignis", "Calendar event"),
+            title: snapshot.title ?? Strings.Challenges.calendarEvent,
             startDate: snapshot.startDate,
             endDate: snapshot.endDate,
             isAllDay: snapshot.isAllDay,
@@ -205,13 +206,13 @@ public final class EventKitSyncService: ObservableObject {
         to challenge: ChallengeItem
     ) {
         if let recurrence = reminder.recurrence {
-            challenge.recurrence = recurrence.recurrence
-            challenge.weekdaySet = recurrence.weekdays
-            challenge.endDate = recurrence.endDate
+            assignIfChanged(challenge, \.recurrence, recurrence.recurrence)
+            assignIfChanged(challenge, \.weekdaySet, recurrence.weekdays)
+            assignIfChanged(challenge, \.endDate, recurrence.endDate)
         } else if previous?.recurrence != .irregular {
-            challenge.recurrence = .none
-            challenge.weekdaySet = []
-            challenge.endDate = nil
+            assignIfChanged(challenge, \.recurrence, .none)
+            assignIfChanged(challenge, \.weekdaySet, [])
+            assignIfChanged(challenge, \.endDate, nil)
         }
     }
 
@@ -233,10 +234,10 @@ public final class EventKitSyncService: ObservableObject {
                 externalIdentifier: identifier,
                 isReadOnly: true
             )
-        suggestion.title = reminder.title
-        suggestion.details = reminder.notes
-        suggestion.startDate = dueDate
-        suggestion.endDate = end
+        assignIfChanged(suggestion, \.title, reminder.title)
+        assignIfChanged(suggestion, \.details, reminder.notes)
+        assignIfChanged(suggestion, \.startDate, dueDate)
+        assignIfChanged(suggestion, \.endDate, end)
         if suggestion.modelContext == nil { context.insert(suggestion) }
     }
 
@@ -321,6 +322,7 @@ public final class EventKitSyncService: ObservableObject {
     ///   - recurrenceInterval: The repeat interval, at least 1.
     ///   - weekdays: The weekdays of a weekly recurrence.
     ///   - includesTime: Whether the due date carries a time.
+    ///   - hasDueDate: Whether the reminder gets a due date at all.
     /// - Returns: The linked identifier with `reminder:` prefix, or `nil` on failure.
     public static func saveReminder(
         externalIdentifier: String?,
@@ -331,13 +333,14 @@ public final class EventKitSyncService: ObservableObject {
         recurrence: ChallengeRecurrence,
         recurrenceInterval: Int,
         weekdays: Set<Int>,
-        includesTime: Bool = false
+        includesTime: Bool = false,
+        hasDueDate: Bool = true
     ) async -> String? {
         let interval = max(recurrenceInterval, 1)
         let existing = externalIdentifier.flatMap {
             $0.hasPrefix(reminderPrefix) ? String($0.dropFirst(reminderPrefix.count)) : nil
         }
-        guard let saved = await CalendarBridge.current.saveReminder(CalendarReminderDraft(
+        var draft = CalendarReminderDraft(
             identifier: existing,
             title: title,
             notes: notes,
@@ -347,7 +350,9 @@ public final class EventKitSyncService: ObservableObject {
             interval: interval,
             weekdays: weekdays,
             includesTime: includesTime
-        )) else { return nil }
+        )
+        draft.hasDueDate = hasDueDate
+        guard let saved = await CalendarBridge.current.saveReminder(draft) else { return nil }
         let linked = reminderPrefix + saved
         if recurrence == .none {
             ReminderLinkStore.remove(for: linked)

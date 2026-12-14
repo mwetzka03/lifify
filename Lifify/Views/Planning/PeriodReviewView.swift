@@ -28,14 +28,14 @@ struct PeriodReviewView: View {
                 reviewList(review)
             } else {
                 ContentUnavailableView(
-                    L("Noch kein Rückblick", "No review yet"),
+                    Strings.Finance.noReviewYet,
                     systemImage: "calendar.badge.clock",
-                    description: Text(L("Der Rückblick erscheint, sobald ein Zeitraum abgeschlossen ist.", "The review appears once a period has ended."))
+                    description: Text(Strings.Finance.theReviewAppearsOnceAPeriod)
                 )
             }
         }
         .appGlassList()
-        .navigationTitle(L("Zeitraumsrückblick", "Period review"))
+        .navigationTitle(Strings.General.periodReview)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -43,16 +43,16 @@ struct PeriodReviewView: View {
     private func reviewList(_ review: PeriodReview) -> some View {
         List {
             Section {
-                LabeledContent(L("Zeitraum", "Period"), value: AppDate.range(from: review.period.start, to: review.period.end))
-                LabeledContent(L("Ausgaben", "Expenses"), value: Money.string(cents: review.totalCents))
+                LabeledContent(Strings.General.period, value: AppDate.range(from: review.period.start, to: review.period.end))
+                LabeledContent(Strings.General.expenses, value: Money.string(cents: review.totalCents))
                 if review.comparedPeriods > 0 {
-                    LabeledContent(L("Durchschnitt", "Average"), value: Money.string(cents: review.averageTotalCents))
+                    LabeledContent(Strings.Finance.average, value: Money.string(cents: review.averageTotalCents))
                 }
-            } footer: {
-                Text(comparisonNote(review.comparedPeriods))
+            } header: {
+                InfoHeader(Strings.Finance.overview, info: comparisonNote(review.comparedPeriods))
             }
             .appGlassRow()
-            Section(L("Nach Kategorie", "By category")) {
+            Section(Strings.Finance.byCategory) {
                 ForEach(review.lines) { line in
                     categoryRow(line, compares: review.comparedPeriods > 0)
                 }
@@ -64,9 +64,9 @@ struct PeriodReviewView: View {
     /// Explains what the average is based on.
     private func comparisonNote(_ count: Int) -> String {
         switch count {
-        case 0: L("Für einen Vergleich fehlen frühere Zeiträume.", "Earlier periods are needed for a comparison.")
-        case 1, 2: L("Verglichen mit nur \(count) früheren Zeiträumen.", "Compared with only \(count) earlier periods.")
-        default: L("Verglichen mit den letzten \(count) Zeiträumen.", "Compared with the last \(count) periods.")
+        case 0: Strings.Finance.earlierPeriodsAreNeededForA
+        case 1, 2: Strings.Finance.comparedWithOnlyEarlierPeriods(count)
+        default: Strings.Finance.comparedWithTheLastPeriods(count)
         }
     }
 
@@ -76,7 +76,7 @@ struct PeriodReviewView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.title)
                 if compares {
-                    Text("\(L("Durchschnitt", "Average")) \(Money.string(cents: line.averageCents))")
+                    Text("\(Strings.Finance.average) \(Money.string(cents: line.averageCents))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -113,7 +113,7 @@ struct SubscriptionSuggestionSection: View {
                     withAnimation { isOpen.toggle() }
                 } label: {
                     HStack {
-                        Label("\(L("Abo-Vorschläge", "Subscriptions")) (\(suggestions.count))", systemImage: "repeat")
+                        Label("\(Strings.Finance.subscriptions) (\(suggestions.count))", systemImage: "repeat")
                             .foregroundStyle(.primary)
                         Spacer()
                         Image(systemName: isOpen ? "chevron.up" : "chevron.down")
@@ -138,16 +138,16 @@ struct SubscriptionSuggestionSection: View {
                 Spacer(minLength: 12)
                 Text(Money.string(cents: suggestion.amountCents)).font(.headline)
             }
-            Text("\(suggestion.cadence.label) · \(suggestion.occurrences) \(L("Zahlungen", "payments")) · \(L("zuletzt", "last")) \(AppDate.numeric(suggestion.lastDate))")
+            Text("\(suggestion.cadence.label) · \(suggestion.occurrences) \(Strings.Finance.payments) · \(Strings.Finance.last2) \(AppDate.numeric(suggestion.lastDate))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack(spacing: 12) {
-                Button(L("Als Fixkosten anlegen", "Add as fixed cost")) {
+                Button(Strings.Finance.addAsFixedCost) {
                     SubscriptionDetector.adopt(suggestion, entries: entries, context: context)
                     revision += 1
                 }
                 .buttonStyle(.bordered)
-                Button(L("Ablehnen", "Dismiss"), role: .destructive) {
+                Button(Strings.General.dismiss, role: .destructive) {
                     SubscriptionDetector.reject(suggestion)
                     revision += 1
                 }

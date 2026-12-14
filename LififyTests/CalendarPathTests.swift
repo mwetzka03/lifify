@@ -350,11 +350,94 @@ extension LififyRuleTests {
                 #expect(challenge.startDate == now)
                 #expect(AbstinenceSettings.relapses(for: challenge.id).count == 1)
                 #expect(AbstinenceSettings.awarded(for: challenge.id).isEmpty)
-                try #expect(store.wallet() >= paid)
+                // The relapse takes back everything the run paid.
+                try #expect(store.wallet() == 0)
 
                 AbstinenceService.settle(context: store.context, now: now.addingTimeInterval(2 * 3_600))
                 #expect(AbstinenceSettings.awarded(for: challenge.id).contains(AbstinenceMilestone.hour1.rawValue))
             }
+        }
+
+        @Test func aRelapseTakesBackTheRunsCoinsAndXPButNeverBelowZero() async throws {
+            try await withTestStore { store in
+                let start = date(2026, 3, 1, 11)
+                let now = date(2026, 3, 9, 12)
+                let challenge = ChallengeItem(title: "Rauchfrei", category: .abstinence, startDate: start, rewardCoins: 9)
+                store.context.insert(challenge)
+                store.context.insert(CoinTransaction(date: start, title: "Anderes", amount: 50))
+                AbstinenceService.settle(context: store.context, now: now)
+                let days = try store.all(ChallengeCompletion.self)
+                #expect(days.allSatisfy { $0.earnedCoins == 3 })
+                let before = ExperienceRules.total(challenges: [challenge], completions: days, now: now)
+                #expect(before > 0)
+
+                AbstinenceService.relapse(challenge, context: store.context, now: now)
+                try #expect(store.wallet() == 50)
+                let after = ExperienceRules.total(challenges: [challenge], completions: try store.all(ChallengeCompletion.self), now: now)
+                #expect(after <= ExperienceRules.abstinenceDayXP)
+
+                // Coins spent in the shop are not taken twice: the wallet stops at zero.
+                AbstinenceService.settle(context: store.context, now: date(2026, 3, 12, 12))
+                let spent = try store.wallet() - 10
+                store.context.insert(CoinTransaction(date: date(2026, 3, 12, 13), title: "Shop", amount: -spent))
+                AbstinenceService.relapse(challenge, context: store.context, now: date(2026, 3, 12, 14))
+                try #expect(store.wallet() == 0)
+            }
+        }
+
+        @Test func aNewDifficultyBooksTheCoinDifferenceOfReachedSteps() async throws {
+            try await withTestStore { store in
+                let start = date(2026, 3, 1, 11)
+                let challenge = ChallengeItem(title: "Rauchfrei", category: .abstinence, startDate: start, rewardCoins: 9)
+                store.context.insert(challenge)
+                AbstinenceSettings.setDifficulty(.easy, for: challenge.id)
+                AbstinenceService.settle(context: store.context, now: date(2026, 3, 2, 12))
+                let reached = AbstinenceSettings.awarded(for: challenge.id).compactMap(AbstinenceMilestone.init(rawValue:))
+                #expect(!reached.isEmpty)
+                let before = try store.wallet()
+                let expected = reached.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .hard) - MilestoneBonus.abstinenceCoins($1, .easy) }
+                #expect(AbstinenceService.changeDifficulty(challenge, to: .hard, context: store.context) == expected)
+                try #expect(store.wallet() == before + expected)
+                // Back to easy takes the same amount out again; the same difficulty books nothing.
+                AbstinenceService.changeDifficulty(challenge, to: .easy, context: store.context)
+                try #expect(store.wallet() == before)
+                #expect(AbstinenceService.changeDifficulty(challenge, to: .easy, context: store.context) == 0)
+            }
+        }
+
+        @Test func stepBonusesFollowTheCurrentTableRetroactively() async throws {
+            try await withTestStore { store in
+                let start = date(2026, 3, 1, 11)
+                let challenge = ChallengeItem(title: "Rauchfrei", category: .abstinence, startDate: start, rewardCoins: 9)
+                store.context.insert(challenge)
+                AbstinenceSettings.setDifficulty(.medium, for: challenge.id)
+                AbstinenceService.settle(context: store.context, now: date(2026, 3, 2, 12))
+                let reached = AbstinenceSettings.awarded(for: challenge.id).compactMap(AbstinenceMilestone.init(rawValue:))
+                let target = reached.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .medium) }
+                // A bonus booked under an older, higher table and an old correction are brought in line.
+                let bonuses = try store.context.fetch(FetchDescriptor<CoinTransaction>()).filter { $0.title.hasPrefix("Bonus: ") }
+                bonuses.first?.amount += 100
+                store.context.insert(CoinTransaction(date: date(2026, 3, 2, 9), title: "Schwierigkeit angepasst: Rauchfrei", amount: 40, referenceID: challenge.id))
+                let before = try store.wallet()
+                #expect(AbstinenceService.reconcileStepCoins(challenge, context: store.context, now: date(2026, 3, 2, 12)) == -140)
+                try #expect(store.wallet() == before - 140)
+                let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
+                    .filter { $0.referenceID == challenge.id && $0.title.hasPrefix("Bonus: ") }
+                    .reduce(0) { $0 + $1.amount }
+                #expect(paid == target)
+                #expect(AbstinenceService.reconcileStepCoins(challenge, context: store.context, now: date(2026, 3, 2, 12)) == 0)
+            }
+        }
+
+        @Test func abstinenceDaysPayAThirdAndStepsThreeTimesAsMuch() {
+            #expect(AbstinenceRewards.dailyCoins(9) == 3)
+            #expect(AbstinenceRewards.dailyCoins(1) == 1)
+            #expect(AbstinenceRewards.dailyCoins(0) == 0)
+            #expect(MilestoneBonus.abstinenceBaseCoins(.hour1) == 4)
+            #expect(MilestoneBonus.standard(.hard) == 2.5)
+            #expect(AbstinenceRewards.forfeit(paid: 120, balance: 80) == 80)
+            #expect(AbstinenceRewards.forfeit(paid: 120, balance: -10) == 0)
+            #expect(AbstinenceRewards.forfeit(paid: 30, balance: 80) == 30)
         }
 
         @Test func fullRestoreKeepsEventLinksAndLeavesTheCalendarAlone() async throws {

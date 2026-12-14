@@ -78,7 +78,8 @@ public enum ChallengeService {
 
     /// The challenges a day's agenda shows: those due or done that day, and on a past day only those
     /// that were done, so a missed training does not linger. A check-off on a day the challenge was
-    /// not planned for, such as a training on a free Saturday, still shows on that day.
+    /// not planned for, such as a training on a free Saturday, still shows on that day. Abstinence
+    /// never shows: it runs on its own timer.
     ///
     /// - Parameters:
     ///   - challenges: The challenges to look at.
@@ -87,6 +88,8 @@ public enum ChallengeService {
     ///   - now: Today, which is still open.
     /// - Returns: The challenges in their given order.
     public static func agenda(_ challenges: [ChallengeItem], on day: Date, completions: [ChallengeCompletion], now: Date = AppClock.now) -> [ChallengeItem] {
+        // Abstinence runs on its own timer and is never a task of the day, so no day list shows it.
+        let challenges = challenges.filter { $0.category != .abstinence }
         let done = { (challenge: ChallengeItem) in isCompleted(challenge, on: day, completions: completions) }
         guard Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: now) else {
             return challenges.filter { isDue($0, on: day) || done($0) }
@@ -113,7 +116,21 @@ public enum ChallengeService {
 
     /// The streak follows the challenge frequency. Three dates in a week need three
     /// completions on any days of that week. Once a month needs one day in that month.
-    /// A missed quota resets the streak when the period ends, unless a freeze covers it.
+    /// A missed quota resets the streak when the period ends, unless freezes cover it: one freeze
+    /// for each missing check-off, so three a week with one done needs two.
+    /// Paused days (``ChallengePauseStore``) need nothing, so a pause neither breaks a streak nor
+    /// uses a freeze.
+    ///
+    /// - Parameters:
+    ///   - challenge: The challenge.
+    ///   - date: The last day counted; its period is still open.
+    ///   - completions: All check-offs.
+    ///   - events: The calendar events that may schedule the challenge.
+    ///   - streakState: The streak state to use instead of the stored one.
+    ///   - usesStoredState: Whether the stored streak state and pauses are read.
+    ///   - confirmedMeals: The confirmed meals per day, for the calorie challenge.
+    ///   - pauses: The pauses to use instead of the stored ones.
+    /// - Returns: The streak, the open period's progress, and the periods that used a freeze.
     public static func status(
         for challenge: ChallengeItem,
         endingOn date: Date,
@@ -121,7 +138,8 @@ public enum ChallengeService {
         events: [ChallengeCalendarEvent],
         streakState: StreakSettings.State? = nil,
         usesStoredState: Bool = true,
-        confirmedMeals: ((Date) -> Int)? = nil
+        confirmedMeals: ((Date) -> Int)? = nil,
+        pauses: [ChallengePause]? = nil
     ) -> StreakStatus {
         let state = usesStoredState
             ? (StreakSettings.isEnabled(for: challenge.id) ? StreakSettings.state(for: challenge.id) : nil)
@@ -146,7 +164,11 @@ public enum ChallengeService {
         }
 
         let schedule = scheduleEvents(for: challenge, events: events)
+        let paused = ChallengePauseStore.applies(to: challenge)
+            ? (pauses ?? (usesStoredState ? ChallengePauseStore.all() : []))
+            : []
         let interval = max(ReminderLinkStore.metadata(for: challenge.externalIdentifier)?.interval ?? 1, 1)
+        let weeklyGoal = kind == .week ? weeklyGoal(for: challenge, schedule: schedule) : nil
         var streak = 0
         var freezesLeft = StreakFreeze.startingCount + max(state.purchased, 0)
         var used: [String] = []
@@ -169,6 +191,8 @@ public enum ChallengeService {
                 interval: interval,
                 rangeStart: rangeStart,
                 rangeEnd: rangeEnd,
+                pauses: paused,
+                weeklyGoal: weeklyGoal,
                 calendar: calendar
             )
             let windowEnd = rangeEnd.map { min(period.end, $0) } ?? period.end
@@ -196,12 +220,14 @@ public enum ChallengeService {
                 streak += done
                 continue
             }
-            if done >= required {
+            let shortfall = required - done
+            if shortfall <= 0 {
                 streak += done
-            } else if streak + done > 0, freezesLeft > 0 {
-                // A freeze protects a running or started streak; with nothing to protect it is kept.
-                freezesLeft -= 1
-                used.append(period.key)
+            } else if streak + done > 0, freezesLeft >= shortfall {
+                // One freeze covers one missing check-off: three a week with one done needs two.
+                // With nothing to protect, or too few freezes for the gap, none is spent.
+                freezesLeft -= shortfall
+                used += (1...shortfall).map { $0 == 1 ? period.key : "\(period.key)#\($0)" }
                 streak += done
             } else {
                 streak = 0
@@ -273,7 +299,7 @@ public enum ChallengeService {
         let price = StreakSettings.price(for: challenge)
         guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: price) == .open else { return false }
         SimulatedDayLedger.book(CoinTransaction(
-            title: "\(L("Streak-Freeze", "Streak freeze")): \(challenge.title)",
+            title: "\(Strings.General.streakFreeze): \(challenge.title)",
             amount: -price,
             referenceID: challenge.id
         ), in: context)
@@ -436,6 +462,9 @@ public enum ChallengeService {
     }
 
     /// Returns how many completions a period requires.
+    ///
+    /// Paused days need nothing. A period that asks for one check-off in a whole week, month, or
+    /// year needs nothing once a pause touches it, since the free days may have been the planned ones.
     private static func quota(
         challenge: ChallengeItem,
         period: StreakPeriod,
@@ -444,35 +473,56 @@ public enum ChallengeService {
         interval: Int,
         rangeStart: Date,
         rangeEnd: Date?,
+        pauses: [ChallengePause],
+        weeklyGoal: Int?,
         calendar: Calendar
     ) -> Int {
         let clippedEnd = rangeEnd.map { min(period.end, $0) } ?? period.end
         guard period.start < clippedEnd else { return 0 }
+        let isPaused = { (day: Date) in pauses.contains { $0.contains(day, calendar: calendar) } }
+        if let weeklyGoal {
+            guard weekIsScheduled(period.start, rangeStart: rangeStart, interval: interval, calendar: calendar) else { return 0 }
+            let openDays = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: period.start) }
+                .filter { $0 >= rangeStart && $0 < clippedEnd && !isPaused($0) }
+            // A goal typed by hand counts on any day; one read from weekdays only on those days.
+            let weekdays = WeeklyTarget.manual(for: challenge.id) == nil ? challenge.weekdaySet : []
+            return WeeklyTarget.quota(target: weeklyGoal, openDays: openDays, weekdays: weekdays, calendar: calendar)
+        }
         if schedule.usesCalendar {
             return schedule.events.filter { event in
-                event.startDate >= period.start && event.startDate < clippedEnd
+                event.startDate >= period.start && event.startDate < clippedEnd && !isPaused(event.startDate)
             }.count
         }
+        let touchesPause = pauses.contains { $0.overlaps(from: period.start, to: clippedEnd, calendar: calendar) }
         switch kind {
         case .day:
-            guard period.start >= rangeStart, period.start < clippedEnd else { return 0 }
+            guard period.start >= rangeStart, period.start < clippedEnd, !isPaused(period.start) else { return 0 }
             let distance = calendar.dateComponents([.day], from: rangeStart, to: period.start).day ?? 0
             return distance >= 0 && distance.isMultiple(of: interval) ? 1 : 0
         case .week:
             guard weekIsScheduled(period.start, rangeStart: rangeStart, interval: interval, calendar: calendar) else { return 0 }
             if challenge.weekdaySet.isEmpty {
-                return period.start < clippedEnd && period.end > rangeStart ? 1 : 0
+                return period.start < clippedEnd && period.end > rangeStart && !touchesPause ? 1 : 0
             }
             return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: period.start) }.filter { day in
-                day >= rangeStart && day < clippedEnd && challenge.weekdaySet.contains(calendar.component(.weekday, from: day))
+                day >= rangeStart && day < clippedEnd && !isPaused(day)
+                    && challenge.weekdaySet.contains(calendar.component(.weekday, from: day))
             }.count
         case .month:
             guard monthIsScheduled(period.start, rangeStart: rangeStart, interval: interval, calendar: calendar) else { return 0 }
-            return period.end > rangeStart && period.start < clippedEnd ? 1 : 0
+            return period.end > rangeStart && period.start < clippedEnd && !touchesPause ? 1 : 0
         case .year:
             guard yearIsScheduled(period.start, rangeStart: rangeStart, interval: interval, calendar: calendar) else { return 0 }
-            return period.end > rangeStart && period.start < clippedEnd ? 1 : 0
+            return period.end > rangeStart && period.start < clippedEnd && !touchesPause ? 1 : 0
         }
+    }
+
+    /// The fixed goal of a weekly challenge, typed or read from its schedule; nil keeps the
+    /// weekday rule of an unlinked challenge.
+    private static func weeklyGoal(for challenge: ChallengeItem, schedule: EventSchedule) -> Int? {
+        if let manual = WeeklyTarget.manual(for: challenge.id) { return manual }
+        guard schedule.usesCalendar else { return nil }
+        return WeeklyTarget.automatic(weekdays: challenge.weekdaySet, eventDates: schedule.events.map(\.startDate)) ?? 1
     }
 
     /// Says whether the interval includes this week.
@@ -558,6 +608,8 @@ public enum ChallengeService {
         context: ModelContext
     ) -> Bool {
         guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: reward.price) == .open else { return false }
+        // An abstinence's limit keeps exceptions rare; the shop shows the button as used up.
+        guard AbstinenceExceptionLimit.remaining(forReward: reward.id) != 0 else { return false }
         let purchase = RewardPurchase(rewardID: reward.id, title: reward.title, price: reward.price)
         context.insert(purchase)
         SimulatedDayLedger.record(.purchase(id: purchase.id, rewardID: reward.id, rewardWasActive: reward.isActive))

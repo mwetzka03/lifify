@@ -139,7 +139,7 @@ struct FilteredLedgerView: View {
                 if kind == .income {
                     Section {
                         if incomeForecastItems.isEmpty && plannedExtras.isEmpty {
-                            Text(L("Keine offenen Prognosen.", "No open forecasts."))
+                            Text(Strings.Finance.noOpenForecasts)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(incomeForecastItems) { item in
@@ -147,21 +147,21 @@ struct FilteredLedgerView: View {
                         }
                         ForEach(plannedExtras) { extraRow($0) }
                     } header: {
-                        Text(L("Einnahmeprognosen", "Income forecasts"))
+                        Text(Strings.Finance.incomeForecasts)
                     }
                     .appGlassRow()
                 }
                 if kind == .expense && !filters.showsDepot {
                     Section {
                         if expenseForecastItems.isEmpty {
-                            Text(L("Keine offenen Prognosen.", "No open forecasts."))
+                            Text(Strings.Finance.noOpenForecasts)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(expenseForecastItems) { item in
                             forecastPlanButton(item)
                         }
                     } header: {
-                        Text(L("Prognoseausgaben", "Expense forecasts"))
+                        Text(Strings.Finance.expenseForecasts)
                     }
                     .appGlassRow()
                 }
@@ -171,7 +171,7 @@ struct FilteredLedgerView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     HStack {
-                        Text(L("Summe", "Total"))
+                        Text(Strings.Finance.total)
                         Spacer()
                         Text(Money.signed(cents: kind == .expense ? -countedTotal : countedTotal))
                             .foregroundStyle(countedTotal == 0 ? Color.secondary : (kind == .expense ? .red : .green))
@@ -213,7 +213,7 @@ struct FilteredLedgerView: View {
                                 if let caption = row.caption {
                                     Text(caption)
                                 } else if row.isTransfer && !row.counts {
-                                    Text(L("Umbuchung, nicht in der Summe", "Transfer, not included in the total"))
+                                    Text(Strings.Finance.transferNotIncludedInTheTotal)
                                 }
                             }
                             .font(.caption)
@@ -234,7 +234,7 @@ struct FilteredLedgerView: View {
             await refreshRows()
         }
         .appGlassCanvas()
-        .navigationTitle(kind == .income ? L("Einnahmen", "Income") : L("Ausgaben", "Expenses"))
+        .navigationTitle(kind == .income ? Strings.Finance.income : Strings.General.expenses)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selected) { TransactionDetailView(entry: $0) }
         .sheet(item: $editedForecast) { IncomeForecastForm(forecast: $0) }
@@ -262,14 +262,14 @@ struct FilteredLedgerView: View {
             Button(role: .destructive) {
                 ForecastSkipStore.skip(item.refKind, id: item.sourceID, on: item.date)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button {
                 editPlan(item)
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }
@@ -335,19 +335,19 @@ struct FilteredLedgerView: View {
         switch item.kind {
         case .income:
             category = .income
-            caption = L("Einnahme", "Income")
+            caption = Strings.General.income
         case .expense:
             category = savings ? .savingsPlan : .expense
-            caption = savings ? L("Sparplan", "Savings plan") : L("Fixkosten", "Fixed cost")
+            caption = savings ? Strings.Finance.savingsPlan : Strings.Finance.fixedCost
         case .transfer:
             category = .transfer
-            caption = L("Umbuchung", "Transfer")
+            caption = Strings.General.transfer
         case .variable:
             category = .expense
-            caption = L("Variable Kosten", "Variable cost")
+            caption = Strings.Finance.variableCost
         case .shopping:
             category = .expense
-            caption = L("Einkaufszettel", "Shopping list")
+            caption = Strings.Finance.shoppingList
         }
         let symbol = switch item.kind {
         case .variable: "gauge.with.dots.needle.67percent"
@@ -361,7 +361,7 @@ struct FilteredLedgerView: View {
                 .foregroundStyle(category == .income || category == .expense ? Color.primary : paint.iconColor)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
-                Text("\(caption) · \(AppDate.numeric(item.date)) · \(item.settled ? L("Gebucht", "Booked") : L("Prognose", "Forecast"))")
+                Text("\(caption) · \(AppDate.numeric(item.date)) · \(item.settled ? Strings.Finance.booked : Strings.Finance.forecast)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -459,9 +459,9 @@ struct FilteredLedgerView: View {
                 .frame(width: 28)
                 .foregroundStyle(.green)
             VStack(alignment: .leading, spacing: 2) {
-                Text(extra.isInterest ? extra.payment.name : L("Dividende \(extra.payment.name)", "Dividend \(extra.payment.name)"))
+                Text(extra.isInterest ? extra.payment.name : Strings.Finance.dividend(extra.payment.name))
                     .lineLimit(1)
-                Text("\(AppDate.numeric(extra.payment.date)) · \(L("Prognose", "Forecast"))\(extra.counts ? "" : " · " + L("nicht in der Summe", "not in the total"))")
+                Text("\(AppDate.numeric(extra.payment.date)) · \(Strings.Finance.forecast)\(extra.counts ? "" : " · " + Strings.Finance.notInTheTotal)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -473,8 +473,8 @@ struct FilteredLedgerView: View {
 
     private var emptyText: String {
         kind == .income
-            ? L("Keine Einnahmen in diesem Zeitraum.", "No income in this period.")
-            : L("Keine Ausgaben in diesem Zeitraum.", "No expenses in this period.")
+            ? Strings.Finance.noIncomeInThisPeriod
+            : Strings.Finance.noExpensesInThisPeriod
     }
 }
 

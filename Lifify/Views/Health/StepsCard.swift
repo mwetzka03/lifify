@@ -7,8 +7,7 @@ import SwiftUI
 /// The steps from Apple Health under Training: bars per hour of a day, or per day of a week or month, with averages.
 struct StepsCard: View {
     @AppStorage(AppleHealthSync.enabledKey) private var isEnabled = false
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
-    @Environment(\.colorScheme) private var scheme
+    @AppStyle private var style
     @State private var summary = HealthSummary()
     @State private var range = StepChartRange.week
     @State private var page = 0
@@ -18,13 +17,13 @@ struct StepsCard: View {
         Group {
             if isEnabled {
                 VStack(alignment: .leading, spacing: 12) {
-                    Label(L("Schritte", "Steps"), systemImage: "figure.walk")
+                    Label(Strings.Health.steps, systemImage: "figure.walk")
                         .font(.headline)
                     figures
-                    Picker(L("Zeitraum", "Range"), selection: $range) {
-                        Text(L("Tag", "Day")).tag(StepChartRange.day)
-                        Text(L("7 Tage", "7 days")).tag(StepChartRange.week)
-                        Text(L("30 Tage", "30 days")).tag(StepChartRange.month)
+                    Picker(Strings.Health.range, selection: $range) {
+                        Text(Strings.General.day).tag(StepChartRange.day)
+                        Text(Strings.General.n7Days).tag(StepChartRange.week)
+                        Text(Strings.General.n30Days).tag(StepChartRange.month)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -35,13 +34,10 @@ struct StepsCard: View {
                     }
                         .contentShape(Rectangle())
                         .gesture(DragGesture(minimumDistance: 24).onEnded(swiped))
-                    Text(L("Wischen zeigt frühere Zeiträume. Durchschnitte ohne heute und ohne Tage ohne Daten.", "Swipe for earlier ranges. Averages leave out today and days without data."))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
                     BadgeLink(family: .walking)
-                        .buttonStyle(.plain)
+                        .buttonStyle(.bouncy)
                         .padding(10)
-                        .appTintedPlate(radius: 12)
+                        .appActionTile(radius: 12)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,16 +57,16 @@ struct StepsCard: View {
     }
 
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     /// Today, the averages, and the best day.
     private var figures: some View {
         HStack(alignment: .top, spacing: 12) {
-            figure(L("Heute", "Today"), stats.today)
-            figure(L("Ø 7 Tage", "Avg 7 days"), stats.weekAverage)
-            figure(L("Ø 30 Tage", "Avg 30 days"), stats.monthAverage)
-            figure(stats.best.map { "\(L("Bester", "Best")) \(AppDate.dayMonth($0.date))" } ?? L("Bester Tag", "Best day"),
+            figure(Strings.General.today, stats.today)
+            figure(Strings.Health.avg7Days, stats.weekAverage)
+            figure(Strings.Health.avg30Days, stats.monthAverage)
+            figure(stats.best.map { "\(Strings.Health.best) \(AppDate.dayMonth($0.date))" } ?? Strings.Health.bestDay,
                    stats.best.map { Int($0.value.rounded()) })
         }
     }
@@ -115,6 +111,7 @@ struct StepsCard: View {
             Text(pageTitle(days))
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
+            InfoButton(text: Strings.Health.swipeTheChartOrUseThe)
             Spacer()
             Button { page -= 1 } label: { Image(systemName: "chevron.right") }
                 .disabled(page == 0)
@@ -129,14 +126,14 @@ struct StepsCard: View {
             return "\(AppDate.dayMonth(days.first?.date ?? .now)) – \(AppDate.dayMonth(days.last?.date ?? .now))"
         }
         let total = Int(hours.reduce(0) { $0 + $1.value }.rounded())
-        return "\(AppDate.weekdayShort(shownDay)) \(AppDate.dayMonth(shownDay)) · \(total.formatted()) \(L("Schritte", "steps"))"
+        return "\(AppDate.weekdayShort(shownDay)) \(AppDate.dayMonth(shownDay)) · \(total.formatted()) \(Strings.Health.steps2)"
     }
 
     /// The bars of the hours of the shown day.
     private var hourChart: some View {
         Chart {
             ForEach(StepStats.hourly(hours, on: shownDay)) { hour in
-                BarMark(x: .value(L("Stunde", "Hour"), hour.date, unit: .hour), y: .value(L("Schritte", "Steps"), hour.value))
+                BarMark(x: .value(Strings.Health.hour, hour.date, unit: .hour), y: .value(Strings.Health.steps, hour.value))
                     .foregroundStyle(accent.gradient)
                     .cornerRadius(2)
             }
@@ -170,7 +167,7 @@ struct StepsCard: View {
         let average = StepStats.average(of: days, now: .now)
         return Chart {
             ForEach(days) { day in
-                BarMark(x: .value(L("Tag", "Day"), day.date, unit: .day), y: .value(L("Schritte", "Steps"), day.value))
+                BarMark(x: .value(Strings.General.day, day.date, unit: .day), y: .value(Strings.Health.steps, day.value))
                     .foregroundStyle(accent.gradient)
                     .cornerRadius(3)
             }
@@ -217,13 +214,12 @@ struct AppleHealthSection: View {
                 }
             ))
             StepGoalField()
-        } footer: {
-            Text(failed
-                ? L("Apple Health ist auf diesem Gerät nicht verfügbar.", "Apple Health is not available on this device.")
-                : L(
-                    "Liest Gewicht und Schritte und schreibt jedes beendete Training als Workout nach Apple Health. Mit einem Schrittziel gibt es eine Challenge mit \(StepChallenge.rewardCoins) Coins pro Tag, Streak und Freezes; 0 schaltet sie ab. Die Daten bleiben auf dem Gerät.",
-                    "Reads weight and steps and writes each finished workout to Apple Health. A step goal adds a challenge with \(StepChallenge.rewardCoins) coins a day, streak, and freezes; 0 turns it off. The data stays on this device."
-                ))
+            if failed {
+                Text(Strings.Health.appleHealthIsNotAvailableOn)
+                    .foregroundStyle(.red)
+            }
+        } header: {
+            InfoHeader(Strings.Health.appleHealthAndSteps, info: Strings.Health.withAppleHealthLififyReadsYour(StepChallenge.rewardCoins))
         }
         .appGlassRow()
         .onChange(of: isEnabled) { StepChallenge.sync(context: context) }
@@ -237,13 +233,13 @@ struct StepGoalField: View {
 
     var body: some View {
         HStack {
-            Text(L("Schrittziel", "Step goal"))
+            Text(Strings.Health.stepGoal)
             Spacer()
             TextField(StepChallenge.suggestedGoal.formatted(), value: $stepGoal, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)
-            Text(L("pro Tag", "a day"))
+            Text(Strings.Health.aDay)
                 .foregroundStyle(.secondary)
         }
     }

@@ -123,7 +123,7 @@ public final class EventKitCalendarGateway: CalendarGateway {
             guard reminder.calendar != nil else { return nil }
             reminder.title = draft.title
             reminder.notes = draft.notes
-            reminder.dueDateComponents = Self.dueComponents(for: draft)
+            reminder.dueDateComponents = draft.hasDueDate ? Self.dueComponents(for: draft) : nil
             reminder.recurrenceRules = Self.recurrenceRules(for: draft)
             try store.save(reminder, commit: true)
             return reminder.calendarItemIdentifier

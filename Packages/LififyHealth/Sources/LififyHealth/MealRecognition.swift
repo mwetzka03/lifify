@@ -139,7 +139,7 @@ extension MealRecognition {
         let title = (object["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let note = (object["note"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let kind = MealKind.resolved((object["kind"] as? String) ?? "")
-        return MealReading(title: title.isEmpty ? L("Mahlzeit", "Meal") : title, kind: kind, note: note, nutrients: nutrients)
+        return MealReading(title: title.isEmpty ? Strings.Health.meal : title, kind: kind, note: note, nutrients: nutrients)
     }
 
     /// Reads a number from JSON.

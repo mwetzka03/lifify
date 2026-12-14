@@ -8,13 +8,24 @@ public struct FundConstituent: Codable, Equatable, Sendable {
     public var ticker: String
     /// The share of the fund, where 1 is 100 %.
     public var weight: Double
+    /// The country, sector, and currency as the holdings file names them; `nil` when the file
+    /// has no such column. Files stored before 0.7.0 have none until their next refresh.
+    public var country: String?
+    public var sector: String?
+    public var currency: String?
 
     /// Creates a constituent.
-    public init(name: String, isin: String = "", ticker: String = "", weight: Double) {
+    public init(
+        name: String, isin: String = "", ticker: String = "", weight: Double,
+        country: String? = nil, sector: String? = nil, currency: String? = nil
+    ) {
         self.name = name
         self.isin = isin
         self.ticker = ticker
         self.weight = weight
+        self.country = country
+        self.sector = sector
+        self.currency = currency
     }
 }
 
@@ -46,6 +57,9 @@ public enum FundCompositionParser {
         let weight: Int
         let isin: Int?
         let ticker: Int?
+        let country: Int?
+        let sector: Int?
+        let currency: Int?
     }
 
     /// Reads a holdings file by its type.
@@ -65,20 +79,7 @@ public enum FundCompositionParser {
     /// Finds the header row and reads the constituents.
     public static func parse(rows: [[Int: String]]) throws -> [FundConstituent] {
         guard let columns = findColumns(in: rows) else { throw Failure.noHoldingsTable }
-        let body = rows.dropFirst(columns.header + 1)
-        let parsed = body.compactMap { row -> (FundConstituent, Bool)? in
-            guard let name = row[columns.name]?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty,
-                  let text = row[columns.weight],
-                  let weight = number(text), weight > 0
-            else { return nil }
-            let item = FundConstituent(
-                name: name,
-                isin: columns.isin.flatMap { row[$0] }?.trimmingCharacters(in: .whitespaces).uppercased() ?? "",
-                ticker: columns.ticker.flatMap { row[$0] }?.trimmingCharacters(in: .whitespaces) ?? "",
-                weight: weight
-            )
-            return (item, text.contains("%"))
-        }
+        let parsed = rows.dropFirst(columns.header + 1).compactMap { constituent(in: $0, columns: columns) }
         guard !parsed.isEmpty else { throw Failure.noHoldingsTable }
         let total = parsed.reduce(0) { $0 + $1.0.weight }
         let inPercent = parsed.contains(where: \.1) || total > 1.5
@@ -89,6 +90,31 @@ public enum FundCompositionParser {
                 return item
             }
             .sorted { $0.weight > $1.weight }
+    }
+
+    /// Reads one row, with whether its weight was written in percent.
+    private static func constituent(in row: [Int: String], columns: Columns) -> (FundConstituent, Bool)? {
+        guard let name = cell(row, columns.name),
+              let text = row[columns.weight],
+              let weight = number(text), weight > 0
+        else { return nil }
+        let item = FundConstituent(
+            name: name,
+            isin: cell(row, columns.isin)?.uppercased() ?? "",
+            ticker: cell(row, columns.ticker) ?? "",
+            weight: weight,
+            country: cell(row, columns.country),
+            sector: cell(row, columns.sector),
+            currency: cell(row, columns.currency)?.uppercased()
+        )
+        return (item, text.contains("%"))
+    }
+
+    /// The trimmed text of a cell, or `nil` when the column is missing or the cell is empty or a dash.
+    private static func cell(_ row: [Int: String], _ column: Int?) -> String? {
+        guard let column, let text = row[column]?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty, text != "-", text != "—" else { return nil }
+        return text
     }
 
     /// Finds the first row that names both a security and its weight.
@@ -103,7 +129,10 @@ public enum FundCompositionParser {
                 name: name,
                 weight: weight,
                 isin: column(in: labels) { $0 == "isin" },
-                ticker: column(in: labels) { $0.contains("ticker") || $0 == "symbol" }
+                ticker: column(in: labels) { $0.contains("ticker") || $0 == "symbol" },
+                country: column(in: labels) { $0.contains("country") || $0 == "land" || $0 == "standort" || $0 == "location" },
+                sector: column(in: labels) { $0.contains("sector") || $0.contains("sektor") || $0.contains("branche") || $0.contains("industry") },
+                currency: column(in: labels) { $0.contains("currency") || $0.contains("währung") }
             )
         }
         return nil

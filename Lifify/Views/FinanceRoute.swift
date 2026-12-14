@@ -22,6 +22,13 @@ enum FinanceRoute: Hashable, Codable {
     case portfolioShares
     case periodReview
     case rebalancing
+    case fixedCostYear
+    case spendingCalendar
+    case fundCosts
+    case benchmark
+    case rebalanceBalancing
+    case financeMore
+    case depotMore
 }
 
 /// One link to a finance area.
@@ -34,7 +41,7 @@ struct FinanceMoreLink: Identifiable, Equatable {
 
 /// Titles and type for Weitere Bereiche. The row type matches the finance tiles.
 enum FinanceMoreDirectory {
-    static let title = L("Weitere Bereiche", "More")
+    static let title = Strings.General.more
     static let sectionFontName = "headline"
     static let rowFontName = "body"
     static let chevronFontName = "footnote"
@@ -45,30 +52,20 @@ enum FinanceMoreDirectory {
 
     static var rows: [FinanceMoreLink] {
         [
-            FinanceMoreLink(title: L("Budgetpools", "Budget pools"), symbol: "tray.full", route: .budgetPools),
-            FinanceMoreLink(title: L("Ausgabengruppen", "Expense groups"), symbol: "square.stack.3d.up", route: .expenseGroups),
-            FinanceMoreLink(title: L("Schulden", "Debts"), symbol: "person.2", route: .debts),
-            FinanceMoreLink(title: L("Zeitraumsrückblick", "Period review"), symbol: "calendar.badge.clock", route: .periodReview)
+            FinanceMoreLink(title: Strings.Finance.budgetPools, symbol: "tray.full", route: .budgetPools),
+            FinanceMoreLink(title: Strings.Finance.expenseGroups, symbol: "square.stack.3d.up", route: .expenseGroups),
+            FinanceMoreLink(title: Strings.Finance.debts, symbol: "person.2", route: .debts),
+            FinanceMoreLink(title: Strings.General.periodReview, symbol: "calendar.badge.clock", route: .periodReview),
+            FinanceMoreLink(title: Strings.Finance.spendingCalendar, symbol: "calendar", route: .spendingCalendar)
         ]
-    }
-
-    /// Returns the font of a link.
-    static func font(_ name: String) -> Font {
-        switch name {
-        case "footnote": .footnote
-        case "headline": .headline
-        case "body": .body
-        case "subheadline": .subheadline
-        default: .body
-        }
     }
 }
 
 /// Labels of the finance tiles.
 enum FinanceTileCopy {
-    static var shopping: String { L("Einkaufszettel", "Shopping list") }
-    static var applied: String { L("Angewendet", "Applied") }
-    static var planned: String { L("Geplant", "Planned") }
+    static var shopping: String { Strings.Finance.shoppingList }
+    static var applied: String { Strings.Finance.applied }
+    static var planned: String { Strings.Finance.planned }
 }
 
 /// Shows the screen of a route.
@@ -109,6 +106,36 @@ struct FinanceRouteScreen: View {
             PeriodReviewView()
         case .rebalancing:
             RebalancingView()
+        case .fixedCostYear:
+            FixedCostYearView()
+        case .spendingCalendar:
+            SpendingCalendarView()
+        case .fundCosts:
+            FundCostView()
+        case .benchmark:
+            DepotBenchmarkView()
+        case .rebalanceBalancing:
+            RebalanceBalancingView()
+        case .financeMore:
+            FinanceMoreView()
+        case .depotMore:
+            DepotToolsView()
         }
+    }
+}
+
+/// The further finance areas on a page of their own, so the finance page keeps one link to them.
+struct FinanceMoreView: View {
+    var body: some View {
+        AppForm {
+            Section {
+                ForEach(FinanceMoreDirectory.rows) { link in
+                    NavigationLink(value: link.route) { Label(link.title, systemImage: link.symbol) }
+                }
+            }
+            .appGlassRow()
+        }
+        .navigationTitle(FinanceMoreDirectory.title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -12,6 +12,19 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   exercises. A session runs a timer with sets and rest. A weight suggestion
   rises by a set step after all target reps were reached. History, records, and
   volume per exercise.
+- **Reps in reserve:** a checked set can carry how many reps were still left
+  (0 to 5+, optional, stored in the training file). With a value on every set
+  of the last session, the suggestion (`ProgressiveOverload`) goes up two
+  steps when every set had 3 or more in reserve, one step at 1–2, and holds the
+  weight when any set had 0. Without values the old rule applies.
+- **Deload:** when an exercise's last three sessions kept the same top weight
+  and none reached every target, the suggestion is a lighter week: 90 % of the
+  weight, rounded down to the step (at least one step).
+- **Muscle groups:** a card on the training board lists this week's completed
+  sets and volume per muscle group (`MuscleVolume`, target muscles from the
+  exercise catalog; each set counts for every target muscle, cardio and own
+  exercises outside the catalog are left out) and names muscles trained before
+  but not in the last 14 days.
 - **Add a past workout:** a plan's detail has "Add past workout" below
   "Start workout": start, length (the plan's usual length by default), and
   "Use the usual values", on by default, which takes the weights and
@@ -61,9 +74,25 @@ This is what the nutrition board is for. The board itself is in the app.
 Photo recognition calls Gemini 2.5 Flash when a key is saved under Settings,
 Health. Without that key, the photo stays on the device.
 
+Photo › Barcode reads a food barcode with the camera (VisionKit, on the
+device; the code can also be typed). Only the code goes to Open Food Facts
+(`BarcodeLookup`); its nutrients per 100 g are converted to the app's units
+(micronutrients from grams to mg or µg) and scaled to the eaten grams, the
+product's serving size by default. The meal opens in the editor to check and
+save. Products without calories are not taken.
+
+The meal plan below the day's meals plans a week (`MealPlanStore`, model
+`StoredPlannedMeal`, schema version 8): per day meals with one ingredient per
+line. "Add ingredients to the shopping list" merges equal ingredients
+(ignoring case, "Milk (2×)" when several meals use one), skips names already
+open on the list, and adds the rest in a group "Meal plan from <Monday>"
+(`MealPlanShopping`). The plan is part of the full and the Health backup
+(`mealPlan`); planned meals are not logged as eaten.
+
 ### What is in the app
 
-Health has Training and Nutrition. Nutrition is one day at a time. Today is
+Health has Training and Nutrition; the switch at the top or a sideways swipe
+changes between them. Nutrition is one day at a time. Today is
 the start, and earlier days can be filled in. A later day cannot.
 
 A day shows the calorie target, what was eaten, and what is left. Every
@@ -198,6 +227,21 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Eine Session läuft mit Timer, Sätzen und Pausen. Ein Gewichtsvorschlag steigt
   um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
   Verlauf, Bestleistungen und Volumen je Übung.
+- **Wiederholungen in Reserve:** Ein abgehakter Satz kann tragen, wie viele
+  Wiederholungen noch gegangen wären (0 bis 5+, freiwillig, in der
+  Trainingsdatei gespeichert). Hat jeder Satz der letzten Session einen Wert,
+  steigt der Vorschlag (`ProgressiveOverload`) um zwei Stufen, wenn jeder Satz
+  3 oder mehr in Reserve hatte, um eine bei 1–2, und hält das Gewicht, wenn
+  ein Satz 0 hatte. Ohne Werte gilt die bisherige Regel.
+- **Deload:** Hielten die letzten drei Sessions einer Übung dasselbe
+  Höchstgewicht und erreichte keine alle Ziele, schlägt Lifify eine leichtere
+  Woche vor: 90 % des Gewichts, auf die Stufe abgerundet (mindestens eine
+  Stufe).
+- **Muskelgruppen:** Eine Karte im Trainingsbereich listet die abgehakten
+  Sätze und das Volumen dieser Woche je Muskelgruppe (`MuscleVolume`,
+  Zielmuskeln aus dem Übungskatalog; jeder Satz zählt für jeden Zielmuskel,
+  Cardio und eigene Übungen außerhalb des Katalogs fehlen) und nennt Muskeln,
+  die schon trainiert wurden, aber nicht in den letzten 14 Tagen.
 - **Training nachtragen:** Die Detailansicht eines Plans hat unter „Training
   starten“ den Knopf „Training nachtragen“: Beginn, Dauer (standardmäßig die
   übliche Dauer des Plans) und „Standardwerte übernehmen“, standardmäßig an,
@@ -247,9 +291,27 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 
 Dafür ist die Ernährungsansicht da. Die Bilderkennung ruft Gemini 2.5 Flash auf, wenn unter Einstellungen, Gesundheit ein Schlüssel gespeichert ist. Ohne Schlüssel bleibt das Foto auf dem Gerät.
 
+Foto › Barcode liest den Barcode eines Lebensmittels mit der Kamera
+(VisionKit, auf dem Gerät; der Code lässt sich auch eintippen). Nur der Code
+geht an Open Food Facts (`BarcodeLookup`); die Nährwerte je 100 g werden in die
+Einheiten der App umgerechnet (Mikronährstoffe von Gramm in mg oder µg) und
+auf die gegessenen Gramm skaliert, standardmäßig die Portion des Produkts. Die
+Mahlzeit öffnet sich im Editor zum Prüfen und Sichern. Produkte ohne Kalorien
+werden nicht übernommen.
+
+Der Wochenplan unter den Mahlzeiten des Tages plant eine Woche
+(`MealPlanStore`, Modell `StoredPlannedMeal`, Schema-Version 8): je Tag
+Mahlzeiten mit einer Zutat pro Zeile. „Zutaten auf den Einkaufszettel“ fasst
+gleiche Zutaten zusammen (ohne Groß- und Kleinschreibung, „Milch (2×)“, wenn
+mehrere Mahlzeiten sie nutzen), lässt aus, was schon offen auf dem Zettel
+steht, und legt den Rest in eine Gruppe „Wochenplan ab <Montag>“
+(`MealPlanShopping`). Der Plan gehört zum vollen und zum Gesundheits-Backup
+(`mealPlan`); geplante Mahlzeiten zählen nicht als gegessen.
+
 ### Was in der App ist
 
-Gesundheit hat Training und Ernährung. Ernährung gilt immer für einen Tag.
+Gesundheit hat Training und Ernährung; der Umschalter oben oder ein Wischen
+zur Seite wechselt zwischen ihnen. Ernährung gilt immer für einen Tag.
 Heute ist der Anfang, frühere Tage lassen sich nachtragen. Ein späterer Tag
 geht nicht.
 

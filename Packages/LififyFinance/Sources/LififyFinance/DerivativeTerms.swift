@@ -95,20 +95,15 @@ public struct DerivativeTerms: Codable, Equatable, Sendable {
 public enum DerivativeTermsStore {
     /// The terms of a product, if it is a knock-out the app can value.
     public static func terms(for isin: String) -> DerivativeTerms? {
-        guard let raw = LinkTable.map(.derivativeTerms)[isin.uppercased()], let data = raw.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(DerivativeTerms.self, from: data)
+        RecordTable.map(StoredKnockOutTerms.self)[isin.uppercased()]
     }
 
     /// Stores the terms of every knock-out in the live depot and drops those no longer held.
     public static func replace(with positions: [TradeRepublicPosition]) {
-        var values: [String: String] = [:]
+        var values: [String: DerivativeTerms] = [:]
         for position in positions {
-            guard let terms = position.derivative,
-                  let data = try? JSONEncoder().encode(terms),
-                  let text = String(data: data, encoding: .utf8)
-            else { continue }
-            values[position.isin.uppercased()] = text
+            if let terms = position.derivative { values[position.isin.uppercased()] = terms }
         }
-        LinkTable.replace(.derivativeTerms, with: values)
+        RecordTable.replace(StoredKnockOutTerms.self, with: values)
     }
 }

@@ -59,9 +59,9 @@ struct ChallengeEventPicker: View {
                 }
             }
             .appGlassList()
-            .navigationTitle(L("Termin", "Event"))
+            .navigationTitle(Strings.Challenges.event)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: L("Termin suchen", "Search events"))
+            .searchable(text: $query, prompt: Strings.Challenges.searchEvents)
             .onAppear {
                 guard trimmedQuery.isEmpty else { return }
                 Task { @MainActor in
@@ -77,7 +77,7 @@ struct ChallengeEventPicker: View {
     private func daySection(_ bucket: DayBucket) -> some View {
         let today = Calendar.current.isDateInToday(bucket.day)
         return Section {
-            Text(today ? L("Heute", "Today") : AppDate.weekdayAndNumeric(bucket.day))
+            Text(today ? Strings.General.today : AppDate.weekdayAndNumeric(bucket.day))
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)
                 .id(today ? EventPickerAnchor.today : "day-\(bucket.id)")
@@ -85,7 +85,7 @@ struct ChallengeEventPicker: View {
                 noneButton
             }
             if bucket.events.isEmpty, today, trimmedQuery.isEmpty {
-                Text(L("Kein freier Termin", "No free event"))
+                Text(Strings.Challenges.noFreeEvent)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -102,7 +102,7 @@ struct ChallengeEventPicker: View {
             dismiss()
         } label: {
             HStack {
-                Text(L("Keiner", "None"))
+                Text(Strings.General.none2)
                 Spacer()
                 if selection == nil {
                     Image(systemName: "checkmark")

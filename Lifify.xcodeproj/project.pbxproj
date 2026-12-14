@@ -72,6 +72,7 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000001 /* Lifify */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A100000000000000000000F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Lifify; sourceTree = "<group>"; };
 		A20000000000000000000001 /* LififyTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LififyTests; sourceTree = "<group>"; };
+		A70000000000000000000001 /* LififyShared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = LififyShared; sourceTree = "<group>"; };
 		A6000000000000000000000A /* LififyWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A60000000000000000000009 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = LififyWidgets; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -111,6 +112,7 @@
 				A10000000000000000000001 /* Lifify */,
 				A20000000000000000000001 /* LififyTests */,
 				A6000000000000000000000A /* LififyWidgets */,
+				A70000000000000000000001 /* LififyShared */,
 				A10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -144,6 +146,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000001 /* Lifify */,
+				A70000000000000000000001 /* LififyShared */,
 			);
 			name = Lifify;
 			packageProductDependencies = (
@@ -193,6 +196,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				A6000000000000000000000A /* LififyWidgets */,
+				A70000000000000000000001 /* LififyShared */,
 			);
 			name = LififyWidgets;
 			packageProductDependencies = (
@@ -366,7 +370,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Lifify;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lifify kann deine Systemkalender lokal in der gemeinsamen Tagesansicht anzeigen.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Lifify nimmt ein Foto für eine Mahlzeit oder das Profil auf. Eine Aufnahme kommt nicht in die Galerie, solange das unter Gesundheit aus ist.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Lifify nimmt ein Foto für eine Mahlzeit oder das Profil auf oder liest den Barcode eines Lebensmittels. Eine Aufnahme kommt nicht in die Galerie, solange das unter Gesundheit aus ist.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lifify sichert ein aufgenommenes Essensfoto in der Galerie nur, wenn du das unter Gesundheit einschaltest.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Lifify kann Erinnerungen lokal als Challenge-Empfehlungen anzeigen und deren Status synchronisieren.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -374,7 +378,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mwetzka03.lifify;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -396,7 +400,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Lifify;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Lifify kann deine Systemkalender lokal in der gemeinsamen Tagesansicht anzeigen.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Lifify nimmt ein Foto für eine Mahlzeit oder das Profil auf. Eine Aufnahme kommt nicht in die Galerie, solange das unter Gesundheit aus ist.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Lifify nimmt ein Foto für eine Mahlzeit oder das Profil auf oder liest den Barcode eines Lebensmittels. Eine Aufnahme kommt nicht in die Galerie, solange das unter Gesundheit aus ist.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Lifify sichert ein aufgenommenes Essensfoto in der Galerie nur, wenn du das unter Gesundheit einschaltest.";
 				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Lifify kann Erinnerungen lokal als Challenge-Empfehlungen anzeigen und deren Status synchronisieren.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -404,7 +408,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mwetzka03.lifify;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -427,7 +431,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mwetzka03.lifify.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -452,7 +456,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mwetzka03.lifify.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -478,7 +482,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mwetzka03.lifify.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -503,7 +507,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mwetzka03.lifify.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

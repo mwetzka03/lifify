@@ -67,23 +67,23 @@ public enum BankNoticePlan: Equatable {
 
 /// Texts for notice results.
 public enum BankNoticeCopy {
-    public static var booked: String { L("Gebucht", "Booked") }
+    public static var booked: String { Strings.Finance.booked }
 
     /// The short confirmation of a booked notice, like "12,50 € gebucht: REWE".
     public static func booked(_ entry: LedgerEntry) -> String {
-        L("\(Money.string(cents: abs(entry.amountCents))) gebucht: \(entry.title)", "\(Money.string(cents: abs(entry.amountCents))) booked: \(entry.title)")
+        Strings.Finance.booked2(Money.string(cents: abs(entry.amountCents)), entry.title)
     }
-    public static var duplicate: String { L("Schon gebucht", "Already booked") }
-    public static var ignored: String { L("Nicht gebucht", "Not booked") }
-    public static var unreadable: String { L("Die Mitteilung ließ sich nicht lesen.", "The notice could not be read.") }
+    public static var duplicate: String { Strings.Finance.alreadyBooked2 }
+    public static var ignored: String { Strings.Finance.notBooked }
+    public static var unreadable: String { Strings.Finance.theNoticeCouldNotBeRead }
     public static var missingSparkasse: String {
-        L("Das Sparkassen-Girokonto fehlt.", "The Sparkasse checking account is missing.")
+        Strings.Finance.theSparkasseCheckingAccountIsMissing
     }
     public static var missingTradeRepublic: String {
-        L("Das Trade-Republic-Konto fehlt.", "The Trade Republic account is missing.")
+        Strings.Finance.theTradeRepublicAccountIsMissing
     }
-    public static var unavailable: String { L("Lifify ist noch nicht bereit.", "Lifify is not ready yet.") }
-    public static var shortcutTitle: String { L("Bankmitteilung buchen", "Record bank notice") }
+    public static var unavailable: String { Strings.Finance.lififyIsNotReadyYet }
+    public static var shortcutTitle: String { Strings.Finance.recordBankNotice }
 }
 
 /// Turns the text of a bank notice into a booking plan.
@@ -227,7 +227,7 @@ public enum BankNotice {
             return .bookTransfer(
                 fromAccountID: accountID,
                 toAccountID: other,
-                title: L("Umbuchung", "Transfer"),
+                title: Strings.General.transfer,
                 amountCents: cash
             )
         }
@@ -409,7 +409,7 @@ public enum BankNotice {
         return .bookTransfer(
             fromAccountID: main.id,
             toAccountID: toAccountID,
-            title: L("Umbuchung", "Transfer"),
+            title: Strings.General.transfer,
             amountCents: cash
         )
     }

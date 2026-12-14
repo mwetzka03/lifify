@@ -9,7 +9,7 @@ enum AgendaRowMetrics {
     static let spacing: CGFloat = 12
     /// The width kept for the coins.
     static let coins: CGFloat = 56
-    /// The width kept for the streak, also when a challenge has none.
+    /// The width of the streak; a challenge without one leaves it out, so its coins sit at the edge.
     static let streak: CGFloat = 36
 }
 
@@ -50,23 +50,19 @@ struct AgendaChallengeRow: View {
             CoinAmountView(amount: coins, showsPlus: true)
                 .font(.caption)
                 .frame(minWidth: AgendaRowMetrics.coins, alignment: .trailing)
-            Group {
-                if let streak {
-                    HStack(spacing: 2) {
-                        Image(systemName: "flame.fill")
-                        Text("\(streak)").monospacedDigit()
-                    }
-                    .foregroundStyle(.orange)
-                } else {
-                    Color.clear
+            if let streak {
+                HStack(spacing: 2) {
+                    Image(systemName: "flame.fill")
+                    Text("\(streak)").monospacedDigit()
                 }
+                .foregroundStyle(.orange)
+                .font(.caption)
+                .frame(width: AgendaRowMetrics.streak, alignment: .trailing)
             }
-            .font(.caption)
-            .frame(width: AgendaRowMetrics.streak, alignment: .trailing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(isDone ? 0.45 : 1)
-        .accessibilityValue(isDone ? L("Erledigt", "Done") : "")
+        .accessibilityValue(isDone ? Strings.General.done : "")
     }
 }
 
@@ -85,7 +81,7 @@ struct DailyChallengeTile<Row: View>: View {
                 withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
             } label: {
                 HStack {
-                    Label(L("Täglich", "Daily"), systemImage: "sun.max.fill")
+                    Label(Strings.General.daily, systemImage: "sun.max.fill")
                         .font(.caption.bold())
                     Text("\(doneCount)/\(challenges.count)")
                         .font(.caption.monospacedDigit())
@@ -124,8 +120,8 @@ struct LinkTileLabel<Title: View>: View {
                 .foregroundStyle(.primary)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(.caption.weight(.bold))
+                .appAccentForeground()
         }
         .padding(12)
         .contentShape(Rectangle())

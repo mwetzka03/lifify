@@ -10,10 +10,7 @@ enum StoreRecoveryError: LocalizedError {
     case notAFullBackup
 
     var errorDescription: String? {
-        L(
-            "Zum Wiederherstellen wird eine Sicherung der gesamten App gebraucht.",
-            "Recovery needs a backup of the entire app."
-        )
+        Strings.General.recoveryNeedsABackupOfThe
     }
 }
 
@@ -43,7 +40,7 @@ enum StoreRecoveryService {
 
     /// Opens the database with its upgrade path.
     static func makeContainer(url: URL? = nil) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: LififySchemaV4.self)
+        let schema = Schema(versionedSchema: LififySchemaCurrent.self)
         let configuration = ModelConfiguration(schema: schema, url: url ?? storeURL)
         return try ModelContainer(
             for: schema,

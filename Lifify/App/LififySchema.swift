@@ -125,10 +125,57 @@ enum LififySchemaV4: VersionedSchema {
     }
 }
 
+/// Version 5 gives records with their own life a model instead of a JSON link row: milestone
+/// ladders and reached steps, walking badges, rebalancing targets, knock-out terms, meal
+/// favorites, abstinence relapses, exceptions, and notices, and own challenge categories.
+/// The stage only adds tables; `RecordLinkMigration` moves the link rows once at launch.
+enum LififySchemaV5: VersionedSchema {
+    static let versionIdentifier = Schema.Version(5, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV4.models + ChallengeRecords.models + FinanceRecords.models + HealthRecords.models
+    }
+}
+
+/// Version 6 adds the contract terms of fixed costs (`StoredContractTerms`). The stage only adds
+/// a table; no existing model changes, so version 5 stays as it is.
+enum LififySchemaV6: VersionedSchema {
+    static let versionIdentifier = Schema.Version(6, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV5.models + [StoredContractTerms.self]
+    }
+}
+
+/// The schema the app opens. Tests use it too.
+/// Version 7 adds the pauses of the streaks (`StoredChallengePause`). The stage only adds a table.
+enum LififySchemaV7: VersionedSchema {
+    static let versionIdentifier = Schema.Version(7, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV6.models + [StoredChallengePause.self]
+    }
+}
+
+/// Version 8 adds the weekly meal plan (`StoredPlannedMeal`). The stage only adds a table.
+enum LififySchemaV8: VersionedSchema {
+    static let versionIdentifier = Schema.Version(8, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV7.models + [StoredPlannedMeal.self]
+    }
+}
+
+/// Version 9 adds the day ratings of the evening wrap-up (`StoredDayRating`). The stage only adds a table.
+enum LififySchemaV9: VersionedSchema {
+    static let versionIdentifier = Schema.Version(9, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        LififySchemaV8.models + [StoredDayRating.self]
+    }
+}
+
+typealias LififySchemaCurrent = LififySchemaV9
+
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self, LififySchemaV9.self]
     }
 
     static var stages: [MigrationStage] {
@@ -140,7 +187,12 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
                 toVersion: LififySchemaV4.self,
                 willMigrate: { try keepSingleGroups(in: $0) },
                 didMigrate: nil
-            )
+            ),
+            .lightweight(fromVersion: LififySchemaV4.self, toVersion: LififySchemaV5.self),
+            .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self),
+            .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self),
+            .lightweight(fromVersion: LififySchemaV7.self, toVersion: LififySchemaV8.self),
+            .lightweight(fromVersion: LififySchemaV8.self, toVersion: LififySchemaV9.self)
         ]
     }
 

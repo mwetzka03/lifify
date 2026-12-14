@@ -34,8 +34,8 @@ extension LififyRuleTests {
             #expect(ExperienceRank.tier(of: 200) == nil)
             #expect(ExperienceRank.label(level: 12) == "\(ExperienceRank.gold.title) IV")
             #expect(ExperienceRank.label(level: 250) == ExperienceRank.legend.title)
-            #expect(LevelRules.coins(for: 5) == 25 + 100)
-            #expect(LevelRules.coins(for: 6) == 30)
+            #expect(LevelRules.coins(for: 5) == 10 + 40)
+            #expect(LevelRules.coins(for: 6) == 12)
         }
 
         @Test func xpFollowCoinsAndDifficultyAndFallForRepeats() async throws {
@@ -60,14 +60,16 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func abstinenceStepsCountForEveryRun() async throws {
+        @Test func onlyTheRunningAbstinenceRunCountsForXP() async throws {
             try await withTestStore { _ in
                 let now = date(2026, 3, 18, 12)
                 let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-2 * 3_600))
                 AbstinenceSettings.recordRelapse(AbstinenceRelapse(id: UUID(), date: now.addingTimeInterval(-3 * 3_600), lasted: 25 * 3_600), for: quit.id)
                 AbstinenceSettings.setDifficulty(.easy, for: quit.id)
-                // XP equal coins: the old run reached 1h to 24h (3+5+10+15+25), the running one 1h and 2h (3+5).
-                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 58 + 8)
+                // Step XP are half the coins, rounded half up. The old run ended in a relapse and counts
+                // nothing; the running one reached 1h and 2h (2 + 3).
+                #expect(ExperienceRules.total(challenges: [quit], completions: [], now: now) == 5)
+                #expect(ExperienceRules.abstinenceStepXP(.year1) == 420)
             }
         }
 
@@ -115,6 +117,57 @@ extension LififyRuleTests {
                 #expect(paid == [11])
                 try #expect(store.context.fetch(FetchDescriptor<CoinTransaction>()).map(\.amount) == [LevelRules.coins(for: 11)])
             }
+        }
+
+        @Test func levelCoinsFollowTheLevelAndTableRetroactively() async throws {
+            try await withTestStore { store in
+                // An older store: levels 6 to 12 paid at the old five per level, one twice.
+                for level in 6...12 {
+                    store.context.insert(CoinTransaction(title: "Level \(level) erreicht", amount: 5 * level))
+                }
+                store.context.insert(CoinTransaction(title: "Level 8 erreicht", amount: 40))
+                store.context.insert(CoinTransaction(title: "Shop", amount: -30))
+                #expect(LevelRewards.level(inTitle: "Rang Gold · Level 25") == 25)
+                #expect(LevelRewards.level(inTitle: "Reached level 7") == 7)
+                // The level dropped to 10: 11 and 12 go, 6 to 10 pay today's amounts, the floor is 5.
+                #expect(LevelRewards.settle(LevelRules.progress(totalXP: LevelRules.xpToReach(10)), context: store.context).isEmpty)
+                let levelCoins = { try store.context.fetch(FetchDescriptor<CoinTransaction>())
+                    .filter { LevelRewards.level(inTitle: $0.title) != nil }.reduce(0) { $0 + $1.amount } }
+                try #expect(levelCoins() == (6...10).reduce(0) { $0 + LevelRules.coins(for: $1) })
+                // Reaching 11 again pays it again.
+                #expect(LevelRewards.settle(LevelRules.progress(totalXP: LevelRules.xpToReach(11)), context: store.context) == [11])
+                try #expect(levelCoins() == (6...11).reduce(0) { $0 + LevelRules.coins(for: $1) })
+                try #expect(store.wallet() == levelCoins() - 30)
+            }
+        }
+
+        @Test func aStepBookedTwiceInOnePeriodKeepsOneBookingAtTodaysReward() async throws {
+            try await withTestStore { store in
+                MilestoneStore.ensureBuiltIns(available: [.stepsYear])
+                let year = try #require(MilestoneStore.all().first { $0.kind == .stepsYear })
+                let step = try #require(year.thresholds.first)
+                let reachedAt = date(2026, 12, 9, 17)
+                var map = RecordTable.map(StoredMilestoneStep.self)
+                map[MilestoneStore.reachedKey(year, step: step, now: reachedAt)] = reachedAt
+                RecordTable.replace(StoredMilestoneStep.self, with: map)
+                let title = "Meilenstein: \(year.title) · \(MilestoneFormat.value(step, ladder: year))"
+                store.context.insert(CoinTransaction(date: date(2026, 12, 9, 0), title: title, amount: 4))
+                store.context.insert(CoinTransaction(date: reachedAt, title: title, amount: 99))
+                // The same step in another year is its own period and stays.
+                store.context.insert(CoinTransaction(date: date(2025, 6, 1, 12), title: title, amount: 7))
+                MilestoneLedger.reconcile(ladders: MilestoneStore.all(), context: store.context)
+                let left = try store.context.fetch(FetchDescriptor<CoinTransaction>()).filter { $0.title == title }
+                #expect(left.count == 2)
+                #expect(left.first { $0.date == reachedAt }?.amount == MilestoneRules.reward(year, step: step).coins)
+                #expect(left.contains { $0.amount == 7 })
+            }
+        }
+
+        @Test func sameMomentBookingsListTheHighestLevelFirst() {
+            let now = Date(timeIntervalSinceReferenceDate: 1_000)
+            let bookings = [7, 12, 9].map { CoinTransaction(date: now, title: "Level \($0) erreicht", amount: $0) }
+                + [CoinTransaction(date: now.addingTimeInterval(60), title: "Shop", amount: -5)]
+            #expect(CoinLedgerOrder.sorted(bookings).map(\.title) == ["Shop", "Level 12 erreicht", "Level 9 erreicht", "Level 7 erreicht"])
         }
 
         @Test func everyRankHasItsOwnSymbol() {
@@ -166,13 +219,13 @@ extension LififyRuleTests {
                 #expect(MilestoneStore.settle(values: none, context: store.context).map(\.1) == [10])
                 let paid = try store.context.fetch(FetchDescriptor<CoinTransaction>())
                 #expect(paid.map(\.amount) == [MilestoneRules.coins(stepIndex: 0, difficulty: .hard)])
-                #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 100)
+                #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 125)
                 #expect(MilestoneFormat.value(25, ladder: books) == "25 Bücher")
                 MilestoneBonus.set(3, for: .hard)
                 #expect(MilestoneRules.xp(stepIndex: 0, difficulty: .hard) == 150)
                 books.focus = .coins
                 #expect(MilestoneRules.reward(books, step: 10).coins > MilestoneRules.reward(books, step: 10).xp)
-                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 300)
+                #expect(MilestoneBonus.abstinenceCoins(.day30, .medium) == 360)
             }
         }
 
@@ -270,6 +323,39 @@ extension LififyRuleTests {
                 #expect(!MilestoneKind.challengeCount.isBuiltIn)
                 MilestoneStore.syncChallengeLadder(challengeID: gym, title: "GYM", enabled: false)
                 #expect(!MilestoneStore.hasChallengeLadder(gym))
+            }
+        }
+
+        @Test func theLevelListSortsEarnedXPIntoTheLevelItWasEarnedIn() {
+            let day = Date(timeIntervalSince1970: 1_800_000_000)
+            let events = [
+                ExperienceEvent(date: day, title: "Lesen", source: .challenge, xp: 15),
+                ExperienceEvent(date: day.addingTimeInterval(60), title: "Lesen", source: .challenge, xp: 10),
+                ExperienceEvent(date: day.addingTimeInterval(120), title: "Depot · 1.000 €", source: .milestone, xp: 40),
+            ]
+            let levels = ExperienceTimeline.levels(events: events, through: 10)
+            #expect(levels.count == 10)
+            #expect(levels.map(\.threshold) == (1...10).map(LevelRules.xpToReach))
+            // 15 XP stay in level 1; the second check-off (25 in all) reaches level 2, so the
+            // milestone counts in level 2 and lifts the total to 65.
+            #expect(levels[0].items == [LevelHistoryItem(title: "Lesen", source: .challenge, count: 2, xp: 25)])
+            #expect(levels[1].reachedAt == day.addingTimeInterval(60))
+            #expect(levels[1].items.map(\.title) == ["Depot · 1.000 €"])
+            let current = LevelRules.progress(totalXP: 65).level
+            #expect(levels.filter(\.isReached).count == current)
+            #expect(levels[current].reachedAt == nil && levels[current].items.isEmpty)
+        }
+
+        @Test func theTotalIsTheSumOfTheTimeline() async throws {
+            try await withTestStore { _ in
+                let now = Date()
+                let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: now.addingTimeInterval(-26 * 3_600))
+                let read = ChallengeItem(title: "Lesen", recurrence: .daily, rewardCoins: 10)
+                let checks = (1...3).map { ChallengeCompletion(challengeID: read.id, date: now.addingTimeInterval(Double(-$0) * 86_400), earnedCoins: 10) }
+                let events = ExperienceTimeline.events(challenges: [quit, read], completions: checks, now: now)
+                #expect(events.map(\.date) == events.map(\.date).sorted())
+                #expect(events.contains { $0.source == .abstinence })
+                #expect(ExperienceRules.total(challenges: [quit, read], completions: checks, now: now) == events.reduce(0) { $0 + $1.xp })
             }
         }
     }

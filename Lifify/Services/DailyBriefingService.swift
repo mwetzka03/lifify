@@ -29,7 +29,11 @@ enum DailyBriefingService {
             let stamp = dayStamp(day, calendar: calendar)
             items.append((
                 id: "lifify.briefing.\(stamp)",
-                title: L("Tagesbriefing", "Daily briefing"),
+                title: NoticeVoice.pick([
+                    Strings.General.yourDayAtAGlance,
+                    Strings.General.readyForToday,
+                    Strings.General.aQuickLookAtToday
+                ], seed: stamp),
                 body: body(for: day, context: context, calendar: calendar),
                 date: fire
             ))

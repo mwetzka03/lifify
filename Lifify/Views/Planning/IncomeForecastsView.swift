@@ -22,7 +22,7 @@ struct IncomeOverviewView: View {
         List {
             Section {
                 if forecasts.isEmpty {
-                    Text(L("Noch keine Einnahmeprognosen.", "No income forecasts yet."))
+                    Text(Strings.Finance.noIncomeForecastsYet)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(forecasts) { forecast in
@@ -32,12 +32,12 @@ struct IncomeOverviewView: View {
                                 context.delete(forecast)
                                 try? context.save()
                             } label: {
-                                Label(L("Löschen", "Delete"), systemImage: "trash")
+                                Label(Strings.General.delete, systemImage: "trash")
                             }
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: false) {
                             Button { edited = forecast } label: {
-                                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                                Label(Strings.General.edit, systemImage: "pencil")
                             }
                             .appAccentTint()
                         }
@@ -45,15 +45,15 @@ struct IncomeOverviewView: View {
                 Button {
                     showingNew = true
                 } label: {
-                    Label(L("Prognose hinzufügen", "Add forecast"), systemImage: "plus")
+                    Label(Strings.Finance.addForecast, systemImage: "plus")
                 }
             } header: {
-                Text(L("Einnahmeprognosen", "Income forecasts"))
+                Text(Strings.Finance.incomeForecasts)
             }
             .appGlassRow()
-            Section(L("Buchungen", "Transactions")) {
+            Section(Strings.General.transactions) {
                 if incomeEntries.isEmpty {
-                    Text(L("Noch keine Einnahmen.", "No income yet."))
+                    Text(Strings.Finance.noIncomeYet)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(incomeEntries) { entry in
@@ -64,7 +64,7 @@ struct IncomeOverviewView: View {
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Einnahmen", "Income"))
+        .navigationTitle(Strings.Finance.income)
         .sheet(isPresented: $showingNew) { IncomeForecastForm(forecast: nil) }
         .sheet(item: $edited) { IncomeForecastForm(forecast: $0) }
         .sheet(item: $selected) { TransactionDetailView(entry: $0) }
@@ -112,12 +112,12 @@ struct IncomeForecastsView: View {
                         context.delete(forecast)
                         try? context.save()
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                     Button { edited = forecast } label: {
-                        Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        Label(Strings.General.edit, systemImage: "pencil")
                     }
                     .appAccentTint()
                 }
@@ -125,11 +125,11 @@ struct IncomeForecastsView: View {
         }
         .overlay {
             if forecasts.isEmpty {
-                ContentUnavailableView(L("Keine Einnahmeprognosen", "No income forecasts"), systemImage: "calendar.badge.plus")
+                ContentUnavailableView(Strings.Finance.noIncomeForecasts, systemImage: "calendar.badge.plus")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Einnahmeprognosen", "Income forecasts"))
+        .navigationTitle(Strings.Finance.incomeForecasts)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { IncomeForecastForm(forecast: nil) }
         .sheet(item: $edited) { IncomeForecastForm(forecast: $0) }
@@ -164,31 +164,31 @@ struct IncomeForecastForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Name", "Name"), text: $name)
-                TextField(L("Betrag", "Amount"), text: $amount).keyboardType(.decimalPad)
-                Picker(L("Konto", "Account"), selection: $accountID) {
-                    Text(L("Keins", "None")).tag(Optional<UUID>.none)
+                TextField(Strings.General.name, text: $name)
+                TextField(Strings.Finance.amount, text: $amount).keyboardType(.decimalPad)
+                Picker(Strings.General.account, selection: $accountID) {
+                    Text(Strings.Finance.none).tag(Optional<UUID>.none)
                     ForEach(accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }) {
                         Text($0.name).tag(Optional($0.id))
                     }
                 }
-                Picker(L("Rhythmus", "Cadence"), selection: $cadence) {
+                Picker(Strings.Finance.cadence, selection: $cadence) {
                     ForEach(Cadence.allCases) { Text($0.label).tag($0) }
                 }
-                AppDateField(title: L("Erste Zahlung", "First payment"), selection: $firstDate)
-                Picker(L("Fälligkeitsregel", "Due rule"), selection: $dueRule) {
+                AppDateField(title: Strings.Finance.firstPayment, selection: $firstDate)
+                Picker(Strings.Finance.dueRule, selection: $dueRule) {
                     ForEach(DueRule.allCases) { Text($0.label).tag($0) }
                 }
                 if dueRule == .calendarDay {
-                    Stepper("\(L("Tag", "Day")): \(day)", value: $day, in: 1...31)
+                    Stepper("\(Strings.General.day): \(day)", value: $day, in: 1...31)
                 }
             }
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neue Einnahmenprognose", "New income forecast") : L("Einnahmenprognose bearbeiten", "Edit income forecast"))
+            .navigationTitle(existing == nil ? Strings.Finance.newIncomeForecast : Strings.Finance.editIncomeForecast)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }

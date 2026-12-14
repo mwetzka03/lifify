@@ -24,11 +24,11 @@ struct ForecastDetailView: View {
         NavigationStack {
             AppForm {
                 Section {
-                    LabeledContent(L("Art", "Type"), value: kindTitle)
-                    LabeledContent(L("Datum", "Date"), value: AppDate.numeric(item.date))
-                    LabeledContent(L("Betrag", "Amount"), value: Money.signed(cents: displayedAmount))
+                    LabeledContent(Strings.Finance.typeText, value: kindTitle)
+                    LabeledContent(Strings.Finance.date, value: AppDate.numeric(item.date))
+                    LabeledContent(Strings.Finance.amount, value: Money.signed(cents: displayedAmount))
                     if item.refKind == .variable, let remaining {
-                        LabeledContent(L("Noch offen", "Still open"), value: Money.string(cents: remaining))
+                        LabeledContent(Strings.Finance.stillOpen, value: Money.string(cents: remaining))
                     }
                 }
                 .appGlassRow()
@@ -43,10 +43,10 @@ struct ForecastDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Schließen", "Close")) { dismiss() }
+                    Button(Strings.General.close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Sichern", "Save")) {
+                    Button(Strings.General.save) {
                         apply()
                         if item.refKind == .variable {
                             chosen = nil
@@ -63,15 +63,9 @@ struct ForecastDetailView: View {
 
     private var singleAssignmentSection: some View {
         Section {
-            Text(L(
-                "Eine zugewiesene Buchung ersetzt diese Prognose für den ganzen Zeitraum. Die anderen Termine bleiben bestehen. Automatisch erkannte Buchungen gelten weiterhin.",
-                "An assigned transaction replaces this forecast for the whole period. The other dates stay. Bookings recognized automatically still apply."
-            ))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
             if item.refKind == .shopping {
                 if shoppingAssignments.isEmpty {
-                    Text(L("Noch keine Buchung zugeordnet.", "No transaction is assigned yet."))
+                    Text(Strings.Finance.noTransactionIsAssignedYet)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(shoppingAssignments) { entry in
@@ -92,21 +86,15 @@ struct ForecastDetailView: View {
             }
             assignmentPicker
         } header: {
-            Text(L("Buchung zuweisen", "Assign transaction"))
+            InfoHeader(Strings.Finance.assignTransaction2, info: Strings.Finance.anAssignedTransactionReplacesThisForecast)
         }
         .appGlassRow()
     }
 
     private var variableSection: some View {
         Section {
-            Text(L(
-                "Jede zugeordnete Buchung mindert den reservierten Betrag. Weitere Buchungen bleiben möglich, bis der Betrag aufgebraucht ist.",
-                "Each assigned transaction reduces the reserved amount. More transactions can be added until the amount is used up."
-            ))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
             if variableAssignments.isEmpty {
-                Text(L("Noch keine Buchung zugeordnet.", "No transaction is assigned yet."))
+                Text(Strings.Finance.noTransactionIsAssignedYet)
                     .foregroundStyle(.secondary)
             }
             ForEach(variableAssignments) { entry in
@@ -120,13 +108,13 @@ struct ForecastDetailView: View {
                     Button(role: .destructive) {
                         unlinkVariable(entry)
                     } label: {
-                        Label(L("Entfernen", "Remove"), systemImage: "minus.circle")
+                        Label(Strings.Finance.remove, systemImage: "minus.circle")
                     }
                 }
             }
             assignmentPicker
         } header: {
-            Text(L("Buchungen zuweisen", "Assign transactions"))
+            InfoHeader(Strings.Finance.assignTransactions, info: Strings.Finance.eachAssignedTransactionReducesTheAmount)
         }
         .appGlassRow()
     }
@@ -134,11 +122,11 @@ struct ForecastDetailView: View {
     @ViewBuilder
     private var assignmentPicker: some View {
         if candidates.isEmpty {
-            Text(L("In diesem Zeitraum liegt keine passende Buchung.", "This period has no matching transaction."))
+            Text(Strings.Finance.thisPeriodHasNoMatchingTransaction)
                 .foregroundStyle(.secondary)
         } else {
-            Picker(item.refKind == .variable ? L("Weitere Buchung", "Another transaction") : L("Buchung", "Transaction"), selection: $chosen) {
-                Text(L("Keine", "None")).tag(Optional<UUID>.none)
+            Picker(item.refKind == .variable ? Strings.Finance.anotherTransaction : Strings.Finance.transaction, selection: $chosen) {
+                Text(Strings.General.none).tag(Optional<UUID>.none)
                 ForEach(candidates) { entry in
                     Text(choiceLabel(entry)).tag(Optional(entry.id))
                 }
@@ -164,11 +152,11 @@ struct ForecastDetailView: View {
 
     private var kindTitle: String {
         switch item.refKind {
-        case .income: L("Einnahme", "Income")
-        case .fixed: L("Fixkosten", "Fixed cost")
-        case .transfer: L("Umbuchung", "Transfer")
-        case .variable: L("Variable Kosten", "Variable cost")
-        case .shopping: L("Einkaufszettel", "Shopping list")
+        case .income: Strings.General.income
+        case .fixed: Strings.Finance.fixedCost
+        case .transfer: Strings.General.transfer
+        case .variable: Strings.Finance.variableCost
+        case .shopping: Strings.Finance.shoppingList
         }
     }
 

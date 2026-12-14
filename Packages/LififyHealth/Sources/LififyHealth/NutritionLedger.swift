@@ -56,6 +56,7 @@ public enum NutritionLedger {
 
     /// Finds or creates the nutrition challenge.
     private static func ensureChallenge(context: ModelContext) -> ChallengeItem {
+        AutomaticChallengeRepair.restore(mark: challengeMark, titles: Set(NutritionCopy.automaticTitles), context: context)
         let stored = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         let goal = UserBody.current().goal
         let wanted = NutritionCopy.challengeTitle(for: goal)
@@ -68,10 +69,7 @@ public enum NutritionLedger {
         }
         let challenge = ChallengeItem(
             title: wanted,
-            details: L(
-                "Ein Tag zählt, wenn die bestätigten Mahlzeiten zum Ziel passen. Fett verlieren bleibt am oder unter dem Ziel, Halten bleibt nah am Ziel, Muskeln aufbauen erreichen das Ziel. Eine Reihe aus unverarbeiteten und ausgewogenen Mahlzeiten zahlt mehr.",
-                "A day counts when the confirmed meals match the goal. Lose fat stays at or under the target, maintain stays near it, and build muscle reaches it. A run of whole and balanced meals pays more."
-            ),
+            details: Strings.Health.aDayCountsWhenTheConfirmed,
             category: .other,
             recurrence: .daily,
             startDate: Calendar.current.startOfDay(for: .now),
@@ -96,11 +94,8 @@ public enum NutritionLedger {
             return existing
         }
         let reward = RewardItem(
-            title: L("Fast Food", "Fast food"),
-            details: L(
-                "Wird gekauft, wenn eine Mahlzeit als Fast Food erkannt wird.",
-                "Bought when a meal is recognized as fast food."
-            ),
+            title: Strings.Health.fastFood,
+            details: Strings.Health.boughtWhenAMealIsRecognized,
             price: MealScore.fastFoodPrice,
             icon: "takeoutbag.and.cup.and.straw",
             colorHex: "#C4554A"

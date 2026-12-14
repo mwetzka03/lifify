@@ -31,12 +31,12 @@ struct TransferForecastsView: View {
                         TransferForecastStore.remove(id: forecast.id)
                         reload()
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                     Button { edited = forecast } label: {
-                        Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        Label(Strings.General.edit, systemImage: "pencil")
                     }
                     .appAccentTint()
                 }
@@ -45,11 +45,11 @@ struct TransferForecastsView: View {
         }
         .overlay {
             if forecasts.isEmpty {
-                ContentUnavailableView(L("Keine Umbuchungsprognosen", "No transfer forecasts"), systemImage: "arrow.left.arrow.right")
+                ContentUnavailableView(Strings.Finance.noTransferForecasts, systemImage: "arrow.left.arrow.right")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Umbuchungsprognosen", "Transfer forecasts"))
+        .navigationTitle(Strings.Finance.transferForecasts)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .onAppear { reload() }
         .sheet(isPresented: $showingNew, onDismiss: { reload() }) { TransferForecastForm(forecast: nil) }
@@ -93,37 +93,37 @@ struct TransferForecastForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Name", "Name"), text: $name)
-                TextField(L("Betrag", "Amount"), text: $amount).keyboardType(.decimalPad)
-                Picker(L("Von", "From"), selection: $fromAccountID) {
-                    Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                TextField(Strings.General.name, text: $name)
+                TextField(Strings.Finance.amount, text: $amount).keyboardType(.decimalPad)
+                Picker(Strings.General.from, selection: $fromAccountID) {
+                    Text(Strings.General.select).tag(Optional<UUID>.none)
                     ForEach(cashAccounts) { account in
                         Text(account.name).tag(Optional(account.id))
                     }
                 }
-                Picker(L("Nach", "To"), selection: $toAccountID) {
-                    Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                Picker(Strings.Finance.to, selection: $toAccountID) {
+                    Text(Strings.General.select).tag(Optional<UUID>.none)
                     ForEach(cashAccounts) { account in
                         Text(account.name).tag(Optional(account.id))
                     }
                 }
-                Picker(L("Rhythmus", "Cadence"), selection: $cadence) {
+                Picker(Strings.Finance.cadence, selection: $cadence) {
                     ForEach(Cadence.allCases) { Text($0.label).tag($0) }
                 }
-                AppDateField(title: L("Erste Umbuchung", "First transfer"), selection: $firstDate)
-                Picker(L("Fälligkeitsregel", "Due rule"), selection: $dueRule) {
+                AppDateField(title: Strings.Finance.firstTransfer, selection: $firstDate)
+                Picker(Strings.Finance.dueRule, selection: $dueRule) {
                     ForEach(DueRule.allCases) { Text($0.label).tag($0) }
                 }
                 if dueRule == .calendarDay {
-                    Stepper("\(L("Tag", "Day")): \(day)", value: $day, in: 1...31)
+                    Stepper("\(Strings.General.day): \(day)", value: $day, in: 1...31)
                 }
             }
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neue Umbuchungsprognose", "New transfer forecast") : L("Umbuchungsprognose bearbeiten", "Edit transfer forecast"))
+            .navigationTitle(existing == nil ? Strings.Finance.newTransferForecast : Strings.Finance.editTransferForecast)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }

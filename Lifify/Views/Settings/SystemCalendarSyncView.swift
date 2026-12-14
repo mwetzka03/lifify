@@ -17,17 +17,14 @@ struct SystemCalendarSyncView: View {
     /// Names the list that automatic picks.
     private var automaticTitle: String {
         let picked = ReminderListChoice.pick(from: lists, stored: nil)
-        let name = lists.first { $0.id == picked }?.title ?? L("Standardliste", "default list")
-        return "\(L("Automatisch", "Automatic")) (\(name))"
+        let name = lists.first { $0.id == picked }?.title ?? Strings.General.defaultList
+        return "\(Strings.General.automatic) (\(name))"
     }
 
     var body: some View {
         AppForm {
             Section {
-                Text(L(
-                    "Sobald der Zugriff da ist, gleicht Lifify den Kalender beim Öffnen ab. Hier kannst du denselben Abgleich von Hand starten.",
-                    "Once access is allowed, Lifify syncs the calendar when it opens. You can start the same sync here by hand."
-                ))
+                Text(Strings.General.onceAccessIsAllowedLififySyncs)
                 Button {
                     Task {
                         await service.sync(context: context, existingEvents: events, existingChallenges: challenges)
@@ -36,38 +33,33 @@ struct SystemCalendarSyncView: View {
                     if service.isSyncing {
                         ProgressView()
                     } else {
-                        Label(L("Jetzt synchronisieren", "Sync now"), systemImage: "arrow.triangle.2.circlepath")
+                        Label(Strings.General.syncNow, systemImage: "arrow.triangle.2.circlepath")
                     }
                 }
                 .disabled(service.isSyncing)
             } header: {
-                Text(L("Systemintegration", "System integration"))
+                Text(Strings.General.systemIntegration)
             }
             .appGlassRow()
             Section {
-                Picker(L("Liste für Challenges", "List for challenges"), selection: $listID) {
+                Picker(Strings.General.listForChallenges, selection: $listID) {
                     Text(automaticTitle).tag("")
                     ForEach(lists) { Text($0.title).tag($0.id) }
                 }
             } header: {
-                Text(L("Erinnerungen", "Reminders"))
-            } footer: {
-                Text(L(
-                    "In diese Liste legt Lifify neue Challenges als Erinnerung an. Automatisch heißt: eine Liste namens To-Do, sonst die Standardliste. Bestehende Erinnerungen bleiben in ihrer Liste.",
-                    "Lifify creates new challenges as reminders in this list. Automatic means a list named To-Do, else the default list. Existing reminders stay in their list."
-                ))
+                InfoHeader(Strings.General.reminders, info: Strings.General.lififyAddsNewChallengesToThis)
             }
             .appGlassRow()
             .task { lists = await CalendarBridge.current.reminderLists() }
             Section {
-                LabeledContent(L("Importierte Termine", "Imported events"), value: "\(events.filter { $0.externalIdentifier != nil && !$0.isReminderSuggestion }.count)")
-                LabeledContent(L("Importierte Erinnerungen", "Imported reminders"), value: "\(events.filter(\.isReminderSuggestion).count)")
+                LabeledContent(Strings.General.importedEvents, value: "\(events.filter { $0.externalIdentifier != nil && !$0.isReminderSuggestion }.count)")
+                LabeledContent(Strings.General.importedReminders, value: "\(events.filter(\.isReminderSuggestion).count)")
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Kalender-Sync", "Calendar sync"))
-        .alert(L("Synchronisierung", "Sync"), isPresented: Binding(
+        .navigationTitle(Strings.General.calendarSync)
+        .alert(Strings.General.sync, isPresented: Binding(
             get: { service.message != nil },
             set: { if !$0 { service.message = nil } }
         )) {

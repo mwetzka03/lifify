@@ -152,7 +152,7 @@ public enum BudgetAlerts {
         if settings.daily, let overrun = inputs.home?.dailyOverrun(now: now) {
             let key = "daily|\(now.dayKey)"
             if result.sent.insert(key).inserted {
-                result.alerts.append(BudgetAlert(key: key, text: L("Tagesbudget um \(Money.string(cents: overrun)) überschritten", "Daily budget exceeded by \(Money.string(cents: overrun))")))
+                result.alerts.append(BudgetAlert(key: key, text: Strings.Finance.dailyBudgetExceededBy(Money.string(cents: overrun))))
             }
         }
         return result
@@ -176,7 +176,7 @@ public enum BudgetAlerts {
         crossed.forEach { result.sent.insert("\(key)|\($0)") }
         guard isNew else { return }
         let percent = spent * 100 / limit
-        result.alerts.append(BudgetAlert(key: highestKey, text: L("\(name): \(percent) % verbraucht", "\(name): \(percent) % used")))
+        result.alerts.append(BudgetAlert(key: highestKey, text: Strings.Finance.percentUsed(name, percent)))
     }
 
     /// Builds one notification for all new warnings.
@@ -185,8 +185,8 @@ public enum BudgetAlerts {
     /// - Returns: Title and text, or `nil` without warnings.
     public static func message(for alerts: [BudgetAlert]) -> (title: String, body: String)? {
         guard let first = alerts.first else { return nil }
-        guard alerts.count > 1 else { return (L("Budget-Warnung", "Budget warning"), first.text) }
-        return (L("\(alerts.count) Budget-Warnungen", "\(alerts.count) budget warnings"), alerts.map(\.text).joined(separator: "\n"))
+        guard alerts.count > 1 else { return (Strings.Finance.budgetAlert, first.text) }
+        return (Strings.Finance.budgetAlerts(alerts.count), alerts.map(\.text).joined(separator: "\n"))
     }
 }
 

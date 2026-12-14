@@ -26,6 +26,8 @@ struct RootView: View {
     @State private var resumeLocked = false
     @State private var leftForeground = false
     @State private var reviewSources: [AssignmentInbox.Source] = []
+    @State private var showsWrapUp = false
+    @State private var healthTile = 0
 
     /// The root screen of a tab.
     @ViewBuilder
@@ -48,7 +50,7 @@ struct RootView: View {
         case 2:
             NavigationStack { ChallengesView() }
         case 3:
-            NavigationStack(path: $healthPath) { HealthView() }
+            NavigationStack(path: $healthPath) { HealthView(selectedTile: $healthTile) }
         case 4:
             NavigationStack { SettingsView() }
         default:
@@ -77,6 +79,8 @@ struct RootView: View {
         .environmentObject(financeFilters)
         .environment(financeLock)
         .preferredColorScheme(colorScheme)
+        // Rounded type throughout gives the app a friendlier, more playful voice.
+        .fontDesign(.rounded)
         .appAccentTint()
         .task {
             LaunchTrace.mark("root task")
@@ -89,10 +93,17 @@ struct RootView: View {
             LaunchTrace.mark("progression")
             LaunchTrace.measure("nutrition") { NutritionLedger.settle(context: context, sessions: workouts.sessions) }
             LaunchTrace.measure("widgets") { WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions) }
+            LinkCleanup.observeDeletions(in: context)
+            LaunchTrace.measure("link cleanup") { LinkCleanup.run(context: context) }
+            OneTimeDay.repairOnce(context: context, events: (try? context.fetch(FetchDescriptor<ChallengeCalendarEvent>())) ?? [])
             // Plans for a fund not held yet get an empty position, priced by the refresh below.
             let added = SavingsPlanPositions.ensure(context: context)
             await MarketDataService.refresh(holdings: holdings + added, context: context)
             LaunchTrace.mark("prices")
+            // Reminders are not needed for the first frame, so they wait until after the prices.
+            await ContractTermsStore.scheduleReminders(costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? [])
+            await EveningWrapUp.reschedule()
+            if let container = LififyDatabase.container { await HistoryPruning.prune(container: container) }
         }
         .onAppear {
             LaunchTrace.mark("root appear")
@@ -107,6 +118,7 @@ struct RootView: View {
             NotificationCenter.default.publisher(for: ModelContext.didSave)
                 .debounce(for: .seconds(2), scheduler: DispatchQueue.main)
         ) { _ in
+            LinkCleanup.runIfDeleted(context: context)
             Task {
                 await BudgetAlertService.check(context: context)
                 await DailyBriefingService.scheduleFollowUps(context: context, sessions: workouts.sessions)
@@ -138,6 +150,9 @@ struct RootView: View {
         }
         .sheet(isPresented: Binding(get: { !reviewSources.isEmpty }, set: { if !$0 { reviewSources = [] } })) {
             AssignmentReviewView(sources: reviewSources)
+        }
+        .sheet(isPresented: $showsWrapUp) {
+            EveningWrapUpView { NotificationRoute.open(ControlRoute.meal) }
         }
         .task(id: scenePhase) {
             switch scenePhase {
@@ -204,6 +219,13 @@ struct RootView: View {
             openTraining(plan)
         } else if route == ProgressionNotices.route {
             selectedTab = 2
+        } else if route == ControlRoute.meal || route == ControlRoute.training {
+            selectedTab = 3
+            healthTile = route == ControlRoute.meal ? 1 : 0
+        } else if route == ControlRoute.home {
+            selectedTab = 0
+        } else if route == EveningWrapUp.route {
+            showsWrapUp = true
         } else if route == PeriodReviewNotifier.route {
             selectedTab = 1
             financePath.append(FinanceRoute.periodReview)

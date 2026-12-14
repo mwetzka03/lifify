@@ -34,7 +34,7 @@ func withTestStore<T>(_ body: @MainActor (TestStore) async throws -> T) async th
     LififyAssembly.install()
     let suite = "lifify.tests.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
-    let schema = Schema(LififySchemaV4.models)
+    let schema = Schema(LififySchemaCurrent.models)
     let configuration = ModelConfiguration(suite, schema: schema, isStoredInMemoryOnly: true)
     let container = try ModelContainer(for: schema, configurations: [configuration])
     let files = FileManager.default.temporaryDirectory.appendingPathComponent(suite, isDirectory: true)
@@ -90,4 +90,10 @@ func expectScenario(_ scenario: @MainActor () -> RuleScenario) async throws {
         let result = scenario()
         #expect(result.passed, "\(result.name): \(result.detail ?? result.reading)")
     }
+}
+
+/// The expected text in the app's language. Only tests hold texts as literals, to check that the
+/// language files give the right text; the app reads every text from `Strings`.
+func L(_ german: String, _ english: String) -> String {
+    Localizer.language == "en" ? english : german
 }

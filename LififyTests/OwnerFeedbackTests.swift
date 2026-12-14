@@ -46,16 +46,17 @@ extension LififyRuleTests {
         @Test func theCalorieNoteFollowsTheGoal() throws {
             let under = try #require(CalorieNudge.note(goal: .loseFat, target: 2_000, eaten: 1_500))
             #expect(under.body.contains("500"))
-            #expect(under.title == L("Bisher gut gemacht", "Well done so far"))
             let over = try #require(CalorieNudge.note(goal: .loseFat, target: 2_000, eaten: 2_300))
             #expect(over.body.contains("300"))
+            #expect(under.title != over.title)
             let gain = try #require(CalorieNudge.note(goal: .gainMuscle, target: 3_000, eaten: 2_200))
             #expect(gain.body.contains("800"))
             let reached = try #require(CalorieNudge.note(goal: .gainMuscle, target: 3_000, eaten: 3_100))
-            #expect(reached.title == L("Ziel erreicht", "Goal reached"))
+            #expect(reached.title != gain.title)
             let empty = try #require(CalorieNudge.note(goal: .loseFat, target: 2_000, eaten: 0))
             #expect(empty.body.contains("2000"))
-            #expect(CalorieNudge.note(goal: .maintain, target: 2_000, eaten: 1_950)?.title == L("Im Zielbereich", "In range"))
+            let inRange = CalorieNudge.note(goal: .maintain, target: 2_000, eaten: 1_950)?.title
+            #expect(inRange != nil && inRange != CalorieNudge.note(goal: .maintain, target: 2_000, eaten: 1_000)?.title)
             #expect(CalorieNudge.note(goal: .maintain, target: nil, eaten: 100) == nil)
         }
 

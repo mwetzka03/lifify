@@ -144,7 +144,7 @@ public enum ChallengeCategoryStore {
     /// Returns all custom categories.
     public static func all() -> [CustomChallengeCategory] {
         if let cache { return cache }
-        let decoded = LinkTable.decoded(.customCategories, as: [CustomChallengeCategory].self)["all"] ?? []
+        let decoded = RecordTable.lists(StoredChallengeCategory.self)["all"] ?? []
         cache = decoded
         return decoded
     }
@@ -182,7 +182,7 @@ public enum ChallengeCategoryStore {
     /// Removes all categories.
     public static func reset() {
         cache = []
-        LinkTable.clear(.customCategories)
+        RecordTable.replace(StoredChallengeCategory.self, with: [:])
         bump()
     }
 
@@ -211,7 +211,7 @@ public enum ChallengeCategoryStore {
     /// Writes the categories.
     private static func save(_ items: [CustomChallengeCategory]) {
         cache = items
-        LinkTable.replaceEncoded(.customCategories, with: items.isEmpty ? [:] : ["all": items])
+        RecordTable.replaceLists(StoredChallengeCategory.self, with: items.isEmpty ? [:] : ["all": items], key: RecordTable.listKey)
         bump()
     }
 

@@ -23,6 +23,7 @@ struct NutritionBoard: View {
     @State private var meals: [MealRecord] = []
     @State private var edited: MealRecord?
     @State private var photoItem: PhotosPickerItem?
+    @State private var showsBarcode = false
     @State private var showsPhotoPicker = false
     @State private var showsCamera = false
     @State private var showsDayPicker = false
@@ -54,8 +55,21 @@ struct NutritionBoard: View {
             addRow
             quickAddRow(dayKey: key)
             mealCard(dayMeals)
+            NavigationLink(value: HealthRoute.mealPlan) {
+                Label(Strings.Health.mealPlan, systemImage: "calendar")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .appActionTile()
+            }
+            .buttonStyle(.bouncy)
         }
-        .onAppear(perform: reload)
+        .onAppear(perform: showStoredMeals)
+        .task {
+            // Settling books the day's coins and can take a moment; it waits for the page swipe to
+            // finish, so the swipe from Training does not stutter.
+            try? await Task.sleep(for: .milliseconds(450))
+            reload()
+        }
         .onChange(of: day) {
             let start = min(calendar.startOfDay(for: day), today)
             if start != day { day = start }
@@ -63,18 +77,18 @@ struct NutritionBoard: View {
         .sheet(isPresented: $showsDayPicker) {
             NavigationStack {
                 DatePicker(
-                    L("Tag", "Day"),
+                    Strings.General.day,
                     selection: $day,
                     in: ...Date(),
                     displayedComponents: .date
                 )
                 .datePickerStyle(.graphical)
                 .padding()
-                .navigationTitle(L("Tag", "Day"))
+                .navigationTitle(Strings.General.day)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(L("Fertig", "Done")) { showsDayPicker = false }
+                        Button(Strings.General.done2) { showsDayPicker = false }
                     }
                 }
             }
@@ -126,7 +140,7 @@ struct NutritionBoard: View {
                 showsDayPicker = true
             } label: {
                 VStack(spacing: 2) {
-                    Text(calendar.isDate(day, inSameDayAs: today) ? L("Heute", "Today") : AppDate.weekdayWide(day))
+                    Text(calendar.isDate(day, inSameDayAs: today) ? Strings.General.today : AppDate.weekdayWide(day))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(AppDate.numeric(day))
@@ -158,7 +172,7 @@ struct NutritionBoard: View {
         return VStack(alignment: .leading, spacing: 8) {
             if let target {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(L("Ziel", "Target"))
+                    Text(Strings.General.target)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -166,25 +180,19 @@ struct NutritionBoard: View {
                         .font(.title3.weight(.semibold))
                 }
                 HStack {
-                    nutrientLine(L("Gegessen", "Eaten"), "\(eaten) kcal")
+                    nutrientLine(Strings.Health.eaten, "\(eaten) kcal")
                     Spacer()
-                    nutrientLine(L("Übrig", "Left"), "\(target - eaten) kcal")
+                    nutrientLine(Strings.Health.left, "\(target - eaten) kcal")
                 }
                 nutrientBoard(meals: meals, measures: measures, sex: sex, goal: goal, calorieTarget: target)
                 calorieReward(target: target, meals: meals)
                 if trained {
-                    Text(L(
-                        "Training an diesem Tag: +\(NutritionPlan.trainingBonus) kcal.",
-                        "Workout on this day: +\(NutritionPlan.trainingBonus) kcal."
-                    ))
+                    Text(Strings.Health.workoutOnThisDayKcal(NutritionPlan.trainingBonus))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 }
             } else if !measures.isComplete {
-                Text(L(
-                    "Trag Größe und Gewicht unter Nutzereinstellungen ein. Daraus wird das Tagesziel.",
-                    "Add height and weight under User settings. That sets the daily target."
-                ))
+                Text(Strings.Health.addHeightAndWeightUnderUser)
                 .foregroundStyle(.secondary)
             }
             fastFoodCharge(meals)
@@ -259,7 +267,7 @@ struct NutritionBoard: View {
             Text("\(eaten) \(nutrient.unit)")
                 .font(prominent ? .body.weight(.semibold) : .caption.weight(.semibold))
                 .foregroundStyle(over ? Color.orange : Color.primary)
-            Text(L("\(recommended) \(nutrient.unit) empfohlen", "\(recommended) \(nutrient.unit) suggested"))
+            Text(Strings.Health.suggested(recommended, nutrient.unit))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
@@ -269,22 +277,28 @@ struct NutritionBoard: View {
         HStack(spacing: 10) {
             Menu {
                 if CameraCapture.isAvailable {
-                    Button(L("Foto aufnehmen", "Take photo"), systemImage: "camera") {
+                    Button(Strings.General.takePhoto, systemImage: "camera") {
                         showsCamera = true
                     }
                 }
-                Button(L("Galerie", "Library"), systemImage: "photo.on.rectangle") {
+                Button(Strings.General.library, systemImage: "photo.on.rectangle") {
                     showsPhotoPicker = true
                 }
+                Button(Strings.Health.barcode, systemImage: "barcode.viewfinder") {
+                    showsBarcode = true
+                }
             } label: {
-                Label(recognizing ? NutritionCopy.recognizing : L("Foto", "Photo"), systemImage: recognizing ? "hourglass" : "camera")
+                Label(recognizing ? NutritionCopy.recognizing : Strings.Health.photo, systemImage: recognizing ? "hourglass" : "camera")
                     .frame(maxWidth: .infinity)
                     .padding(14)
-                    .appGlassCard(radius: 18)
+                    .appActionTile()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bouncy)
             .disabled(recognizing)
             .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
+            .sheet(isPresented: $showsBarcode) {
+                BarcodeScanView(dayKey: NutritionPlan.dayKey(day)) { edited = $0 }
+            }
             Button {
                 let key = NutritionPlan.dayKey(day)
                 edited = MealRecord(
@@ -294,12 +308,12 @@ struct NutritionBoard: View {
                     status: .confirmed
                 )
             } label: {
-                Label(L("Manuell", "Manual"), systemImage: "square.and.pencil")
+                Label(Strings.General.manual, systemImage: "square.and.pencil")
                     .frame(maxWidth: .infinity)
                     .padding(14)
-                    .appGlassCard(radius: 18)
+                    .appActionTile()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.bouncy)
         }
     }
 
@@ -309,13 +323,14 @@ struct NutritionBoard: View {
         let favorites = MealFavorites.all()
         let recent = MealFavorites.recent(in: meals)
         if !favorites.isEmpty || !recent.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(favorites) { quickAddChip($0, symbol: "heart.fill", dayKey: dayKey) }
                     ForEach(recent) { quickAddChip($0, symbol: "clock.arrow.circlepath", dayKey: dayKey) }
                 }
             }
-            .accessibilityLabel(L("Favoriten und zuletzt gegessen", "Favorites and recent meals"))
+            .scrollIndicators(.hidden)
+            .accessibilityLabel(Strings.Health.favoritesAndRecentMeals)
         }
     }
 
@@ -368,7 +383,7 @@ struct NutritionBoard: View {
                         MealLog.remove(id: meal.id)
                         reload()
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
             }
@@ -385,7 +400,7 @@ struct NutritionBoard: View {
             reload()
         } label: {
             Label(
-                isFavorite ? L("Aus Favoriten entfernen", "Remove from favorites") : L("Zu Favoriten", "Add to favorites"),
+                isFavorite ? Strings.Health.removeFromFavorites : Strings.Health.addToFavorites,
                 systemImage: isFavorite ? "heart.slash" : "heart"
             )
         }
@@ -395,7 +410,7 @@ struct NutritionBoard: View {
     private func mealRow(_ meal: MealRecord) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(meal.title.isEmpty ? L("Mahlzeit", "Meal") : meal.title)
+                Text(meal.title.isEmpty ? Strings.Health.meal : meal.title)
                     .foregroundStyle(.primary)
                 Text(mealCaption(meal))
                     .font(.caption)
@@ -412,7 +427,7 @@ struct NutritionBoard: View {
                     .foregroundStyle(MealFavorites.contains(meal) ? Color.red : Color.secondary)
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(L("Favorit", "Favorite"))
+            .accessibilityLabel(Strings.Health.favorite)
         }
         .padding(14)
         .contentShape(Rectangle())
@@ -423,7 +438,7 @@ struct NutritionBoard: View {
         let protein = NutritionPlan.rounded(.protein, meals: [meal])
         var parts = ["\(protein) \(Nutrient.protein.unit) \(Nutrient.protein.label)"]
         parts.append(meal.kind.label)
-        if meal.status == .draft { parts.append(L("Entwurf", "Draft")) }
+        if meal.status == .draft { parts.append(Strings.General.draft) }
         if meal.source == .photo, !MealRecognition.isConnected {
             parts.append(NutritionCopy.recognitionPending)
         }
@@ -463,7 +478,7 @@ struct NutritionBoard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if streak > 0 {
-                    Text("\(L("Serie", "Streak")) \(streak)")
+                    Text("\(Strings.Health.streak) \(streak)")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -472,7 +487,7 @@ struct NutritionBoard: View {
             if coins > 0 {
                 CoinAmountView(amount: coins, showsPlus: true)
             } else {
-                Text(L("0 Coins", "0 coins"))
+                Text(Strings.Health.n0Coins)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -485,7 +500,7 @@ struct NutritionBoard: View {
         let count = meals.filter { $0.kind == .fastFood }.count
         if count > 0 {
             HStack {
-                Text(L("Fast Food im Shop", "Fast food in the shop"))
+                Text(Strings.Health.fastFoodInTheShop)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text("−\(count * MealScore.fastFoodPrice)")
@@ -495,7 +510,12 @@ struct NutritionBoard: View {
         }
     }
 
-    /// Reloads the meals.
+    /// Shows the stored meals at once, without settling the coins yet.
+    private func showStoredMeals() {
+        meals = MealLog.all()
+    }
+
+    /// Settles the day's coins and reloads the meals.
     private func reload() {
         NutritionLedger.settle(context: context, sessions: store.sessions)
         meals = MealLog.all()
@@ -537,7 +557,7 @@ struct NutritionBoard: View {
         var meal = MealRecord(
             id: id,
             dayKey: key,
-            title: L("Mahlzeit", "Meal"),
+            title: Strings.Health.meal,
             note: MealRecognition.isConnected ? NutritionCopy.recognizing : NutritionCopy.recognitionPending,
             source: .photo,
             status: .draft,
@@ -595,8 +615,8 @@ private struct MealEditor: View {
         NavigationStack {
             AppForm {
                 Section {
-                    TextField(L("Name", "Name"), text: $meal.title)
-                    Picker(L("Art", "Kind"), selection: Binding(
+                    TextField(Strings.General.name, text: $meal.title)
+                    Picker(Strings.Health.kind, selection: Binding(
                         get: { meal.kind },
                         set: { meal.kind = $0 }
                     )) {
@@ -607,7 +627,7 @@ private struct MealEditor: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         TextField(
-                            L("Rückmeldung an die Erkennung", "Feedback for recognition"),
+                            Strings.Health.feedbackForRecognition,
                             text: $meal.correction,
                             axis: .vertical
                         )
@@ -629,41 +649,35 @@ private struct MealEditor: View {
                 .appGlassRow()
                 if meal.source == .photo, meal.status == .draft {
                     Section {
-                        Button(rereading ? NutritionCopy.recognizing : L("Nur Rückmeldung merken", "Keep the feedback only")) {
+                        Button(rereading ? NutritionCopy.recognizing : Strings.Health.keepTheFeedbackOnly) {
                             Task { await keepFeedback() }
                         }
                         .disabled(rereading)
-                    } footer: {
-                        Text(MealRecognition.isConnected
-                            ? L(
-                                "Die Rückmeldung geht mit dem Foto noch einmal an die Erkennung. Stimmt übernimmt die Werte.",
-                                "The feedback goes back to recognition with the photo. Correct keeps the values."
-                            )
-                            : L(
-                                "Die Rückmeldung bleibt auf dem Gerät. Sie geht erst raus, wenn unter Gesundheit ein Schlüssel steht.",
-                                "The feedback stays on the device. It is sent only once a key is saved under Health."
-                            ))
+                    } header: {
+                        InfoHeader(Strings.Health.feedback, info: MealRecognition.isConnected
+                            ? Strings.Health.theFeedbackGoesBackToRecognition
+                            : Strings.Health.theFeedbackStaysOnTheDevice)
                     }
                     .appGlassRow()
                 }
             }
             .appGlassList()
-            .navigationTitle(meal.source == .photo ? L("Foto prüfen", "Review photo") : L("Mahlzeit", "Meal"))
+            .navigationTitle(meal.source == .photo ? Strings.Health.reviewPhoto : Strings.Health.meal)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     if MealLog.all().contains(where: { $0.id == meal.id }) {
-                        Button(L("Löschen", "Delete"), role: .destructive) {
+                        Button(Strings.General.delete, role: .destructive) {
                             onDelete(meal)
                             dismiss()
                         }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(meal.source == .photo ? L("Stimmt", "Correct") : L("Sichern", "Save")) {
+                    Button(meal.source == .photo ? Strings.Health.correct : Strings.General.save) {
                         store(status: .confirmed)
                     }
                 }
@@ -734,7 +748,7 @@ private struct MealEditor: View {
     private func store(status: MealStatus) {
         var saved = meal
         if saved.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            saved.title = L("Mahlzeit", "Meal")
+            saved.title = Strings.Health.meal
         }
         var nutrients: [String: Double] = [:]
         for nutrient in Nutrient.allCases {

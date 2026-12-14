@@ -40,14 +40,14 @@ struct HomeActivityCard: View {
         let figures = StepStats.range(steps.steps, from: start, to: end, now: .now)
         return VStack(alignment: .trailing, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                ActivityHeading(title: L("Schritte", "Steps"), symbol: "figure.walk")
+                ActivityHeading(title: Strings.Health.steps, symbol: "figure.walk")
                 Spacer()
                 Text(figures.total.formatted())
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
             }
             if !isSingleDay, let average = figures.average {
-                Text("Ø \(average.formatted()) \(L("pro Tag", "per day"))")
+                Text("Ø \(average.formatted()) \(Strings.Health.perDay)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -57,7 +57,7 @@ struct HomeActivityCard: View {
     /// The trainings the calendar plans in the range.
     private func trainingRows(_ items: [TrainingAgendaItem]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            ActivityHeading(title: L("Trainings", "Workouts"), symbol: "figure.strengthtraining.traditional")
+            ActivityHeading(title: Strings.General.workouts, symbol: "figure.strengthtraining.traditional")
             ForEach(items.prefix(8)) { item in
                 HStack {
                     Text(isSingleDay ? AppDate.time(item.date) : AppDate.weekdayShort(item.date) + " " + AppDate.time(item.date))

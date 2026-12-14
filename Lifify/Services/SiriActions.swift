@@ -41,17 +41,17 @@ enum SiriActions {
     static func checkOff(id: UUID, context: ModelContext, now: Date = AppClock.now) -> String {
         let challenges = (try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? []
         guard let challenge = challenges.first(where: { $0.id == id }) else {
-            return L("Diese Challenge gibt es nicht mehr.", "That challenge no longer exists.")
+            return Strings.General.thatChallengeNoLongerExists
         }
         guard canCheckOff(challenge) else {
-            return L("\(challenge.title) lässt sich so nicht abhaken.", "\(challenge.title) can't be checked off this way.")
+            return Strings.General.canTBeCheckedOffThis(challenge.title)
         }
         let completions = (try? context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
         let events = (try? context.fetch(FetchDescriptor<ChallengeCalendarEvent>())) ?? []
         let done = ChallengeService.markCompletedIfNeeded(challenge: challenge, date: now, completions: completions, events: events, context: context)
         return done
-            ? L("\(challenge.title) ist abgehakt.", "\(challenge.title) is checked off.")
-            : L("\(challenge.title) war heute schon erledigt.", "\(challenge.title) was already done today.")
+            ? Strings.General.isCheckedOff(challenge.title)
+            : Strings.General.wasAlreadyDoneToday(challenge.title)
     }
 
     /// Enters a confirmed meal for today.
@@ -65,7 +65,7 @@ enum SiriActions {
     /// - Returns: The sentence Siri says.
     static func logMeal(title: String, calories: Int?, context: ModelContext, sessions: [WorkoutSession], now: Date = .now) -> String {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return L("Die Mahlzeit braucht einen Namen.", "The meal needs a name.") }
+        guard !name.isEmpty else { return Strings.General.theMealNeedsAName }
         let known = MealFavorites.all().first { $0.id == MealFavorites.key(for: name) }
         var meal = known.map { MealFavorites.meal(from: $0, dayKey: NutritionPlan.dayKey(now), now: now) }
             ?? MealRecord(dayKey: NutritionPlan.dayKey(now), title: name, createdAt: now, source: .manual, status: .confirmed)
@@ -74,8 +74,8 @@ enum SiriActions {
         NutritionLedger.settle(context: context, sessions: sessions)
         let amount = NutritionPlan.rounded(.calories, meals: [meal])
         return amount > 0
-            ? L("\(name) mit \(amount) kcal ist eingetragen.", "\(name) with \(amount) kcal is logged.")
-            : L("\(name) ist eingetragen.", "\(name) is logged.")
+            ? Strings.General.withKcalIsLogged(name, amount)
+            : Strings.General.isLogged(name)
     }
 
     /// Reads the remaining budget and what is left per day.
@@ -83,11 +83,11 @@ enum SiriActions {
         let budget = HomeBudget.current(context: context, now: now)
         let remaining = Money.string(cents: budget.remaining)
         guard budget.remaining >= 0 else {
-            return L("Dein Budget ist um \(Money.string(cents: -budget.remaining)) überzogen.", "Your budget is over by \(Money.string(cents: -budget.remaining)).")
+            return Strings.General.yourBudgetIsOverBy(Money.string(cents: -budget.remaining))
         }
         guard let daily = budget.dailyAllowance(now: now) else {
-            return L("Du hast noch \(remaining).", "You have \(remaining) left.")
+            return Strings.General.youHaveLeft(remaining)
         }
-        return L("Du hast noch \(remaining), das sind \(Money.string(cents: daily)) pro Tag.", "You have \(remaining) left, which is \(Money.string(cents: daily)) per day.")
+        return Strings.General.youHaveLeftWhichIsPer(remaining, Money.string(cents: daily))
     }
 }

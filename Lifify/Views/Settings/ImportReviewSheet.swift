@@ -26,12 +26,7 @@ struct ImportReviewSheet: View {
                             }
                         }
                     } header: {
-                        Text(L("Noch nicht gebucht", "Not booked yet"))
-                    } footer: {
-                        Text(L(
-                            "An diesem Tag hat die Datei mehr Zeilen als das Konto. Übernehmen ist an. Ausschalten lässt die Zeile weg.",
-                            "This day has more rows in the file than on the account. Import is on. Turn it off to leave the row out."
-                        ))
+                        InfoHeader(Strings.Finance.notBookedYet, info: Strings.Finance.thisDayHasMoreRowsIn)
                     }
                     .appGlassRow()
                 }
@@ -44,27 +39,24 @@ struct ImportReviewSheet: View {
                                 }
                             }
                         } label: {
-                            Text(L("Ähnliche Buchungen", "Similar transactions"))
+                            Text(Strings.Finance.similarTransactions)
                         }
-                    } footer: {
-                        Text(L(
-                            "Gleicher Empfänger, gleicher Betrag, nahes Datum. Klappe die Liste auf, um eine trotzdem zu übernehmen.",
-                            "Same payee, same amount, nearby date. Expand the list to import one anyway."
-                        ))
+                    } header: {
+                        InfoHeader(Strings.Finance.probablyBookedAlready, info: Strings.Finance.theseRowsMatchABookingAlready)
                     }
                     .appGlassRow()
                 }
             }
             .appGlassList()
-            .navigationTitle(L("Import prüfen", "Review import"))
+            .navigationTitle(Strings.Finance.reviewImport)
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Übernehmen", "Apply")) {
+                    Button(Strings.General.apply) {
                         onCommit(review)
                         dismiss()
                     }
@@ -77,11 +69,11 @@ struct ImportReviewSheet: View {
     private func similarToggle(_ choice: Binding<ImportSimilarChoice>) -> some View {
         Toggle(isOn: choice.include) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(choice.wrappedValue.title.isEmpty ? L("Buchung", "Transaction") : choice.wrappedValue.title)
+                Text(choice.wrappedValue.title.isEmpty ? Strings.Finance.transaction : choice.wrappedValue.title)
                 Text("\(Money.string(cents: choice.wrappedValue.signedAmountCents)) · \(AppDate.numeric(choice.wrappedValue.date))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("\(L("Vorhanden", "Already booked")): \(choice.wrappedValue.existingTitle) · \(AppDate.numeric(choice.wrappedValue.existingDate)) · \(Money.string(cents: choice.wrappedValue.existingAmountCents))")
+                Text("\(Strings.Finance.alreadyBooked): \(choice.wrappedValue.existingTitle) · \(AppDate.numeric(choice.wrappedValue.existingDate)) · \(Money.string(cents: choice.wrappedValue.existingAmountCents))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

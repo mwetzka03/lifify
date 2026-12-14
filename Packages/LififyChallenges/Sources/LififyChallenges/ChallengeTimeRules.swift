@@ -11,9 +11,9 @@ public enum ChallengeTimeFilter: String, CaseIterable, Identifiable {
 
     public var label: String {
         switch self {
-        case .withTime: L("Mit Zeit", "With time")
-        case .withoutTime: L("Ohne Zeit", "Without time")
-        case .all: L("Alle", "All")
+        case .withTime: Strings.Challenges.withTime
+        case .withoutTime: Strings.Challenges.withoutTime
+        case .all: Strings.Challenges.all
         }
     }
 }
@@ -121,12 +121,12 @@ public enum ChallengeTimeRules {
     public static func durationText(_ minutes: Int) -> String {
         let parts = durationParts(minutes)
         if parts.hours > 0, parts.minutes > 0 {
-            return L("\(parts.hours) Std \(parts.minutes) Min", "\(parts.hours) h \(parts.minutes) min")
+            return Strings.Challenges.hMin(parts.hours, parts.minutes)
         }
         if parts.hours > 0 {
-            return L("\(parts.hours) Std", "\(parts.hours) h")
+            return Strings.Challenges.h(parts.hours)
         }
-        return L("\(parts.minutes) Min", "\(parts.minutes) min")
+        return Strings.Challenges.min2(parts.minutes)
     }
 
     /// Date and start stay. A free event shows its length. A filled event shows only the time still left.
@@ -137,7 +137,7 @@ public enum ChallengeTimeRules {
         slotMinutes: Int,
         linkedMinutes: [Int]
     ) -> String {
-        if allDay { return L("Ganztägig", "All day") }
+        if allDay { return Strings.General.allDay }
         let used = linkedMinutes.filter { $0 > 0 }
         if used.isEmpty {
             return "\(dateText) · \(timeText) · \(durationText(slotMinutes))"

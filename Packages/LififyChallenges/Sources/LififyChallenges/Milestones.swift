@@ -36,16 +36,16 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
 
     public var title: String {
         switch self {
-        case .depotValue: L("Depotwert", "Portfolio value")
-        case .workouts: L("Trainings", "Workouts")
-        case .checkOffs: L("Erledigte Challenges", "Checked challenges")
-        case .streak: L("Längste Streak", "Longest streak")
-        case .steps: L("Schritte gesamt", "Total steps")
-        case .stepsMonth: L("Schritte im Monat", "Steps in a month")
-        case .stepsYear: L("Schritte im Jahr", "Steps in a year")
-        case .custom: L("Eigener Meilenstein", "Own milestone")
-        case .emergencyFund: L("Notgroschen", "Emergency fund")
-        case .challengeCount: L("Challenge", "Challenge")
+        case .depotValue: Strings.General.portfolioValue
+        case .workouts: Strings.General.workouts
+        case .checkOffs: Strings.Challenges.checkedChallenges
+        case .streak: Strings.General.longestStreak
+        case .steps: Strings.Challenges.totalSteps
+        case .stepsMonth: Strings.Challenges.stepsInAMonth
+        case .stepsYear: Strings.Challenges.stepsInAYear
+        case .custom: Strings.Challenges.ownMilestone
+        case .emergencyFund: Strings.General.emergencyFund
+        case .challengeCount: Strings.General.challenge
         }
     }
 
@@ -99,9 +99,11 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
     }
 }
 
-/// The folding boxes of the milestones board.
+/// The folding boxes of the milestones board, in their order. Abstinence has its own box
+/// between general and finance; it holds the abstinence challenges' steps.
 public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
     case general
+    case abstinence
     case finance
     case health
 
@@ -109,15 +111,17 @@ public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .general: L("Allgemein", "General")
-        case .finance: L("Finanzen", "Finance")
-        case .health: L("Gesundheit", "Health")
+        case .general: Strings.General.general
+        case .abstinence: Strings.General.abstinence
+        case .finance: Strings.General.finance
+        case .health: Strings.General.health
         }
     }
 
     public var symbol: String {
         switch self {
         case .general: "star.fill"
+        case .abstinence: "hourglass"
         case .finance: "eurosign.circle.fill"
         case .health: "heart.fill"
         }
@@ -134,9 +138,9 @@ public enum MilestoneFocus: String, CaseIterable, Identifiable, Codable, Sendabl
 
     public var label: String {
         switch self {
-        case .xp: L("Mehr XP", "More XP")
-        case .balanced: L("Ausgeglichen", "Balanced")
-        case .coins: L("Mehr Coins", "More coins")
+        case .xp: Strings.Challenges.moreXp
+        case .balanced: Strings.Challenges.balanced
+        case .coins: Strings.Challenges.moreCoins
         }
     }
 
@@ -263,13 +267,16 @@ public struct MilestoneValues: Equatable, Sendable {
     public var accountBalances: [UUID: Int]
     /// The checking accounts, which an emergency fund counts by default.
     public var checkingAccountIDs: [UUID]
+    /// The planned fixed and variable costs of one month, which the emergency fund is measured in.
+    public var monthlyCostCents: Int
     /// The moment the values belong to, which sets the period of refreshing ladders.
     public var now: Date
 
     public init(
         depotCents: Int, workouts: Int, checkOffs: Int, streak: Int, steps: Int = 0,
         monthSteps: Int = 0, yearSteps: Int = 0, challengeCounts: [UUID: Int] = [:],
-        accountBalances: [UUID: Int] = [:], checkingAccountIDs: [UUID] = [], now: Date = AppClock.now
+        accountBalances: [UUID: Int] = [:], checkingAccountIDs: [UUID] = [], monthlyCostCents: Int = 0,
+        now: Date = AppClock.now
     ) {
         self.depotCents = depotCents
         self.workouts = workouts
@@ -281,6 +288,7 @@ public struct MilestoneValues: Equatable, Sendable {
         self.challengeCounts = challengeCounts
         self.accountBalances = accountBalances
         self.checkingAccountIDs = checkingAccountIDs
+        self.monthlyCostCents = monthlyCostCents
         self.now = now
     }
 
@@ -317,7 +325,7 @@ public enum MilestoneBonus {
         switch difficulty {
         case .easy: 1
         case .medium: 1.5
-        case .hard: 2
+        case .hard: 2.5
         }
     }
 
@@ -341,9 +349,11 @@ public enum MilestoneBonus {
         Int((Double(base) * multiplier(difficulty)).rounded())
     }
 
-    /// The base coins of an abstinence step, before the difficulty: 3 for an hour up to 700 for a year.
+    /// The base coins of an abstinence step, before the difficulty: 4 for an hour up to 840 for a
+    /// year. Abstinence pays mostly through its steps and only a third per day; the owner found the
+    /// earlier amounts (9 to 2,100) too high, so these are 40 % of them.
     public nonisolated static func abstinenceBaseCoins(_ milestone: AbstinenceMilestone) -> Int {
-        let table = [3, 5, 10, 15, 25, 40, 80, 130, 200, 700]
+        let table = [4, 6, 12, 18, 30, 48, 96, 156, 240, 840]
         let index = AbstinenceMilestone.allCases.firstIndex(of: milestone) ?? 0
         return table[min(index, table.count - 1)]
     }
@@ -408,25 +418,21 @@ public enum MilestoneRules {
 public enum MilestoneStore {
     /// All ladders, hidden ones included.
     public static func all() -> [MilestoneLadder] {
-        LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
+        RecordTable.map(StoredMilestoneLadder.self)
             .values
             .sorted { ($0.kind.rawValue, $0.id.uuidString) < ($1.kind.rawValue, $1.id.uuidString) }
     }
 
     /// Adds or replaces a ladder.
     public static func save(_ ladder: MilestoneLadder) {
-        var map = LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
-        map[ladder.id.uuidString] = ladder
-        LinkTable.replaceEncoded(.milestoneLadders, with: map)
+        RecordTable.set(StoredMilestoneLadder.self, key: ladder.id.uuidString, value: ladder)
     }
 
     /// Removes a ladder with its reached steps.
     public static func remove(_ id: UUID) {
-        var map = LinkTable.decoded(.milestoneLadders, as: MilestoneLadder.self)
-        map.removeValue(forKey: id.uuidString)
-        LinkTable.replaceEncoded(.milestoneLadders, with: map)
-        let reached = LinkTable.map(.milestoneReached).filter { !$0.key.hasPrefix(id.uuidString + "|") }
-        LinkTable.replace(.milestoneReached, with: reached)
+        RecordTable.set(StoredMilestoneLadder.self, key: id.uuidString, value: nil)
+        let reached = RecordTable.map(StoredMilestoneStep.self).filter { !$0.key.hasPrefix(id.uuidString + "|") }
+        RecordTable.replace(StoredMilestoneStep.self, with: reached)
     }
 
     /// The stored key of a reached step: "ladder|step", with "|period" for a refreshing ladder.
@@ -436,12 +442,11 @@ public enum MilestoneStore {
     }
 
     /// Every reached step of a ladder over all periods, with its period for a refreshing one.
-    static func reachedEntries(_ ladder: MilestoneLadder) -> [(step: Int, period: String?, date: Date)] {
-        LinkTable.map(.milestoneReached).compactMap { key, value in
+    public static func reachedEntries(_ ladder: MilestoneLadder) -> [(step: Int, period: String?, date: Date)] {
+        RecordTable.map(StoredMilestoneStep.self).compactMap { key, date in
             let parts = key.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-            guard parts.count >= 2, parts[0] == ladder.id.uuidString, let step = Int(parts[1]),
-                  let seconds = Double(value) else { return nil }
-            return (step, parts.count > 2 ? parts[2] : nil, Date(timeIntervalSince1970: seconds))
+            guard parts.count >= 2, parts[0] == ladder.id.uuidString, let step = Int(parts[1]) else { return nil }
+            return (step, parts.count > 2 ? parts[2] : nil, date)
         }
     }
 
@@ -528,11 +533,11 @@ public enum MilestoneStore {
         // so their old one-time marks go once. Coins already paid stay.
         if LinkTable.map(.levelRewarded)["stepsRefresh.v1"] == nil {
             let refreshing = Set(all().filter { $0.kind.refreshesByDefault }.map(\.id.uuidString))
-            let kept = LinkTable.map(.milestoneReached).filter { key, _ in
+            let kept = RecordTable.map(StoredMilestoneStep.self).filter { key, _ in
                 let parts = key.split(separator: "|")
                 return !(parts.count == 2 && refreshing.contains(String(parts[0])))
             }
-            LinkTable.replace(.milestoneReached, with: kept)
+            RecordTable.replace(StoredMilestoneStep.self, with: kept)
             LinkTable.set(.levelRewarded, key: "stepsRefresh.v1", value: "1")
         }
         let present = Set(all().map(\.kind))
@@ -575,24 +580,25 @@ public enum MilestoneStore {
     public static func settle(values: MilestoneValues, context: ModelContext, now: Date = AppClock.now) -> [(MilestoneLadder, Int)] {
         let firstCheck = LinkTable.map(.levelRewarded)["milestones"] == nil
         var newly: [(MilestoneLadder, Int)] = []
-        var map = LinkTable.map(.milestoneReached)
+        var map = RecordTable.map(StoredMilestoneStep.self)
         for ladder in all() {
             let reached = Set(reached(ladder, now: values.now).keys)
             for threshold in MilestoneRules.newlyReached(ladder, value: values.value(for: ladder), reached: reached) {
-                map[reachedKey(ladder, step: threshold, now: values.now)] = String(now.timeIntervalSince1970)
+                map[reachedKey(ladder, step: threshold, now: values.now)] = now
                 newly.append((ladder, threshold))
                 let coins = MilestoneRules.reward(ladder, step: threshold).coins
                 guard !firstCheck, coins > 0 else { continue }
                 context.insert(CoinTransaction(
                     date: now,
-                    title: "\(L("Meilenstein", "Milestone")): \(ladder.title) · \(MilestoneFormat.value(threshold, ladder: ladder))",
+                    title: "\(Strings.General.milestone): \(ladder.title) · \(MilestoneFormat.value(threshold, ladder: ladder))",
                     amount: coins
                 ))
             }
         }
-        LinkTable.replace(.milestoneReached, with: map)
+        RecordTable.replace(StoredMilestoneStep.self, with: map)
         LinkTable.set(.levelRewarded, key: "milestones", value: "1")
-        if !newly.isEmpty { try? context.save() }
+        let corrected = firstCheck ? 0 : MilestoneLedger.reconcile(ladders: all(), context: context)
+        if !newly.isEmpty || corrected != 0 { try? context.save() }
         return newly
     }
 }

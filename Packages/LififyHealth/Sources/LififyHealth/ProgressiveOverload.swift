@@ -6,19 +6,39 @@ public enum ProgressiveOverload {
     public static let stepKey = "lifify.overloadStepKg"
     public static let defaultStepKg = 2.5
 
+    /// Why the suggested weight is what it is.
+    public enum Reason: Equatable, Sendable {
+        /// Every target was reached: one step more.
+        case raised
+        /// Every target was reached with three or more reps in reserve: two steps more.
+        case raisedTwice
+        /// Hold the weight: a target was missed, or the last sets left no rep in reserve.
+        case hold
+        /// The exercise stalled for three sessions: a lighter week.
+        case deload
+    }
+
     /// The next weight, based on the last session with this exercise.
     public struct Suggestion: Equatable {
         public let weightKg: Double
         public let lastWeightKg: Double
-        public let raised: Bool
+        public let reason: Reason
+
+        /// Whether the weight goes up.
+        public var raised: Bool { reason == .raised || reason == .raisedTwice }
 
         /// Creates a suggestion.
-        public init(weightKg: Double, lastWeightKg: Double, raised: Bool) {
+        public init(weightKg: Double, lastWeightKg: Double, reason: Reason) {
             self.weightKg = weightKg
             self.lastWeightKg = lastWeightKg
-            self.raised = raised
+            self.reason = reason
         }
     }
+
+    /// The sessions without progress after which a lighter week is suggested.
+    public static let stallSessions = 3
+    /// The share of the weight a lighter week keeps.
+    public static let deloadFactor = 0.9
 
     /// The volume of an exercise in one session.
     public struct VolumePoint: Identifiable, Equatable {
@@ -33,7 +53,11 @@ public enum ProgressiveOverload {
         return stored > 0 ? stored : defaultStepKg
     }
 
-    /// Suggests a higher weight when the last session reached every target, or the same one.
+    /// Suggests the next weight from the last session with the exercise.
+    ///
+    /// Every target reached means one step more; with reps in reserve entered, three or more on
+    /// every set mean two steps and none on any set means holding. A missed target holds the
+    /// weight, and after ``stallSessions`` sessions without progress a lighter week follows.
     ///
     /// - Parameters:
     ///   - sessions: All finished sessions.
@@ -41,12 +65,49 @@ public enum ProgressiveOverload {
     ///   - step: The weight increase.
     /// - Returns: The suggestion, or `nil` without a weighted set in the history.
     public static func suggestion(sessions: [WorkoutSession], exerciseCode: String, step: Double) -> Suggestion? {
-        guard let sets = lastSets(sessions: sessions, exerciseCode: exerciseCode) else { return nil }
-        let last = WorkoutFormat.rounded(sets.filter(\.completed).map(\.weightKg).max() ?? 0)
+        let history = setHistory(sessions: sessions, exerciseCode: exerciseCode)
+        guard let sets = history.first else { return nil }
+        let last = topWeight(sets)
         guard last > 0 else { return nil }
-        let reachedAll = sets.allSatisfy { $0.completed && $0.reps >= $0.targetReps }
-        let next = reachedAll ? WorkoutFormat.rounded(last + step) : last
-        return Suggestion(weightKg: next, lastWeightKg: last, raised: reachedAll)
+        if isStalled(history) {
+            return Suggestion(weightKg: deloadWeight(last, step: step), lastWeightKg: last, reason: .deload)
+        }
+        let reason = reason(for: sets)
+        let steps = reason == .raisedTwice ? 2.0 : (reason == .raised ? 1.0 : 0)
+        return Suggestion(weightKg: WorkoutFormat.rounded(last + steps * step), lastWeightKg: last, reason: reason)
+    }
+
+    /// Raise, raise twice, or hold, from the targets and the reps in reserve of the last sets.
+    static func reason(for sets: [WorkoutSessionSet]) -> Reason {
+        guard reachedAll(sets) else { return .hold }
+        let reserves = sets.compactMap(\.repsInReserve)
+        guard reserves.count == sets.count, let lowest = reserves.min() else { return .raised }
+        if lowest >= 3 { return .raisedTwice }
+        return lowest == 0 ? .hold : .raised
+    }
+
+    /// Whether the newest sessions kept the same top weight and none of them reached every target.
+    static func isStalled(_ history: [[WorkoutSessionSet]]) -> Bool {
+        guard history.count >= stallSessions else { return false }
+        let recent = history.prefix(stallSessions)
+        let weights = Set(recent.map(topWeight))
+        return weights.count == 1 && !recent.contains(where: reachedAll)
+    }
+
+    /// Whether every set was completed with its target reps.
+    static func reachedAll(_ sets: [WorkoutSessionSet]) -> Bool {
+        sets.allSatisfy { $0.completed && $0.reps >= $0.targetReps }
+    }
+
+    /// The lighter week's weight: about 90 % of the last, rounded down to the step.
+    static func deloadWeight(_ last: Double, step: Double) -> Double {
+        guard step > 0 else { return WorkoutFormat.rounded(last * deloadFactor) }
+        return WorkoutFormat.rounded(max(step, (last * deloadFactor / step).rounded(.down) * step))
+    }
+
+    /// The heaviest completed set.
+    private static func topWeight(_ sets: [WorkoutSessionSet]) -> Double {
+        WorkoutFormat.rounded(sets.filter(\.completed).map(\.weightKg).max() ?? 0)
     }
 
     /// Lists the volume of an exercise per session, newest first.
@@ -66,14 +127,12 @@ public enum ProgressiveOverload {
         return Array(points.prefix(limit))
     }
 
-    /// Returns the sets of the newest session in which the exercise was performed.
-    private static func lastSets(sessions: [WorkoutSession], exerciseCode: String) -> [WorkoutSessionSet]? {
-        for session in WorkoutProgress.sessionsNewestFirst(sessions) {
-            if let exercise = session.exercises.first(where: { $0.code == exerciseCode }),
-               exercise.sets.contains(where: \.completed) {
-                return exercise.sets
-            }
+    /// The sets of each session in which the exercise was performed, newest first.
+    private static func setHistory(sessions: [WorkoutSession], exerciseCode: String) -> [[WorkoutSessionSet]] {
+        WorkoutProgress.sessionsNewestFirst(sessions).compactMap { session in
+            guard let exercise = session.exercises.first(where: { $0.code == exerciseCode }),
+                  exercise.sets.contains(where: \.completed) else { return nil }
+            return exercise.sets
         }
-        return nil
     }
 }

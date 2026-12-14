@@ -418,15 +418,15 @@ public enum HoldingMaintenance {
         if updated.isSale {
             entry.fromAccountID = portfolioID
             entry.toAccountID = other
-            entry.title = "\(L("Verkauf", "Sale")): \(holding.name)"
+            entry.title = "\(Strings.Finance.sale): \(holding.name)"
         } else if updated.isSavingsPlan {
             entry.fromAccountID = other
             entry.toAccountID = portfolioID
-            entry.title = "\(L("Sparplan", "Savings plan")): \(holding.name)"
+            entry.title = "\(Strings.Finance.savingsPlan): \(holding.name)"
         } else {
             entry.fromAccountID = other
             entry.toAccountID = portfolioID
-            entry.title = "\(L("Kauf", "Purchase")): \(holding.name)"
+            entry.title = "\(Strings.Finance.purchase): \(holding.name)"
         }
         var stored = updated
         stored.ledgerEntryID = entry.id
@@ -995,7 +995,7 @@ public enum ClosedPositionStore {
 /// Mirrors savings plans as fixed costs.
 @MainActor
 public enum SavingsPlanFixedCosts {
-    public static var namePrefix: String { "\(L("Sparplan", "Savings plan")): " }
+    public static var namePrefix: String { "\(Strings.Finance.savingsPlan): " }
 
     /// Says whether a fixed cost name belongs to a plan.
     public static func isManagedName(_ name: String) -> Bool {

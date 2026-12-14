@@ -78,6 +78,24 @@ public enum ChallengeNudgePlan {
         return seen
     }
 
+    /// The evening title of a challenge still open, rotating by day.
+    public static func openTitle(seed: String) -> String {
+        NoticeVoice.pick([
+            Strings.Challenges.somethingSMissing,
+            Strings.Challenges.notCheckedYet,
+            Strings.Challenges.nearlyDoneForToday
+        ], seed: seed)
+    }
+
+    /// The evening text of a challenge still open; it always names the challenge.
+    public static func openBody(_ title: String, seed: String) -> String {
+        NoticeVoice.pick([
+            Strings.Challenges.isLookingAtYouHopefullyOne(title),
+            Strings.Challenges.stillWaitsForItsCheckYou(title),
+            Strings.Challenges.stillOpenTodayOneSmallStep(title)
+        ], seed: seed)
+    }
+
     /// One evening nudge, plus each linked clock that is not the same minute.
     public static func requests(days: [ChallengeNudgeDay], now: Date, calendar: Calendar) -> [ChallengeNudgeRequest] {
         var result: [ChallengeNudgeRequest] = []
@@ -87,11 +105,8 @@ public enum ChallengeNudgePlan {
                 if let fire = fire(on: plan.day, clock: evening, calendar: calendar), fire > now {
                     result.append(ChallengeNudgeRequest(
                         id: "\(nudgePrefix)evening.\(item.id.uuidString).\(stamp)",
-                        title: item.eveningTitle ?? L("Noch offen", "Still open"),
-                        body: item.eveningBody ?? L(
-                            "\(item.title) wartet noch auf den Haken.",
-                            "\(item.title) is still waiting for a check."
-                        ),
+                        title: item.eveningTitle ?? openTitle(seed: stamp + item.title),
+                        body: item.eveningBody ?? openBody(item.title, seed: stamp + item.title),
                         fire: fire
                     ))
                 }
@@ -101,11 +116,8 @@ public enum ChallengeNudgePlan {
                     let time = String(format: "%02d:%02d", clock.hour, clock.minute)
                     result.append(ChallengeNudgeRequest(
                         id: "\(nudgePrefix)clock.\(item.id.uuidString).\(stamp).\(clock.hour).\(clock.minute)",
-                        title: L("Es ist soweit", "It's time"),
-                        body: L(
-                            "\(item.title) ist um \(time) noch offen.",
-                            "\(item.title) is still open at \(time)."
-                        ),
+                        title: Strings.Challenges.itSTime,
+                        body: Strings.Challenges.isUpAtStartNowSmile(item.title, time),
                         fire: fire
                     ))
                 }
@@ -149,11 +161,8 @@ public enum ChallengeNudgePlan {
         guard let fire = fire(on: date, clock: clock, calendar: calendar), fire > now else { return nil }
         return ChallengeNudgeRequest(
             id: "\(nudgePrefix)streak.\(id.uuidString).\(dayStamp(date, calendar: calendar))",
-            title: L("Serie in Gefahr", "Streak at risk"),
-            body: L(
-                "\(title): \(streak) in Folge. Heute fehlt der Haken, sonst reißt die Serie.",
-                "\(title): \(streak) in a row. Today still needs a check, or the streak breaks."
-            ),
+            title: Strings.Challenges.yourStreakIsWobbling,
+            body: Strings.Challenges.inARowOneCheckToday(title, streak),
             fire: fire
         )
     }
@@ -176,11 +185,11 @@ public enum BirthdayCheer {
     public static let fireMinute = 0
 
     /// The notification title.
-    public static func title() -> String { L("Alles Gute!", "Happy birthday!") }
+    public static func title() -> String { Strings.Challenges.happyBirthday }
 
     /// The notification text.
     public static func body() -> String {
-        L("500 Coins liegen für dich bereit.", "500 coins are waiting for you.")
+        Strings.Challenges.n500CoinsAreWaitingAsA
     }
 
     /// The next observed birthday at 9:00 that is still ahead and not already awarded.

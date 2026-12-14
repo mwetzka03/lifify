@@ -34,22 +34,17 @@ struct FixedCostFromBookingView: View {
                         bookingToggle(entry)
                     }
                 } header: {
-                    Text(L("Zugehörige Buchungen", "Related bookings"))
-                } footer: {
-                    Text(L(
-                        "Gleicher Empfänger oder gleiche IBAN, auch mit anderem Betrag. Neue Buchungen dieses Empfängers werden beim Import automatisch zugeordnet und tragen das Symbol.",
-                        "Same payee or IBAN, also with a different amount. New bookings of this payee are assigned on import and carry the icon."
-                    ))
+                    InfoHeader(Strings.Finance.relatedBookings, info: Strings.Finance.samePayeeOrIbanAlsoWith)
                 }
             }
-            .navigationTitle(L("Als Fixkosten anlegen", "Add as fixed cost"))
+            .navigationTitle(Strings.Finance.addAsFixedCost)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Anlegen", "Create"), action: create)
+                    Button(Strings.Finance.create, action: create)
                         .disabled(!draft.isComplete)
                 }
             }
@@ -110,31 +105,24 @@ struct RefundLinkPicker: View {
             AppForm {
                 Section {
                     if groups.suggested.isEmpty {
-                        Text(L("Keine Ausgabe mit demselben Namen oder derselben IBAN.", "No expense with the same name or IBAN."))
+                        Text(Strings.Finance.noExpenseWithTheSameName)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(groups.suggested) { expenseButton($0) }
                 } header: {
-                    Text(L("Vorschläge", "Suggestions"))
-                } footer: {
-                    Text(L("Gleicher Name oder gleiche IBAN wie die Einnahme.", "Same name or IBAN as the income."))
+                    InfoHeader(Strings.Finance.suggestions, info: Strings.Finance.sameNameOrIbanAsThe)
                 }
                 Section {
                     ForEach(groups.others) { expenseButton($0) }
                 } header: {
-                    Text(L("Alle Ausgaben", "All expenses"))
-                } footer: {
-                    Text(L(
-                        "Die Einnahme zählt danach als Rückerstattung dieser Ausgabe. Ein späterer Import ändert die Verknüpfung nicht.",
-                        "The income then counts as a refund of this expense. A later import does not change the link."
-                    ))
+                    InfoHeader(Strings.Finance.allExpenses, info: Strings.Finance.theIncomeThenCountsAsA)
                 }
             }
-            .navigationTitle(L("Ausgabe wählen", "Choose expense"))
+            .navigationTitle(Strings.Finance.chooseExpense)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
             }
         }

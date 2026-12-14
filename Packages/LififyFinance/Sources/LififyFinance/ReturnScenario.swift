@@ -10,9 +10,9 @@ public enum ReturnBasis: String, Codable, Sendable {
     /// The label shown in the settings.
     public var label: String {
         switch self {
-        case .tenYears: L("10 J.", "10 yrs")
-        case .fiveYears: L("5 J.", "5 yrs")
-        case .standard: L("Standard", "Default")
+        case .tenYears: Strings.Finance.n10Yrs
+        case .fiveYears: Strings.Finance.n5Yrs
+        case .standard: Strings.Finance.defaultText
         }
     }
 }
@@ -44,9 +44,9 @@ public enum ETFOverride: String, CaseIterable, Identifiable, Sendable {
     /// The label shown in the settings.
     public var label: String {
         switch self {
-        case .automatic: L("Automatisch", "Automatic")
+        case .automatic: Strings.General.automatic
         case .etf: "ETF"
-        case .other: L("Kein ETF", "Not an ETF")
+        case .other: Strings.Finance.notAnEtf
         }
     }
 }
@@ -94,8 +94,8 @@ public enum ReturnScenario {
 
     /// Stores the rate of an ISIN.
     public static func store(_ rate: ScenarioRate, for isin: String) {
-        guard let data = try? JSONEncoder().encode(rate) else { return }
-        LinkTable.set(.etfReturn, key: key(isin), value: String(decoding: data, as: UTF8.self))
+        guard let text = StableJSON.string(rate) else { return }
+        LinkTable.set(.etfReturn, key: key(isin), value: text)
     }
 
     /// Returns the person's correction for an ISIN.

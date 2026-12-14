@@ -23,13 +23,13 @@ struct BadgeFamily {
 
     /// The walking badges by month, year, and total.
     static var walking: BadgeFamily { BadgeFamily(
-        title: L("Laufabzeichen", "Walking badges"),
+        title: Strings.Health.walkingBadges,
         emptySymbol: "shoeprints.fill",
         groups: StepBadgeScope.allCases.map { scope in
             Group(
                 id: scope.rawValue,
                 title: scope.title,
-                footer: scope == .total ? nil : L("Ein Abzeichen bleibt, auch wenn der Zeitraum neu beginnt.", "A badge stays when the period starts again."),
+                footer: scope == .total ? nil : Strings.Health.aBadgeStaysWhenThePeriod,
                 badges: StepBadges.badges(scope)
             )
         },
@@ -38,19 +38,18 @@ struct BadgeFamily {
         caption: { badge in
             let steps = badge.threshold
             let kilometres = Int((Double(steps) * StepBadges.metresPerStep / 1_000).rounded())
-            return L("\(steps.formatted()) Schritte · ≈ \(kilometres.formatted()) km", "\(steps.formatted()) steps · ≈ \(kilometres.formatted()) km")
+            return Strings.Health.stepsKm(steps.formatted(), kilometres.formatted())
         }
     ) }
 
     /// The depot badges, from a used small car to a million.
     static var depot: BadgeFamily { BadgeFamily(
-        title: L("Depotabzeichen", "Depot badges"),
+        title: Strings.Health.depotBadges,
         emptySymbol: "chart.line.uptrend.xyaxis",
         groups: [Group(
             id: "depot",
-            title: L("Depotwert", "Portfolio value"),
-            footer: L("Preise sind grobe Richtwerte. Ein Abzeichen bleibt, auch wenn der Depotwert wieder fällt.",
-                      "Prices are rough guide values. A badge stays when the value falls again."),
+            title: Strings.General.portfolioValue,
+            footer: Strings.Health.pricesAreRoughGuideValuesA,
             badges: DepotBadges.all
         )],
         earned: { DepotBadges.earned() },
@@ -110,7 +109,7 @@ struct BadgeRow: View {
     /// The caption, and the day once earned.
     private var fullCaption: String {
         guard let earnedOn else { return caption }
-        return caption + " · " + L("seit \(AppDate.numeric(earnedOn))", "since \(AppDate.numeric(earnedOn))")
+        return caption + " · " + Strings.Health.since(AppDate.numeric(earnedOn))
     }
 }
 
@@ -152,7 +151,7 @@ struct BadgeLink: View {
                 BadgeMedal(symbol: highest?.symbol ?? family.emptySymbol, earned: highest != nil)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(family.title).font(.caption).foregroundStyle(.secondary)
-                    Text(highest?.name ?? L("Noch keins", "None yet")).font(.subheadline.weight(.semibold))
+                    Text(highest?.name ?? Strings.Health.noneYet).font(.subheadline.weight(.semibold))
                 }
                 Spacer()
                 Text("\(family.earned().count)/\(family.groups.reduce(0) { $0 + $1.badges.count })")
@@ -191,7 +190,7 @@ struct BadgeCelebrationOverlay: View {
     /// The card of one badge.
     private func card(_ badge: any AchievementBadge) -> some View {
         VStack(spacing: 14) {
-            Text(badge is DepotBadge ? L("Neues Depotabzeichen", "New depot badge") : L("Neues Laufabzeichen", "New walking badge"))
+            Text(badge is DepotBadge ? Strings.Health.newDepotBadge : Strings.Health.newWalkingBadge)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
             BadgeMedal(symbol: badge.symbol, earned: true, side: 110)
@@ -204,7 +203,7 @@ struct BadgeCelebrationOverlay: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: close) {
-                Text(L("Weiter", "Continue")).frame(maxWidth: .infinity)
+                Text(Strings.General.continueText).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .appAccentTint()

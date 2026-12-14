@@ -10,10 +10,10 @@ public enum AccountKind: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .checking: L("Girokonto", "Checking")
-        case .savings: L("Spartopf", "Savings pot")
-        case .savingsGroup: L("Oberspartopf", "Savings group")
-        case .portfolio: L("Depot", "Portfolio")
+        case .checking: Strings.General.checking
+        case .savings: Strings.General.savingsPot
+        case .savingsGroup: Strings.General.savingsGroup
+        case .portfolio: Strings.General.portfolio
         }
     }
 }
@@ -28,10 +28,10 @@ public enum LedgerKind: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .income: L("Einnahme", "Income")
-        case .expense: L("Ausgabe", "Expense")
-        case .transfer: L("Umbuchung", "Transfer")
-        case .adjustment: L("Saldo-Korrektur", "Balance adjustment")
+        case .income: Strings.General.income
+        case .expense: Strings.General.expense
+        case .transfer: Strings.General.transfer
+        case .adjustment: Strings.General.balanceAdjustment
         }
     }
 }
@@ -52,10 +52,20 @@ public enum Cadence: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .weekly: L("Wöchentlich", "Weekly")
-        case .biweekly: L("Alle zwei Wochen", "Biweekly")
-        case .monthly: L("Monatlich", "Monthly")
-        case .yearly: L("Jährlich", "Yearly")
+        case .weekly: Strings.General.weekly
+        case .biweekly: Strings.General.biweekly
+        case .monthly: Strings.General.monthly
+        case .yearly: Strings.General.yearly
+        }
+    }
+
+    /// How often a cost with this cadence is charged in a year.
+    public var chargesPerYear: Int {
+        switch self {
+        case .weekly: 52
+        case .biweekly: 26
+        case .monthly: 12
+        case .yearly: 1
         }
     }
 }
@@ -69,9 +79,9 @@ public enum DueRule: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .calendarDay: L("Kalendertag", "Calendar day")
-        case .firstBusinessDay: L("Erster Bankarbeitstag", "First banking day")
-        case .lastBusinessDay: L("Letzter Bankarbeitstag", "Last banking day")
+        case .calendarDay: Strings.General.calendarDay
+        case .firstBusinessDay: Strings.General.firstBankingDay
+        case .lastBusinessDay: Strings.General.lastBankingDay
         }
     }
 }
@@ -84,8 +94,8 @@ public enum BudgetPeriodMode: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .salaryPeriod: L("Gehaltszeitraum", "Salary period")
-        case .calendarYear: L("Kalenderjahr", "Calendar year")
+        case .salaryPeriod: Strings.General.salaryPeriod
+        case .calendarYear: Strings.General.calendarYear
         }
     }
 }
@@ -98,8 +108,8 @@ public enum DebtDirection: String, Codable, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .owedToMe: L("Bekomme ich", "Owed to me")
-        case .iOwe: L("Schulde ich", "I owe")
+        case .owedToMe: Strings.General.owedToMe
+        case .iOwe: Strings.General.iOwe
         }
     }
 }
@@ -113,9 +123,9 @@ public enum AppTheme: String, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .system: L("System", "System")
-        case .light: L("Hell", "Light")
-        case .dark: L("Dunkel", "Dark")
+        case .system: Strings.General.system
+        case .light: Strings.General.light
+        case .dark: Strings.General.dark
         }
     }
 }

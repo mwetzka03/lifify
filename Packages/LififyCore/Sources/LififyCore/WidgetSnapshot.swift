@@ -158,6 +158,29 @@ public struct WidgetCheckOff: Codable, Equatable, Sendable {
 /// The files shared between the app and its widgets.
 ///
 /// The database stays in the app. Only the app writes bookings, so a widget can never
+/// Books a check-off made in a widget. It is queued first, so nothing is lost if the run stops;
+/// in the app's process the queue is booked at once, otherwise the app books it when it next runs.
+@MainActor
+public enum WidgetCheckOffBooking {
+    /// Books the queue in a shared folder. The app sets it; in the widget extension it stays `nil`,
+    /// because only the app opens the database.
+    public static var bookQueue: ((URL?) -> Void)?
+
+    /// Queues a check-off and books it right away when the app's booking is available.
+    ///
+    /// - Parameters:
+    ///   - checkOff: The challenge and moment of the check-off.
+    ///   - folder: The shared folder of the queue.
+    /// - Returns: Whether the check-off was booked at once.
+    @discardableResult
+    public static func submit(_ checkOff: WidgetCheckOff, in folder: URL? = WidgetStore.directory) -> Bool {
+        WidgetStore.enqueue(checkOff, in: folder)
+        guard let bookQueue else { return false }
+        bookQueue(folder)
+        return true
+    }
+}
+
 /// damage it: a widget's check-off waits here until the app books it with all its rules.
 public enum WidgetStore {
     public static let groupID = "group.com.mwetzka03.lifify"
@@ -307,5 +330,28 @@ public enum WorkoutActivityImages {
         let safe = code.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
         guard !safe.isEmpty, let directory = WidgetStore.directory else { return nil }
         return directory.appendingPathComponent("ActivityImages", isDirectory: true).appendingPathComponent("\(safe).png")
+    }
+}
+
+/// The in-app routes the Control Center controls open.
+public enum ControlRoute {
+    /// The nutrition board, to log a meal.
+    public static let meal = "control:meal"
+    /// The training board, when no training is planned.
+    public static let training = "control:training"
+    /// Home with the budget.
+    public static let home = "control:home"
+
+    /// The next planned training's session when the snapshot knows one, otherwise the training board.
+    public static func startTraining(snapshot: WidgetSnapshot?) -> String {
+        guard let plan = snapshot?.nextTraining?.planID, let url = WidgetRoute.url(plan: plan) else { return training }
+        return WidgetRoute.route(from: url) ?? training
+    }
+
+    /// The remaining budget as the control shows it: hidden behind the Finance lock, empty without a snapshot.
+    public static func budgetText(snapshot: WidgetSnapshot?, format: (Int) -> String) -> String {
+        guard let snapshot else { return "–" }
+        guard let finance = snapshot.finance else { return Strings.General.locked }
+        return format(finance.remainingCents)
     }
 }

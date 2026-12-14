@@ -57,9 +57,9 @@ struct TradeRepublicSignInControls: View {
                 Button(action: onUploadStatement) {
                     TradeRepublicPathRow(
                         variant: TradeRepublicCopy.variantA,
-                        title: L("Kontoauszug hochladen", "Upload statement"),
+                        title: Strings.Finance.uploadStatement,
                         systemImage: "doc.badge.plus",
-                        hint: TradeRepublicCopy.variantAHint
+                        hint: nil
                     )
                 }
                 .buttonStyle(.plain)
@@ -68,7 +68,7 @@ struct TradeRepublicSignInControls: View {
                         variant: TradeRepublicCopy.variantB,
                         title: TradeRepublicCopy.signIn,
                         systemImage: "person.badge.key.fill",
-                        hint: TradeRepublicCopy.variantBHint
+                        hint: nil
                     )
                 }
                 .buttonStyle(.plain)
@@ -97,7 +97,7 @@ struct TradeRepublicSignInControls: View {
                 NavigationLink {
                     TradeRepublicSampleView()
                 } label: {
-                    Label(TradeRepublicCopy.extract, systemImage: "doc.on.doc")
+                    SettingsCategoryLabel(title: TradeRepublicCopy.extract, systemImage: "doc.on.doc.fill")
                 }
             }
             if let note, phase == .idle {
@@ -110,15 +110,11 @@ struct TradeRepublicSignInControls: View {
             }
         } header: {
             if onUploadStatement != nil {
-                Text("Trade Republic")
+                InfoHeader("Trade Republic", info: Strings.Finance.twoWaysToTheSameData)
             } else if showsSkip {
-                Text(OnboardingSteps.tradeRepublicSignIn)
-            }
-        } footer: {
-            if onUploadStatement != nil {
-                Text("\(TradeRepublicCopy.twoUpdatePaths) \(TradeRepublicCopy.footnote)")
+                InfoHeader(OnboardingSteps.tradeRepublicSignIn, info: TradeRepublicCopy.footnote)
             } else {
-                Text(TradeRepublicCopy.footnote)
+                InfoHeader("Trade Republic", info: TradeRepublicCopy.footnote)
             }
         }
         .appGlassRow()
@@ -218,8 +214,8 @@ struct TradeRepublicSignInControls: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            field(L("Kontostand", "Account balance")) {
-                TextField(L("Kontostand", "Account balance"), text: $openingBalance)
+            field(Strings.Finance.accountBalance) {
+                TextField(Strings.Finance.accountBalance, text: $openingBalance)
                     .keyboardType(.decimalPad)
             }
             popupActions(
@@ -437,15 +433,14 @@ struct TradeRepublicSignInControls: View {
 
 /// One way to bring in Trade Republic data.
 private struct TradeRepublicPathRow: View {
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
     var variant: String?
     var title: String
     var systemImage: String
     var hint: String?
 
     var body: some View {
-        let accent = AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        let accent = style.accent
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .semibold))
@@ -588,8 +583,8 @@ struct TradeRepublicSampleView: View {
                     Label(TradeRepublicCopy.pasteExtract, systemImage: "doc.on.clipboard")
                 }
                 .disabled(exporting || importing)
-            } footer: {
-                Text(TradeRepublicCopy.sampleNote)
+            } header: {
+                InfoHeader(Strings.Finance.extract, info: TradeRepublicCopy.sampleNote)
             }
             .appGlassRow()
             Section {

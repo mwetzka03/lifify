@@ -32,9 +32,9 @@ struct BudgetBreakdownView: View {
         let snapshot = budget
         List {
             Section {
-                LabeledContent(L("Gesamt", "Total"), value: Money.string(cents: snapshot.planned))
-                LabeledContent(L("Verbraucht", "Spent"), value: Money.string(cents: snapshot.spent))
-                LabeledContent(L("Verbleibend", "Remaining"), value: Money.string(cents: snapshot.remaining))
+                LabeledContent(Strings.General.total, value: Money.string(cents: snapshot.planned))
+                LabeledContent(Strings.General.spent, value: Money.string(cents: snapshot.spent))
+                LabeledContent(Strings.General.remaining, value: Money.string(cents: snapshot.remaining))
                 Text(AppDate.range(from: snapshot.periodStart, to: snapshot.periodEnd))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -43,9 +43,9 @@ struct BudgetBreakdownView: View {
                     .foregroundStyle(.secondary)
             }
             .appGlassRow()
-            Section(L("Einnahmen", "Income")) {
+            Section(Strings.Finance.income) {
                 if snapshot.incomeLines.isEmpty {
-                    Text(L("Keine passenden Einnahmen.", "No matching income."))
+                    Text(Strings.Finance.noMatchingIncome)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(snapshot.incomeLines) { line in
@@ -54,9 +54,9 @@ struct BudgetBreakdownView: View {
                 totalRow(snapshot.incomeLines.reduce(0) { $0 + $1.cents }, expense: false)
             }
             .appGlassRow()
-            Section(L("Einnahmeprognosen", "Income forecasts")) {
+            Section(Strings.Finance.incomeForecasts) {
                 if snapshot.forecastLines.isEmpty {
-                    Text(L("Keine offenen Prognosen.", "No open forecasts."))
+                    Text(Strings.Finance.noOpenForecasts)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(snapshot.forecastLines) { line in
@@ -64,7 +64,7 @@ struct BudgetBreakdownView: View {
                 }
                 if snapshot.forecastAdjustment > 0 {
                     HStack {
-                        Text(L("Schon in den Einnahmen", "Already in income"))
+                        Text(Strings.Finance.alreadyInIncome)
                         Spacer()
                         Text(Money.signed(cents: -snapshot.forecastAdjustment))
                             .foregroundStyle(.secondary)
@@ -73,9 +73,9 @@ struct BudgetBreakdownView: View {
             }
             .appGlassRow()
             if snapshot.countsAllExpenses {
-                Section(L("Ausgaben", "Expenses")) {
+                Section(Strings.General.expenses) {
                     if snapshot.expenseLines.isEmpty {
-                        Text(L("Keine Ausgaben.", "No expenses."))
+                        Text(Strings.Finance.noExpenses)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(snapshot.expenseLines) { line in
@@ -85,9 +85,9 @@ struct BudgetBreakdownView: View {
                 }
                 .appGlassRow()
             } else {
-                Section(L("Variable Budgets", "Variable budgets")) {
+                Section(Strings.Finance.variableBudgets) {
                     if snapshot.variableLines.isEmpty {
-                        Text(L("Nichts verbraucht.", "Nothing spent."))
+                        Text(Strings.Finance.nothingSpent)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(snapshot.variableLines) { line in
@@ -95,9 +95,9 @@ struct BudgetBreakdownView: View {
                     }
                 }
                 .appGlassRow()
-                Section(L("Budgetpools", "Budget pools")) {
+                Section(Strings.Finance.budgetPools) {
                     if snapshot.poolLines.isEmpty {
-                        Text(L("Nichts verbraucht.", "Nothing spent."))
+                        Text(Strings.Finance.nothingSpent)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(snapshot.poolLines) { line in
@@ -106,9 +106,9 @@ struct BudgetBreakdownView: View {
                 }
                 .appGlassRow()
             }
-            Section(L("Käufe und Sparpläne", "Purchases and savings plans")) {
+            Section(Strings.Finance.purchasesAndSavingsPlans) {
                 if snapshot.purchaseLines.isEmpty {
-                    Text(L("Keine Käufe in diesem Zeitraum.", "No purchases in this period."))
+                    Text(Strings.Finance.noPurchasesInThisPeriod)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(snapshot.purchaseLines) { line in
@@ -119,7 +119,7 @@ struct BudgetBreakdownView: View {
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Budget", "Budget"))
+        .navigationTitle(Strings.General.budget)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selected) { TransactionDetailView(entry: $0) }
     }
@@ -127,15 +127,9 @@ struct BudgetBreakdownView: View {
     /// Explains which expenses count.
     private func explanation(_ snapshot: HomeBudgetSnapshot) -> String {
         if snapshot.countsAllExpenses {
-            return L(
-                "Gesamt sind fremde Einnahmen plus offene Gehaltsprognosen. Verbraucht sind Ausgaben sowie Aktienkäufe und Sparplan-Ausführungen.",
-                "The total is external income plus open salary forecasts. Spent is expenses plus stock purchases and savings-plan executions."
-            )
+            return Strings.Finance.theTotalIsExternalIncomePlus
         }
-        return L(
-            "Ohne aktive Einnahmeprognose zählen variable Budgets, Budgetpools und Käufe.",
-            "Without an active income forecast, variable budgets, budget pools and purchases count."
-        )
+        return Strings.Finance.withoutAnActiveIncomeForecastVariable
     }
 
     /// One line of the breakdown.
@@ -169,7 +163,7 @@ struct BudgetBreakdownView: View {
     /// The total of a section.
     private func totalRow(_ cents: Int, expense: Bool) -> some View {
         HStack {
-            Text(L("Summe", "Total"))
+            Text(Strings.Finance.total)
             Spacer()
             Text(Money.signed(cents: expense ? -cents : cents))
                 .foregroundStyle(cents == 0 ? Color.secondary : (expense ? .red : .green))

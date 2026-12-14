@@ -75,6 +75,46 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aCheckOffInTheAppProcessIsBookedAtOnceAndShownInTheWidget() async throws {
+            try await withTestStore { store in
+                let shared = try folder()
+                let challenge = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: date(2026, 3, 1), rewardCoins: 10)
+                store.context.insert(challenge)
+                try store.context.save()
+                WidgetStore.write(WidgetPublisher.snapshot(context: store.context, plans: [], now: now), in: shared)
+                let previous = WidgetCheckOffBooking.bookQueue
+                defer { WidgetCheckOffBooking.bookQueue = previous }
+                WidgetCheckOffBooking.bookQueue = { folder in
+                    WidgetPublisher.applyPending(context: store.context, folder: folder)
+                    WidgetPublisher.refreshChallenges(context: store.context, folder: folder, now: now)
+                }
+                let booked = WidgetCheckOffBooking.submit(WidgetCheckOff(challengeID: challenge.id, date: now), in: shared)
+                #expect(booked)
+                try #expect(store.wallet() == 10)
+                #expect(WidgetStore.pending(in: shared).isEmpty)
+                let snapshot = try #require(WidgetStore.read(in: shared))
+                #expect(snapshot.coins == 10)
+                #expect(snapshot.challenges(on: now).isEmpty)
+            }
+        }
+
+        @Test func withoutTheAppsBookingACheckOffWaitsInTheQueue() async throws {
+            try await withTestStore { store in
+                let shared = try folder()
+                let challenge = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: date(2026, 3, 1), rewardCoins: 10)
+                store.context.insert(challenge)
+                try store.context.save()
+                let previous = WidgetCheckOffBooking.bookQueue
+                defer { WidgetCheckOffBooking.bookQueue = previous }
+                WidgetCheckOffBooking.bookQueue = nil
+                let booked = WidgetCheckOffBooking.submit(WidgetCheckOff(challengeID: challenge.id, date: now), in: shared)
+                #expect(!booked)
+                try #expect(store.wallet() == 0)
+                #expect(WidgetStore.pending(in: shared).count == 1)
+                WidgetStore.clear(WidgetStore.pending(in: shared), in: shared)
+            }
+        }
+
         @Test func aLockedSportChallengeStaysOpenThroughTheQueue() async throws {
             try await withTestStore { store in
                 let shared = try folder()

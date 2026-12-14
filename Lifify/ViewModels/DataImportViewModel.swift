@@ -28,7 +28,7 @@ final class DataImportViewModel: ObservableObject {
             let data = try Data(contentsOf: url)
             let document = try BankImportService.parseDocument(data: data, fileExtension: url.pathExtension)
             guard !document.rows.isEmpty else {
-                message = L("Der Export enthält keine Buchungen.", "The export contains no transactions.")
+                message = Strings.General.theExportContainsNoTransactions
                 return
             }
             // A PayPal export needs no destination and no balance: it books onto the PayPal account.
@@ -38,7 +38,7 @@ final class DataImportViewModel: ObservableObject {
                 return
             }
             guard destination != nil else {
-                message = L("Bitte zuerst ein Zielkonto auswählen.", "Select a destination account first.")
+                message = Strings.General.selectADestinationAccountFirst
                 return
             }
             pendingBank = document
@@ -55,7 +55,7 @@ final class DataImportViewModel: ObservableObject {
     ) {
         guard let document = pendingBank else { return }
         guard let destination else {
-            message = L("Bitte zuerst ein Zielkonto auswählen.", "Select a destination account first.")
+            message = Strings.General.selectADestinationAccountFirst
             return
         }
         guard let current = Money.cents(from: currentBalanceText) else { return }
@@ -155,36 +155,30 @@ final class DataImportViewModel: ObservableObject {
         var parts: [String] = []
         if result.createdSeparateChecking {
             parts.append(String(
-                format: L("Separates Girokonto „%@“ angelegt.", "Created the separate checking account “%@”."),
+                format: Strings.General.createdTheSeparateCheckingAccount,
                 result.accountName
             ))
         } else {
             parts.append(String(
-                format: L("Auf „%@“ gebucht.", "Booked to “%@”."),
+                format: Strings.General.bookedTo,
                 result.accountName
             ))
         }
         parts.append(String(
-            format: L("%d Buchungen importiert.", "%d transactions imported."),
+            format: Strings.General.dTransactionsImported,
             result.importedCount
         ))
         if result.holdingCount > 0 {
             parts.append(String(
-                format: L("%d Depotpositionen übernommen.", "%d portfolio positions imported."),
+                format: Strings.General.dPortfolioPositionsImported,
                 result.holdingCount
             ))
         }
         if result.skippedBeforeStart > 0 {
-            parts.append(L(
-                "Buchungen vor dem Start des ersten Zeitraums wurden nicht angelegt. Spätere Buchungen sind dabei. Der Startsaldo kommt aus der Saldo-Spalte.",
-                "Transactions before the start of the first period were not booked. Later transactions are included. The opening balance comes from the balance column."
-            ))
+            parts.append(Strings.General.transactionsBeforeTheStartOfThe)
         }
         if !result.review.isEmpty {
-            parts.append(L(
-                "Prüfe fehlende Zeilen und ähnliche Buchungen, dann Übernehmen.",
-                "Review missing rows and similar bookings, then Apply."
-            ))
+            parts.append(Strings.General.reviewMissingRowsAndSimilarBookings)
         }
         return parts.joined(separator: " ")
     }
@@ -212,10 +206,7 @@ final class DataImportViewModel: ObservableObject {
                 AppDefaults.store.set(false, forKey: "hasCompletedOnboarding")
                 AppDefaults.store.set(false, forKey: "onboardingInProgress")
                 AppDefaults.store.set(0, forKey: "onboardingStep")
-                message = BackupService.restoredMessage(scopes) + " " + L(
-                    "Die Sicherung enthält kein Hauptkonto. Die Einrichtung wird fortgesetzt.",
-                    "The backup contains no main account. Setup will continue."
-                )
+                message = BackupService.restoredMessage(scopes) + " " + Strings.General.theBackupContainsNoMainAccount
             }
         } catch {
             message = error.localizedDescription

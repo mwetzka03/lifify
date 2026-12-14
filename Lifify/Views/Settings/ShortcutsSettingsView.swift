@@ -23,6 +23,18 @@ struct ShortcutsSettingsView: View {
         NoticeTemplateStore.save(templates)
     }
 
+    /// How the Shortcuts automation names an account, with an example notice; other accounts are
+    /// told that only Sparkasse and Trade Republic are chosen by name.
+    static func shortcutHint(for name: String) -> String {
+        if name.localizedCaseInsensitiveContains("sparkasse") {
+            return Strings.General.chooseAccountSparkasseInTheShortcut
+        }
+        if name.caseInsensitiveCompare("Trade Republic") == .orderedSame {
+            return Strings.General.chooseAccountTradeRepublicInThe
+        }
+        return Strings.General.theShortcutsAppKnowsTheAccounts
+    }
+
     private var checking: [Account] {
         accounts.filter { $0.kind == .checking }
     }
@@ -30,30 +42,15 @@ struct ShortcutsSettingsView: View {
     var body: some View {
         List {
             Section {
-                Text(L(
-                    "In der Kurzbefehle-App: Wenn eine Mitteilung kommt, Aktion Bankmitteilung buchen, Konto Sparkasse oder Trade Republic, Mitteilung der Nachrichtentext. Hier sagst du, wie die Nachricht aussieht und was gebucht wird.",
-                    "In the Shortcuts app: when a notice arrives, run Record bank notice, account Sparkasse or Trade Republic, notification as the text. Here you say what the message looks like and what to book."
-                ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                SettingLabel(title: Strings.General.bankNotices, detail: Strings.General.inTheShortcutsAppUnderAutomation)
+                SettingLabel(title: "PayPal", detail: Strings.General.automationEmailInTheShortcutsApp)
+            } header: {
+                Text(Strings.General.setup)
             }
-            .appGlassRow()
-            Section(L("PayPal", "PayPal")) {
-                Text(L(
-                    "Automation „E-Mail“ in der Kurzbefehle-App: Absender service@paypal.de, Betreff enthält „Zahlung“. Aktion Bankmitteilung buchen, Konto PayPal, Mitteilung der Inhalt der E-Mail. Die Zahlung landet auf dem Konto PayPal; die spätere Lastschrift vom Girokonto wird zur Umbuchung zu PayPal.",
-                    "Automation \"Email\" in the Shortcuts app: sender service@paypal.de, subject contains \"payment\". Run Record bank notice, account PayPal, notification as the email content. The payment lands on the PayPal account; the later direct debit from the checking account becomes a transfer to PayPal."
-                ))
-                Text(L(
-                    "Für ältere Zahlungen: Aktivitäten in PayPal als CSV herunterladen und unter Finanzen › Bankimport öffnen. Lifify erkennt die PayPal-Datei und bucht auf das Konto PayPal.",
-                    "For older payments: download your PayPal activity as CSV and open it under Finance › Bank import. Lifify recognizes the PayPal file and books onto the PayPal account."
-                ))
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
             .appGlassRow()
             if checking.isEmpty {
                 Section {
-                    Text(L("Lege zuerst ein Girokonto an.", "Create a checking account first."))
+                    Text(Strings.General.createACheckingAccountFirst)
                         .foregroundStyle(.secondary)
                 }
                 .appGlassRow()
@@ -62,7 +59,7 @@ struct ShortcutsSettingsView: View {
                 let rows = templates.filter { $0.accountID == account.id }
                 Section {
                     if rows.isEmpty {
-                        Text(L("Noch keine Vorlage.", "No template yet."))
+                        Text(Strings.General.noTemplateYet)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(rows) { template in
@@ -86,7 +83,7 @@ struct ShortcutsSettingsView: View {
                             }
                             .buttonStyle(.plain)
                             .opacity(template.isEnabled ? 1 : 0.5)
-                            Toggle(L("Aktiv", "Active"), isOn: Binding(
+                            Toggle(Strings.General.active, isOn: Binding(
                                 get: { template.isEnabled },
                                 set: { setEnabled($0, for: template.id) }
                             ))
@@ -101,32 +98,15 @@ struct ShortcutsSettingsView: View {
                     Button {
                         creatingFor = account.id
                     } label: {
-                        Label(L("Vorlage hinzufügen", "Add template"), systemImage: "plus")
+                        Label(Strings.General.addTemplate, systemImage: "plus")
                     }
                 } header: {
-                    Text(account.name)
-                } footer: {
-                    if account.name.localizedCaseInsensitiveContains("sparkasse") {
-                        Text(L(
-                            "Apple-Kurzbefehl: Konto Sparkasse. Beispiel: Abbuchung 12,34 EUR REWE.",
-                            "Apple Shortcut: account Sparkasse. Example: Abbuchung 12,34 EUR REWE."
-                        ))
-                    } else if account.name.caseInsensitiveCompare("Trade Republic") == .orderedSame {
-                        Text(L(
-                            "Apple-Kurzbefehl: Konto Trade Republic. Beispiel: 10,00 € bei Bäcker ausgegeben.",
-                            "Apple Shortcut: account Trade Republic. Example: 10,00 € spent at Baker."
-                        ))
-                    } else {
-                        Text(L(
-                            "Die Kurzbefehle-App kennt Sparkasse und Trade Republic. Andere Girokonten buchen über den passenden Namen in der Mitteilung nicht von allein.",
-                            "The Shortcuts app knows Sparkasse and Trade Republic. Other checking accounts are not chosen from the notice name alone."
-                        ))
-                    }
+                    InfoHeader(account.name, info: Self.shortcutHint(for: account.name))
                 }
             }
         }
         .appGlassList()
-        .navigationTitle(L("Kurzbefehle", "Shortcuts"))
+        .navigationTitle(Strings.General.shortcuts)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: accounts.count) {
             templates = NoticeTemplateDefaults.install(accounts: named)
@@ -181,30 +161,30 @@ private struct NoticeTemplateForm: View {
         NavigationStack {
             AppForm {
                 Section {
-                    TextField(L("Name", "Name"), text: $template.name)
-                    Picker(L("Konto", "Account"), selection: $template.accountID) {
+                    TextField(Strings.General.name, text: $template.name)
+                    Picker(Strings.General.account, selection: $template.accountID) {
                         ForEach(accounts) { account in
                             Text(account.name).tag(account.id)
                         }
                     }
-                    Picker(L("Buchung", "Booking"), selection: $template.action) {
+                    Picker(Strings.General.booking, selection: $template.action) {
                         ForEach(NoticeTemplateAction.allCases, id: \.self) { action in
                             Text(action.label).tag(action)
                         }
                     }
                     if template.action == .transferIn || template.action == .transferOut {
-                        Picker(L("Gegenkonto", "Other account"), selection: Binding(
+                        Picker(Strings.General.otherAccount, selection: Binding(
                             get: { template.counterpartyAccountID },
                             set: { template.counterpartyAccountID = $0 }
                         )) {
-                            Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                            Text(Strings.General.select).tag(Optional<UUID>.none)
                             ForEach(otherAccounts) { account in
                                 Text(account.name).tag(Optional(account.id))
                             }
                         }
                     }
                 } header: {
-                    Text(L("Was ausgeführt wird", "What to run"))
+                    Text(Strings.General.whatToRun)
                 }
                 .appGlassRow()
                 Section {
@@ -216,24 +196,19 @@ private struct NoticeTemplateForm: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text(L("So sieht die Mitteilung aus", "What the notice looks like"))
-                } footer: {
-                    Text(L(
-                        "Eine Beispielnachricht der Bank. Gleiche Wörter wie Abbuchung oder ausgegeben erkennen spätere Mitteilungen. Der Betrag kommt aus der neuen Nachricht.",
-                        "An example bank notice. The same words, such as debit or spent, recognize later notices. The amount comes from the new message."
-                    ))
+                    InfoHeader(Strings.General.whatTheNoticeLooksLike, info: Strings.General.anExampleBankNoticeTheSame)
                 }
                 .appGlassRow()
             }
             .appGlassList()
-            .navigationTitle(L("Vorlage", "Template"))
+            .navigationTitle(Strings.General.template)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Sichern", "Save")) {
+                    Button(Strings.General.save) {
                         onSave(template)
                         dismiss()
                     }
@@ -255,20 +230,14 @@ private struct NoticeTemplateForm: View {
 
     private var previewText: String? {
         if template.action == .ignore {
-            return L("Diese Mitteilung wird nicht gebucht.", "This notice is not booked.")
+            return Strings.General.thisNoticeIsNotBooked
         }
         let accountName = accounts.first(where: { $0.id == template.accountID })?.name ?? ""
         let unchanged = template.format?.example == template.example
         let parsed = unchanged ? template.format?.parse(template.example) : BankNotice.parse(template.example, fallbackTitle: accountName)
         guard let notice = parsed else {
-            return L(
-                "Im Beispiel steht noch kein Betrag mit Richtung.",
-                "The example does not yet have an amount with a direction."
-            )
+            return Strings.General.theExampleDoesNotYetHave
         }
-        return L(
-            "Beispiel: \(template.action.label) · \(Money.string(cents: abs(notice.amountCents))) · \(notice.title)",
-            "Example: \(template.action.label) · \(Money.string(cents: abs(notice.amountCents))) · \(notice.title)"
-        )
+        return Strings.General.example(template.action.label, Money.string(cents: abs(notice.amountCents)), notice.title)
     }
 }

@@ -21,7 +21,10 @@
   calendar day or the first or last bank working day (Rhineland-Palatinate,
   with public holidays). Subscription suggestions sit folded on top: repeated
   payments to the same payee that are not fixed costs yet. One tap makes a
-  fixed cost; a dismissed suggestion does not come back.
+  fixed cost; a dismissed suggestion does not come back. "Per year" shows all
+  running fixed costs as yearly amounts, largest first, with the total. A
+  fixed cost can carry contract terms (term end, notice, renewal); Lifify
+  reminds before the last day to cancel.
 - **Variable costs and budget pools** per calendar month or year; "scalable"
   carries the rest, even a negative one, into the next period.
 - **Shopping list, debts, expense groups, transfer forecasts, savings plans.**
@@ -42,6 +45,14 @@
   days with extra rows are reviewed, and older months can be added later.
 - **Period review:** spending per category against the average of earlier
   periods, largest differences first.
+- **Spending calendar** (under More): a month calendar with each day shaded
+  red by its spending; a tap on a day lists its expenses under its date and
+  day total.
+- **More:** budget pools, expense groups, debts, period review, and spending
+  calendar sit on one page behind the tile "More" on the finance page, the
+  same tile as "More" in the depot; the
+  depot's shares, rebalancing, cost ratio, and benchmark sit on a page behind
+  "More" in the depot.
 - **Forecasts:** optional interest on the depot's cash account (2.5 % a year
   unless changed), compounded monthly.
 - **Face ID:** the Finance tab can be locked; it unlocks until the app goes to
@@ -262,6 +273,12 @@ another checking account do not appear.
 
 ### Portfolio and individual positions
 
+- Each position row shows a round symbol for its kind on the left (ETF,
+  stock, derivative, crypto; `SecurityKind`), the name, the kind with
+  shares × price, the average cost per share held ("Cost Ø", paid ÷ shares),
+  and on the right the value and gain. Crypto is known by its pseudo ISIN,
+  derivatives by their knock-out terms or title, funds by the fund rules or a
+  share class such as "(Acc)" in the name.
 - Each buy of the same ISIN stays its own position, with date, share count,
   and price.
 - In the holding's details each buy shows its gain: shares × today's price
@@ -282,8 +299,8 @@ another checking account do not appear.
   leaves the checking account in the same forecast.
 - **Knock-outs:** Yahoo Finance has no quotes for knock-out certificates. The
   Trade Republic session lists their terms (direction, strike, ratio, and
-  underlying); they are stored by the product's ISIN (link kind
-  `derivativeTerms`, finance backup) and the product is valued from its
+  underlying); they are stored by the product's ISIN (model
+  `StoredKnockOutTerms`, in the finance backup as link kind `derivativeTerms`) and the product is valued from its
   underlying: (underlying − strike) × ratio for long, (strike − underlying) ×
   ratio for short, never below zero, converted to euros. Index underlyings use
   their Yahoo index symbol (Nasdaq 100 ^NDX, S&P 500 ^GSPC, DAX ^GDAXI, and a
@@ -593,6 +610,28 @@ buy, portfolio sale, and savings plan use it, and only on the portfolio side.
   while they have none (`FixedCostFromBooking`). Booking rows show the icon of
   their fixed cost or variable cost.
 
+### Split expenses
+
+- An expense can be split among people (booking › Split expense). Each
+  person's share becomes a debt "owed to me" in Debts, linked to the expense
+  (`ExpenseSplit`, link kinds `splitShare` and `debtRepayment`). "Split
+  equally" divides the amount by the people, plus one when the payer shares
+  too; leftover cents stay with the payer. The shares together may not exceed
+  the amount.
+- **What counts:** an expense counts in budgets, the period, and the spending
+  calendar as amount − refunds − open shares. A share is open for the part no
+  repayment booking covers yet. The booking shows this remainder.
+- **Repayment:** in Debts, swipe a split debt to book a repayment. It is a new
+  income on the expense's account, linked to the expense as a refund and to
+  the debt; when the share is fully repaid, the debt is settled. The
+  repayment moves its amount from the open share to the refunds, so nothing
+  counts twice and it is not income.
+- A debt settled by hand (for example paid in cash) keeps its share out of the
+  budget, because it was never the payer's own spending.
+- Debts and both link kinds are in the full and Finance backup. Deleting a
+  debt removes its share; the clean-up also drops links whose expense or debt
+  is gone.
+
 ### Transfer forecasts
 
 - Besides income and expense forecasts there are transfer forecasts.
@@ -838,6 +877,16 @@ full to be right, the statement has to be imported again after a rule change.
 - The average uses up to six earlier periods. A period without spending in a
   category counts as zero for that category.
 
+### Spending calendar
+
+- A day's spending is the sum of its expenses after linked refunds, as in the
+  period review. Income, transfers, and the depot do not count.
+- The account filter applies: one account or all accounts.
+- The shade compares a day with the month's other spending days by quartile
+  (nearest rank): up to the 25 % mark the lightest shade, above the 75 % mark
+  the strongest. A day without spending stays almost blank. So one large day,
+  such as rent, does not pale all others.
+
 ### Subscription detection
 
 - A suggestion needs at least three expenses to the same payee.
@@ -847,6 +896,44 @@ full to be right, the statement has to be imported again after a rule change.
 - A pattern is dropped when its last payment is more than one and a half
   rhythms old, or when a fixed cost with that payee exists.
 - Suggestions sit folded at the top of the fixed costs.
+
+### Fixed costs per year
+
+- Yearly amount = one charge × charges per year: weekly 52, biweekly 26,
+  monthly 12, yearly 1.
+- A cost counts while it is active and its last charge date is today or
+  later. A cost that ends within the year still shows its full yearly rate.
+- Savings-plan costs are left out; they are saving, not spending.
+- The monthly share is the yearly total ÷ 12, rounded to whole cents.
+
+### Contract terms
+
+- Fields: the day the (minimum or running) term ends, the notice period in
+  days, weeks, or months, how many months the contract renews by (0 = it
+  simply ends), and how many days before the last day to cancel the reminder
+  comes. Defaults: one month notice, renewal by 12 months, reminder 14 days
+  before. A fixed cost without the switch has no terms; savings plans have
+  none.
+- Last day to cancel = term end minus the notice period.
+- If that day has passed, the term end moves forward by the renewal months
+  until its last day is today or later. Without renewal the contract has no
+  deadline any more.
+- Renewals count from the entered term end (term end + n × renewal months),
+  so a term ending on the 31st stays on the month's last day.
+- The reminder is a notice at 9:00 on the last day to cancel minus the
+  reminder days, for active fixed costs only. Reminders are planned anew at
+  each launch and after saving a fixed cost.
+
+### Emergency fund in months
+
+- Monthly costs = fixed costs per year ÷ 12 (rule above) + the monthly amounts
+  of all variable budgets. Budget pools do not count, because they share the
+  variable budgets' money.
+- Months = the emergency fund's balance ÷ monthly costs, one decimal; a
+  negative balance counts as 0. Without planned costs no months are shown.
+- Traffic light: red under the yellow mark, yellow from the yellow up to the
+  green mark, green above it. Defaults 3 and 6 months, set under Settings ›
+  Finance; the green mark is never below the yellow one.
 
 ### Price rise warning
 
@@ -894,6 +981,11 @@ full to be right, the statement has to be imported again after a rule change.
   plan amount from its execution date.
 - An ETF is recognized from the market data and can be corrected by hand.
 - Leveraged ETFs use their own history without a special calculation.
+- For today, "Today" is the change since the previous trading day's close:
+  Yahoo's previous close when it sends one, otherwise the second to last daily
+  close of the loaded series (`MarketDataService.previousClose`). Yahoo's
+  `chartPreviousClose` is not used, because for a range of years it is the
+  close before the whole range.
 - In a future period the depot shows its gain against everything put in:
   purchase cost today plus every savings plan amount until the period end.
   "Since purchase" is the forecast value minus that sum. "Today" is the growth
@@ -908,23 +1000,123 @@ full to be right, the statement has to be imported again after a rule change.
 
 ### Rebalancing
 
-- Depot › Rebalancing sets a target share per position in percent. Targets
-  are stored per ISIN (`Rebalancing`, link kind `rebalanceTarget`, part of the
-  finance backup), so one fund held on two accounts counts once. The total
-  should be 100 %; another total is shown in red.
-- For each ISIN Lifify compares today's share of the whole depot (today's
-  values, without future savings plans) with the target. A gap of five
-  percentage points or more counts as off and shows the trade that evens it
-  out: buy (green) = target share × depot value − position value, sell (red)
-  the other way. Fees and taxes are not part of it.
+- Depot › More › Rebalancing sets the target split in three layers on one
+  page: a target per asset class (ETFs and funds, stocks and other, crypto;
+  `AssetClass`: crypto by an ISIN starting with XF000, funds as the deep
+  analysis finds them, the rest stocks), a target per country as a share of
+  the whole depot, and the positions of each class as 100 % of the class. A
+  position's stored target is class target × share in the class, so it stays
+  the share of the whole depot (`ClassRebalancing`, `ClassSplit`).
+- Changing a class target scales its positions in their current proportions;
+  while they have none, by today's values. "Split by today's weights" does the
+  same on purpose. Rounding goes to the largest position, so the parts add up
+  to the class target.
+- "Spread over positions automatically" (`CountryWeighting.distribute`) sets
+  all position targets from the class and country targets. Each class starts
+  from today's weights. In 200 rounds every position is multiplied by
+  Π (country target ÷ country share reached)^(share of the position in that
+  country), limited to 0.8–1.25 per round, and each class is scaled back to
+  its target. Class targets therefore always hold; only the split inside a
+  class moves toward the country targets. Countries without a target are free.
+  The country share of a position comes from the ETF data (look-through) and,
+  for single stocks, from the ISIN; a fund on two accounts counts once.
+- Hints (`CountryWeighting.warnings`) name: class targets that do not add up
+  to 100 %, a class whose positions do not add up to 100 % of the class (more
+  than 0.1 point off), country targets above 100 % together, and every country
+  whose share under the target split (Σ position target × country share)
+  differs from its target by more than the tolerance. Each country row shows
+  today's share and the share under the target split.
+- Without stored class targets, a class target is the sum of its positions'
+  targets, so a split set before class targets existed keeps working. Class
+  targets, country targets, and the options are rows of the same table with
+  the keys `class:<class>`, `country:<ISO code>`, and `option:<name>`.
+- Position targets are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
+  finance backup as link kind `rebalanceTarget`), so one fund held on two accounts counts once.
+- "See how to balance" opens its own page with the anchor, a switch between
+  **with sales** and **through savings**, and the result.
+- **Tolerance:** a position is within range while |today's share − target| is
+  at most the tolerance, 0.25 percentage points unless changed in
+  Settings › Finance › Portfolio (0.05–5 points, `RebalanceOptions.toleranceBasisPoints`).
+- **Anchor** (optional, `RebalanceOptions.anchor`): the anchor position keeps
+  its value and sets the target depot = anchor value ÷ anchor target. Without
+  an anchor the target depot is today's depot value. The anchor gets no trade.
+- **With sales:** buy (green) = target share × target depot − position value,
+  sell (red) the other way, for each position outside the tolerance, with the
+  sums of buys and sells. Today's values; fees and taxes are not part of it.
 - A position without a target counts as 0 % once any target exists. Without
   targets nothing is off. The link in the depot shows how many positions are
   off.
-- Each row shows today's share and value under the name, so the 0 in an empty
-  field reads as "no target yet". While no target exists, a note explains the
-  screen and "Use today's split as target" fills every field with today's
-  share; rounding is evened out on the largest position, so the total is
-  exactly 100 % (`Rebalancing.currentSplit`).
+- While no target exists, a note explains the screen and "Use today's split
+  as target" fills every field with today's share; rounding is evened out on
+  the largest position, so the total is exactly 100 % (`Rebalancing.currentSplit`).
+- **Through savings** (`SavingsRebalance`) works per week: the most the owner
+  saves per week W (entered; empty = today's active plans, monthly cost ÷ 4,
+  because Trade Republic runs a weekly plan four times a month). ETFs are
+  always saved; stocks and crypto each by a switch. Positions of other classes
+  keep their value and are named as not saved.
+  - The reference depot after k weeks is (value of the positions with a
+    target + k × W) ÷ their target sum, or with an anchor (anchor value +
+    k × anchor rate) ÷ anchor target. The anchor rate is entered and taken from
+    W first.
+  - Weeks k = the smallest k (up to 520) at which the missing money of all
+    saved positions, Σ max(0, target × depot(k) − value), fits into k × (W −
+    anchor rate). Months = k ÷ 4, rounded up.
+  - Until then each saved position gets its share of the missing money per
+    week; the rates add up to W − anchor rate, rounded to cents by the largest
+    remainders. Positions above their target get nothing and are diluted.
+    Afterwards the money follows the target split.
+  - Today's prices without price changes; only the options are stored, the
+    plans stay as they are.
+
+### What if for a savings plan
+
+- Savings plans › a plan › What if (`SavingsPlanWhatIf`) compares the plan as
+  it is with a test amount and, optionally, a limited run time, after 1, 5,
+  10, 20, or 30 years: money paid in, value, and the difference.
+- Executions in the horizon = whole executions in the run months (cadence ×
+  months ÷ 12). Without the return scenario each execution buys at today's
+  price, so value = today's value + money paid in (the depot forecast rule).
+  With the scenario switched on and the position counted as an ETF, today's
+  value and each execution grow monthly compounded from their month to the
+  horizon.
+- Nothing is stored. "Apply amount" writes only the test amount to the plan;
+  the run time stays a test, because plans have no end date.
+
+### Benchmark against the MSCI World
+
+- Depot › Benchmark MSCI World (`DepotBenchmark`) compares the depot's
+  time-weighted return with the MSCI World over 1 month, the year so far,
+  1, 3, or 5 years, as two numbers, their gap in points, and two curves.
+- Time-weighted: on each trading day of the index, the day's factor is
+  (depot value − value moved in that day) ÷ yesterday's value; the factors are
+  chained. The value moved in is the shares bought (minus shares sold) that
+  day × that day's close, not the money paid, so a buy, a sale, a gifted or
+  cashback share, or a buy above the close is neither gain nor loss. Only
+  without any close the money paid is used. The comparison starts on the first day of the period the depot has
+  value.
+- Depot value = Σ shares held × last stored close of the position. A position
+  without a close yet is valued at its trade price.
+- The MSCI World is measured by iShares Core MSCI World on Xetra (Yahoo symbol
+  `EUNL.DE`, in euros, dividends reinvested), loaded for five years when the
+  screen opens and not stored. Its factor is close ÷ first close of the period.
+- Limits: positions that were sold and deleted have no lots and are missing;
+  payouts to the checking account leave the depot and are not counted.
+
+### Cost ratio
+
+- Depot › Cost ratio lists the funds (found like in the deep analysis) with a
+  percent field for their yearly cost ratio (TER). On opening, Lifify asks
+  Yahoo Finance's fund profile for every fund without a ratio (the issuer's
+  reported expense ratio, then the net ratio, then the key statistics; up to
+  four listings of the ISIN) and stores what it finds (`FundCostFetcher`).
+  A typed ratio is never overwritten; Yahoo knows no ratio for many smaller
+  thematic and Xtrackers funds, which stay open for manual entry. It is
+  stored per ISIN (link kind `fundCostRatio`, in the finance backup); values
+  outside 0–10 % are not stored.
+- Yearly cost of a fund = today's value × ratio. Weighted ratio = Σ value ×
+  ratio ÷ Σ value over the funds with a ratio; funds without one are named and
+  left out of both figures. Single stocks have no ratio.
+- The cost is paid inside the fund and is not booked.
 
 ### Deep analysis of the depot
 
@@ -943,6 +1135,48 @@ full to be right, the statement has to be imported again after a rule change.
 - Index ETFs without their own file use a fund on the same index. For swap ETFs
   only the index is meaningful.
 - A fund without data stays one entry until a file is imported.
+
+### Countries, sectors, and currencies
+
+- The deep analysis can split the depot by company, country, sector, or
+  currency. A fund contributes value × leverage × weight of each holding to
+  that holding's country, sector, or currency, as the holdings file names it.
+- Columns are found by their label: country (Country, Land, Standort,
+  Location), sector (Sector, Sektor, Branche, Industry), currency (Currency,
+  Währung, Marktwährung). An empty cell or a dash counts as not stated.
+- A single stock counts with the country of its ISIN (the issuer's country,
+  so a Chinese company registered on the Cayman Islands counts there) and the
+  sector and currency Yahoo Finance gives for it. They are loaded when the
+  deep analysis opens or the ETF data are refreshed, only the ISIN is sent,
+  and they are kept in a cache file outside the backup (`SecurityProfileStore`).
+  Crypto (ISIN starting with XF000) is its own line "Crypto" in all three
+  splits.
+- Funds without holdings, holdings without the column, and the part of a fund
+  its list does not cover stand under "Not stated", so the total stays the
+  depot.
+- Funds whose file has no such column are named below the list. Files stored
+  before 0.7.0 get the columns with their next weekly refresh or a manual
+  refresh.
+- Country names of all providers map to one ISO code (English and German
+  region names plus known spellings such as "Vereinigte Staaten von Amerika"
+  or "Großbritannien (UK)") and show in the app's language (`CountryNames`).
+  Sector names map to the eleven GICS sectors (`SectorNames`); a name that
+  fits none, such as a sub-industry, stays as written.
+- Refreshing the holdings and importing own files is in Settings › Finance ›
+  ETF data; the depot only loads them automatically once a week.
+
+### ETF overlap
+
+- For two funds, the overlap is the sum over all companies of the smaller
+  weight. Companies merge as in the deep analysis (ISIN, ticker, name).
+- 100 % means the same companies in the same weights; 0 % means no common
+  company. The screen lists every pair of funds with holdings data, largest
+  first, graded strong (from 50 %), medium (from 20 %), or low; pairs under
+  1 % are counted but hidden. A pair folds open to the companies both funds
+  hold, the largest shared part first, with the company's weight in each fund
+  (`FundOverlap.sharedCompanies`); these shared parts add up to the overlap.
+  The link appears from two such funds on, in the deep analysis below the
+  view switch and above the table of shares.
 
 ## Deutsch
 
@@ -966,6 +1200,10 @@ full to be right, the statement has to be imported again after a rule change.
   Abo-Vorschläge: wiederkehrende Zahlungen an denselben Empfänger, die noch
   keine Fixkosten sind. Ein Tipp legt sie an; ein abgelehnter Vorschlag kommt
   nicht wieder.
+  „Pro Jahr“ zeigt alle laufenden Fixkosten als Jahresbeträge, die größten
+  zuerst, mit Summe. Eine Fixkosten-Position kann Vertragsfristen tragen
+  (Laufzeitende, Kündigungsfrist, Verlängerung); Lifify erinnert vor dem
+  letzten Kündigungstag.
 - **Variable Kosten und Budgetpools** pro Kalendermonat oder Jahr; „skalierbar“
   überträgt den Rest, auch einen negativen, in den nächsten Zeitraum.
 - **Einkaufszettel, Schulden, Ausgabengruppen, Umbuchungsprognosen, Sparpläne.**
@@ -988,6 +1226,13 @@ full to be right, the statement has to be imported again after a rule change.
   Monate lassen sich später ergänzen.
 - **Zeitraumsrückblick:** Ausgaben je Kategorie gegen den Durchschnitt früherer
   Zeiträume, größte Abweichungen zuerst.
+- **Weitere Bereiche:** Budgetpools, Ausgabengruppen, Schulden,
+  Zeitraumsrückblick und Ausgaben-Kalender liegen auf einer Seite hinter dem
+  Link „Weitere“ der Finanzseite, der genauso aussieht wie „Weitere“ im Depot; Anteile, Rebalancing, Kostenquote
+  und Vergleich des Depots auf einer Seite hinter „Weitere“ im Depot.
+- **Ausgaben-Kalender** (unter Weitere Bereiche): ein Monatskalender, jeder Tag
+  nach seinen Ausgaben rot eingefärbt; ein Tipp auf den Tag listet seine
+  Ausgaben unter Datum und Tagessumme.
 - **Prognosen:** optionale Zinsen auf das Depot-Verrechnungskonto (2,5 % pro
   Jahr, solange nicht geändert), monatlich mit Zinseszins.
 - **Face ID:** Der Finanzen-Tab lässt sich sperren; er bleibt entsperrt, bis
@@ -1222,6 +1467,12 @@ anderen Girokontos erscheinen nicht.
 
 ### Depot und Einzelpositionen
 
+- Jede Positionszeile zeigt links ein rundes Symbol ihrer Art (ETF, Aktie,
+  Derivat, Krypto; `SecurityKind`), den Namen, die Art mit Stücke × Kurs, den
+  Einstand Ø je gehaltenem Stück (gezahlt ÷ Stücke) und rechts Wert und
+  Gewinn. Krypto erkennt Lifify an der Pseudo-ISIN, Derivate an ihren
+  Knock-out-Daten oder dem Titel, Fonds an den Fondsregeln oder einer
+  Anteilsklasse wie „(Acc)“ im Namen.
 - Jeder Kauf derselben ISIN bleibt eine eigene Position mit Datum, Stückzahl
   und Kurs.
 - In der Detailansicht der Position zeigt jeder Kauf seinen Gewinn: Stücke ×
@@ -1245,7 +1496,8 @@ anderen Girokontos erscheinen nicht.
 - **Knock-outs:** Yahoo Finance hat keine Kurse für Knock-out-Zertifikate. Die
   Trade-Republic-Sitzung nennt ihre Kenndaten (Richtung, Basispreis,
   Bezugsverhältnis, Basiswert); sie werden je ISIN des Produkts gespeichert
-  (Verknüpfungsart `derivativeTerms`, Finanz-Backup), und das Produkt wird
+  (Modell `StoredKnockOutTerms`, im Finanz-Backup als Verknüpfungsart
+  `derivativeTerms`), und das Produkt wird
   über seinen Basiswert bewertet: (Basiswert − Basispreis) × Bezugsverhältnis
   bei Long, (Basispreis − Basiswert) × Bezugsverhältnis bei Short, nie unter
   null, in Euro umgerechnet. Indizes als Basiswert nutzen ihr Yahoo-Indexsymbol
@@ -1563,6 +1815,30 @@ Depotkauf, Depotverkauf und Sparplan nutzen es, und dort nur auf der Depotseite.
   haben (`FixedCostFromBooking`). Buchungszeilen zeigen das Symbol ihrer
   Fixkosten oder variablen Kosten.
 
+### Ausgaben teilen
+
+- Eine Ausgabe lässt sich auf Personen aufteilen (Buchung › Ausgabe teilen).
+  Der Anteil jeder Person wird eine Schuld „Bekomme ich“ unter Schulden,
+  verknüpft mit der Ausgabe (`ExpenseSplit`, Link-Arten `splitShare` und
+  `debtRepayment`). „Gleich aufteilen“ teilt den Betrag durch die Personen,
+  plus eins, wenn man selbst mitträgt; übrige Cent bleiben bei einem selbst.
+  Zusammen dürfen die Anteile den Betrag nicht übersteigen.
+- **Was zählt:** Eine Ausgabe zählt in Budgets, im Zeitraum und im
+  Ausgaben-Kalender mit Betrag − Rückerstattungen − offene Anteile. Ein Anteil
+  ist offen, soweit ihn noch keine Rückzahlungsbuchung deckt. Die Buchung
+  zeigt diesen Rest.
+- **Rückzahlung:** Unter Schulden eine geteilte Schuld wischen und die
+  Rückzahlung buchen. Sie ist eine neue Einnahme auf dem Konto der Ausgabe,
+  der Ausgabe als Rückerstattung und der Schuld zugeordnet; ist der Anteil
+  ganz zurückgezahlt, ist die Schuld beglichen. Die Rückzahlung verschiebt
+  ihren Betrag vom offenen Anteil zu den Rückerstattungen, so zählt nichts
+  doppelt, und sie ist keine Einnahme.
+- Eine von Hand beglichene Schuld (etwa bar bezahlt) hält ihren Anteil
+  weiter aus dem Budget heraus, denn er war nie die eigene Ausgabe.
+- Schulden und beide Link-Arten liegen im vollen und im Finanz-Backup. Das
+  Löschen einer Schuld entfernt ihren Anteil; die Aufräumroutine entfernt
+  auch Links, deren Ausgabe oder Schuld fehlt.
+
 ### Umbuchungsprognosen
 
 - Neben Einnahme- und Ausgabenprognosen gibt es Umbuchungsprognosen.
@@ -1824,6 +2100,17 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Der Durchschnitt nutzt bis zu sechs frühere Zeiträume. Ein Zeitraum ohne
   Ausgaben in einer Kategorie zählt dort als null.
 
+### Ausgaben-Kalender
+
+- Die Ausgaben eines Tages sind die Summe seiner Ausgaben nach verknüpften
+  Erstattungen, wie im Zeitraumsrückblick. Einnahmen, Umbuchungen und das
+  Depot zählen nicht.
+- Der Kontofilter gilt: ein Konto oder alle Konten.
+- Die Färbung vergleicht einen Tag mit den übrigen Ausgabentagen des Monats
+  nach Quartilen (nächster Rang): bis zur 25-%-Marke die hellste Stufe, über
+  der 75-%-Marke die kräftigste. Ein Tag ohne Ausgaben bleibt fast leer. So
+  lässt ein großer Tag wie die Miete nicht alle anderen verblassen.
+
 ### Abo-Erkennung
 
 - Ein Vorschlag braucht mindestens drei Ausgaben an denselben Empfänger.
@@ -1833,6 +2120,45 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Ein Muster entfällt, wenn die letzte Zahlung älter als anderthalb Rhythmen ist
   oder Fixkosten mit diesem Empfänger bestehen.
 - Die Vorschläge stehen eingeklappt oben in den Fixkosten.
+
+### Fixkosten pro Jahr
+
+- Jahresbetrag = ein Betrag × Abbuchungen pro Jahr: wöchentlich 52,
+  zweiwöchentlich 26, monatlich 12, jährlich 1.
+- Eine Position zählt, solange sie aktiv ist und ihre letzte Abbuchung heute
+  oder später liegt. Endet sie innerhalb des Jahres, steht trotzdem der volle
+  Jahresbetrag.
+- Sparpläne zählen nicht mit; sie sind Sparen, keine Ausgabe.
+- Der Monatsanteil ist die Jahressumme ÷ 12, auf ganze Cent gerundet.
+
+### Vertragsfristen
+
+- Felder: der Tag, an dem die (Mindest- oder laufende) Laufzeit endet, die
+  Kündigungsfrist in Tagen, Wochen oder Monaten, um wie viele Monate sich der
+  Vertrag verlängert (0 = er endet einfach) und wie viele Tage vor dem letzten
+  Kündigungstag die Erinnerung kommt. Standard: ein Monat Frist, Verlängerung
+  um 12 Monate, Erinnerung 14 Tage vorher. Ohne den Schalter hat eine Position
+  keine Fristen; Sparpläne haben keine.
+- Letzter Kündigungstag = Laufzeitende minus Kündigungsfrist.
+- Ist dieser Tag vorbei, rückt das Laufzeitende um die Verlängerung weiter,
+  bis sein letzter Kündigungstag heute oder später liegt. Ohne Verlängerung
+  hat der Vertrag dann keine Frist mehr.
+- Verlängerungen zählen vom eingetragenen Laufzeitende (Laufzeitende + n ×
+  Verlängerung), damit ein Ende am 31. auf dem letzten Tag des Monats bleibt.
+- Die Erinnerung ist eine Mitteilung um 9:00 Uhr am letzten Kündigungstag
+  minus die Erinnerungstage, nur für aktive Fixkosten. Die Erinnerungen werden
+  bei jedem Start und nach dem Speichern einer Fixkosten-Position neu geplant.
+
+### Notgroschen in Monaten
+
+- Monatskosten = Fixkosten pro Jahr ÷ 12 (Regel oben) + die Monatsbeträge
+  aller variablen Budgets. Budgetpools zählen nicht, weil sie das Geld der
+  variablen Budgets teilen.
+- Monate = Stand des Notgroschens ÷ Monatskosten, eine Nachkommastelle; ein
+  negativer Stand zählt als 0. Ohne geplante Kosten erscheinen keine Monate.
+- Ampel: rot unter der Gelb-Schwelle, gelb von der Gelb- bis zur
+  Grün-Schwelle, grün darüber. Standard 3 und 6 Monate, einstellbar unter
+  Einstellungen › Finanzen; die Grün-Schwelle liegt nie unter der Gelb-Schwelle.
 
 ### Warnung bei Preiserhöhung
 
@@ -1883,6 +2209,11 @@ Auszug nach einer Regeländerung neu importiert werden.
   künftige Sparplan-Betrag ab seiner Ausführung.
 - Ein ETF wird aus den Marktdaten erkannt und lässt sich von Hand korrigieren.
 - Hebel-ETFs nutzen ihre eigene Historie ohne Sonderrechnung.
+- Für heute ist „Heute“ die Änderung seit dem Schlusskurs des vorigen
+  Handelstags: Yahoos Vortageskurs, wenn Yahoo ihn schickt, sonst der
+  vorletzte Tagesschluss der geladenen Reihe (`MarketDataService.previousClose`).
+  Yahoos `chartPreviousClose` wird nicht genutzt, weil er bei einer Reihe über
+  Jahre der Kurs vor der ganzen Reihe ist.
 - In einem künftigen Zeitraum zeigt das Depot den Gewinn gegenüber allem
   Eingezahlten: heutiger Einstand plus jeder Sparplan-Betrag bis zum
   Zeitraumende. „Seit Kauf“ ist der Prognosewert minus diese Summe. „Heute“ ist
@@ -1898,22 +2229,130 @@ Auszug nach einer Regeländerung neu importiert werden.
 
 ### Rebalancing
 
-- Depot › Rebalancing legt je Position einen Zielanteil in Prozent fest. Ziele
-  werden je ISIN gespeichert (`Rebalancing`, Verknüpfungsart
-  `rebalanceTarget`, Teil des Finanz-Backups), ein Fonds auf zwei Konten zählt
-  also einmal. Die Summe sollte 100 % ergeben; eine andere Summe steht in Rot.
-- Je ISIN vergleicht Lifify den heutigen Anteil am gesamten Depot (Werte von
-  heute, ohne künftige Sparpläne) mit dem Ziel. Ab fünf Prozentpunkten
-  Abweichung gilt eine Position als abweichend und zeigt den Ausgleich: Kaufen
-  (grün) = Zielanteil × Depotwert − Positionswert, Verkaufen (rot)
-  umgekehrt. Gebühren und Steuern sind nicht enthalten.
+- Depot › Weitere › Rebalancing setzt die Zielaufteilung auf einer Seite in
+  drei Ebenen: ein Ziel je Anlageklasse (ETFs und Fonds, Aktien und
+  Sonstiges, Krypto; `AssetClass`: Krypto an einer ISIN, die mit XF000
+  beginnt, Fonds wie in der Tiefenanalyse erkannt, der Rest Aktien), ein Ziel
+  je Land als Anteil am ganzen Depot und die Positionen jeder Klasse als 100 %
+  der Klasse. Das gespeicherte Ziel einer Position ist Klassenziel × Anteil in
+  der Klasse und bleibt so ihr Anteil am ganzen Depot (`ClassRebalancing`,
+  `ClassSplit`).
+- Ändert sich ein Klassenziel, werden ihre Positionen im bisherigen
+  Verhältnis skaliert; ohne bisherige Ziele nach dem heutigen Wert. „Nach
+  heutigem Gewicht verteilen“ macht das gezielt. Rundung geht an die größte
+  Position, so dass die Teile das Klassenziel ergeben.
+- „Positionen automatisch verteilen“ (`CountryWeighting.distribute`) setzt
+  alle Positionsziele aus Klassen- und Länderzielen. Jede Klasse beginnt beim
+  heutigen Gewicht. In 200 Runden wird jede Position mit
+  Π (Länderziel ÷ erreichter Länderanteil)^(Anteil der Position an dem Land)
+  multipliziert, je Runde auf 0,8–1,25 begrenzt, und jede Klasse wird wieder
+  auf ihr Ziel skaliert. Die Klassenziele gelten also immer; nur die Aufteilung
+  in einer Klasse rückt zu den Länderzielen. Länder ohne Ziel sind frei. Der
+  Länderanteil einer Position kommt aus den ETF-Daten (Durchsicht) und bei
+  Einzelaktien aus der ISIN; ein Fonds auf zwei Konten zählt einmal.
+- Hinweise (`CountryWeighting.warnings`) nennen: Klassenziele, die nicht
+  100 % ergeben, eine Klasse, deren Positionen nicht 100 % der Klasse ergeben
+  (mehr als 0,1 Punkte daneben), Länderziele über 100 % zusammen und jedes
+  Land, dessen Anteil mit der Zielaufteilung (Σ Positionsziel ×
+  Länderanteil) um mehr als die Toleranz vom Ziel abweicht. Jede Länderzeile
+  zeigt den heutigen Anteil und den Anteil mit der Zielaufteilung.
+- Ohne gespeicherte Klassenziele ist ein Klassenziel die Summe der Ziele
+  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Klassen-,
+  Länderziele und Optionen sind Zeilen derselben Tabelle mit den Schlüsseln
+  `class:<Klasse>`, `country:<ISO-Code>` und `option:<Name>`.
+- Positionsziele werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im
+  Finanz-Backup als Verknüpfungsart `rebalanceTarget`), ein Fonds auf zwei Konten zählt
+  also einmal.
+- „Ausgleich ansehen“ öffnet eine eigene Seite mit Anker, dem Umschalter
+  **mit Verkauf** oder **über Sparraten** und dem Ergebnis.
+- **Toleranz:** Im Rahmen ist eine Position, solange |heutiger Anteil − Ziel|
+  höchstens die Toleranz ist, 0,25 Prozentpunkte, wenn in Einstellungen ›
+  Finanzen › Depot nicht anders gesetzt (0,05–5 Punkte, `RebalanceOptions.toleranceBasisPoints`).
+- **Anker** (optional, `RebalanceOptions.anchor`): Die Anker-Position behält
+  ihren Wert und legt das Ziel-Depot fest = Anker-Wert ÷ Anker-Ziel. Ohne Anker
+  ist das Ziel-Depot der heutige Depotwert. Der Anker bekommt keinen Ausgleich.
+- **Mit Verkauf:** Kaufen (grün) = Zielanteil × Ziel-Depot − Positionswert,
+  Verkaufen (rot) umgekehrt, für jede Position außerhalb der Toleranz, mit den
+  Summen aus Käufen und Verkäufen. Werte von heute; Gebühren und Steuern sind
+  nicht enthalten.
 - Eine Position ohne Ziel zählt als 0 %, sobald es ein Ziel gibt. Ohne Ziele
   weicht nichts ab. Der Link im Depot zeigt, wie viele Positionen abweichen.
-- Jede Zeile zeigt unter dem Namen den heutigen Anteil und Wert, die 0 in einem
-  leeren Feld heißt also „noch kein Ziel“. Solange es kein Ziel gibt, erklärt
-  ein Hinweis die Seite, und „Heutige Aufteilung als Ziel übernehmen“ füllt
-  jedes Feld mit dem heutigen Anteil; Rundung wird bei der größten Position
-  ausgeglichen, die Summe ist also genau 100 % (`Rebalancing.currentSplit`).
+- Solange es kein Ziel gibt, erklärt ein Hinweis die Seite, und „Heutige
+  Aufteilung als Ziel übernehmen“ füllt jedes Feld mit dem heutigen Anteil;
+  Rundung wird bei der größten Position ausgeglichen, die Summe ist also genau
+  100 % (`Rebalancing.currentSplit`).
+- **Über Sparraten** (`SavingsRebalance`) rechnet je Woche: das Höchste, was
+  pro Woche gespart wird, W (eingetragen; leer = heutige aktive Pläne,
+  Monatskosten ÷ 4, weil Trade Republic einen Wochenplan viermal im Monat
+  ausführt). ETFs werden immer bespart, Aktien und Krypto je per Schalter.
+  Positionen anderer Klassen behalten ihren Wert und werden als nicht bespart
+  genannt.
+  - Das Bezugsdepot nach k Wochen ist (Wert der Positionen mit Ziel + k × W) ÷
+    ihre Zielsumme, mit Anker (Anker-Wert + k × Anker-Rate) ÷ Anker-Ziel. Die
+    Anker-Rate wird eingetragen und zuerst von W genommen.
+  - Wochen k = das kleinste k (bis 520), bei dem das fehlende Geld aller
+    besparten Positionen, Σ max(0, Ziel × Depot(k) − Wert), in k × (W −
+    Anker-Rate) passt. Monate = k ÷ 4, aufgerundet.
+  - Bis dahin bekommt jede besparte Position ihren Anteil am fehlenden Geld
+    pro Woche; die Raten ergeben zusammen W − Anker-Rate, auf Cent nach den
+    größten Resten gerundet. Positionen über ihrem Ziel bekommen nichts und
+    werden verdünnt. Danach folgt das Geld der Zielaufteilung.
+  - Heutige Kurse ohne Kursentwicklung; gespeichert werden nur die Optionen,
+    die Pläne bleiben, wie sie sind.
+
+### Was wäre wenn beim Sparplan
+
+- Sparpläne › ein Plan › Was wäre wenn (`SavingsPlanWhatIf`) vergleicht den
+  Plan, wie er ist, mit einem Testbetrag und auf Wunsch einer begrenzten
+  Laufzeit, nach 1, 5, 10, 20 oder 30 Jahren: Eingezahlt, Wert und
+  Unterschied.
+- Ausführungen bis zum Prognosetag = ganze Ausführungen in den Laufzeitmonaten
+  (Rhythmus × Monate ÷ 12). Ohne Renditeszenario kauft jede Ausführung zum
+  heutigen Kurs, also Wert = heutiger Wert + Eingezahltes (Regel der
+  Depot-Prognose). Mit eingeschaltetem Szenario und einer Position, die als
+  ETF zählt, wachsen der heutige Wert und jede Ausführung ab ihrem Monat
+  monatlich verzinst bis zum Prognosetag.
+- Gespeichert wird nichts. „Betrag übernehmen“ schreibt nur den Testbetrag in
+  den Plan; die Laufzeit bleibt ein Test, weil Pläne kein Enddatum haben.
+
+### Vergleich mit dem MSCI World
+
+- Depot › Vergleich mit MSCI World (`DepotBenchmark`) vergleicht die
+  zeitgewichtete Rendite des Depots mit dem MSCI World über 1 Monat, das
+  laufende Jahr, 1, 3 oder 5 Jahre: zwei Zahlen, ihr Abstand in Punkten und
+  zwei Kurven.
+- Zeitgewichtet: An jedem Handelstag des Index ist der Tagesfaktor (Depotwert
+  − an dem Tag bewegter Wert) ÷ Vortageswert; die Faktoren werden verkettet.
+  Der bewegte Wert ist die an dem Tag gekauften (minus verkauften) Stück ×
+  Schlusskurs des Tages, nicht das gezahlte Geld. So ist ein Kauf, ein
+  Verkauf, ein geschenkter oder Cashback-Anteil oder ein Kauf über dem
+  Schlusskurs weder Gewinn noch Verlust. Nur ohne jeden Schlusskurs zählt das
+  gezahlte Geld. Der Vergleich beginnt am ersten Tag des Zeitraums, an dem das
+  Depot einen Wert hat.
+- Depotwert = Σ gehaltene Stück × letzter gespeicherter Schlusskurs der
+  Position. Eine Position ohne Schlusskurs wird mit ihrem Kaufkurs bewertet.
+- Den MSCI World misst der iShares Core MSCI World auf Xetra (Yahoo-Symbol
+  `EUNL.DE`, in Euro, Dividenden wieder angelegt), beim Öffnen für fünf Jahre
+  geladen und nicht gespeichert. Sein Faktor ist Kurs ÷ erster Kurs des
+  Zeitraums.
+- Grenzen: Verkaufte und gelöschte Positionen haben keine Käufe mehr und
+  fehlen; Ausschüttungen aufs Girokonto verlassen das Depot und zählen nicht.
+
+### Kostenquote
+
+- Depot › Kostenquote listet die Fonds (erkannt wie in der Tiefenanalyse) mit
+  einem Prozentfeld für ihre laufenden Kosten (TER). Beim Öffnen fragt Lifify
+  für jeden Fonds ohne Quote das Fondsprofil von Yahoo Finance ab (die vom
+  Anbieter gemeldete Quote, dann die Netto-Quote, dann die Kennzahlen; bis zu
+  vier Börsenplätze der ISIN) und speichert, was es findet
+  (`FundCostFetcher`). Eine eingetippte Quote wird nie überschrieben; für
+  viele kleinere Themen- und Xtrackers-Fonds kennt Yahoo keine Quote, sie
+  bleiben zum Eintragen offen. Sie wird je ISIN gespeichert (Verknüpfungsart `fundCostRatio`, im
+  Finanz-Backup); Werte außerhalb von 0–10 % werden nicht gespeichert.
+- Jahreskosten eines Fonds = heutiger Wert × Quote. Gewichtete Quote = Σ Wert ×
+  Quote ÷ Σ Wert über die Fonds mit Quote; Fonds ohne Quote werden genannt und
+  zählen in keiner der beiden Zahlen. Einzelaktien haben keine Quote.
+- Die Kosten werden im Fonds bezahlt und nicht gebucht.
 
 ### Tiefenanalyse des Depots
 
@@ -1933,3 +2372,49 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Index-ETFs ohne eigene Datei nutzen einen Fonds auf denselben Index. Bei
   Swap-ETFs ist nur der Index aussagekräftig.
 - Ein Fonds ohne Daten bleibt ein Eintrag, bis eine Datei importiert wird.
+
+### Länder, Sektoren und Währungen
+
+- Die Tiefenanalyse teilt das Depot nach Firmen, Ländern, Sektoren oder
+  Währungen auf. Ein Fonds trägt Wert × Hebel × Gewicht jedes Einzelwerts zu
+  dessen Land, Sektor oder Währung bei, so wie die Bestandsliste sie nennt.
+- Spalten werden an ihrer Überschrift erkannt: Land (Country, Land, Standort,
+  Location), Sektor (Sector, Sektor, Branche, Industry), Währung (Currency,
+  Währung, Marktwährung). Eine leere Zelle oder ein Strich zählt als ohne
+  Angabe.
+- Eine Einzelaktie zählt mit dem Land ihrer ISIN (Land des Emittenten; eine
+  chinesische Firma mit Sitz auf den Kaimaninseln zählt also dort) und mit
+  Sektor und Währung von Yahoo Finance. Sie werden beim Öffnen der
+  Tiefenanalyse oder beim Aktualisieren der ETF-Daten geladen, gesendet wird
+  nur die ISIN, gespeichert in einer Cache-Datei außerhalb des Backups
+  (`SecurityProfileStore`). Krypto (ISIN beginnt mit XF000) ist in allen drei
+  Aufteilungen ein eigener Eintrag „Krypto“.
+- Fonds ohne Bestandsliste, Einzelwerte ohne die Spalte und der Teil eines
+  Fonds, den seine Liste nicht abdeckt, stehen unter „Ohne Angabe“; die Summe
+  bleibt so das Depot.
+- Fonds, deren Datei diese Spalte nicht hat, stehen unter der Liste. Vor 0.7.0
+  gespeicherte Dateien bekommen die Spalten mit der nächsten wöchentlichen
+  oder einer manuellen Aktualisierung.
+- Ländernamen aller Anbieter werden einem ISO-Code zugeordnet (englische und
+  deutsche Ländernamen und bekannte Schreibweisen wie „Vereinigte Staaten von
+  Amerika“ oder „Großbritannien (UK)“) und in der App-Sprache gezeigt
+  (`CountryNames`). Sektornamen werden den elf GICS-Sektoren zugeordnet
+  (`SectorNames`); ein Name, der zu keinem passt, etwa eine Unterbranche,
+  bleibt, wie er ist.
+- Aktualisieren und eigene Dateien laden liegt unter Einstellungen ›
+  Finanzen › ETF-Daten; das Depot lädt sie nur einmal pro Woche von selbst.
+
+### Überschneidung der ETFs
+
+- Für zwei Fonds ist die Überschneidung die Summe des kleineren Gewichts über
+  alle Firmen. Firmen werden wie in der Tiefenanalyse zusammengeführt (ISIN,
+  Ticker, Name).
+- 100 % heißt gleiche Firmen mit gleichen Gewichten, 0 % keine gemeinsame
+  Firma. Der Bildschirm listet jedes Paar von Fonds mit Bestandsdaten, das
+  größte zuerst, eingestuft als stark (ab 50 %), mittel (ab 20 %) oder gering;
+  Paare unter 1 % werden gezählt, aber ausgeblendet. Ein Paar klappt auf zu
+  den Firmen, die beide Fonds halten, der größte gemeinsame Teil zuerst, mit
+  dem Gewicht der Firma in jedem Fonds (`FundOverlap.sharedCompanies`); diese
+  gemeinsamen Teile ergeben zusammen die Überschneidung. Der Link erscheint ab
+  zwei solchen Fonds in der Tiefenanalyse unter der Ansichtswahl und über der
+  Tabelle der Anteile.

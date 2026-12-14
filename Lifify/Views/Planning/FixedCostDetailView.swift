@@ -23,17 +23,22 @@ struct FixedCostDetailView: View {
         NavigationStack {
             List {
                 Section {
-                    LabeledContent(L("Rhythmus", "Cadence"), value: cost.cadence.label)
-                    LabeledContent(L("Betrag", "Amount"), value: Money.string(cents: abs(cost.amountCents)))
+                    LabeledContent(Strings.Finance.cadence, value: cost.cadence.label)
+                    LabeledContent(Strings.Finance.amount, value: Money.string(cents: abs(cost.amountCents)))
                     if !cost.isActive {
-                        Text(L("Beendet", "Ended"))
+                        Text(Strings.Finance.ended)
                             .foregroundStyle(.secondary)
+                    }
+                    if cost.isActive, let terms = ContractTermsStore.terms(for: cost.id),
+                       let deadline = ContractRules.deadline(terms, now: FinanceClock.now) {
+                        LabeledContent(Strings.Finance.cancelBy, value: AppDate.numeric(deadline.lastCancelDay))
+                        LabeledContent(Strings.Finance.renewsOn, value: AppDate.numeric(deadline.termEnd))
                     }
                 }
                 .appGlassRow()
                 Section {
                     if assigned.isEmpty {
-                        Text(L("Noch keine Buchung zugeordnet.", "No transaction is assigned yet."))
+                        Text(Strings.Finance.noTransactionIsAssignedYet)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(assigned) { entry in
@@ -58,37 +63,32 @@ struct FixedCostDetailView: View {
                             Button(role: .destructive) {
                                 unlink(entry)
                             } label: {
-                                Label(L("Entfernen", "Remove"), systemImage: "minus.circle")
+                                Label(Strings.Finance.remove, systemImage: "minus.circle")
                             }
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: false) {
                             Button {
                                 editing = entry
                             } label: {
-                                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                                Label(Strings.General.edit, systemImage: "pencil")
                             }
                             .appAccentTint()
                         }
                     }
                 } header: {
-                    Text(L("Zugewiesene Buchungen", "Assigned transactions"))
-                } footer: {
-                    Text(L(
-                        "Entfernen löst nur die Zuweisung. Die Buchung bleibt bestehen.",
-                        "Remove clears only the assignment. The transaction stays."
-                    ))
+                    InfoHeader(Strings.Finance.assignedTransactions, info: Strings.Finance.removeClearsOnlyTheAssignmentThe)
                 }
                 .appGlassRow()
                 Section {
                     if upcoming.isEmpty {
-                        Text(L("Keine weitere Abbuchung.", "No further debit."))
+                        Text(Strings.Finance.noFurtherDebit)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(upcoming) { charge in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(charge.title)
-                                Text(charge.isPaid ? L("Gebucht", "Booked") : L("Prognose", "Forecast"))
+                                Text(charge.isPaid ? Strings.Finance.booked : Strings.Finance.forecast)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -104,7 +104,7 @@ struct FixedCostDetailView: View {
                         .opacity(charge.isPaid ? 0.45 : 1)
                     }
                 } header: {
-                    Text(L("Nächste Prognosen", "Next forecasts"))
+                    Text(Strings.Finance.nextForecasts)
                 }
                 .appGlassRow()
             }
@@ -118,7 +118,7 @@ struct FixedCostDetailView: View {
                     } label: {
                         Image(systemName: "pencil")
                     }
-                    .accessibilityLabel(L("Bearbeiten", "Edit"))
+                    .accessibilityLabel(Strings.General.edit)
                 }
             }
         }

@@ -22,28 +22,20 @@ struct PayeeRulesSection: View {
             }
             .onDelete { rules.remove(atOffsets: $0) }
             HStack {
-                TextField(L("IBAN oder Name, z. B. REWE", "IBAN or name, e.g. REWE"), text: $newRule)
+                TextField(Strings.Finance.ibanOrNameEGRewe, text: $newRule)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onSubmit(addTypedRule)
-                Button(L("Hinzufügen", "Add"), action: addTypedRule)
+                Button(Strings.Finance.add, action: addTypedRule)
                     .disabled(newRule.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             Button {
                 showingPicker = true
             } label: {
-                Label(L("Aus Buchungen wählen", "Pick from bookings"), systemImage: "list.bullet.rectangle")
+                Label(Strings.Finance.pickFromBookings, systemImage: "list.bullet.rectangle")
             }
         } header: {
-            Text(L("Automatisch zuordnen", "Assign automatically"))
-        } footer: {
-            Text(L(
-                "Ausgaben, deren Empfänger-IBAN passt oder deren Name den Text enthält, kommen hierher, egal auf welchem Konto: beim Speichern alle bisherigen ohne Zuordnung, danach jede neue aus Bankimport und Mitteilungen. Einzelne Buchungen lassen sich jederzeit anders zuordnen.",
-                "Expenses whose recipient IBAN fits or whose name contains the text land here, on any account: on saving all earlier ones without an assignment, then every new one from bank imports and notices. Single bookings can always be assigned differently."
-            ) + (isExclusive ? " " + L(
-                "Eine Regel gehört zu genau einer variablen Kosten; hat eine andere sie schon, wechselt sie beim Speichern hierher.",
-                "A rule belongs to exactly one variable cost; if another one has it, it moves here on saving."
-            ) : ""))
+            InfoHeader(Strings.Finance.assignAutomatically, info: Strings.Finance.expensesWhoseRecipientIbanFitsOr + (isExclusive ? " " + Strings.Finance.aRuleBelongsToExactlyOne : ""))
         }
         .appGlassRow()
     }
@@ -113,22 +105,19 @@ struct PayeeRulePicker: View {
                         }
                         .buttonStyle(.plain)
                     }
-                } footer: {
-                    Text(L(
-                        "Ein Eintrag je Abbucher: die Empfänger-IBAN, sonst der Name. Beim Speichern werden alle bisherigen Buchungen dieses Abbuchers ohne Zuordnung übernommen.",
-                        "One row per payee: the recipient IBAN, otherwise the name. On saving, all earlier bookings of the payee without an assignment are taken over."
-                    ))
+                } header: {
+                    InfoHeader(Strings.Finance.payees, info: Strings.Finance.oneRowPerPayeeTheRecipient)
                 }
             }
-            .searchable(text: $query, prompt: L("Abbucher suchen", "Search payees"))
-            .navigationTitle(L("Abbucher wählen", "Pick payees"))
+            .searchable(text: $query, prompt: Strings.Finance.searchPayees)
+            .navigationTitle(Strings.Finance.pickPayees)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Übernehmen", "Add")) {
+                    Button(Strings.Finance.add2) {
                         onPick(groups.filter { chosen.contains($0.id) }.map(\.rule))
                         dismiss()
                     }
@@ -148,7 +137,7 @@ struct PayeeRulePicker: View {
                 Label(group.rule, systemImage: BudgetPayeeRules.isIBAN(group.rule) ? "building.columns" : "textformat")
                     .foregroundStyle(.primary)
                     .lineLimit(1)
-                Text("\(group.sampleTitle) · \(group.count)× · \(L("zuletzt", "last")) \(AppDate.numeric(group.lastDate))")
+                Text("\(group.sampleTitle) · \(group.count)× · \(Strings.Finance.last2) \(AppDate.numeric(group.lastDate))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

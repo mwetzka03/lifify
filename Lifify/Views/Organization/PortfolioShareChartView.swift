@@ -5,7 +5,6 @@ import LififyHealth
 import Charts
 import SwiftData
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Whether the chart shows positions or the companies inside the ETFs.
 private enum ShareMode: String, CaseIterable, Identifiable {
@@ -17,8 +16,35 @@ private enum ShareMode: String, CaseIterable, Identifiable {
     /// The label of the switch.
     var label: String {
         switch self {
-        case .normal: L("Normal", "Normal")
-        case .deep: L("Tiefenanalyse", "Deep analysis")
+        case .normal: Strings.Finance.normal
+        case .deep: Strings.Finance.deepAnalysis
+        }
+    }
+}
+
+/// What the deep analysis splits the depot by.
+private enum DeepView: String, CaseIterable, Identifiable {
+    case companies, country, sector, currency
+
+    var id: String { rawValue }
+
+    /// The label of the switch.
+    var label: String {
+        switch self {
+        case .companies: Strings.Finance.companies
+        case .country: Strings.Finance.countries
+        case .sector: Strings.Finance.sectors
+        case .currency: Strings.Finance.currencies
+        }
+    }
+
+    /// The breakdown dimension, or `nil` for the companies.
+    var dimension: DepotBreakdown.Dimension? {
+        switch self {
+        case .companies: nil
+        case .country: .country
+        case .sector: .sector
+        case .currency: .currency
         }
     }
 }
@@ -26,26 +52,24 @@ private enum ShareMode: String, CaseIterable, Identifiable {
 /// The depot's shares as a chart and list, by position or by company.
 struct PortfolioShareChartView: View {
     @EnvironmentObject private var filters: FinanceFilterStore
-    @Environment(\.colorScheme) private var scheme
+    @AppStyle private var style
     @Query(sort: \PortfolioHolding.name) private var holdings: [PortfolioHolding]
     @Query private var entries: [LedgerEntry]
     @Query private var forecasts: [IncomeForecast]
     @Query private var accounts: [Account]
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
     @State private var selectedID: String?
     @State private var cache = ShareCache()
     @State private var mode = ShareMode.normal
+    @State private var deepView = DeepView.companies
     @State private var compositionRevision = 0
     @State private var isLoadingFunds = false
     /// Set once the deep view had a frame to show its spinner before the heavy calculation.
     @State private var deepReady = false
-    @State private var fundMessage: String?
-    @State private var importTarget: PortfolioHolding?
-    @State private var showsImporter = false
 
     private var shareToken: Int {
         var hasher = Hasher()
         hasher.combine(mode)
+        hasher.combine(deepView)
         hasher.combine(compositionRevision)
         hasher.combine(filters.periodID)
         hasher.combine(filters.accountID)
@@ -88,7 +112,7 @@ struct PortfolioShareChartView: View {
     }
 
     private var accent: Color {
-        AppLook.accent(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+        style.accent
     }
 
     var body: some View {
@@ -101,21 +125,21 @@ struct PortfolioShareChartView: View {
                 modeSection
             } else if content.shares.isEmpty {
                 ContentUnavailableView(
-                    L("Keine Depotpositionen", "No holdings"),
+                    Strings.Finance.noHoldings,
                     systemImage: "chart.pie",
-                    description: Text(L("Ohne Bestand gibt es keine Anteile.", "There are no shares without holdings."))
+                    description: Text(Strings.Finance.thereAreNoSharesWithoutHoldings)
                 )
                 .appGlassRow()
             } else {
                 chartSection(content.pieShares, displayed: displayed)
                 modeSection
+                if mode == .deep { overlapSection }
                 listSection(content, displayed: displayed)
-                if mode == .deep { fundSection }
             }
         }
         .overlay(alignment: .top) {
             if mode == .deep && isLoadingFunds && deepReady {
-                Label(L("Zusammensetzungen werden geladen", "Loading fund holdings"), systemImage: "arrow.triangle.2.circlepath")
+                Label(Strings.Finance.loadingFundHoldings, systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -124,7 +148,7 @@ struct PortfolioShareChartView: View {
             }
         }
         .appGlassList()
-        .navigationTitle(L("Anteile", "Shares"))
+        .navigationTitle(Strings.Finance.shares)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: mode) {
             selectedID = nil
@@ -132,33 +156,17 @@ struct PortfolioShareChartView: View {
             guard mode == .deep else { return }
             try? await Task.sleep(for: .milliseconds(60))
             deepReady = true
-            await loadFunds(force: false)
-        }
-        .fileImporter(isPresented: $showsImporter, allowedContentTypes: Self.importTypes) { result in
-            importHoldings(result)
-        }
-        .alert(L("Zusammensetzung", "Holdings"), isPresented: Binding(
-            get: { fundMessage != nil },
-            set: { if !$0 { fundMessage = nil } }
-        )) {
-            Button("OK") { fundMessage = nil }
-        } message: {
-            Text(fundMessage ?? "")
+            await loadFunds()
         }
     }
 
     /// Shown while the deep analysis prepares, so the screen never looks frozen.
     private var loadingSection: some View {
         Section {
-            LififyLoader(text: L("Tiefenanalyse wird berechnet", "Calculating the deep analysis"))
+            LififyLoader(text: Strings.Finance.calculatingTheDeepAnalysis)
             .frame(maxWidth: .infinity, minHeight: 220)
         }
         .listRowBackground(Color.clear)
-    }
-
-    /// The file types of a manual holdings import.
-    private static var importTypes: [UTType] {
-        [.commaSeparatedText, .plainText] + [UTType(filenameExtension: "xlsx")].compactMap { $0 }
     }
 
     /// The pie with the selected share in its center.
@@ -179,11 +187,18 @@ struct PortfolioShareChartView: View {
     /// The switch between positions and companies.
     private var modeSection: some View {
         Section {
-            Picker(L("Ansicht", "View"), selection: $mode) {
+            Picker(Strings.Finance.view, selection: $mode) {
                 ForEach(ShareMode.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            if mode == .deep {
+                Picker(Strings.Finance.split2, selection: $deepView) {
+                    ForEach(DeepView.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+            }
         }
         .appGlassRow()
     }
@@ -201,7 +216,7 @@ struct PortfolioShareChartView: View {
                 .listRowBackground(rowFill(selected: displayed?.id == share.id))
             }
         } header: {
-            Text(L("Anteile", "Shares"))
+            Text(Strings.Finance.shares)
         } footer: {
             if !content.notes.isEmpty {
                 Text(content.notes.joined(separator: " "))
@@ -216,7 +231,7 @@ struct PortfolioShareChartView: View {
     /// rows fall back to the plain system color.
     private func rowFill(selected: Bool) -> some View {
         ZStack {
-            AppLook.cardFill(AppAppearance(scheme), palette: AppPalette.resolved(paletteRaw)).color()
+            style.cardFill
             if selected { accent.opacity(0.16) }
         }
     }
@@ -240,99 +255,39 @@ struct PortfolioShareChartView: View {
         }
     }
 
-    /// The data status of each fund, with refresh and manual import.
-    private var fundSection: some View {
-        Section {
-            ForEach(fundHoldings) { fundRow($0) }
-            Button(isLoadingFunds ? L("Wird geladen", "Loading") : L("Zusammensetzungen aktualisieren", "Refresh holdings")) {
-                Task { await loadFunds(force: true) }
-            }
-            .disabled(isLoadingFunds)
-        } header: {
-            Text(L("ETF-Daten", "ETF data"))
-        } footer: {
-            Text(L(
-                "Index-ETFs nutzen die Gewichte eines Fonds auf denselben Index. Automatisch höchstens einmal pro Woche. Eine eigene CSV- oder Excel-Datei hat Vorrang.",
-                "Index ETFs use the weights of a fund on the same index. Automatic at most once a week. Your own CSV or Excel file takes priority."
-            ))
+    /// The link to the overlap of the funds with holdings data.
+    @ViewBuilder
+    private var overlapSection: some View {
+        let funds = fundHoldings.compactMap { holding in
+            FundCompositionStore.composition(isin: holding.symbol, name: holding.name).map { (name: holding.name, constituents: $0.constituents) }
         }
-        .appGlassRow()
-    }
-
-    /// One fund with its data date and import action.
-    private func fundRow(_ holding: PortfolioHolding) -> some View {
-        let composition = FundCompositionStore.composition(isin: holding.symbol, name: holding.name)
-        return HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(holding.name)
-                Text(fundStatus(composition))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            Menu {
-                Button(L("Datei importieren", "Import file"), systemImage: "square.and.arrow.down") {
-                    importTarget = holding
-                    showsImporter = true
+        if funds.count >= 2 {
+            Section {
+                NavigationLink {
+                    FundOverlapView(funds: funds)
+                } label: {
+                    Label(Strings.Finance.etfOverlap, systemImage: "square.on.square")
                 }
-                if composition?.isManual == true {
-                    Button(L("Eigene Datei entfernen", "Remove own file"), systemImage: "trash", role: .destructive) {
-                        FundCompositionStore.removeManual(isin: holding.symbol)
-                        compositionRevision += 1
-                    }
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle")
             }
-            .appAccentTint()
+            .appGlassRow()
         }
-    }
-
-    /// Describes where a fund's data comes from.
-    private func fundStatus(_ composition: FundComposition?) -> String {
-        guard let composition else { return L("Keine Daten, bitte Datei importieren", "No data, please import a file") }
-        let source = composition.isManual ? L("Eigene Datei", "Own file") : L("Stand", "As of")
-        return "\(source) \(AppDate.numeric(composition.fetchedAt))"
     }
 
     /// The positions treated as funds.
     private var fundHoldings: [PortfolioHolding] {
-        holdings.filter(isFund)
+        holdings.filter(FundDetection.isFund)
     }
 
-    /// Recognizes a fund by its data source, stored data, market type, or name.
-    private func isFund(_ holding: PortfolioHolding) -> Bool {
-        let name = holding.name.uppercased()
-        return FundSource.resolve(isin: holding.symbol, name: holding.name) != nil
-            || FundCompositionStore.composition(isin: holding.symbol, name: holding.name) != nil
-            || ReturnScenario.isETF(holding)
-            || name.contains("ETF") || name.contains("UCITS")
-    }
-
-    /// Loads the funds' holdings and reports failures.
-    private func loadFunds(force: Bool) async {
+    /// Loads the funds' holdings when they are older than a week, and the profiles of single
+    /// stocks. Refreshing by hand and importing files is in Settings › ETF data.
+    private func loadFunds() async {
         isLoadingFunds = true
         let funds = fundHoldings.map { (isin: $0.symbol, name: $0.name) }
-        let failed = await FundCompositionLoader.refresh(funds: funds, force: force)
+        _ = await FundCompositionLoader.refresh(funds: funds, force: false)
+        let fundISINs = Set(funds.map(\.isin))
+        await SecurityProfileStore.loadMissing(isins: holdings.map(\.symbol).filter { !fundISINs.contains($0) })
         isLoadingFunds = false
         compositionRevision += 1
-        if failed > 0, force {
-            fundMessage = L("\(failed) Quellen konnten nicht geladen werden.", "\(failed) sources could not be loaded.")
-        }
-    }
-
-    /// Reads a chosen holdings file for the selected fund.
-    private func importHoldings(_ result: Result<URL, Error>) {
-        guard let target = importTarget, case .success(let url) = result else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let items = try FundCompositionParser.parse(Data(contentsOf: url), fileExtension: url.pathExtension)
-            FundCompositionStore.storeManual(FundComposition(constituents: items, fetchedAt: .now, isManual: true), isin: target.symbol)
-            compositionRevision += 1
-        } catch {
-            fundMessage = L("In dieser Datei wurde keine Bestandsliste gefunden.", "No holdings list was found in this file.")
-        }
     }
 
     /// The selected share in the middle of the chart.
@@ -349,7 +304,7 @@ struct PortfolioShareChartView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
-                Text(L("Anteil antippen", "Tap a share"))
+                Text(Strings.Finance.tapAShare)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -403,20 +358,19 @@ struct PortfolioShareChartView: View {
         }
     }
 
-    /// Calculates the shares per company with the notes that explain them.
+    /// The positions with their funds' holdings, for the deep analysis.
+    private func lookThroughPositions() -> [LookThroughPosition] {
+        LookThroughPosition.make(valuedHoldings(), funds: Set(fundHoldings.map(\.symbol)))
+    }
+
+    /// Calculates the shares per company, country, sector, or currency with the notes that explain them.
     private func makeDeepContent() -> ShareContent {
-        let positions = valuedHoldings().map { holding, cents in
-            LookThroughPosition(
-                name: holding.name,
-                isin: holding.symbol,
-                valueCents: cents,
-                constituents: FundCompositionStore.composition(isin: holding.symbol, name: holding.name)?.constituents,
-                leverage: FundSource.leverage(name: holding.name)
-            )
-        }
+        let positions = lookThroughPositions()
         let funds = Set(fundHoldings.map(\.symbol))
-        let result = DepotLookThrough.analyze(positions, otherTitle: L("Sonstige", "Other"), funds: funds)
-        let pie = DepotLookThrough.chartLines(result.lines, otherTitle: L("Sonstige", "Other"))
+        let result = deepView.dimension.map {
+            DepotBreakdown.analyze(positions, by: $0, unknownTitle: Strings.Finance.notStated, funds: funds)
+        } ?? DepotLookThrough.analyze(positions, otherTitle: Strings.Finance.other, funds: funds)
+        let pie = DepotLookThrough.chartLines(result.lines, otherTitle: Strings.Finance.other)
         let pieShares = pie.enumerated().map { index, line in
             PortfolioShare(id: line.id, label: line.label, cents: line.cents, fraction: line.fraction, colorIndex: index)
         }
@@ -430,21 +384,16 @@ struct PortfolioShareChartView: View {
 
     /// Explains leverage and funds without data.
     private func deepNotes(_ result: LookThroughResult) -> [String] {
-        var notes = [L(
-            "In der Liste stehen Einträge unter 0,1 % unter Sonstige, in der Grafik alles unter 0,5 %.",
-            "The list combines entries below 0.1 % into Other, the chart everything below 0.5 %."
-        )]
+        var notes = [deepView == .companies ? Strings.Finance.theListCombinesEntriesBelow0 : Strings.Finance.singleStocksAndHoldingsTheList]
         if result.hasLeverage {
-            notes.append(L(
-                "Hebel-ETFs zählen mit ihrem Hebel, deshalb kann die Summe über 100 % liegen (\(SharePercent.string(result.totalFraction))).",
-                "Leveraged ETFs count with their leverage, so the sum can exceed 100 % (\(SharePercent.string(result.totalFraction)))."
-            ))
+            notes.append(Strings.Finance.leveragedEtfsCountWithTheirLeverage(SharePercent.string(result.totalFraction)))
         }
         if !result.uncoveredFunds.isEmpty {
-            notes.append(L(
-                "Ohne Zusammensetzung als ein Eintrag: \(result.uncoveredFunds.joined(separator: ", ")).",
-                "Shown as one entry without holdings: \(result.uncoveredFunds.joined(separator: ", "))."
-            ))
+            let names = result.uncoveredFunds.joined(separator: ", ")
+            notes.append(deepView == .companies
+                ? Strings.Finance.shownAsOneEntryWithoutHoldings(names)
+                : Strings.Finance.theHoldingsListHasNoSuch(names))
+            notes.append(Strings.Finance.refreshTheDataOrLoadYour)
         }
         return notes
     }

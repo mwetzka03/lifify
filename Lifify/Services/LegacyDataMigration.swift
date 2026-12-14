@@ -18,6 +18,7 @@ enum LegacyDataMigration {
         migrateChallenges(context)
         normalizeGroupMembership(context)
         tidyPriceHistory(context)
+        RecordLinkMigration.run(context)
         removeRetiredKeys()
         AppDefaults.clearCaches()
     }

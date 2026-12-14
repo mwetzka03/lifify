@@ -15,6 +15,10 @@ public struct FixedCostDraft: Equatable {
     public var icon: String
     /// A fixed cost that mirrors a savings plan; its schedule follows the plan.
     public var isManaged: Bool
+    /// Whether the fixed cost carries contract terms.
+    public var hasTerms: Bool
+    /// The contract terms, kept while the switch is off so they come back when it is turned on.
+    public var terms: ContractTerms
 
     /// The values of an existing fixed cost, or the defaults of a new one.
     @MainActor
@@ -29,6 +33,9 @@ public struct FixedCostDraft: Equatable {
         isActive = cost?.isActive ?? true
         icon = cost.map { IconPreferenceStore.icon(for: $0.id, fallback: "repeat") } ?? "repeat"
         isManaged = cost.map { SavingsPlanFixedCosts.isManagedName($0.name) } ?? false
+        let stored = cost.flatMap { ContractTermsStore.terms(for: $0.id) }
+        hasTerms = stored != nil
+        terms = stored ?? ContractTerms(termEnd: Calendar.current.date(byAdding: .year, value: 1, to: .now) ?? .now)
     }
 
     /// The amount as the person typed it, in cents, always positive.
@@ -68,6 +75,7 @@ public struct FixedCostDraft: Equatable {
         cost.isActive = isActive
         if existing == nil { context.insert(cost) }
         IconPreferenceStore.set(icon, for: cost.id)
+        ContractTermsStore.set(hasTerms && !isManaged ? terms : nil, for: cost.id)
         if isManaged { SavingsPlanFixedCosts.adopt(cost) }
         try? context.save()
         if isManaged { SavingsPlanFixedCosts.sync(context: context) }

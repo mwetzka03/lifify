@@ -40,6 +40,19 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func abstinenceNeverShowsInADayList() async throws {
+            try await withTestStore { store in
+                let day = date(2026, 12, 9)
+                let quit = ChallengeItem(title: "Rauchfrei", category: .abstinence, recurrence: .daily, startDate: date(2026, 12, 1))
+                let read = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: date(2026, 12, 1))
+                store.context.insert(ChallengeCompletion(challengeID: quit.id, date: date(2026, 12, 8), earnedCoins: 3))
+                let completions: [ChallengeCompletion] = try store.all()
+                #expect(ChallengeService.agenda([quit, read], on: day, completions: completions, now: day).map(\.title) == ["Lesen"])
+                // A paid abstinence day in the past stays out as well.
+                #expect(ChallengeService.agenda([quit, read], on: date(2026, 12, 8), completions: completions, now: day).isEmpty)
+            }
+        }
+
         @Test func aLateCheckOffBooksItsCoinsOnItsOwnDay() async throws {
             try await withTestStore { store in
                 let day = date(2026, 3, 2)

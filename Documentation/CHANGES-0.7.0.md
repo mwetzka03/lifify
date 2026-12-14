@@ -1,0 +1,1355 @@
+# Changes in 0.7.0
+
+[English](#english) · [Deutsch](#deutsch)
+
+## English
+
+### Overview
+
+Version 0.7.0 gives records with their own life real database models,
+removes links of deleted records, and makes the data of 0.6.0 safe for every
+later version: a store and a backup written by 0.6.0 are test fixtures that
+must open with all their data. Beside that it brings new finance tools
+(fixed costs per year, emergency fund in months, contract terms, a spending
+calendar, split expenses), deeper depot analysis (countries and sectors, ETF
+overlap, cost ratio, rebalancing through savings, what-if, benchmark), a
+holiday and sick mode for streaks, training and nutrition additions (deload,
+muscle volume, reps in reserve, barcode scanner, meal plan), an evening
+wrap-up with mood and energy, insights, Control Center controls, eight
+styles, and every shown text in language files. The list below runs from the largest change to the smallest. Each entry
+says what changed, why, and what it does; changes to storage or backup name
+their migration and test.
+
+### All changes
+
+- **Records with their own life are real models (schema version 5).** Ten link
+  kinds whose value was a whole record in JSON or text now have their own
+  SwiftData model with typed fields. *Why:* a record with its own life
+  (created, changed, deleted on its own) belongs in a table of its own, not in
+  a text column of the link table; links stay for relations and single values.
+  *Effect:* nothing changes on screen; the stores (`MilestoneStore`,
+  `StepBadgeStore`, `Rebalancing`, `DerivativeTermsStore`, `MealFavorites`,
+  `AbstinenceSettings`, `ChallengeCategoryStore`) read and write the models
+  through `RecordTable`, with an in-memory copy like the link table's.
+  - *Model:* `milestoneLadders` → `StoredMilestoneLadder`, `milestoneReached`
+    → `StoredMilestoneStep` (also the depot badges, which are steps of the
+    depot ladder), `stepBadges` → `StoredBadge`, `rebalanceTarget` →
+    `StoredRebalanceTarget`, `derivativeTerms` → `StoredKnockOutTerms`,
+    `mealFavorites` → `StoredMealFavorite`, `abstinenceRelapses` →
+    `StoredAbstinenceRelapse`, `abstinenceExceptions` →
+    `StoredAbstinenceException`, `abstinenceNotices` →
+    `StoredAbstinenceNotice`, `customCategories` → `StoredChallengeCategory`.
+    The four list kinds become one row per element with its owner and place,
+    so the order stays.
+  - *Link, because it relates two records:* `refund`, `transferAssignment`,
+    `incomeEntry`, `incomePrimary`, `incomeSecondary`, `expenseGroup`,
+    `forecastPeriod`, `budgetAccounts`, `challengeMembers`,
+    `abstinenceRewardLink`, `fixedCostPayee`, `variableBudgetPayees`,
+    `budgetPoolPayees`, `noticeBooking`, `payPalPairing`, `fastFoodReward`.
+  - *Link, because it is a single value of another record:*
+    `challengeDifficulty`, `challengeDuration`, `challengeActual`,
+    `challengePlanned`, `abstinenceDifficulty`, `abstinenceAwarded`,
+    `rewardPolicy`, `reminderSync`, `reminderRecurrence`, `eventRecurrence`,
+    `eventOffer`, `icon`, `etfOverride`, `priceIncreaseNotice`, `weeklyBonus`,
+    `pinnedChallenges`, `pinnedGroups`.
+  - *Link, because it is a marker, a rejection, or a cursor:* `forecastSkip`,
+    `matchRejection`, `subscriptionRejection`, `recommendationRejection`,
+    `dismissedNoticeTemplates`, `bankCursor`, `bankCurrent`, `levelRewarded`,
+    `assignmentInbox`; and the never backed-up `etfReturn` (cache) and
+    `simulatedEffects`.
+
+  *Storage:* new `LififySchemaV5` with a lightweight stage from V4 (it only
+  adds tables; V4 is unchanged). At the first launch `RecordLinkMigration`
+  moves the link rows into the models: a record that already exists wins, a
+  link row is deleted only after its record is read back from the store, and
+  the move is marked done (`recordLinks.v5`) only when every save succeeded,
+  so an interrupted move runs again and loses nothing. A row whose text was
+  not a valid record (never shown in 0.6.0 either) stays. *Backup:* the format
+  is unchanged. The link table routes the moved kinds to their models, so
+  backups of 0.6.0 restore into the models and new backups write the same
+  link records as before. *Tests:* `storeFromVersion060KeepsAllData`,
+  `migratedStoreFromVersion060OpensAgain`,
+  `backupFromVersion060RestoresAllData`,
+  `everyRecordOfVersion060SurvivesABackupRoundTrip`,
+  `linkRowsMoveIntoTheirModels`, `aRecordThatExistsWinsOverItsOldLinkRow`,
+  `anUnreadableLinkRowStaysAndTheMoveStillFinishes`, `theMoveRunsOnlyOnce`,
+  `listsKeepTheirOrderAndOwner`.
+- **Links of deleted records are removed.** `LinkCleanup` runs after the first
+  frame of every launch and after every saved deletion. It removes links whose
+  key names one kind of record that no longer exists: of bookings (`refund`,
+  also when the refunded booking is gone, `incomeEntry`), challenges
+  (`challengeDifficulty`, `eventOffer`, `reminderSync`, `challengeDuration`,
+  `challengeActual`, `abstinenceDifficulty`, `abstinenceAwarded`, relapses,
+  and exceptions), calendar events (`challengeMembers`, `challengePlanned`),
+  rewards (`rewardPolicy`, `abstinenceRewardLink`), fixed costs
+  (`priceIncreaseNotice`), and reached steps of removed milestone ladders.
+  *Why:* side data of deleted records stayed forever and went into every
+  backup. *Effect:* links whose key can name several kinds of record (icons,
+  pins, payees) are left alone, and nothing is removed when the records cannot
+  be read. *Tests:* `cleanupRemovesLinksOfDeletedRecords`,
+  `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
+  `cleanupDropsReachedStepsOfRemovedLadders`,
+  `aSavedDeletionTriggersTheNextCleanup`.
+- **Widget check-offs count at once.** The check button in the widget now
+  runs in the app's process (`WidgetCheckOffIntent` as a `LiveActivityIntent`,
+  compiled into the app and the widget from the new folder `LififyShared`). The
+  check-off is queued first and then booked right away with the app's rules
+  (`WidgetCheckOffBooking`), and the widget shows the new coins, streak, and
+  open challenges. The widget extension still never opens the database; where
+  the app cannot run the intent, the check-off waits in the queue as before.
+  *Why:* a check-off used to count only after the app was opened. *Effect:*
+  coins, streaks, and the widget's list update right after the tap. *Tests:*
+  `aCheckOffInTheAppProcessIsBookedAtOnceAndShownInTheWidget`,
+  `withoutTheAppsBookingACheckOffWaitsInTheQueue`.
+- **Large files split by topic.** `FinanceService` moved from one file of
+  1,960 lines into topic files: balances and spending (`FinanceService`),
+  period forecast, projected cash and forecast lines, fixed costs, planned
+  transfers, the forecast types, `ForecastSchedule`, and the fixed-cost and
+  budget scopes. Methods longer than about 30 lines were split into named
+  steps (`periodForecast` into scope, costs, and figures; the forecast lines
+  into one builder per kind; `transferForecastNet`, `variableSpent`,
+  `incomeOccurrences`, `balance`, and the forecast list items).
+  `BankImportApplier` keeps the import itself; transfers between own
+  accounts, cash rows, and the linking of own accounts after an import have
+  their own files, and `ImportBalance` and the import cursor and depot link
+  moved out of it. The import runs as named steps (prepare, book the rows,
+  complete, save or undo, follow up). `ChallengeForm` and
+  `ChallengeGroupForm` moved out of `ChallengesView` into their own files;
+  the board, the group cards, the tiles, and both forms are built from named
+  parts, and tiles share one header and one edit menu. `PortfolioView` is now
+  one file per screen (depot, elements, savings plans, position details,
+  position form, trade sheet); their bodies and save methods are split into
+  sections and checked steps, and lots and planned purchases share one line.
+  The finance overview (`DashboardView`) got a screen model in `LififyFinance`:
+  `FinanceOverviewData` calculates the summary, the forecast list, and the
+  bookings of the chosen scope, and `FinanceOverviewModel` keeps the prepared
+  summary. `TransactionsView` reads its list from the new `BookingList`, which
+  the overview shares; deleting a booking exists once instead of twice.
+  `TransactionDetailView` and `TransactionFormView` have their own files and
+  named sections. *Why:* the
+  code rules ask for small methods and files that read like a list of steps.
+  *Effect:* behavior and results stay the same; all tests pass unchanged.
+- **Store and backup of 0.6.0 as test fixtures.** `store-0.6.0.store` and
+  `backup-0.6.0.json` in `LififyTests/Fixtures` were written by the 0.6.0 code
+  with fixed identifiers. They hold one record of the main models and every
+  link kind whose value is a record (milestone ladders and reached steps,
+  walking badges, rebalancing targets, knock-out terms, meal favorites,
+  abstinence relapses, exceptions, and notices, own challenge categories) plus
+  typical relations. *Why:* from 0.6.0 on, no version may lose data on update
+  or through a backup. *Effect:* every later schema or backup change must keep
+  this data, or the tests fail. The fixtures are written again for a new
+  release by `FixtureWriter`, which runs only with
+  `TEST_RUNNER_LIFIFY_WRITE_FIXTURES=<folder>`. `StoreRehearsal` runs the
+  launch migrations on a copy of a real store (`TEST_RUNNER_LIFIFY_REHEARSE_STORE=<file>`)
+  and reports per link kind whether the content stayed the same; the copy stays
+  on the Mac. *Tests:*
+  `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
+  `backupFromVersion060RestoresAllData`.
+- **Fixed costs per year.** A row "Per year" on top of the fixed costs shows
+  what all running fixed costs and subscriptions cost in a year; a tap opens
+  the list per cost, largest first, with the total and its monthly share.
+  *Why:* small monthly amounts hide what they add up to. *Effect:* each cost
+  shows its charge, cadence, and yearly amount (weekly × 52, biweekly × 26,
+  monthly × 12, yearly × 1); savings plans and ended costs are left out. No
+  stored data changes. *Tests:* `FixedCostYearTests`.
+- **Emergency fund in months.** The emergency-fund milestone, on the board and
+  in its detail, shows how many months of fixed and variable costs it covers,
+  with a red, yellow, or green light. *Why:* a balance alone does not say how
+  long it lasts. *Effect:* months = balance ÷ (fixed costs per year ÷ 12 +
+  monthly variable budgets); the marks (3 and 6 months by default) are set
+  under Settings › Finance. *Storage:* two new settings,
+  `lifify.emergencyFund.yellowMonths` and `lifify.emergencyFund.greenMonths`;
+  without them the defaults apply. They go into the finance and full backup
+  (`BackupDefaults.financeKeys`), covered by the finance round trip in
+  `BackupCompletenessTests`. No migration. *Tests:* `EmergencyCoverageTests`.
+- **Spending calendar.** A new screen under More shows a month calendar with
+  each day shaded red by its spending; arrows change the month, and a tap on a
+  day lists its expenses. *Why:* expensive days and patterns are easier to see
+  on a calendar than in a list. *Effect:* expenses count after refunds; the
+  shade compares a day with the month's other spending days by quartile, so a
+  rent day does not pale the rest. No stored data changes. *Tests:*
+  `SpendingCalendarTests`.
+- **Contract terms for fixed costs.** A fixed cost can carry contract terms:
+  term end, notice period (days, weeks, or months), renewal in months, and how
+  many days before the last day to cancel Lifify reminds (defaults: one month,
+  12 months, 14 days). The form shows the next last day to cancel; the detail
+  shows it with the renewal date. *Why:* missed notice periods cost money.
+  *Effect:* a notice at 9:00 on the reminder day; a missed deadline moves to
+  the next renewal. *Storage:* new model `StoredContractTerms` (one row per
+  fixed cost) in schema version 6; the stage from version 5 only adds the
+  table (lightweight), and the 0.6.0 store fixture still opens
+  (`ReleaseFixtureTests`). Backup record `contractTerms` in the finance and
+  full backup; a backup without it keeps no terms. Terms of a deleted fixed
+  cost go with it and with the link clean-up. *Tests:* `ContractTermsTests`
+  (rules, reminders, draft, backup round trip, clean-up),
+  `MembershipTests`.
+- **Countries, sectors, currencies, and ETF overlap.** The deep analysis of the
+  depot gets a second switch: companies, countries, sectors, or currencies,
+  read from the holdings files where they carry these columns; funds without
+  them are named. Country and sector names are merged across providers
+  (iShares writes "United States", Xtrackers "Vereinigte Staaten von
+  Amerika") and shown in the app's language; sectors map to the eleven GICS
+  sectors. Single stocks count with the country of their ISIN and the sector
+  and currency Yahoo Finance gives for them (only the ISIN is sent, kept in a
+  cache file); crypto is its own "Crypto" line instead of "not stated". A new
+  screen, shown above the chart, lists every pair of funds with its overlap
+  (the summed smaller weights per company), largest first, with a bar and a
+  grade (strong, medium, low). Refreshing the holdings and importing own files
+  moved to Settings › Finance › ETF data. *Why:* concentration by region,
+  sector, or currency, and funds that hold the same companies, are hidden in
+  the company list. *Effect:* the holdings parser also reads country, sector,
+  and currency; stored files gain them with the next refresh. The company
+  merging is now one shared type used by the analysis and the overlap.
+  *Storage:* the fund files (not the database) carry three optional fields;
+  older files read as before. The stock profiles are a cache file
+  (`SecurityProfiles.json`), not in the backup, because they can be loaded
+  again. *Tests:* `FundAnalysisTests`, `ClassRebalancingTests` (merged names,
+  stocks and crypto in the breakdown).
+- **Rebalancing by asset class, country, and anchor, through savings per week.**
+  The target split is set on one page: a target per asset class (ETFs and
+  funds, stocks and other, crypto), a target per country, and the positions of
+  each class as 100 % of the class. "Spread over positions automatically"
+  turns class and country targets into position targets: each class keeps its
+  target, and inside it positions holding countries short of their target gain
+  weight. Every change can then be fine-tuned by hand, and hints name each
+  class or country the split misses (for example "USA: the target split gives
+  68 %, target 60 %. 8 % too much"). The buy and sell amounts or the savings
+  rates moved to their own page, "See how to balance". There an anchor
+  position can be chosen: it keeps its value and fixes the target depot
+  (anchor value ÷ anchor target), and the other positions are measured from
+  it; the anchor can still be saved with an entered rate. Through savings now
+  works per week with an entered weekly maximum, four executions a month as at
+  Trade Republic, and switches to also save stocks and crypto. A position
+  counts as within range only up to 0.25 percentage points (before 5 points,
+  so Bitcoin at 3.7 % against 5 % was "within range"); the tolerance can be
+  changed in Settings › Depot. The percent fields keep their text while typing
+  and save each valid value at once; before, every keystroke rebuilt the
+  screen and the field lost focus, so no value could be entered. *Why:* the
+  owner sets a strategy by class and region and wants to steer new money
+  instead of selling, which costs taxes and fees. *Effect:* positions without a
+  target are named, because only a sale makes them smaller. Plans stay as they
+  are. *Storage:* class targets, country targets, and options (tolerance,
+  anchor, anchor rate, weekly maximum, stock and crypto switches) are rows of
+  the existing rebalancing table with the keys `class:<class>`,
+  `country:<ISO code>`, and `option:<name>`; a position's target keeps its ISIN
+  key and its meaning (share of the whole depot), so no migration is needed and
+  targets set before keep working. All of them travel in the finance backup.
+  *Tests:* `RebalancingTests` (tolerance, weekly savings, anchor rate,
+  eligible classes), `ClassRebalancingTests` (spreading, country weighting,
+  hints, anchor trades, option storage and backup round trip, input parsing).
+- **Cost ratio of the funds.** A new depot screen lists the funds with a field
+  for their cost ratio (TER) and shows the value-weighted ratio and what the
+  funds cost per year; the depot link shows the weighted ratio. *Why:* fund
+  costs are invisible because they are never booked. *Effect:* the ratio is
+  entered from the factsheet; funds without one are named and not counted.
+  The field uses the same input as the rebalancing, so a value like 0.22 can
+  be typed (before, the field lost focus after the first digit). Each valid
+  value is saved while typing, so going back with the keyboard open keeps it.
+  Yahoo Finance
+  gives the ratio only through a session token that needs a workaround of its
+  access control, so Lifify does not fetch it.
+  Fund detection is now one shared function for the deep analysis and this
+  screen. *Storage:* new link kind `fundCostRatio` (per ISIN) in the finance
+  backup; no migration, because link rows need no new table. *Tests:*
+  `FundCostTests` (weighting, storage, backup round trip).
+- **What if for savings plans.** A savings plan's row offers "What if": a test
+  amount and an optional limited run time, compared with the plan as it is
+  after a chosen number of years (paid in, value, difference). *Why:* to see
+  what a higher rate or an earlier stop does before changing anything.
+  *Effect:* without the return scenario the forecast follows the depot rule
+  (buys at today's price); with it, values compound monthly. Only the amount
+  can be applied; plans have no end date, so the run time stays a test.
+  *Tests:* `SavingsPlanWhatIfTests`.
+- **Benchmark against the MSCI World.** A depot screen compares the depot's
+  time-weighted return with the MSCI World over 1 month, the year so far, and
+  1, 3, or 5 years, with two curves. *Why:* to see whether the own picks beat
+  a plain world fund. *Effect:* buys and sales do not count as gain or loss:
+  the shares moved on a day count at that day's close, not at the money paid,
+  so a gifted or cashback share, or a buy above the close, is no gain or loss
+  either (on a small early depot one such day had lifted the return by a
+  third; on the owner's data the depot showed +29.9 % since May instead of
+  +3.0 %).
+  The index is measured by iShares Core MSCI World (Yahoo symbol EUNL.DE, in
+  euros, dividends reinvested), loaded from Yahoo Finance when the screen
+  opens and not stored; the README names it under privacy. Sold and deleted
+  positions are missing. *Tests:* `DepotBenchmarkTests`.
+- **Holiday and sick mode.** Health › Training › Pause (at the bottom, below the
+  steps) stores
+  date ranges in which all streaks pause: no break, no freeze used, no streak
+  warning. A week, month, or year with a single required check-off is free
+  once a pause touches it. The calorie challenge pauses too; abstinence and
+  the step challenge keep running. *Why:* a holiday or an illness should not
+  cost a long streak or its freezes. *Storage:* new model
+  `StoredChallengePause` in schema version 7 (lightweight stage from 6, only a
+  new table), in the challenge backup as `challengePause`; cleared with
+  challenge data and on reset. *Tests:* `ChallengePauseTests` (streak, freeze,
+  exemptions, week rule, backup round trip) and the covered-model list in
+  `MembershipTests`.
+- **Training: deload, muscle groups, and reps in reserve.** After three
+  sessions of an exercise without progress the weight suggestion offers a
+  lighter week (90 %, rounded down to the step). A checked set can carry its
+  reps in reserve; with values on every set the suggestion goes up two steps
+  (3+ left), one step (1–2), or holds (0). A card lists this week's sets and
+  volume per muscle group and names muscles not trained for 14 days. *Why:*
+  stalls and effort decide the next weight better than reps alone, and
+  forgotten muscles stand out. *Storage:* `repsInReserve` is a new optional
+  field of a set in the training file; older files read it as empty, so no
+  migration is needed. *Tests:* new cases in `ProgressiveOverloadTests`
+  (reserve, deload, old files, muscle volume).
+- **Barcode scanner.** Photo › Barcode reads a food's barcode with the camera
+  on the device (VisionKit) or as typed digits and loads its nutrients from
+  Open Food Facts, scaled to the eaten grams (the serving size by default).
+  The meal opens in the editor to check. *Why:* packaged food is faster and
+  more exact by barcode than by photo. *Effect:* Open Food Facts is a new
+  external source; only the barcode is sent, named in the README and in
+  GENERAL.md under privacy. The camera permission text names the barcode.
+  *Tests:* `BarcodeLookupTests` (unit conversion, scaling, unknown products).
+- **Weekly meal plan.** Nutrition › Meal plan plans meals per day of a week,
+  each with ingredients, and puts the week's ingredients on the shopping list:
+  merged, counted, and without names already open there. *Why:* planning the
+  week and shopping for it belong together. *Effect:* planned meals do not
+  count as eaten. *Storage:* new model `StoredPlannedMeal` in schema version 8
+  (lightweight stage from 7, only a new table), in the full and Health backup
+  as `mealPlan`; an older backup without it keeps today's plan. Cleared with
+  the health data and on reset. *Tests:* `MealPlanTests` (merging, shopping
+  list, week, backup round trip) and the covered-model list in
+  `MembershipTests`.
+- **Evening wrap-up with mood and energy.** A four-step flow, each step
+  skippable: check off today's open challenges, check waiting assignments,
+  see today's meals, and rate the day's mood and energy from 1 to 5. It starts
+  from a Home card in the evening or from a daily notice at a chosen time
+  (off by default). *Why:* one short routine closes the day and feeds the
+  insights. *Effect:* the ratings are used only by the insights; there is no
+  history screen. *Storage:* new model `StoredDayRating` in schema version 9
+  (lightweight stage from 8, only a new table), in the full and Health backup
+  as `dayRatings`; the notice settings `lifify.wrapUp.*` are in the full
+  backup. *Tests:* `DayRatingTests` (range, removal, backup round trip, Home
+  timing, backup keys) and the covered-model list in `MembershipTests`.
+- **Insights in the profile.** Lifify compares the last 90 finished days
+  across areas and shows short sentences: spending on training days, fast
+  food after days under 5,000 steps, and energy and mood on training days.
+  *Why:* links between areas are hard to see in the single screens.
+  *Effect:* a sentence appears only with at least 7 days on each side and a
+  gap of at least 10 % (rule in GENERAL.md); the footer says it is no medical
+  advice and nothing about cause. Nothing is stored. *Tests:* `InsightsTests`
+  (minimum days, small gap, unknown spending, the day after a quiet day,
+  ratings).
+- **Control Center controls.** On iOS 18 and newer, the widget extension
+  offers three controls: start the next planned training, log a meal (opens
+  nutrition), and the remaining budget, which opens Home and stays hidden
+  behind the Finance lock. *Why:* the most frequent actions without looking
+  for the app. *Effect:* the controls only open the app through an intent
+  that runs in the app's process; nothing is booked from the extension. On
+  iOS 17 they do not appear. *Tests:* `ControlRouteTests` (training target
+  with and without a plan, budget text with and without the lock).
+- **Split expenses.** An expense can be split among people; each share
+  becomes a debt owed to the payer in Debts. A repayment is booked from the
+  debt as a new income that is linked to the expense as a refund and to the
+  debt, and it settles the debt when the share is fully repaid. *Why:*
+  shared bills should only count with one's own part. *Effect:* an expense
+  counts as amount − refunds − open shares everywhere the counted expense is
+  used (budgets, period, spending calendar, Home); a repayment moves its
+  amount from the open share to the refunds, so nothing counts twice. A debt
+  settled by hand keeps its share out of the budget. *Storage:* no schema
+  change; two new link kinds `splitShare` and `debtRepayment` in the finance
+  links of the full and Finance backup; the clean-up removes links whose debt
+  or expense is gone. *Tests:* `ExpenseSplitTests` (counted amount, partial
+  and full repayment, manual settling, validation, equal shares, backup
+  round trip, clean-up).
+- **One building block for the style colors.** The accent, card fill, and
+  card border of the chosen style are read through one property wrapper,
+  `@AppStyle`, instead of the color scheme and the stored palette being
+  declared and combined again in 24 views and modifiers in 14 files. *Why:* the code
+  rules forbid copies, and a change to how colors are chosen now happens in
+  one place. *Effect:* no visible change; the views update as before when the
+  appearance or the style changes. *Tests:* build and the full suite.
+- **"Today" in the depot measures against yesterday.** The depot's "Today"
+  view now compares with the previous trading day's close. *Why:* Yahoo sends
+  its own previous close only for short price ranges; for the five-year
+  series Lifify loads, the fallback `chartPreviousClose` is the close before
+  the whole range, so "Today" showed the gain of five years. *Effect:* without
+  Yahoo's previous close, the second to last daily close of the series is
+  used. "Since purchase" is unchanged. *Tests:* `DepotBenchmarkTests`
+  (previous close).
+- **A tidier depot, ETF data in Settings, area symbols, and Health order.**
+  The depot shows only the savings plans directly; shares, rebalancing, cost
+  ratio, and the MSCI World comparison sit on their own page behind "More", in
+  the list and the card layout alike (one shared list of tools). The finance
+  page does the same: budget pools, expense groups, debts, period review, and
+  spending calendar sit on a page behind one link "More", which names them in
+  its caption.
+  Refreshing the ETF holdings and importing own files moved from the deep
+  analysis to Settings › Finance › ETF data, which also says which funds have
+  no countries and sectors. Settings › Data uses the trophy and heart symbols
+  of the tab bar for challenges and health. Health › Training now shows: new
+  training, the trainings, muscle groups this week, the history, steps, and at
+  the bottom the holiday and sick pause, which left Settings. *Why:* the depot
+  had grown to five links, and the ETF data overloaded the analysis.
+  *Effect:* no behavior changes; only places and symbols.
+- **Faster start: no more rewriting of unchanged data.** Measured with
+  `LaunchTrace` on the owner's iPhone (iPhone Air, iOS 27, real data), each
+  value the median of four launches after the first:
+
+  | | 0.6.0 | 0.7.0 before | 0.7.0 now |
+  |---|---|---|---|
+  | Main thread blocked in the first 20 s | 4.6 s | 7.1–16.1 s | 1.4 s |
+  | Longest single stall | 0.9 s | 2.5–4.5 s | 0.5 s |
+  | Home's progression ready | 1.0 s | 1.6–8.0 s | 0.6–0.9 s |
+
+  *Why:* SwiftData keeps a history of every change and works through it on the
+  main thread when another context saves. Lifify wrote values again even when
+  nothing had changed: every link row of a kind on each change, all training
+  links deleted and inserted again, calendar events with equal values, and
+  repeat rules and return rates as JSON whose key order differed on each
+  launch, so the stored text never matched. On the owner's phone that was
+  about 10,000 history entries a day and 160,000 in all. *Effect:* values are
+  assigned only when they differ (`assignIfChanged`), JSON is written with
+  sorted keys (`StableJSON`), repeat rules are compared by value, training
+  links are updated in place in a fixed order, and history older than two days
+  is deleted after the first frame (`HistoryPruning`, iOS 18 and newer). The
+  goal of a free main thread within one second is met. No stored data
+  changes. *Tests:* `HistoryChurnTests` (one changed link gives one history
+  change, an equal value none, training links and repeat rules are not
+  written again).
+- **Abstinence pays mostly through its steps, and a relapse costs the run.**
+  A clean day now pays a third of the challenge's base coins (at least one),
+  while the time-step bonuses are three times as large (9 coins and XP for the
+  first hour up to 2,100 for a year, times the difficulty; the standard factor
+  for hard rose from 2 to 2.5). A relapse resets the steps and takes back what
+  the run paid: its day and bonus coins as one "Relapse" booking, at most down
+  to a balance of zero so the wallet does not go negative, and its XP, which no
+  longer count. The abstinence card and detail show XP beside the coins, and the
+  form names the daily third. *Why:* staying clean for long should pay far
+  more than single days, and a relapse should matter. *Effect:* XP is counted
+  from the stored history, so the XP of runs that ended in an earlier relapse
+  also stop counting, and the level can drop once. The changed hard factor
+  also applies to milestone ladders on hard while the owner has not set an own
+  factor. No stored data changes. *Tests:* `CalendarPathTests` (relapse takes
+  back coins and XP, never below zero; a third per day, three times the steps),
+  `ProgressionTests` (only the running run counts, new hard factor).
+- **Settings in shorter areas with pages of their own; abstinence gets its own
+  milestone box.** General now links to Notifications (daily briefing and
+  evening wrap-up). Finance keeps the accounts and the lock and links to Bank
+  import and Trade Republic, Shortcuts and notices, Portfolio (fee, ETF data,
+  rebalancing tolerance, returns, dividends, interest), and Budget and alerts
+  (budget alert, emergency fund, period review). Achievements keeps the
+  categories and calendar sync and links to Rewards (streak freeze, streak
+  multiplier, milestone bonus). On the milestones board the abstinence steps
+  leave Health for their own box "Abstinence" between General and Finance.
+  Every link to a page shows its symbol in a tinted circle, and the links of
+  one level sit together in one table, like the first settings page.
+  *Why:* the finance settings had grown into one long list, and abstinence is
+  its own topic. *Effect:* every setting is still there, one tap deeper; no
+  setting, key, or stored value changes. *Tests:* build and the progression
+  suites; no storage change.
+- **Notifications in a playful voice.** Every notice was rewritten in one
+  tone, like Duolingo: short, warm, a little cheeky, with one emoji, and
+  always with the fact that matters. Examples: "🔥 Your streak is wobbling",
+  "Milestone cracked: … 🎯", "Level 12! 🎉", "Netflix wants more money 💸",
+  "Notice period ahead: … ✂️", "Calling it a day? 🌙". The briefing title, the
+  evening note of an open challenge, and the level title rotate between
+  several wordings through the new `NoticeVoice.pick`, which chooses by a
+  stable seed (the day or the level), so a notice rescheduled for the same day
+  keeps its words. The rule is in CLAUDE.md. *Why:* the notices read like
+  system messages. *Effect:* only the texts change; times, triggers, and
+  amounts stay. *Tests:* `NoticeVoiceTests` (stable pick, rotation across
+  days, every open-challenge wording names the challenge); the scenario and
+  step tests now check what a notice must say instead of its exact words.
+- **Real Liquid Glass on floating controls.** The buttons that float above
+  content (Refresh quotes, the buy and sell buttons of a holding, Unlock
+  finance, the round plus buttons) draw Apple's Liquid Glass from iOS 26 and
+  react to touch; iOS 17 to 25 keep today's thin material. Cards and rows stay
+  solid, as the design rules want. Forms that the iOS 27 SDK deprecates
+  (`overlay`/`background` with a view argument, `ScrollView(showsIndicators:)`)
+  now use their closure forms. *Why:* these controls imitated glass with a
+  blur. *Effect:* only those controls look different on iOS 26 and later.
+  *Tests:* build and the glass linter (0 errors, 0 warnings); no storage
+  change.
+- **ETF overlap shows the shared companies.** Each pair of funds is a tile that
+  folds open to the companies both funds hold, the largest shared part first,
+  with the company's weight in fund 1 and fund 2. The link to the overlap sits
+  in the deep analysis below the view switch, above the table of shares; its
+  explanation moved behind an "i". The finance page's "More" is now the same
+  tile as the depot's "More", and its page is titled "More" as well. *Why:*
+  the percentage alone did not say which companies double up. *Effect:* no
+  stored data changes. *Tests:* `FundAnalysisTests` (shared companies, their
+  weights, and that they add up to the overlap).
+- **Abstinence stays out of the calendar, and its XP use the style color.**
+  The challenge calendar no longer lists abstinence challenges on a day, as
+  Home already did; the rule now sits in `ChallengeService.agenda`, so every
+  day list follows it. The XP beside the coins on the abstinence card, detail,
+  and step bonuses use the style color like the XP on other challenges.
+  *Why:* abstinence runs on its own timer and is not a task of the day; the
+  XP looked black. *Effect:* no stored data changes. *Tests:*
+  `AgendaAndWalletTests` (abstinence never shows in a day list, also on a
+  past paid day).
+- **Explanations behind an "i" instead of small print.** About 90 explanatory
+  texts left the screens: section footers moved behind an "i" at the right
+  edge of the section title (`InfoHeader`), the grey line under a setting's
+  title became an "i" after the title (`SettingLabel`), and loose captions in
+  forms and cards became a slim row with only the "i" (`InfoNote`). A tap
+  opens the text in a small bubble, like the plus menus. Status lines, errors,
+  and figures (last backup, Apple Health unavailable, "x to go", targets)
+  stay visible. The rule is in CLAUDE.md. *Why:* the small grey texts made
+  the screens busy. *Effect:* the same explanations, one tap away; no stored
+  data changes. *Tests:* build and the full suite.
+- **Abstinence: a new difficulty also moves the coins, and steps pay half as
+  many XP as coins.** The bonus bookings of the
+  running run now always match today's step table and difficulty: on every
+  settle-up, and right after a difficulty change, each reached step's bonus is
+  set to its current amount in place, a missing one is booked, and older
+  "Difficulty changed" corrections of the run are removed
+  (`AbstinenceService.reconcileStepCoins`). Earlier runs stay as booked,
+  since their relapse took their coins back. A step pays half its
+  coins as XP, rounded half up (1 h: 9 coins, 5 XP; 1 year: 2,100 coins,
+  1,050 XP, before difficulty), so abstinence pays mostly coins like a
+  challenge while its steps still bring far more XP than a check-off. The
+  edit form is titled "Abstinence". *Effect:* XP are derived, so the XP of
+  reached steps drop to half once and the level can fall. No stored data
+  changes. *Tests:* `CalendarPathTests` (difficulty change books and
+  reverses the difference; an old bonus and correction are brought in line,
+  and a second run changes nothing), `ProgressionTests` (half XP).
+- **Spending calendar shows the day total.** A tapped day lists its expenses
+  under its date and the day's total, the same sum that colors its cell.
+  *Effect:* no stored data changes. *Tests:* build; the sum comes from
+  `SpendingCalendar.days`, covered by its existing tests.
+- **New style "Brass".** Obsidian ash (#222222), antique brass (#CAC426),
+  and ivory vapor (#FFFEEC): ivory surfaces with brass glows in light mode,
+  ash surfaces with brass accents in dark mode. The light accent is a deeper
+  brass so text stays legible on ivory. Widgets use the brass accent as well.
+  *Storage:* the existing style setting gets the new value `brass`; older
+  values stay valid, no migration. *Tests:* `FeatureScenariosTests` (five
+  styles, each with its own light and dark surface).
+- **Level page with every rank, level, and what earned it.** A tap on the
+  level card opens a rank-up page: Bronze to Legend with all their levels,
+  each with its XP threshold, its coin reward, and the day it was reached;
+  levels ahead show the XP still missing. A reached level folds open to the
+  challenges, abstinence days and steps, and milestone steps that earned XP
+  while it was the current level, merged by name with their count. The
+  history by day moved to a link at the top of this page. *How:* the new
+  `ExperienceTimeline` lists every XP payment with its day; the XP total is
+  now the sum of these events, so the card and the page cannot disagree.
+  *Effect:* no stored data changes. *Tests:* `ProgressionTests` (XP land in
+  the level they were earned in, the total equals the timeline).
+- **Every "i" sits at a title, with fuller explanations, and settings are
+  grouped under headings.** No "i" takes a row of its own any more: it sits
+  next to a section title (`InfoHeader`), right after a row's title
+  (`SettingLabel`), or at the end of the field's row (the new
+  `infoAccessory`); `InfoNote` is gone. Every section with an "i" got a title
+  (e.g. Development, App, Apple Health and steps, Review, More settings), and
+  the bubbles now explain in full what a setting does, its rule, and an
+  example (developer mode, period review, briefing, fee, dividends, interest,
+  freezes, streak multiplier, backup, reset, bank import, Shortcuts, Trade
+  Republic, abstinence steps, and more). The general page groups
+  Notifications with the version under "App". Remaining grey hints (Apple
+  Health, steps chart, forecast assignments, class shares, the automatic
+  backup's status line on the data page) moved behind an "i"; the data page
+  shows the backup state as a short value, uses one symbol family for every
+  area, and drops "(training and meals)". *Effect:* no stored data changes.
+  *Tests:* build and the full suite.
+- **Bordeaux in arterial nocturne, petal inertia, and bleached bone.** The
+  Bordeaux style now uses #890105 as its accent and glow, petal pink #FEEAF6
+  and bone #F6F5E1 as light surfaces, and a near-black red with a lighter red
+  accent in dark mode; widgets use the new red. The stored style value stays
+  `bordeaux`, no migration. *Tests:* `FeatureScenariosTests`.
+- **Shorter evening wrap-up tile.** Home reads "Evening wrap-up ready" with
+  "Start here" in the style color instead of listing the steps.
+- **Liquid Glass on the board switch.** The switch at the top of
+  Achievements and Health (Challenges/Milestones and the like) floats above
+  the boards as a control, so from iOS 26 it is real Liquid Glass that reacts
+  to touch, with the selection sliding inside it; before iOS 26 it keeps the
+  card look. The finance account filter stays as it is. *Tests:* build and
+  the glass linter without findings.
+- **Lower abstinence step coins, and no create buttons in the challenge
+  list.** An abstinence step now pays 40 % of the earlier base coins: 4 for
+  the first hour up to 840 for a year (was 9 to 2,100), times the difficulty;
+  XP stay half the coins. The bonuses already booked in the running run
+  change to the new amounts on the next start, and their XP follow at once. The "Create
+  abstinence" and "Create sport" buttons under their sections are gone; both
+  stay in the plus menu at the top right. *Tests:* `ProgressionTests`,
+  `CalendarPathTests`, `FeatureScenariosTests`.
+- **A warmer, more playful look with highlighted action tiles.** Type is
+  rounded across the app, section titles are bolder, cards carry a faint
+  wash, outline, and glow of the style color instead of a grey shadow, and
+  the background gains a third soft glow. Tiles that start something (create
+  a workout, the evening wrap-up, the meal plan, photo and manual meals, the
+  depot links, the day history on the level page, badges, the pause) are now
+  action tiles (`appActionTile`): a gradient and outline in the style color,
+  the symbol in a filled circle, an accent chevron, and a springy press
+  (`.bouncy`). Home notices that ask for something (check off today, buy a
+  streak freeze) are action tiles too, with a filled "Buy in the shop"
+  capsule; notices that only report (reward, reached step) stay calm. No
+  function was removed. *Tests:* build and the full suite.
+- **Fewer level coins, and the wallet always holds the level rewards.** A new
+  level pays 2 coins per level instead of 5, and the rank bonuses drop to 40 %
+  (Silver 40 up to Legend 2,000). Level bookings now follow the level like the
+  abstinence bonuses: every reached level above the first-check floor has
+  exactly one booking at today's amount, a duplicate goes, and the bookings
+  of levels no longer reached go and pay again on the way back up
+  (`LevelRewards.settle`). Before, the paid mark stayed at the highest level,
+  so after the level dropped (half abstinence XP), new level-ups up to that
+  mark booked nothing. The floor is stored once (`levelRewarded/floor`); for
+  existing stores it is one below the lowest booked level. *Tests:*
+  `ProgressionTests` (amounts, floor, lost levels, pay again).
+- **Each milestone step pays once per period, and the wallet lists levels in
+  order.** The one-time move of the month and year step ladders to periods
+  dropped their reached marks but kept the coins, so steps of the running
+  year were reached and paid a second time. On every milestone check,
+  `MilestoneLedger.reconcile` now keeps one booking per ladder, step, and
+  period (the one closest to the reached mark), removes the rest, and sets a
+  step with a reached mark to today's reward; steps paid under earlier rules
+  without a mark keep their amounts. In the wallet, bookings of the same
+  moment go from the highest level or step down instead of in random order
+  (`CoinLedgerOrder`). *Tests:* `ProgressionTests` (duplicate in one period,
+  another year stays, same-moment order).
+- **Abstinence savings, and wallet lines by kind.** An abstinence can show
+  the money it saves: its form gains a "Savings" section with a switch, the
+  price of one unit, the unit's name, and how long a unit lasted (hours,
+  days, weeks), plus what that is per month. The detail view then shows the
+  savings of the running run in large green figures and the total over all
+  runs, where earlier runs count up to their relapse
+  (`AbstinenceSavings`, `AbstinenceSavingsStore`). Nothing is booked. In the
+  wallet every booking now reads "Kind: message" with the kind's symbol in a
+  tinted circle: Milestone, Abstinence, Challenge, Level up, Shop, Birthday,
+  or Other, told apart by the booking's reference and title
+  (`CoinBookingClassifier`). *Storage:* a new link kind `abstinenceSavings`
+  in the challenge records, so it travels in the backup; an old backup
+  without it leaves savings off; no schema change. *Tests:*
+  `AbstinenceSavingsTests` (amounts, total with relapses, backup round trip
+  and removal, every wallet kind).
+- **Cost ratios fill themselves in, depot rows show their kind, abstinence exceptions are back, and a random style.**
+  - What: The cost ratio page fetches the TER of every fund without one from Yahoo Finance's fund profile; typed values are never overwritten. Depot position rows show a round symbol for ETF, stock, derivative, or crypto, the shares × price, and the average cost per share. An abstinence can again offer an exception in the shop through a switch in its form; Lifify creates and prices the reward at the bonuses of the last three reached steps, at least the first three. The style picker gains "Random", one style per launch. The Home freeze notice is one tappable tile with a short line per challenge.
+  - Why: The cost ratio page stayed empty because nothing filled it; the shop exception was only reachable from the reward form; the depot list was plain text.
+  - Effect: Most broad index funds get their ratio on opening; small thematic and Xtrackers funds stay open for manual entry. Storage: one new link kind `abstinenceExceptionOffer` in the challenge backup (no schema change); the style value "random" is stored in the existing key, and older versions read it as green. Tests: `anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree`, `theCostRatioIsReadFromYahoosFundProfile`, `positionsAreSortedIntoTheirKinds`, `randomShowsOneRealPaletteForTheWholeRun`.
+- **Weekly streaks keep a fixed goal, and the depot's "today" shows today's move.**
+  - What: A weekly challenge has a goal per week, typed by hand or read from its weekdays or linked events; a week below it spends one freeze per missing check-off (one of three done: two freezes) or, with too few freezes, breaks the streak. Freezes can be bought without limit. The finance overview values the running period today for the depot change.
+  - Why: The goal came from a past week's calendar events, which are deleted when no training happened, so a missed week had no goal and the GYM streak never broke. The depot change used the period's end, a future day, where prices do not move without the return scenario, so it showed 0 %.
+  - Effect: Streaks are recalculated from the start, so missed weeks now spend freezes or reset the streak. Storage: new link kind `weeklyTarget` in the challenge backup (no schema change). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `weeklyQuotaResetsAfterFreezes`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
+- **Home notices read as notifications and can be closed; abstinence exceptions have a limit.**
+  - What: Notices and the evening wrap-up sit inside the welcome box under "Notices" with a count, each a tile in the style color with an x in the style color; a closed notice stays closed after a restart, and one that returns daily is back the next day. "Streak at risk" names the challenges and is one button to the shop, without its own buy button or check-off count. An abstinence's shop exception can be limited to a number per week or per month; its shop tile names the abstinence under an "Exception" tag and shows what is left, such as "2 of 3 left this week".
+  - Why: A single notice did not look like a notification and could not be put away; exceptions could be bought without end, and their tile cut the name after "Exception:".
+  - Effect: Storage: link kinds `dismissedNotice` and `abstinenceExceptionLimit` in the challenge backup (no schema change). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
+- **Eight styles.**
+  - What: Green, Blue, and Violet are now called Jade, Ocean, and Amethyst; Polar light (midnight, mint, ice blue), Sunset (coral, peach, sand), and Aurora (violet, pink, teal) are new, each with its own light and dark look and widget accent.
+  - Why: More choice and names with more character.
+  - Effect: The stored values "green", "blue", and "violet" stay, so saved choices and backups keep their style; older versions read the three new values as green.
+- **All texts live in language files.**
+  - What: The 1,670 texts of the app, the packages, and the widgets moved out of the code into `de.lproj` and `en.lproj` in LififyCore, one file per area (General, Finance, Challenges, Health). The code reads them through constants such as `Strings.Finance.costRatio`; texts with values are functions with numbered placeholders. Badge, weekday, muscle, and widget texts are keyed by their data. The language setting picks the folder; the widgets get it from their snapshot.
+  - Why: Texts in the middle of the code were hard to find and change, and a further language needed edits everywhere.
+  - Effect: Every screen shows the same texts as before. A text missing in a file shows marked with ⚠︎. No storage or backup change. Tests: `bothLanguagesHoldTheSameKeysAndPlaceholders`, `dataKeysFindTheirTexts`, `valuesFillTheirPlaceholdersInOrder`; the existing tests that compare texts pass unchanged.
+- **Swipe between the pages of Health and Challenges, and no duplicate automatic challenges.**
+  - What: A sideways swipe turns between Training and Nutrition in Health and between Challenges and Milestones; the switch stays on top and the pages scroll on their own. Automatic challenges (steps, calories) no longer offer "Save to Apple Reminders"; a copy that arose when that switch replaced their mark is merged back into the original on launch (`AutomaticChallengeRepair`): the original gets its mark back and the copy's check-offs, and the copy is deleted.
+  - Why: Switching needed a tap at the top. Saving an automatic challenge with Reminders on gave it a reminder ID, so Lifify no longer found it and made a second "5,000 steps" and "Calorie deficit" with their own freezes.
+  - Effect: One page per swipe, without tapping the tile under the finger. The duplicates in the shop and lists disappear on the next launch; history stays on the original. No schema or backup change. Test: `theOriginalGetsItsMarkBackAndTheCopyGoes`.
+- **One-time challenges without a day, and a question before each check-off.**
+  - What: The form of a one-time challenge has "On a day" with a date; off, the challenge shows on no day, and its Apple reminder gets no due date. A linked event sets the day, and a chosen day lists its events first. A tap on a challenge (board, history, calendar, Home notice) opens a small card with the coins, XP, and streak step; "Check off" is filled in the style color, "Cancel" is a grey plate, and taking a check-off back is red. Challenge tiles whose text is only the schedule line show XP, coins, and streak in one row below it instead of a column, and Home rows without a streak keep their coins at the right edge. On the first launch, one-time challenges whose day was only the moment they were made lose it once. Swiping from Training to Nutrition settles the day's coins only after the swipe.
+  - Why: One-time challenges got the moment of their creation as day, so every new one stood under today. A single tap checked a challenge off by mistake. Settling the coins during the swipe made it stutter.
+  - Effect: New one-time challenges wait on the board until they get a day; the check-off is one tap more but never by accident. The three copies of the check-off flow in Home, the board, and the calendar now share `ChallengeFinish.begin`. Storage: the optional `startDate` is now left empty for a one-time challenge without a day (no schema change; older versions read it as "no day" as well); the one-time repair is marked by the AppDefaults key `lifify.oneTimeDay.repaired`. Tests: `theQuestionNamesCoinsXPAndTheStreakStep`, `takingBackShowsTheBookedCoins`, `aOneTimeChallengeWithoutADayShowsOnNoDay`, `theCreationStampIsClearedOnceButChosenDaysStay`.
+
+## Deutsch
+
+### Überblick
+
+Version 0.7.0 gibt Datensätzen mit eigenem Lebenszyklus echte
+Datenbank-Modelle, entfernt Verknüpfungen gelöschter Datensätze und sichert die
+Daten von 0.6.0 für jede spätere Version ab: Ein Store und ein Backup aus 0.6.0
+sind Test-Fixtures, die mit allen Daten öffnen müssen. Daneben bringt sie
+neue Finanz-Werkzeuge (Fixkosten pro Jahr, Notgroschen in Monaten,
+Vertragsfristen, Ausgaben-Kalender, Ausgaben teilen), eine tiefere
+Depot-Analyse (Länder und Sektoren, ETF-Überschneidung, Kostenquote,
+Rebalancing über Sparraten, Was wäre wenn, Vergleich mit dem Index), einen
+Urlaubs- und Krankheitsmodus für Streaks, Neues bei Training und Ernährung
+(Deload, Muskelvolumen, Wiederholungen in Reserve, Barcode-Scanner,
+Wochenplan), einen Tagesabschluss mit Stimmung und Energie, Erkenntnisse,
+Steuerelemente im Kontrollzentrum, acht Stile und jeden angezeigten Text in
+Sprachdateien. Die Liste unten beginnt mit der größten Änderung. Jeder Eintrag sagt,
+was sich geändert hat, warum und was es bewirkt; Änderungen an Speicher oder
+Backup nennen ihre Migration und ihren Test.
+
+### Alle Änderungen
+
+- **Datensätze mit eigenem Lebenszyklus sind echte Modelle (Schema-Version 5).**
+  Zehn Verknüpfungsarten, deren Wert ein ganzer Datensatz als JSON oder Text
+  war, haben jetzt ein eigenes SwiftData-Modell mit typisierten Feldern.
+  *Warum:* Ein Datensatz, der für sich angelegt, geändert und gelöscht wird,
+  gehört in eine eigene Tabelle und nicht in eine Textspalte der
+  Link-Tabelle; Links bleiben für Beziehungen und einzelne Werte.
+  *Auswirkung:* Auf dem Bildschirm ändert sich nichts; die Stores
+  (`MilestoneStore`, `StepBadgeStore`, `Rebalancing`, `DerivativeTermsStore`,
+  `MealFavorites`, `AbstinenceSettings`, `ChallengeCategoryStore`) lesen und
+  schreiben die Modelle über `RecordTable`, mit einer Kopie im Speicher wie bei
+  der Link-Tabelle.
+  - *Modell:* `milestoneLadders` → `StoredMilestoneLadder`, `milestoneReached`
+    → `StoredMilestoneStep` (auch die Depot-Abzeichen, die Stufen der
+    Depot-Leiter sind), `stepBadges` → `StoredBadge`, `rebalanceTarget` →
+    `StoredRebalanceTarget`, `derivativeTerms` → `StoredKnockOutTerms`,
+    `mealFavorites` → `StoredMealFavorite`, `abstinenceRelapses` →
+    `StoredAbstinenceRelapse`, `abstinenceExceptions` →
+    `StoredAbstinenceException`, `abstinenceNotices` →
+    `StoredAbstinenceNotice`, `customCategories` → `StoredChallengeCategory`.
+    Die vier Listenarten werden zu einer Zeile je Element mit Besitzer und
+    Platz, die Reihenfolge bleibt also.
+  - *Link, weil er zwei Datensätze verbindet:* `refund`, `transferAssignment`,
+    `incomeEntry`, `incomePrimary`, `incomeSecondary`, `expenseGroup`,
+    `forecastPeriod`, `budgetAccounts`, `challengeMembers`,
+    `abstinenceRewardLink`, `fixedCostPayee`, `variableBudgetPayees`,
+    `budgetPoolPayees`, `noticeBooking`, `payPalPairing`, `fastFoodReward`.
+  - *Link, weil er ein einzelner Wert eines anderen Datensatzes ist:*
+    `challengeDifficulty`, `challengeDuration`, `challengeActual`,
+    `challengePlanned`, `abstinenceDifficulty`, `abstinenceAwarded`,
+    `rewardPolicy`, `reminderSync`, `reminderRecurrence`, `eventRecurrence`,
+    `eventOffer`, `icon`, `etfOverride`, `priceIncreaseNotice`, `weeklyBonus`,
+    `pinnedChallenges`, `pinnedGroups`.
+  - *Link, weil er eine Markierung, Ablehnung oder ein Zeiger ist:*
+    `forecastSkip`, `matchRejection`, `subscriptionRejection`,
+    `recommendationRejection`, `dismissedNoticeTemplates`, `bankCursor`,
+    `bankCurrent`, `levelRewarded`, `assignmentInbox`; dazu die nie gesicherten
+    `etfReturn` (Cache) und `simulatedEffects`.
+
+  *Speicher:* neues `LififySchemaV5` mit leichtgewichtiger Stufe ab V4 (sie
+  legt nur Tabellen an; V4 bleibt unverändert). Beim ersten Start zieht
+  `RecordLinkMigration` die Link-Zeilen in die Modelle: Ein schon vorhandener
+  Datensatz gewinnt, eine Link-Zeile wird erst gelöscht, wenn ihr Datensatz
+  aus dem Store zurückgelesen ist, und der Umzug gilt erst als erledigt
+  (`recordLinks.v5`), wenn jedes Speichern geklappt hat. Ein abgebrochener
+  Umzug läuft also erneut und verliert nichts. Eine Zeile, deren Text kein
+  gültiger Datensatz war (auch in 0.6.0 nie angezeigt), bleibt. *Backup:* Das
+  Format bleibt gleich. Die Link-Tabelle leitet die umgezogenen Arten an ihre
+  Modelle weiter; Backups aus 0.6.0 landen so in den Modellen, und neue
+  Backups schreiben dieselben Link-Sätze wie bisher. *Tests:*
+  `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
+  `backupFromVersion060RestoresAllData`,
+  `everyRecordOfVersion060SurvivesABackupRoundTrip`,
+  `linkRowsMoveIntoTheirModels`, `aRecordThatExistsWinsOverItsOldLinkRow`,
+  `anUnreadableLinkRowStaysAndTheMoveStillFinishes`, `theMoveRunsOnlyOnce`,
+  `listsKeepTheirOrderAndOwner`.
+- **Verknüpfungen gelöschter Datensätze werden entfernt.** `LinkCleanup` läuft
+  bei jedem Start nach dem ersten Bild und nach jedem gespeicherten Löschen.
+  Es entfernt Verknüpfungen, deren Schlüssel genau eine Art von Datensatz
+  meint, der nicht mehr existiert: von Buchungen (`refund`, auch wenn die
+  erstattete Buchung fehlt, `incomeEntry`), Challenges
+  (`challengeDifficulty`, `eventOffer`, `reminderSync`, `challengeDuration`,
+  `challengeActual`, `abstinenceDifficulty`, `abstinenceAwarded`, Rückfälle
+  und Ausnahmen), Terminen (`challengeMembers`, `challengePlanned`),
+  Belohnungen (`rewardPolicy`, `abstinenceRewardLink`), Fixkosten
+  (`priceIncreaseNotice`) sowie erreichte Stufen entfernter
+  Meilenstein-Leitern. *Warum:* Nebendaten gelöschter Datensätze blieben für
+  immer und gingen in jedes Backup. *Auswirkung:* Verknüpfungen, deren
+  Schlüssel mehrere Arten meinen kann (Symbole, Pins, Zahlungsempfänger),
+  bleiben unberührt, und nichts wird entfernt, wenn sich die Datensätze nicht
+  lesen lassen. *Tests:* `cleanupRemovesLinksOfDeletedRecords`,
+  `cleanupRemovesARefundLinkWhenEitherBookingIsGone`,
+  `cleanupDropsReachedStepsOfRemovedLadders`,
+  `aSavedDeletionTriggersTheNextCleanup`.
+- **Haken im Widget zählen sofort.** Der Haken im Widget läuft jetzt im
+  Prozess der App (`WidgetCheckOffIntent` als `LiveActivityIntent`, aus dem
+  neuen Ordner `LififyShared` in App und Widget kompiliert). Der Haken kommt
+  zuerst in die Warteschlange und wird dann sofort mit den Regeln der App
+  gebucht (`WidgetCheckOffBooking`); das Widget zeigt die neuen Coins, den
+  Streak und die offenen Challenges. Die Widget-Erweiterung öffnet weiterhin
+  nie die Datenbank; wo die App den Intent nicht ausführen kann, wartet der
+  Haken wie bisher. *Warum:* Ein Haken zählte bisher erst, wenn die App
+  geöffnet wurde. *Auswirkung:* Coins, Streaks und die Liste im Widget sind
+  direkt nach dem Tippen aktuell. *Tests:*
+  `aCheckOffInTheAppProcessIsBookedAtOnceAndShownInTheWidget`,
+  `withoutTheAppsBookingACheckOffWaitsInTheQueue`.
+- **Große Dateien nach Themen zerlegt.** `FinanceService` liegt nicht mehr
+  in einer Datei mit 1.960 Zeilen, sondern in Themendateien: Salden und
+  Ausgaben (`FinanceService`), Zeitraum-Prognose, erwarteter Kontostand und
+  Prognosezeilen, Fixkosten, geplante Umbuchungen, die Prognose-Typen,
+  `ForecastSchedule` sowie die Zuordnung von Fixkosten und Budgets. Methoden
+  über etwa 30 Zeilen sind in benannte Schritte zerlegt (`periodForecast` in
+  Rahmen, Kosten und Zahlen; die Prognosezeilen in je einen Baustein pro Art;
+  `transferForecastNet`, `variableSpent`, `incomeOccurrences`, `balance` und
+  die Einträge der Prognoseliste). `BankImportApplier` behält den Import
+  selbst; Umbuchungen zwischen eigenen Konten, Bargeld-Zeilen und das
+  Verknüpfen eigener Konten nach einem Import haben eigene Dateien, und
+  `ImportBalance` sowie Import-Cursor und Depot-Verknüpfung liegen nicht mehr
+  darin. Der Import läuft in benannten Schritten (vorbereiten, Zeilen buchen,
+  abschließen, speichern oder zurücknehmen, nacharbeiten). `ChallengeForm` und
+  `ChallengeGroupForm` liegen nicht mehr in `ChallengesView`, sondern in
+  eigenen Dateien; Übersicht, Gruppenkarten, Kacheln und beide Formulare
+  bestehen aus benannten Teilen, und die Kacheln teilen sich eine Kopfzeile
+  und ein Bearbeiten-Menü. `PortfolioView` ist jetzt eine Datei je Ansicht
+  (Depot, Elemente, Sparpläne, Positionsdetails, Positionsformular,
+  Kauf/Verkauf); deren Bodies und Speichermethoden sind in Abschnitte und
+  geprüfte Schritte zerlegt, und Einzelpositionen und geplante Käufe teilen
+  sich eine Zeile. Die Finanzübersicht (`DashboardView`) hat ein Screen-Modell
+  in `LififyFinance`: `FinanceOverviewData` rechnet Übersicht, Prognoseliste und
+  Buchungen des gewählten Bereichs, `FinanceOverviewModel` hält die vorbereitete
+  Übersicht. `TransactionsView` liest seine Liste aus dem neuen `BookingList`,
+  das die Übersicht mitnutzt; das Löschen einer Buchung gibt es einmal statt
+  zweimal. `TransactionDetailView` und `TransactionFormView` haben eigene
+  Dateien und benannte Abschnitte. *Warum:* Die Code-Regeln verlangen kleine
+  Methoden und Dateien, die sich wie eine Liste von Schritten lesen.
+  *Auswirkung:* Verhalten und Ergebnisse bleiben gleich; alle Tests laufen
+  unverändert durch.
+- **Store und Backup von 0.6.0 als Test-Fixtures.** `store-0.6.0.store` und
+  `backup-0.6.0.json` in `LififyTests/Fixtures` hat der Code von 0.6.0 mit
+  festen IDs geschrieben. Sie enthalten je einen Datensatz der Hauptmodelle und
+  jede Link-Art, deren Wert ein Datensatz ist (Meilenstein-Leitern und
+  erreichte Stufen, Lauf-Abzeichen, Rebalancing-Ziele, Knock-out-Daten,
+  Lieblingsmahlzeiten, Rückfälle, Ausnahmen und Meldungen der Abstinenz, eigene
+  Challenge-Kategorien), dazu typische Beziehungen. *Warum:* Ab 0.6.0 darf
+  keine Version Daten verlieren, weder beim Update noch über ein Backup.
+  *Auswirkung:* Jede spätere Änderung an Schema oder Backup muss diese Daten
+  erhalten, sonst scheitern die Tests. Für ein neues Release schreibt
+  `FixtureWriter` die Fixtures neu; er läuft nur mit
+  `TEST_RUNNER_LIFIFY_WRITE_FIXTURES=<Ordner>`. `StoreRehearsal` führt die
+  Start-Migrationen auf einer Kopie eines echten Stores aus
+  (`TEST_RUNNER_LIFIFY_REHEARSE_STORE=<Datei>`) und meldet je Verknüpfungsart,
+  ob der Inhalt gleich blieb; die Kopie bleibt auf dem Mac. *Tests:*
+  `storeFromVersion060KeepsAllData`, `migratedStoreFromVersion060OpensAgain`,
+  `backupFromVersion060RestoresAllData`.
+- **Fixkosten pro Jahr.** Eine Zeile „Pro Jahr“ oben in den Fixkosten zeigt,
+  was alle laufenden Fixkosten und Abos im Jahr kosten; ein Tipp öffnet die
+  Liste je Position, die größte zuerst, mit Summe und Monatsanteil. *Warum:*
+  Kleine Monatsbeträge verbergen, was sie zusammen ausmachen. *Auswirkung:*
+  Jede Position zeigt Betrag, Rhythmus und Jahresbetrag (wöchentlich × 52,
+  zweiwöchentlich × 26, monatlich × 12, jährlich × 1); Sparpläne und beendete
+  Fixkosten zählen nicht mit. Gespeicherte Daten ändern sich nicht. *Tests:*
+  `FixedCostYearTests`.
+- **Notgroschen in Monaten.** Der Notgroschen-Meilenstein zeigt auf der Tafel
+  und im Detail, wie viele Monate fixer und variabler Kosten er deckt, mit
+  roter, gelber oder grüner Ampel. *Warum:* Ein Kontostand allein sagt nicht,
+  wie lange er reicht. *Auswirkung:* Monate = Stand ÷ (Fixkosten pro Jahr ÷ 12
+  + monatliche variable Budgets); die Schwellen (standardmäßig 3 und 6 Monate)
+  stehen unter Einstellungen › Finanzen. *Speicher:* zwei neue Einstellungen,
+  `lifify.emergencyFund.yellowMonths` und `lifify.emergencyFund.greenMonths`;
+  ohne sie gelten die Standardwerte. Sie kommen ins Finanz- und Gesamt-Backup
+  (`BackupDefaults.financeKeys`), abgedeckt durch den Finanz-Kreislauf in
+  `BackupCompletenessTests`. Keine Migration. *Tests:* `EmergencyCoverageTests`.
+- **Ausgaben-Kalender.** Ein neuer Bildschirm unter Weitere Bereiche zeigt
+  einen Monatskalender, jeder Tag nach seinen Ausgaben rot eingefärbt; Pfeile
+  wechseln den Monat, ein Tipp auf den Tag listet seine Ausgaben. *Warum:*
+  Teure Tage und Muster sieht man im Kalender leichter als in einer Liste.
+  *Auswirkung:* Ausgaben zählen nach Erstattungen; die Färbung vergleicht
+  einen Tag mit den übrigen Ausgabentagen des Monats nach Quartilen, damit ein
+  Miettag den Rest nicht verblassen lässt. Gespeicherte Daten ändern sich
+  nicht. *Tests:* `SpendingCalendarTests`.
+- **Vertragsfristen für Fixkosten.** Eine Fixkosten-Position kann
+  Vertragsfristen tragen: Laufzeitende, Kündigungsfrist (Tage, Wochen oder
+  Monate), Verlängerung in Monaten und wie viele Tage vor dem letzten
+  Kündigungstag Lifify erinnert (Standard: ein Monat, 12 Monate, 14 Tage). Das
+  Formular zeigt den nächsten letzten Kündigungstag, das Detail ihn mit dem
+  Verlängerungsdatum. *Warum:* Verpasste Kündigungsfristen kosten Geld.
+  *Auswirkung:* eine Mitteilung um 9:00 Uhr am Erinnerungstag; eine verpasste
+  Frist rückt auf die nächste Verlängerung. *Speicher:* neues Modell
+  `StoredContractTerms` (eine Zeile je Fixkosten-Position) in Schema-Version 6;
+  die Stufe von Version 5 fügt nur die Tabelle hinzu (leichtgewichtig), und
+  das 0.6.0-Store-Fixture öffnet weiterhin (`ReleaseFixtureTests`).
+  Backup-Satz `contractTerms` im Finanz- und Gesamt-Backup; ein Backup ohne ihn
+  setzt keine Fristen. Die Fristen einer gelöschten Position gehen mit ihr und
+  mit der Link-Aufräumung. *Tests:* `ContractTermsTests` (Regeln,
+  Erinnerungen, Entwurf, Backup-Kreislauf, Aufräumen), `MembershipTests`.
+- **Länder, Sektoren, Währungen und Überschneidung der ETFs.** Die
+  Tiefenanalyse des Depots bekommt einen zweiten Umschalter: Firmen, Länder,
+  Sektoren oder Währungen, gelesen aus den Bestandslisten, soweit sie diese
+  Spalten enthalten; Fonds ohne sie werden genannt. Ein neuer Bildschirm zeigt,
+  wie stark sich die Fonds überdecken. Länder- und Sektornamen werden über die
+  Anbieter zusammengeführt (iShares schreibt „United States“, Xtrackers
+  „Vereinigte Staaten von Amerika“) und in der App-Sprache gezeigt; Sektoren
+  werden den elf GICS-Sektoren zugeordnet. Einzelaktien zählen mit dem Land
+  ihrer ISIN und mit Sektor und Währung von Yahoo Finance (gesendet wird nur
+  die ISIN, gespeichert in einer Cache-Datei); Krypto ist ein eigener Eintrag
+  „Krypto“ statt „Ohne Angabe“. Die Überschneidung steht über dem Diagramm und
+  listet jedes Fondspaar mit seiner Überschneidung (Summe der kleineren
+  Gewichte je Firma), die größte zuerst, mit Balken und Einstufung (stark,
+  mittel, gering). Aktualisieren und eigene Dateien laden liegt jetzt unter
+  Einstellungen › Finanzen › ETF-Daten. *Warum:* Klumpen nach Region, Sektor oder Währung und
+  Fonds mit denselben Firmen gehen in der Firmenliste unter. *Auswirkung:* Der
+  Parser der Bestandslisten liest auch Land, Sektor und Währung; gespeicherte
+  Dateien bekommen sie mit der nächsten Aktualisierung. Das Zusammenführen der
+  Firmen ist jetzt ein gemeinsamer Typ für Analyse und Überschneidung.
+  *Speicher:* Die Fondsdateien (nicht die Datenbank) tragen drei optionale
+  Felder; ältere Dateien lesen sich wie bisher. Die Profile der Aktien sind
+  eine Cache-Datei (`SecurityProfiles.json`) und nicht im Backup, weil sie
+  sich jederzeit neu laden lassen. *Tests:* `FundAnalysisTests`,
+  `ClassRebalancingTests` (zusammengeführte Namen, Aktien und Krypto in der
+  Aufteilung).
+- **Rebalancing nach Anlageklasse, Land und Anker, über Sparraten je Woche.**
+  Die Zielaufteilung wird auf einer Seite gesetzt: ein Ziel je Anlageklasse
+  (ETFs und Fonds, Aktien und Sonstiges, Krypto), ein Ziel je Land und die
+  Positionen jeder Klasse als 100 % der Klasse. „Positionen automatisch
+  verteilen“ macht aus Klassen- und Länderzielen Positionsziele: Jede Klasse
+  behält ihr Ziel, und in ihr bekommen Positionen mehr Gewicht, die Länder
+  unter ihrem Ziel enthalten. Danach lässt sich alles von Hand nachjustieren,
+  und Hinweise nennen jede Klasse und jedes Land, das die Aufteilung verfehlt
+  (etwa „USA: Die Zielaufteilung ergibt 68 %, Ziel 60 %. 8 % zu viel“). Die
+  Kauf- und Verkaufsbeträge oder Sparraten stehen auf einer eigenen Seite,
+  „Ausgleich ansehen“. Dort lässt sich eine Anker-Position wählen: Sie behält
+  ihren Wert und legt das Ziel-Depot fest (Anker-Wert ÷ Anker-Ziel), die
+  übrigen Positionen werden an ihr gemessen; besparen lässt sich der Anker mit
+  einer eingetragenen Rate trotzdem. Über Sparraten rechnet jetzt je Woche mit
+  einem eingetragenen Wochenhöchstbetrag, vier Ausführungen im Monat wie bei
+  Trade Republic und Schaltern, die auch Aktien und Krypto besparen. Im Rahmen
+  ist eine Position nur bis 0,25 Prozentpunkte Abweichung (vorher 5 Punkte,
+  so dass Bitcoin mit 3,7 % bei Ziel 5 % „im Rahmen“ war); die Toleranz lässt
+  sich in Einstellungen › Depot ändern. Die Prozentfelder behalten ihren Text
+  beim Tippen und speichern jeden gültigen Wert sofort; vorher baute jeder
+  Tastendruck den Bildschirm neu, das Feld verlor den Fokus und kein Wert ließ
+  sich eingeben. *Warum:* Der Eigentümer legt eine Strategie nach Klasse und
+  Region fest und will neues Geld lenken statt zu verkaufen, was Steuern und
+  Gebühren kostet. *Auswirkung:* Positionen ohne Ziel werden genannt, weil nur
+  ein Verkauf sie verkleinert. Die Pläne bleiben, wie sie sind. *Speicher:*
+  Klassenziele, Länderziele und Optionen (Toleranz, Anker, Anker-Rate,
+  Wochenhöchstbetrag, Schalter für Aktien und Krypto) sind Zeilen der
+  bestehenden Rebalancing-Tabelle mit den Schlüsseln `class:<Klasse>`,
+  `country:<ISO-Code>` und `option:<Name>`; das Ziel einer Position behält
+  ihren ISIN-Schlüssel und ihre Bedeutung (Anteil am ganzen Depot). Es braucht
+  also keine Migration, und vorher gesetzte Ziele gelten weiter. Alle kommen
+  ins Finanz-Backup. *Tests:* `RebalancingTests` (Toleranz, Sparraten je
+  Woche, Anker-Rate, besparte Klassen), `ClassRebalancingTests` (Verteilen,
+  Länder-Gewichtung, Hinweise, Anker-Ausgleich, Speicher der Optionen und
+  Backup-Kreislauf, Eingabe).
+- **Kostenquote der Fonds.** Ein neuer Depot-Bildschirm listet die Fonds mit
+  einem Feld für ihre Kostenquote (TER) und zeigt die wertgewichtete Quote und
+  was die Fonds im Jahr kosten; der Link im Depot zeigt die gewichtete Quote.
+  *Warum:* Fondskosten sieht man nicht, weil sie nie gebucht werden.
+  *Auswirkung:* Die Quote wird aus dem Factsheet eingetragen; Fonds ohne Quote
+  werden genannt und nicht mitgezählt. Das Feld nutzt dieselbe Eingabe wie das
+  Rebalancing, so dass sich ein Wert wie 0,22 tippen lässt (vorher verlor das
+  Feld nach der ersten Ziffer den Fokus). Jeder gültige Wert wird schon beim
+  Tippen gespeichert, so dass er auch beim Zurückgehen mit offener Tastatur
+  bleibt. Yahoo Finance gibt die Quote nur über
+  ein Sitzungs-Token heraus, das eine Umgehung seiner Zugriffssperre braucht;
+  Lifify ruft sie deshalb nicht ab. Die Fonds-Erkennung ist jetzt eine
+  gemeinsame Funktion für Tiefenanalyse und diesen Bildschirm. *Speicher:* neue
+  Verknüpfungsart `fundCostRatio` (je ISIN) im Finanz-Backup; keine Migration,
+  weil Link-Zeilen keine neue Tabelle brauchen. *Tests:* `FundCostTests`
+  (Gewichtung, Speicher, Backup-Kreislauf).
+- **Was wäre wenn bei Sparplänen.** Die Zeile eines Sparplans bietet „Was wäre
+  wenn“: einen Testbetrag und auf Wunsch eine begrenzte Laufzeit, verglichen
+  mit dem Plan, wie er ist, nach einer wählbaren Zahl von Jahren (Eingezahlt,
+  Wert, Unterschied). *Warum:* sehen, was eine höhere Rate oder ein früheres
+  Ende bewirkt, bevor man etwas ändert. *Auswirkung:* Ohne Renditeszenario
+  folgt die Prognose der Depot-Regel (Kauf zum heutigen Kurs); mit Szenario
+  wird monatlich verzinst. Übernehmen lässt sich nur der Betrag; Pläne haben
+  kein Enddatum, die Laufzeit bleibt also ein Test. *Tests:*
+  `SavingsPlanWhatIfTests`.
+- **Vergleich mit dem MSCI World.** Ein Depot-Bildschirm vergleicht die
+  zeitgewichtete Rendite des Depots mit dem MSCI World über 1 Monat, das
+  laufende Jahr sowie 1, 3 oder 5 Jahre, mit zwei Kurven. *Warum:* sehen, ob
+  die eigene Auswahl einen einfachen Weltfonds schlägt. *Auswirkung:* Käufe und
+  Verkäufe zählen weder als Gewinn noch als Verlust: Die an einem Tag bewegten
+  Anteile zählen zum Schlusskurs dieses Tages, nicht zum gezahlten Geld. So ist
+  auch ein geschenkter oder Cashback-Anteil oder ein Kauf über dem Schlusskurs
+  kein Gewinn oder Verlust (bei einem kleinen frühen Depot hatte ein solcher
+  Tag die Rendite um ein Drittel gehoben; auf den Daten des Eigentümers zeigte
+  das Depot seit Mai +29,9 % statt +3,0 %). Den Index misst der
+  iShares Core MSCI World (Yahoo-Symbol EUNL.DE, in Euro, Dividenden wieder
+  angelegt), beim Öffnen von Yahoo Finance geladen und nicht gespeichert; die
+  README nennt das unter Datenschutz. Verkaufte und gelöschte Positionen
+  fehlen. *Tests:* `DepotBenchmarkTests`.
+- **Urlaubs- und Krankheitsmodus.** Gesundheit › Training › Pause (ganz unten,
+  unter den Schritten) speichert Zeiträume, in denen alle Streaks pausieren: kein
+  Abbruch, kein Freeze verbraucht, keine Streak-Warnung. Eine Woche, ein Monat
+  oder ein Jahr mit nur einem Pflicht-Haken ist frei, sobald eine Pause ihn
+  berührt. Die Kalorien-Challenge pausiert ebenfalls; Abstinenz und
+  Schritt-Challenge laufen weiter. *Warum:* Urlaub oder Krankheit sollen keinen
+  langen Streak und keine Freezes kosten. *Speicher:* neues Modell
+  `StoredChallengePause` in Schema-Version 7 (leichte Stufe von 6, nur eine
+  neue Tabelle), im Challenge-Backup als `challengePause`; wird mit den
+  Challenge-Daten und beim Zurücksetzen gelöscht. *Tests:*
+  `ChallengePauseTests` (Streak, Freeze, Ausnahmen, Wochenregel,
+  Backup-Kreislauf) und die Liste der abgedeckten Modelle in
+  `MembershipTests`.
+- **Training: Deload, Muskelgruppen und Wiederholungen in Reserve.** Nach drei
+  Sessions einer Übung ohne Fortschritt bietet der Gewichtsvorschlag eine
+  leichtere Woche an (90 %, auf die Stufe abgerundet). Ein abgehakter Satz kann
+  seine Wiederholungen in Reserve tragen; mit Werten an jedem Satz steigt der
+  Vorschlag um zwei Stufen (3+ übrig), eine Stufe (1–2) oder hält (0). Eine
+  Karte listet Sätze und Volumen dieser Woche je Muskelgruppe und nennt
+  Muskeln, die 14 Tage nicht trainiert wurden. *Warum:* Stillstand und
+  Anstrengung bestimmen das nächste Gewicht besser als Wiederholungen allein,
+  und vergessene Muskeln fallen auf. *Speicher:* `repsInReserve` ist ein neues
+  optionales Feld eines Satzes in der Trainingsdatei; ältere Dateien lesen es
+  als leer, eine Migration ist nicht nötig. *Tests:* neue Fälle in
+  `ProgressiveOverloadTests` (Reserve, Deload, alte Dateien, Muskelvolumen).
+- **Barcode-Scanner.** Foto › Barcode liest den Barcode eines Lebensmittels
+  mit der Kamera auf dem Gerät (VisionKit) oder als eingetippte Ziffern und
+  lädt die Nährwerte von Open Food Facts, skaliert auf die gegessenen Gramm
+  (standardmäßig die Portion). Die Mahlzeit öffnet sich im Editor zum Prüfen.
+  *Warum:* Verpacktes geht per Barcode schneller und genauer als per Foto.
+  *Auswirkung:* Open Food Facts ist eine neue externe Quelle; gesendet wird
+  nur der Barcode, genannt in der README und in GENERAL.md unter Datenschutz.
+  Der Kamera-Hinweis nennt den Barcode. *Tests:* `BarcodeLookupTests`
+  (Umrechnung, Skalierung, unbekannte Produkte).
+- **Wochenplan fürs Essen.** Ernährung › Wochenplan plant Mahlzeiten je Tag
+  einer Woche, jede mit Zutaten, und setzt die Zutaten der Woche auf den
+  Einkaufszettel: zusammengefasst, gezählt und ohne Namen, die dort schon
+  offen stehen. *Warum:* Die Woche planen und dafür einkaufen gehören
+  zusammen. *Auswirkung:* Geplante Mahlzeiten zählen nicht als gegessen.
+  *Speicher:* neues Modell `StoredPlannedMeal` in Schema-Version 8 (leichte
+  Stufe von 7, nur eine neue Tabelle), im vollen und im Gesundheits-Backup als
+  `mealPlan`; ein älteres Backup ohne ihn lässt den heutigen Plan stehen. Wird
+  mit den Gesundheitsdaten und beim Zurücksetzen gelöscht. *Tests:*
+  `MealPlanTests` (Zusammenfassen, Einkaufszettel, Woche, Backup-Kreislauf)
+  und die Liste der abgedeckten Modelle in `MembershipTests`.
+- **Tagesabschluss mit Stimmung und Energie.** Ein Ablauf in vier Schritten,
+  jeder überspringbar: offene Challenges von heute abhaken, wartende
+  Zuordnungen prüfen, die Mahlzeiten von heute sehen und Stimmung und Energie
+  des Tages von 1 bis 5 bewerten. Start über eine Karte auf Home am Abend oder
+  über eine tägliche Mitteilung zur gewählten Zeit (standardmäßig aus).
+  *Warum:* Eine kurze Routine schließt den Tag ab und speist die
+  Erkenntnisse. *Auswirkung:* Die Bewertungen nutzen nur die Erkenntnisse;
+  eine Verlaufsansicht gibt es nicht. *Speicher:* neues Modell
+  `StoredDayRating` in Schema-Version 9 (leichte Stufe von 8, nur eine neue
+  Tabelle), im vollen und im Gesundheits-Backup als `dayRatings`; die
+  Mitteilungs-Einstellungen `lifify.wrapUp.*` liegen im vollen Backup.
+  *Tests:* `DayRatingTests` (Bereich, Löschen, Backup-Kreislauf, Zeit auf
+  Home, Backup-Schlüssel) und die Liste der abgedeckten Modelle in
+  `MembershipTests`.
+- **Erkenntnisse im Profil.** Lifify vergleicht die letzten 90
+  abgeschlossenen Tage über die Bereiche hinweg und zeigt kurze Sätze:
+  Ausgaben an Trainingstagen, Fast Food nach Tagen unter 5.000 Schritten
+  sowie Energie und Stimmung an Trainingstagen. *Warum:* Zusammenhänge
+  zwischen den Bereichen sieht man in den einzelnen Ansichten kaum.
+  *Auswirkung:* Ein Satz erscheint nur mit mindestens 7 Tagen je Seite und
+  mindestens 10 % Abstand (Regel in GENERAL.md); die Fußzeile sagt, dass es
+  kein medizinischer Rat ist und nichts über Ursachen aussagt. Gespeichert
+  wird nichts. *Tests:* `InsightsTests` (Mindesttage, kleiner Abstand,
+  unbekannte Ausgaben, Tag nach einem ruhigen Tag, Bewertungen).
+- **Steuerelemente im Kontrollzentrum.** Ab iOS 18 bietet die
+  Widget-Erweiterung drei Steuerelemente: das nächste geplante Training
+  starten, eine Mahlzeit eintragen (öffnet die Ernährung) und das Restbudget,
+  das Home öffnet und hinter der Finanzsperre verborgen bleibt. *Warum:* die
+  häufigsten Handgriffe, ohne die App zu suchen. *Auswirkung:* Die
+  Steuerelemente öffnen nur die App über einen Intent, der im Prozess der App
+  läuft; aus der Erweiterung wird nichts gebucht. Unter iOS 17 erscheinen
+  sie nicht. *Tests:* `ControlRouteTests` (Trainingsziel mit und ohne Plan,
+  Budgettext mit und ohne Sperre).
+- **Ausgaben teilen.** Eine Ausgabe lässt sich auf Personen aufteilen; jeder
+  Anteil wird unter Schulden eine Schuld an die Person, die bezahlt hat. Eine
+  Rückzahlung wird von der Schuld aus als neue Einnahme gebucht, der Ausgabe
+  als Rückerstattung und der Schuld zugeordnet, und begleicht die Schuld, wenn
+  der Anteil ganz zurückgezahlt ist. *Warum:* Geteilte Rechnungen sollen nur
+  mit dem eigenen Teil zählen. *Auswirkung:* Eine Ausgabe zählt überall, wo
+  die gezählte Ausgabe genutzt wird (Budgets, Zeitraum, Ausgaben-Kalender,
+  Home), mit Betrag − Rückerstattungen − offene Anteile; eine Rückzahlung
+  verschiebt ihren Betrag vom offenen Anteil zu den Rückerstattungen, so
+  zählt nichts doppelt. Eine von Hand beglichene Schuld hält ihren Anteil
+  weiter aus dem Budget. *Speicher:* keine Schema-Änderung; zwei neue
+  Link-Arten `splitShare` und `debtRepayment` in den Finanz-Links des vollen
+  und des Finanz-Backups; die Aufräumroutine entfernt Links, deren Schuld
+  oder Ausgabe fehlt. *Tests:* `ExpenseSplitTests` (gezählter Betrag,
+  teilweise und volle Rückzahlung, Begleichen von Hand, Prüfung der Eingabe,
+  gleiche Anteile, Backup-Kreislauf, Aufräumen).
+- **Ein Baustein für die Stilfarben.** Akzent, Kartenfläche und Kartenrand
+  des gewählten Stils werden über einen Property Wrapper `@AppStyle` gelesen,
+  statt dass 24 Views und Modifier in 14 Dateien Farbschema und gespeicherte Palette jeweils
+  neu deklarieren und kombinieren. *Warum:* Die Code-Regeln verbieten Kopien,
+  und eine Änderung an der Farbwahl geschieht jetzt an einer Stelle.
+  *Auswirkung:* keine sichtbare Änderung; die Views aktualisieren sich wie
+  bisher, wenn Erscheinungsbild oder Stil wechseln. *Tests:* Build und volle
+  Suite.
+- **„Heute“ im Depot misst gegen gestern.** Die Ansicht „Heute“ im Depot
+  vergleicht jetzt mit dem Schlusskurs des vorigen Handelstags. *Warum:* Yahoo
+  schickt seinen eigenen Vortageskurs nur bei kurzen Kursreihen; bei der
+  Fünf-Jahres-Reihe, die Lifify lädt, ist der Ersatzwert `chartPreviousClose`
+  der Kurs vor der ganzen Reihe, so dass „Heute“ den Gewinn von fünf Jahren
+  zeigte. *Auswirkung:* Ohne Vortageskurs von Yahoo gilt der vorletzte
+  Tagesschluss der Reihe. „Seit Kauf“ bleibt unverändert. *Tests:*
+  `DepotBenchmarkTests` (Vortageskurs).
+- **Aufgeräumtes Depot, ETF-Daten in den Einstellungen, Bereichssymbole und
+  Reihenfolge in Gesundheit.** Das Depot zeigt nur die Sparpläne direkt;
+  Anteile, Rebalancing, Kostenquote und der Vergleich mit dem MSCI World
+  liegen auf einer eigenen Seite hinter „Weitere“, in der Liste und in der
+  Kartenansicht gleich (eine gemeinsame Liste der Werkzeuge). Die
+  Finanzseite macht es genauso: Budgetpools, Ausgabengruppen, Schulden,
+  Zeitraumsrückblick und Ausgaben-Kalender liegen auf einer Seite hinter einem
+  Link „Weitere Bereiche“, der sie in seiner Unterzeile nennt. Aktualisieren
+  der ETF-Zusammensetzungen und eigene Dateien laden liegen nicht mehr in der
+  Tiefenanalyse, sondern unter Einstellungen › Finanzen › ETF-Daten; dort steht
+  auch, welche Fonds keine Länder und Sektoren haben. Einstellungen › Daten
+  nutzt für Challenges und Gesundheit die Pokal- und Herzsymbole der
+  Tableiste. Gesundheit › Training zeigt jetzt: Training anlegen, die
+  Trainings, Muskelgruppen dieser Woche, den Verlauf, die Schritte und ganz
+  unten die Pause für Urlaub und Krankheit, die aus den Einstellungen
+  hierher kam. *Warum:* Das Depot war auf fünf Links gewachsen, und die
+  ETF-Daten überluden die Analyse. *Auswirkung:* Kein geändertes Verhalten,
+  nur Orte und Symbole.
+- **Schnellerer Start: unveränderte Daten werden nicht mehr neu geschrieben.**
+  Gemessen mit `LaunchTrace` auf dem iPhone des Eigentümers (iPhone Air,
+  iOS 27, echte Daten), jeder Wert der Median von vier Starts nach dem ersten:
+
+  | | 0.6.0 | 0.7.0 vorher | 0.7.0 jetzt |
+  |---|---|---|---|
+  | Hauptthread blockiert in den ersten 20 s | 4,6 s | 7,1–16,1 s | 1,4 s |
+  | Längster einzelner Hänger | 0,9 s | 2,5–4,5 s | 0,5 s |
+  | Fortschritt auf Home bereit | 1,0 s | 1,6–8,0 s | 0,6–0,9 s |
+
+  *Warum:* SwiftData führt eine Historie jeder Änderung und arbeitet sie auf
+  dem Hauptthread ab, wenn ein anderer Kontext speichert. Lifify schrieb Werte
+  auch ohne Änderung neu: bei jeder Änderung alle Verknüpfungen einer Art, alle
+  Trainingsverknüpfungen gelöscht und neu angelegt, Kalendertermine mit
+  gleichen Werten, dazu Wiederholungsregeln und Renditen als JSON, dessen
+  Schlüsselreihenfolge bei jedem Start anders war, so dass der gespeicherte
+  Text nie passte. Auf dem Telefon des Eigentümers waren das etwa 10.000
+  Historien-Einträge am Tag und 160.000 insgesamt. *Auswirkung:* Werte werden
+  nur zugewiesen, wenn sie sich unterscheiden (`assignIfChanged`), JSON wird
+  mit sortierten Schlüsseln geschrieben (`StableJSON`), Wiederholungsregeln
+  werden nach Wert verglichen, Trainingsverknüpfungen in fester Reihenfolge an
+  Ort und Stelle aktualisiert, und Historie älter als zwei Tage wird nach dem
+  ersten Bild gelöscht (`HistoryPruning`, ab iOS 18). Das Ziel, den
+  Hauptthread innerhalb einer Sekunde freizugeben, ist erreicht. Gespeicherte
+  Daten ändern sich nicht. *Tests:* `HistoryChurnTests` (eine geänderte
+  Verknüpfung ergibt eine Änderung in der Historie, ein gleicher Wert keine;
+  Trainingsverknüpfungen und Wiederholungsregeln werden nicht neu geschrieben).
+- **Abstinenz zahlt vor allem über ihre Stufen, und ein Rückfall kostet den
+  Lauf.** Ein abstinenter Tag bringt jetzt ein Drittel der Basis-Coins der
+  Challenge (mindestens einen), die Boni der Zeitstufen sind dafür dreimal so
+  hoch (9 Coins und XP für die erste Stunde bis 2.100 für ein Jahr, mal
+  Schwierigkeit; der Standardfaktor für schwer stieg von 2 auf 2,5). Ein
+  Rückfall setzt die Stufen zurück und nimmt zurück, was der Lauf gezahlt hat:
+  seine Tages- und Bonus-Coins als eine Buchung „Rückfall“, höchstens bis zu
+  einem Guthaben von null, damit das Wallet nicht ins Minus geht, und seine
+  XP, die nicht mehr zählen. Karte und Detail der Abstinenz zeigen XP neben den
+  Coins, und das Formular nennt das tägliche Drittel. *Warum:* Lange abstinent
+  zu bleiben soll viel mehr bringen als einzelne Tage, und ein Rückfall soll
+  zählen. *Auswirkung:* XP werden aus dem gespeicherten Verlauf gezählt, daher
+  zählen auch die XP von Läufen nicht mehr, die mit einem früheren Rückfall
+  endeten, und das Level kann einmal sinken. Der geänderte Faktor für schwer
+  gilt auch für Meilenstein-Leitern auf schwer, solange kein eigener Faktor
+  gesetzt ist. Gespeicherte Daten ändern sich nicht. *Tests:*
+  `CalendarPathTests` (Rückfall nimmt Coins und XP zurück, nie unter null; ein
+  Drittel pro Tag, dreifache Stufen), `ProgressionTests` (nur der laufende Lauf
+  zählt, neuer Faktor für schwer).
+- **Einstellungen in kürzeren Bereichen mit eigenen Seiten; Abstinenz bekommt
+  eine eigene Meilenstein-Box.** Allgemein verweist jetzt auf Mitteilungen
+  (tägliches Briefing und Tagesabschluss). Finanzen behält Konten und Sperre
+  und verweist auf Bank-Import und Trade Republic, Kurzbefehle und Mitteilungen,
+  Depot (Gebühr, ETF-Daten, Rebalancing-Toleranz, Rendite, Dividenden, Zinsen)
+  sowie Budget und Hinweise (Budgetwarnung, Notgroschen, Zeitraumsrückblick).
+  Erfolge behält Kategorien und Kalenderabgleich und verweist auf Belohnungen
+  (Streak-Freeze, Streak-Multiplikator, Meilenstein-Bonus). Auf der
+  Meilenstein-Tafel verlassen die Abstinenzstufen Gesundheit und stehen in einer
+  eigenen Box „Abstinenz“ zwischen Allgemein und Finanzen. Jeder Link auf eine
+  Seite zeigt sein Symbol in einem getönten Kreis, und die Links einer Ebene
+  stehen zusammen in einer Tabelle wie auf der ersten Einstellungsseite. *Warum:* Die
+  Finanz-Einstellungen waren zu einer langen Liste gewachsen, und Abstinenz ist
+  ein eigenes Thema. *Auswirkung:* Jede Einstellung ist noch da, einen Tipp
+  tiefer; keine Einstellung, kein Schlüssel und kein gespeicherter Wert ändert
+  sich. *Tests:* Build und die Fortschritts-Suites; keine Speicheränderung.
+- **Mitteilungen in verspieltem Ton.** Jede Mitteilung ist in einem Ton neu
+  geschrieben, wie bei Duolingo: kurz, warm, ein wenig frech, mit einem Emoji
+  und immer mit dem, was zählt. Beispiele: „🔥 Deine Serie wackelt“,
+  „Meilenstein geknackt: … 🎯“, „Level 12! 🎉“, „Netflix will mehr Geld 💸“,
+  „Kündigungsfrist naht: … ✂️“, „Feierabend für heute? 🌙“. Der Titel des
+  Briefings, der Abendstups einer offenen Challenge und der Level-Titel
+  wechseln zwischen mehreren Fassungen über das neue `NoticeVoice.pick`, das
+  nach einem festen Seed wählt (Tag oder Level); eine für denselben Tag neu
+  geplante Mitteilung behält also ihren Wortlaut. Die Regel steht in
+  CLAUDE.md. *Warum:* Die Mitteilungen lasen sich wie Systemmeldungen.
+  *Auswirkung:* Nur die Texte ändern sich; Zeiten, Auslöser und Beträge
+  bleiben. *Tests:* `NoticeVoiceTests` (feste Wahl, Wechsel über die Tage,
+  jede Fassung des Abendstupses nennt die Challenge); die Szenario- und
+  Schritt-Tests prüfen jetzt, was eine Mitteilung sagen muss, statt ihres
+  genauen Wortlauts.
+- **Echtes Liquid Glass auf schwebenden Bedienelementen.** Die Knöpfe, die
+  über dem Inhalt schweben (Kurse aktualisieren, Kaufen und Verkaufen einer
+  Position, Finanzen entsperren, die runden Plus-Knöpfe), zeichnen ab iOS 26
+  Apples Liquid Glass und reagieren auf Berührung; iOS 17 bis 25 behalten das
+  heutige dünne Material. Karten und Zeilen bleiben fest, wie es die
+  Designregeln wollen. Formen, die das iOS-27-SDK abkündigt
+  (`overlay`/`background` mit einer View als Argument,
+  `ScrollView(showsIndicators:)`), nutzen jetzt ihre Closure-Form. *Warum:*
+  Diese Bedienelemente ahmten Glas mit Unschärfe nach. *Auswirkung:* Nur diese
+  Bedienelemente sehen ab iOS 26 anders aus. *Tests:* Build und der
+  Glas-Linter (0 Fehler, 0 Warnungen); keine Speicheränderung.
+- **Die ETF-Überschneidung zeigt die gemeinsamen Firmen.** Jedes Paar von
+  Fonds ist eine Kachel, die zu den Firmen aufklappt, die beide Fonds halten,
+  der größte gemeinsame Teil zuerst, mit dem Gewicht der Firma in Fonds 1 und
+  Fonds 2. Der Link zur Überschneidung steht in der Tiefenanalyse unter der
+  Ansichtswahl und über der Tabelle der Anteile; seine Erklärung liegt hinter
+  einem „i“. „Weitere“ auf der Finanzseite ist jetzt dieselbe Kachel wie
+  „Weitere“ im Depot, und ihre Seite heißt ebenfalls „Weitere“. *Warum:* Die
+  Prozentzahl allein sagte nicht, welche Firmen doppelt sind. *Auswirkung:*
+  Gespeicherte Daten ändern sich nicht. *Tests:* `FundAnalysisTests`
+  (gemeinsame Firmen, ihre Gewichte und dass sie zusammen die Überschneidung
+  ergeben).
+- **Abstinenz bleibt aus dem Kalender, und ihre XP nutzen die Stilfarbe.** Der
+  Challenge-Kalender listet Abstinenz-Challenges nicht mehr an einem Tag, wie
+  Home es schon tat; die Regel steht jetzt in `ChallengeService.agenda`, damit
+  jede Tagesliste ihr folgt. Die XP neben den Coins auf Karte, Detail und
+  Stufen-Boni der Abstinenz nutzen die Stilfarbe wie die XP anderer
+  Challenges. *Warum:* Abstinenz läuft mit eigenem Timer und ist keine
+  Tagesaufgabe; die XP wirkten schwarz. *Auswirkung:* Gespeicherte Daten
+  ändern sich nicht. *Tests:* `AgendaAndWalletTests` (Abstinenz steht nie in
+  einer Tagesliste, auch nicht an einem vergangenen bezahlten Tag).
+- **Erklärungen hinter einem „i“ statt Kleingedrucktem.** Rund 90
+  erklärende Texte verlassen die Bildschirme: Abschnitts-Fußzeilen liegen
+  hinter einem „i“ am rechten Rand der Abschnittsüberschrift (`InfoHeader`),
+  die graue Zeile unter dem Titel einer Einstellung wurde zu einem „i“ nach
+  dem Titel (`SettingLabel`), und lose Hinweise in Formularen und Karten
+  wurden zu einer schmalen Zeile nur mit dem „i“ (`InfoNote`). Ein Tipp
+  öffnet den Text in einer kleinen Blase, wie bei den Plus-Menüs.
+  Statuszeilen, Fehler und Zahlen (letzte Sicherung, Apple Health nicht
+  verfügbar, „noch x“, Ziele) bleiben sichtbar. Die Regel steht in CLAUDE.md.
+  *Warum:* Die kleinen grauen Texte machten die Bildschirme unruhig.
+  *Auswirkung:* Dieselben Erklärungen, einen Tipp entfernt; gespeicherte Daten
+  ändern sich nicht. *Tests:* Build und die volle Suite.
+- **Abstinenz: Eine neue Schwierigkeit bewegt auch die Coins, und Stufen
+  zahlen halb so viele XP wie Coins.** Die Bonus-Buchungen des laufenden
+  Laufs passen jetzt immer zur aktuellen Stufentabelle und Schwierigkeit: Bei
+  jedem Abgleich und direkt nach einer neuen Schwierigkeit wird der Bonus jeder
+  erreichten Stufe an Ort und Stelle auf seinen aktuellen Betrag gesetzt, ein
+  fehlender gebucht, und ältere Korrekturen „Schwierigkeit angepasst“ des
+  Laufs entfallen (`AbstinenceService.reconcileStepCoins`). Frühere Läufe
+  bleiben, wie gebucht, weil ihr Rückfall ihre Coins zurückgenommen hat. Eine Stufe
+  zahlt die Hälfte ihrer Coins als XP, kaufmännisch gerundet (1 h: 9 Coins,
+  5 XP; 1 Jahr: 2.100 Coins, 1.050 XP, vor Schwierigkeit), damit Abstinenz
+  wie eine Challenge vor allem Coins zahlt, ihre Stufen aber weit mehr XP
+  bringen als ein Haken. Das Bearbeiten-Formular heißt „Abstinenz“.
+  *Auswirkung:* XP werden abgeleitet, daher sinken die XP erreichter Stufen
+  einmal auf die Hälfte, und das Level kann fallen. Gespeicherte Daten ändern
+  sich nicht. *Tests:* `CalendarPathTests` (Schwierigkeitswechsel bucht und
+  storniert die Differenz), `ProgressionTests` (halbe XP).
+- **Der Ausgaben-Kalender zeigt die Tagessumme.** Ein angetippter Tag listet
+  seine Ausgaben unter Datum und Tagessumme, derselben Summe, die seine Zelle
+  einfärbt. *Auswirkung:* Gespeicherte Daten ändern sich nicht. *Tests:*
+  Build; die Summe stammt aus `SpendingCalendar.days`, das seine Tests schon
+  abdecken.
+- **Neuer Stil „Messing“.** Obsidian Ash (#222222), Antique Brass (#CAC426)
+  und Ivory Vapor (#FFFEEC): im hellen Modus elfenbeinfarbene Flächen mit
+  Messing-Schimmer, im dunklen Modus aschgraue Flächen mit Messing-Akzenten.
+  Der helle Akzent ist ein tieferes Messing, damit Text auf Elfenbein lesbar
+  bleibt. Die Widgets nutzen den Messing-Akzent ebenfalls. *Speicher:* Die
+  bestehende Stil-Einstellung erhält den neuen Wert `brass`; ältere Werte
+  bleiben gültig, keine Migration. *Tests:* `FeatureScenariosTests` (fünf
+  Stile, je mit eigener heller und dunkler Fläche).
+- **Level-Seite mit jedem Rang, jedem Level und dem, was es brachte.** Ein
+  Tipp auf die Level-Karte öffnet eine Aufstiegsseite: Bronze bis Legende mit
+  allen Leveln, je mit XP-Schwelle, Coin-Belohnung und dem Tag, an dem es
+  erreicht wurde; kommende Level zeigen die fehlenden XP. Ein erreichtes Level
+  klappt auf zu den Challenges, Abstinenz-Tagen und -Stufen und
+  Meilenstein-Stufen, die XP brachten, solange es das aktuelle Level war, nach
+  Name zusammengefasst mit Anzahl. Der Verlauf nach Tagen ist ein Link oben auf
+  dieser Seite. *Wie:* Das neue `ExperienceTimeline` listet jede XP-Zahlung mit
+  ihrem Tag; die XP-Summe ist jetzt die Summe dieser Ereignisse, Karte und
+  Seite können also nicht voneinander abweichen. *Auswirkung:* Gespeicherte
+  Daten ändern sich nicht. *Tests:* `ProgressionTests` (XP landen im Level, in
+  dem sie verdient wurden; die Summe entspricht der Zeitleiste).
+- **Jedes „i“ sitzt an einem Titel, mit ausführlicheren Erklärungen, und die
+  Einstellungen sind unter Überschriften gruppiert.** Kein „i“ belegt mehr
+  eine eigene Zeile: Es sitzt neben einer Abschnittsüberschrift
+  (`InfoHeader`), direkt nach dem Titel einer Zeile (`SettingLabel`) oder am
+  Ende der Zeile eines Felds (das neue `infoAccessory`); `InfoNote` entfällt.
+  Jeder Abschnitt mit „i“ hat eine Überschrift (z. B. Entwicklung, App, Apple
+  Health und Schritte, Rückblick, Weitere Einstellungen), und die Blasen
+  erklären jetzt vollständig, was eine Einstellung tut, ihre Regel und ein
+  Beispiel (Entwicklermodus, Zeitraumsrückblick, Briefing, Gebühr,
+  Dividenden, Zinsen, Freezes, Streak-Multiplikator, Sicherung, Zurücksetzen,
+  Bankimport, Kurzbefehle, Trade Republic, Abstinenz-Stufen und mehr). Die
+  Seite Allgemein fasst Mitteilungen und Version unter „App“ zusammen. Übrige
+  graue Hinweise (Apple Health, Schritt-Diagramm, Prognose-Zuordnungen,
+  Klassenanteile, die Statuszeile der automatischen Sicherung auf der
+  Daten-Seite) liegen hinter einem „i“; die Daten-Seite zeigt den
+  Sicherungsstand als kurzen Wert, nutzt für alle Bereiche dieselbe
+  Symbolfamilie und lässt „(Training und Mahlzeiten)“ weg. *Auswirkung:*
+  Gespeicherte Daten ändern sich nicht. *Tests:* Build und die volle Suite.
+- **Bordeaux in Arterial Nocturne, Petal Inertia und Bleached Bone.** Der Stil
+  Bordeaux nutzt jetzt #890105 als Akzent und Schimmer, Rosé #FEEAF6 und
+  Knochenweiß #F6F5E1 als helle Flächen und im dunklen Modus ein fast
+  schwarzes Rot mit hellerem Rot als Akzent; die Widgets nutzen das neue Rot.
+  Der gespeicherte Stilwert bleibt `bordeaux`, keine Migration. *Tests:*
+  `FeatureScenariosTests`.
+- **Kürzere Tagesabschluss-Kachel.** Home zeigt „Tagesabschluss verfügbar“ mit
+  „Hier starten“ in der Stilfarbe, statt die Schritte aufzuzählen.
+- **Liquid Glass am Umschalter der Bereiche.** Der Umschalter oben in Erfolge
+  und Gesundheit (Challenges/Meilensteine und Ähnliches) schwebt als
+  Bedienelement über den Inhalten und ist deshalb ab iOS 26 echtes Liquid
+  Glass, das auf Berührung reagiert, mit gleitender Auswahl; vor iOS 26 bleibt
+  das Kartenaussehen. Der Kontofilter in Finanzen bleibt, wie er ist.
+  *Tests:* Build und der Glas-Linter ohne Befund.
+- **Niedrigere Coins der Abstinenz-Stufen, und keine Anlegen-Buttons in der
+  Challenge-Liste.** Eine Abstinenz-Stufe zahlt jetzt 40 % der bisherigen
+  Basis-Coins: 4 für die erste Stunde bis 840 für ein Jahr (bisher 9 bis
+  2.100), mal Schwierigkeit; die XP bleiben halb so hoch wie die Coins. Die schon
+  gebuchten Boni des laufenden Laufs ändern sich beim nächsten Start auf die
+  neuen Beträge, ihre XP folgen sofort. Die Buttons „Abstinenz anlegen“ und „Sport
+  anlegen“ unter ihren Abschnitten entfallen; beides bleibt im Plus-Menü oben
+  rechts. *Tests:* `ProgressionTests`, `CalendarPathTests`,
+  `FeatureScenariosTests`.
+- **Ein wärmerer, verspielterer Look mit hervorgehobenen Aktionskacheln.** Die
+  Schrift ist überall rund, Abschnittstitel sind kräftiger, Karten tragen statt
+  eines grauen Schattens einen leichten Schimmer, Rand und Schein in der
+  Stilfarbe, und der Hintergrund bekommt einen dritten weichen Schein.
+  Kacheln, die etwas starten (Training anlegen, Tagesabschluss, Wochenplan,
+  Foto und manuelle Mahlzeit, die Depot-Links, der Tagesverlauf auf der
+  Level-Seite, Abzeichen, die Pause), sind jetzt Aktionskacheln
+  (`appActionTile`): Verlauf und Rand in der Stilfarbe, das Symbol in einem
+  gefüllten Kreis, ein Pfeil in der Akzentfarbe und ein federnder Druck
+  (`.bouncy`). Hinweise auf Home, die etwas verlangen (heute abhaken,
+  Streak-Freeze kaufen), sind ebenfalls Aktionskacheln, mit einer gefüllten
+  Kapsel „Im Shop kaufen“; Hinweise, die nur berichten (Belohnung, erreichte
+  Stufe), bleiben ruhig. Keine Funktion entfällt. *Tests:* Build und die volle Suite.
+- **Weniger Level-Coins, und das Wallet enthält die Levelbelohnungen immer.**
+  Ein neues Level zahlt 2 Coins je Level statt 5, und die Rang-Boni sinken auf
+  40 % (Silber 40 bis Legende 2.000). Level-Buchungen folgen jetzt dem Level
+  wie die Abstinenz-Boni: Jedes erreichte Level über der Untergrenze der
+  ersten Prüfung hat genau eine Buchung zum aktuellen Betrag, eine doppelte
+  entfällt, und die Buchungen nicht mehr erreichter Level entfallen und zahlen
+  beim Wiederaufstieg erneut (`LevelRewards.settle`). Vorher blieb die Marke
+  „bezahlt bis“ beim höchsten Level stehen, so dass nach einem gesunkenen
+  Level (halbe Abstinenz-XP) neue Aufstiege bis zu dieser Marke nichts
+  buchten. Die Untergrenze wird einmal gespeichert (`levelRewarded/floor`);
+  für bestehende Stores liegt sie eins unter dem niedrigsten gebuchten Level.
+  *Tests:* `ProgressionTests` (Beträge, Untergrenze, verlorene Level, erneute
+  Zahlung).
+- **Jede Meilenstein-Stufe zahlt einmal je Zeitraum, und das Wallet listet
+  Level in Reihenfolge.** Die einmalige Umstellung der Monats- und
+  Jahresleitern auf Zeiträume hat ihre Erreicht-Marken gelöscht, die Coins
+  aber behalten, so dass Stufen des laufenden Jahres ein zweites Mal erreicht
+  und bezahlt wurden. Bei jeder Meilenstein-Prüfung behält
+  `MilestoneLedger.reconcile` jetzt eine Buchung je Leiter, Stufe und
+  Zeitraum (die der Erreicht-Marke am nächsten), entfernt die übrigen und
+  setzt eine Stufe mit Marke auf die aktuelle Belohnung; nach früheren Regeln
+  bezahlte Stufen ohne Marke behalten ihre Beträge. Im Wallet stehen
+  gleichzeitige Buchungen vom höchsten Level oder der höchsten Stufe abwärts
+  statt in zufälliger Reihenfolge (`CoinLedgerOrder`). *Tests:*
+  `ProgressionTests` (Doppelung in einem Zeitraum, anderes Jahr bleibt,
+  Reihenfolge gleichzeitiger Buchungen).
+- **Ersparnis bei Abstinenz und Wallet-Zeilen nach Art.** Eine Abstinenz kann
+  zeigen, wie viel Geld sie spart: Ihr Formular bekommt einen Abschnitt
+  „Ersparnis“ mit Schalter, Preis einer Einheit, Name der Einheit und wie
+  lange eine Einheit gereicht hat (Stunden, Tage, Wochen), dazu den Betrag pro
+  Monat. Die Detailansicht zeigt dann die Ersparnis des laufenden Laufs groß
+  in Grün und die Summe über alle Läufe, wobei frühere Läufe bis zu ihrem
+  Rückfall zählen (`AbstinenceSavings`, `AbstinenceSavingsStore`). Gebucht
+  wird nichts. Im Wallet lautet jede Buchung jetzt „Art: Nachricht“ mit dem
+  Symbol der Art in einem getönten Kreis: Meilenstein, Abstinenz, Challenge,
+  Levelaufstieg, Shop, Geburtstag oder Sonstiges, unterschieden über Bezug
+  und Titel der Buchung (`CoinBookingClassifier`). *Speicher:* eine neue
+  Link-Art `abstinenceSavings` in den Challenge-Datensätzen, damit sie im
+  Backup mitreist; ein altes Backup ohne sie lässt die Ersparnis aus; keine
+  Schemaänderung. *Tests:* `AbstinenceSavingsTests` (Beträge, Summe mit
+  Rückfällen, Backup-Kreislauf und Entfernen, jede Wallet-Art).
+- **Kostenquoten füllen sich selbst, Depotzeilen zeigen ihre Art, Abstinenz-Ausnahmen sind zurück, und ein zufälliger Stil.**
+  - Was: Die Kostenquote holt die TER jedes Fonds ohne Wert aus dem Fondsprofil von Yahoo Finance; eingetippte Werte werden nie überschrieben. Depotzeilen zeigen ein rundes Symbol für ETF, Aktie, Derivat oder Krypto, Stücke × Kurs und den Einstand Ø je Stück. Eine Abstinenz kann wieder eine Ausnahme im Shop anbieten, über einen Schalter im Formular; Lifify legt die Belohnung an und bepreist sie mit den Boni der letzten drei geschafften Stufen, mindestens der ersten drei. Die Stilwahl bekommt „Zufällig“, ein Stil je Start. Der Freeze-Hinweis auf Home ist eine einzige antippbare Kachel mit einer kurzen Zeile je Challenge.
+  - Warum: Die Kostenquote blieb leer, weil nichts sie füllte; die Shop-Ausnahme war nur über das Belohnungsformular erreichbar; die Depotliste war reiner Text.
+  - Auswirkung: Die meisten breiten Indexfonds bekommen ihre Quote beim Öffnen; kleine Themen- und Xtrackers-Fonds bleiben zum Eintragen offen. Speicher: eine neue Verknüpfungsart `abstinenceExceptionOffer` im Challenge-Backup (keine Schemaänderung); der Stilwert „random“ steht im bestehenden Schlüssel, ältere Versionen lesen ihn als Grün. Tests: `anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree`, `theCostRatioIsReadFromYahoosFundProfile`, `positionsAreSortedIntoTheirKinds`, `randomShowsOneRealPaletteForTheWholeRun`.
+- **Wöchentliche Streaks haben ein festes Ziel, und „Heute“ im Depot zeigt die heutige Bewegung.**
+  - Was: Eine wöchentliche Challenge hat ein Ziel pro Woche, von Hand gesetzt oder aus Wochentagen oder verknüpften Terminen gelesen; eine Woche darunter verbraucht je fehlendem Haken einen Freeze (einer von drei erledigt: zwei Freezes) oder bricht, wenn die Freezes nicht reichen, die Streak. Freezes lassen sich ohne Grenze kaufen. Die Finanzübersicht bewertet die laufende Periode für die Depot-Änderung mit heute.
+  - Warum: Das Ziel kam aus den Kalenderterminen einer vergangenen Woche, die ohne Training gelöscht werden; eine verpasste Woche hatte so kein Ziel, und die GYM-Streak brach nie. Die Depot-Änderung nutzte das Periodenende, einen künftigen Tag, an dem sich ohne Renditeszenario kein Kurs bewegt, und zeigte 0 %.
+  - Auswirkung: Streaks werden von Beginn an neu berechnet, verpasste Wochen verbrauchen jetzt Freezes oder setzen die Streak zurück. Speicher: neue Verknüpfungsart `weeklyTarget` im Challenge-Backup (keine Schemaänderung). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `weeklyQuotaResetsAfterFreezes`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
+- **Home-Mitteilungen sind als Mitteilungen erkennbar und schließbar; Abstinenz-Ausnahmen haben eine Grenze.**
+  - Was: Mitteilungen und der Tagesabschluss stehen in der Willkommens-Box unter „Mitteilungen“ mit Zahl, jede als Kachel in der Stilfarbe mit einem x in der Stilfarbe; eine geschlossene bleibt nach einem Neustart zu, eine tägliche ist am nächsten Tag wieder da. „Streak in Gefahr“ nennt die Challenges und ist als Ganzes ein Knopf in den Shop, ohne eigenen Kaufknopf und ohne Hakenzahl. Die Shop-Ausnahme einer Abstinenz lässt sich auf eine Zahl pro Woche oder pro Monat begrenzen; ihre Shop-Kachel nennt die Abstinenz unter einem Etikett „Ausnahme“ und zeigt, was übrig ist, etwa „Noch 2 von 3 diese Woche“.
+  - Warum: Eine einzelne Mitteilung sah nicht wie eine Mitteilung aus und ließ sich nicht wegräumen; Ausnahmen ließen sich ohne Ende kaufen, und ihre Kachel schnitt den Namen nach „Ausnahme:“ ab.
+  - Auswirkung: Speicher: Verknüpfungsarten `dismissedNotice` und `abstinenceExceptionLimit` im Challenge-Backup (keine Schemaänderung). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
+- **Acht Stile.**
+  - Was: Grün, Blau und Violett heißen jetzt Jade, Ozean und Amethyst; neu sind Polarlicht (Mitternacht, Mint, Eisblau), Sunset (Koralle, Pfirsich, Sand) und Aurora (Violett, Pink, Türkis), jeweils mit eigenem hellen und dunklen Aussehen und Widget-Akzent.
+  - Warum: Mehr Auswahl und Namen mit mehr Charakter.
+  - Auswirkung: Die gespeicherten Werte „green“, „blue“ und „violet“ bleiben, gewählte Stile und Backups behalten ihren Stil; ältere Versionen lesen die drei neuen Werte als Grün.
+- **Alle Texte liegen in Sprachdateien.**
+  - Was: Die 1.670 Texte der App, der Packages und der Widgets sind aus dem Code in `de.lproj` und `en.lproj` in LififyCore gezogen, je Bereich eine Datei (General, Finance, Challenges, Health). Der Code liest sie über Konstanten wie `Strings.Finance.costRatio`; Texte mit Werten sind Funktionen mit nummerierten Platzhaltern. Texte von Abzeichen, Wochentagen, Muskeln und Widgets haben Schlüssel aus ihren Daten. Die Spracheinstellung wählt den Ordner; die Widgets bekommen sie aus ihrem Schnappschuss.
+  - Warum: Texte mitten im Code waren schwer zu finden und zu ändern, und eine weitere Sprache hätte Änderungen überall gebraucht.
+  - Auswirkung: Jede Ansicht zeigt dieselben Texte wie vorher. Ein Text, der in einer Datei fehlt, erscheint mit ⚠︎ markiert. Keine Änderung an Speicher oder Backup. Tests: `bothLanguagesHoldTheSameKeysAndPlaceholders`, `dataKeysFindTheirTexts`, `valuesFillTheirPlaceholdersInOrder`; die bestehenden Tests, die Texte vergleichen, laufen unverändert.
+- **Wischen zwischen den Seiten von Gesundheit und Challenges, und keine doppelten automatischen Challenges.**
+  - Was: Ein Wischen zur Seite blättert bei Gesundheit zwischen Training und Ernährung und bei Challenges zwischen Challenges und Meilensteinen; der Umschalter bleibt oben, die Seiten scrollen für sich. Automatische Challenges (Schritte, Kalorien) bieten „In Apple Erinnerungen speichern“ nicht mehr an; eine Kopie, die entstand, als dieser Schalter ihre Kennung ersetzte, wird beim Start ins Original zurückgeführt (`AutomaticChallengeRepair`): Das Original bekommt seine Kennung und die Haken der Kopie zurück, die Kopie wird gelöscht.
+  - Warum: Zum Wechseln war ein Tipp oben nötig. Speichern einer automatischen Challenge mit eingeschalteten Erinnerungen gab ihr eine Erinnerungs-Kennung, Lifify fand sie nicht mehr und legte ein zweites „5.000 Schritte“ und „Kaloriendefizit“ mit eigenen Freezes an.
+  - Auswirkung: Eine Seite je Wischen, ohne dass die Kachel unter dem Finger angetippt wird. Die Doppelten im Shop und in den Listen verschwinden beim nächsten Start; der Verlauf bleibt beim Original. Keine Schema- oder Backup-Änderung. Test: `theOriginalGetsItsMarkBackAndTheCopyGoes`.
+- **Einmalige Challenges ohne Tag, und eine Rückfrage vor jedem Haken.**
+  - Was: Das Formular einer einmaligen Challenge hat „An einem Tag“ mit Datum; aus, steht die Challenge an keinem Tag, und ihre Apple-Erinnerung bekommt kein Fälligkeitsdatum. Ein verknüpfter Termin setzt den Tag, und ein gewählter Tag zeigt seine Termine zuerst. Ein Tipp auf eine Challenge (Liste, Verlauf, Kalender, Home-Mitteilung) öffnet eine kleine Karte mit Coins, XP und Streak-Schritt; „Abhaken“ ist in der Stilfarbe gefüllt, „Abbrechen“ eine graue Fläche, und Zurücknehmen ist rot. Challenge-Kacheln, deren Text nur die Zeitplan-Zeile ist, zeigen XP, Coins und Streak in einer Zeile darunter statt in einer Spalte, und Home-Zeilen ohne Streak halten ihre Coins am rechten Rand. Beim ersten Start verlieren einmalige Challenges, deren Tag nur der Moment ihres Anlegens war, diesen einmal. Wischen von Training zu Ernährung rechnet die Coins des Tags erst nach dem Wischen ab.
+  - Warum: Einmalige Challenges bekamen den Moment ihres Anlegens als Tag, so stand jede neue unter heute. Ein einzelner Tipp hakte eine Challenge versehentlich ab. Das Abrechnen der Coins während des Wischens ließ es ruckeln.
+  - Auswirkung: Neue einmalige Challenges warten in der Liste, bis sie einen Tag bekommen; der Haken ist einen Tipp länger, aber nie aus Versehen. Die drei Kopien des Abhak-Ablaufs in Home, Liste und Kalender teilen sich jetzt `ChallengeFinish.begin`. Speicher: Das optionale `startDate` bleibt bei einer einmaligen Challenge ohne Tag leer (keine Schemaänderung; ältere Versionen lesen das ebenfalls als „kein Tag“); die einmalige Reparatur merkt sich der AppDefaults-Schlüssel `lifify.oneTimeDay.repaired`. Tests: `theQuestionNamesCoinsXPAndTheStreakStep`, `takingBackShowsTheBookedCoins`, `aOneTimeChallengeWithoutADayShowsOnNoDay`, `theCreationStampIsClearedOnceButChosenDaysStay`.

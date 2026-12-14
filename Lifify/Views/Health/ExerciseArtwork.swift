@@ -20,7 +20,7 @@ struct ExerciseArtwork: View {
             if playsVideo && ExerciseMedia.isRemote(code) {
                 Button(action: openVideo) { framed }
                     .buttonStyle(.borderless)
-                    .accessibilityLabel(L("Video öffnen", "Open video"))
+                    .accessibilityLabel(Strings.Health.openVideo)
             } else {
                 framed
             }
@@ -134,19 +134,19 @@ private struct ExerciseVideoSheet: View {
                         .padding(24)
                 } else {
                     ContentUnavailableView(
-                        L("Kein Video", "No video"),
+                        Strings.Health.noVideo,
                         systemImage: "film",
-                        description: Text(L("Für diese Übung liegt kein Video vor.", "This exercise has no video."))
+                        description: Text(Strings.Health.thisExerciseHasNoVideo)
                     )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(AppPlayfulCanvas())
-            .navigationTitle(name.isEmpty ? L("Übung", "Exercise") : name)
+            .background { AppPlayfulCanvas() }
+            .navigationTitle(name.isEmpty ? Strings.Health.exercise : name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Fertig", "Done")) { dismiss() }
+                    Button(Strings.General.done2) { dismiss() }
                 }
             }
         }

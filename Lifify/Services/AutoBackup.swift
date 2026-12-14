@@ -94,17 +94,24 @@ enum AutoBackup {
         }
     }
 
-    /// One line on the state, for the data settings.
+    /// One word or date on the state, shown at the link on the data page.
+    static func shortStatus() -> String {
+        guard isEnabled else { return Strings.General.off }
+        if AppDefaults.store.string(forKey: lastErrorKey) != nil { return Strings.General.failed }
+        guard let lastRun else { return Strings.General.waiting }
+        return AppDate.numeric(lastRun)
+    }
+
+    /// The full state of the automatic backup for its own page: off, the last error, or the last run.
     static func statusText() -> String {
         guard isEnabled else {
-            return L("Aus. Sichert wöchentlich in einen Ordner, etwa in iCloud Drive.", "Off. Backs up weekly into a folder, such as in iCloud Drive.")
+            return Strings.General.off
         }
         if let error = AppDefaults.store.string(forKey: lastErrorKey) {
-            return L("Letzter Versuch fehlgeschlagen: \(error)", "Last try failed: \(error)")
+            return Strings.General.lastTryFailed(error)
         }
-        guard let lastRun else { return L("Wartet auf die erste Sicherung.", "Waiting for the first backup.") }
-        return L("Letzte Sicherung: \(lastRun.formatted(date: .abbreviated, time: .shortened))",
-                 "Last backup: \(lastRun.formatted(date: .abbreviated, time: .shortened))")
+        guard let lastRun else { return Strings.General.waitingForTheFirstBackup }
+        return Strings.General.lastBackup(lastRun.formatted(date: .abbreviated, time: .shortened))
     }
 
     /// The folder from the stored bookmark, renewing a stale bookmark on the way.

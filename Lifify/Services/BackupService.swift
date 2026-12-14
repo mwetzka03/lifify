@@ -45,10 +45,10 @@ enum BackupScope: String, CaseIterable {
 
     var restoreName: String {
         switch self {
-        case .all: L("gesamte App", "entire app")
-        case .finance: L("Finanzen", "Finance")
-        case .challenges: L("Challenges", "Challenges")
-        case .training: L("Gesundheit", "Health")
+        case .all: Strings.General.entireApp
+        case .finance: Strings.General.finance
+        case .challenges: Strings.General.challenges
+        case .training: Strings.General.health
         }
     }
 }
@@ -60,12 +60,17 @@ enum BackupService {
     private static let mealLogType = "mealLog"
     /// The favorite meals of a full or Health backup.
     private static let mealFavoritesType = "mealFavorites"
+    /// The weekly meal plan of a full or Health backup.
+    private static let mealPlanType = "mealPlan"
+    /// The mood and energy ratings of a full or Health backup.
+    private static let dayRatingsType = "dayRatings"
     private static let financeTypes: Set<String> = [
         "account", "entry", "split", "fixed", "variable", "pool", "forecast", "shopping", "debt",
         "group", "line", "holding", "holdingLot", "savingsPlan", "closedPosition", "portfolioLink",
         "marketSymbol", "previousClose", "purchaseDate",
         "primaryIncome", "secondaryIncome", "incomeAssignment", "expenseGroupAssignment",
-        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType
+        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType,
+        ContractTermsStore.backupType
     ]
     private static let challengeTypes: Set<String> = [
         "challengeEvent", "challenge", "reminderRecurrence", "eventRecurrence", "completion",
@@ -74,7 +79,7 @@ enum BackupService {
         "abstinenceDifficulty", "abstinenceAwarded", "abstinenceMultiplier",
         "abstinenceRelapse", "abstinenceNotice", "abstinenceException", "abstinenceRewardLink",
         "challengeDuration", "challengeActual", "challengeTimeMembers", "challengeTimePlanned",
-        "customCategory", LinkTable.challengeBackupType
+        "customCategory", LinkTable.challengeBackupType, ChallengePauseStore.backupType
     ]
     private static let sideTypes: Set<String> = [
         "iconPreference", "reminderRecurrence", "eventRecurrence", "holdingLot", "savingsPlan", "closedPosition", "portfolioLink",
@@ -86,8 +91,9 @@ enum BackupService {
         "customCategory", "briefingWeekday",
         "primaryIncome", "secondaryIncome", "incomeAssignment", "expenseGroupAssignment",
         "workoutChallengeLink", "workoutEventLink", "appPreferences", "backupScope", "workoutSnapshot",
-        LinkTable.challengeBackupType,
-        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType
+        LinkTable.challengeBackupType, ChallengePauseStore.backupType,
+        LinkTable.backupType, TransferForecastStore.backupType, NoticeTemplateStore.backupType,
+        ContractTermsStore.backupType
     ]
 
     /// Reads every stored model and writes the chosen scope as a backup file.
@@ -302,6 +308,7 @@ enum BackupService {
         records += StreakSettings.exportStateRecords()
         records += StreakSettings.exportMultiplierRecords()
         records.append(StreakSettings.exportFreezeFactorRecord())
+        records += ChallengePauseStore.exportRecords()
         records += AbstinenceSettings.exportRecords()
         records += ChallengeTimeStore.exportRecords()
         records += ChallengeCategoryStore.exportRecords()
@@ -321,6 +328,7 @@ enum BackupService {
         records += LinkTable.exportRecords()
         records += TransferForecastStore.exportRecords()
         records += NoticeTemplateStore.exportRecords()
+        records += ContractTermsStore.exportRecords()
         if let forecastID = IncomeAssignmentStore.primaryForecastID {
             records.append(BackupRecord(
                 type: "primaryIncome",
@@ -385,6 +393,8 @@ enum BackupService {
         }
         if scope == .all || scope == .training {
             records.append(BackupRecord(type: mealFavoritesType, id: UUID(), strings: [MealFavorites.exportJSON()]))
+            records.append(BackupRecord(type: mealPlanType, id: UUID(), strings: [MealPlanStore.exportJSON()]))
+            records.append(BackupRecord(type: dayRatingsType, id: UUID(), strings: [DayRatingStore.exportJSON()]))
         }
         if scope == .all || scope == .training, let workoutSnapshot, !workoutSnapshot.isEmpty {
             records.append(BackupRecord(
@@ -456,7 +466,7 @@ enum BackupService {
     static func restoredMessage(_ scopes: [BackupScope]) -> String {
         let names = BackupScope.restoreOrder.filter { scopes.contains($0) }.map(\.restoreName)
         let list = names.isEmpty ? BackupScope.all.restoreName : names.joined(separator: ", ")
-        return String(format: L("%@ wiederhergestellt.", "%@ restored."), list)
+        return String(format: Strings.General.restored, list)
     }
 
     /// Deletes user data and keeps the accounts.
@@ -472,6 +482,7 @@ enum BackupService {
         StreakSettings.resetFreezeFactor()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         LififyNotifications.resetWeekdayClocks()
     }
@@ -500,6 +511,7 @@ enum BackupService {
         StreakSettings.resetFreezeFactor()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
     }
 
@@ -511,6 +523,8 @@ enum BackupService {
         }
         MealLog.reset()
         MealFavorites.reset()
+        MealPlanStore.reset()
+        DayRatingStore.reset()
         MealPhotoStore.removeAll()
         WorkoutLinkStore.reset()
         ExerciseImageStore.removeAll()
@@ -531,12 +545,15 @@ enum BackupService {
         StreakSettings.reset()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         LififyNotifications.resetWeekdayClocks()
         UserProfile.reset()
         UserBody.reset()
         MealLog.reset()
         MealFavorites.reset()
+        MealPlanStore.reset()
+        DayRatingStore.reset()
         FundCompositionStore.removeAll()
     }
 
@@ -555,6 +572,7 @@ enum BackupService {
         StreakSettings.reset()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         LififyNotifications.resetWeekdayClocks()
         clearBudgetAccountsIfCarried(by: backup)
@@ -612,6 +630,7 @@ enum BackupService {
         StreakSettings.reset()
         AbstinenceSettings.reset()
         ChallengeTimeStore.reset()
+        ChallengePauseStore.reset()
         ChallengeCategoryStore.reset()
         for record in backup.records where challengeTypes.contains(record.type) && !sideTypes.contains(record.type) {
             insert(record, into: context)
@@ -639,6 +658,12 @@ enum BackupService {
         }
         if let favorites = backup.records.first(where: { $0.type == mealFavoritesType }) {
             MealFavorites.restore(json: favorites.strings.first ?? "")
+        }
+        if let plan = backup.records.first(where: { $0.type == mealPlanType }) {
+            MealPlanStore.restore(json: plan.strings.first ?? "")
+        }
+        if let ratings = backup.records.first(where: { $0.type == dayRatingsType }) {
+            DayRatingStore.restore(json: ratings.strings.first ?? "")
         }
         // A training file from before 0.5.5 has no meal list and leaves the meals alone.
         guard let mealLog = backup.records.first(where: { $0.type == mealLogType }) else { return }
@@ -711,6 +736,7 @@ enum BackupService {
         ClosedPositionStore.reset()
         BankImportCursor.reset()
         NoticeTemplateStore.reset()
+        ContractTermsStore.reset()
     }
 
     /// Encodes lots for a backup record.
@@ -1010,10 +1036,16 @@ enum BackupService {
             TransferForecastStore.restore(r)
         case NoticeTemplateStore.backupType:
             NoticeTemplateStore.restore(r)
+        case ContractTermsStore.backupType:
+            ContractTermsStore.restore(r)
         case "backupScope", "workoutSnapshot", BackupDefaults.recordType, mealLogType:
             break
         case mealFavoritesType:
             MealFavorites.restore(json: string(0))
+        case mealPlanType:
+            MealPlanStore.restore(json: string(0))
+        case dayRatingsType:
+            DayRatingStore.restore(json: string(0))
         case "appPreferences":
             UserBody.reset()
             MealLog.reset()
@@ -1037,6 +1069,8 @@ enum BackupService {
             StreakSettings.restoreMultiplier(r)
         case "streakFreezeFactor":
             StreakSettings.restoreFreezeFactor(r)
+        case ChallengePauseStore.backupType:
+            ChallengePauseStore.restore(r)
         case "abstinenceDifficulty":
             AbstinenceSettings.restoreDifficulty(r)
         case "abstinenceAwarded":

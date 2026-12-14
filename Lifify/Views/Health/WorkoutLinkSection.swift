@@ -26,20 +26,18 @@ struct WorkoutLinkSection: View {
     var body: some View {
         let _ = revision
         VStack(alignment: .leading, spacing: 12) {
-            Text(L("Verknüpfungen", "Links"))
-                .font(.headline)
-            Text(L(
-                "Mehrere Trainings können dieselbe Challenge nutzen, ohne festem Wochentag. Ist an einem Tag eines davon fertig, wird die Challenge für diesen Tag abgehakt und nur der Kalendereintrag dieses Tages angepasst. Ohne eines dieser Trainings fällt der Eintrag nach dem Tag weg.",
-                "Several workouts can share one challenge, with no fixed weekday. Finishing any of them checks off the challenge for that day and updates only that day’s calendar entry. If none of those workouts happened, that entry is removed after the day."
-            ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            HStack {
+                Text(Strings.Health.links)
+                    .font(.headline)
+                Spacer()
+                InfoButton(text: Strings.Health.severalWorkoutsCanShareOneChallenge)
+            }
             Button {
                 challengeSelection = Set(WorkoutLinkStore.challengeIDs(for: planID))
                 picker = .challenges
             } label: {
                 linkRow(
-                    title: L("Challenges", "Challenges"),
+                    title: Strings.General.challenges,
                     systemImage: "target",
                     value: challengeSummary
                 )
@@ -50,7 +48,7 @@ struct WorkoutLinkSection: View {
                 picker = .events
             } label: {
                 linkRow(
-                    title: L("Kalender", "Calendar"),
+                    title: Strings.General.calendar,
                     systemImage: "calendar",
                     value: eventSummary
                 )
@@ -88,14 +86,14 @@ struct WorkoutLinkSection: View {
     private var challengeSummary: String {
         let ids = Set(WorkoutLinkStore.challengeIDs(for: planID))
         let names = linkableChallenges.filter { ids.contains($0.id) }.map(\.title)
-        return names.isEmpty ? L("Keine", "None") : names.joined(separator: ", ")
+        return names.isEmpty ? Strings.General.none : names.joined(separator: ", ")
     }
 
     private var eventSummary: String {
         let ids = Set(WorkoutLinkStore.eventIDs(for: planID))
         let names = calendarEvents.filter { ids.contains($0.id) }.map(\.title)
         let summary = LinkCaption.countedTitles(names)
-        return summary.isEmpty ? L("Keine", "None") : summary
+        return summary.isEmpty ? Strings.General.none : summary
     }
 
     /// One link row.
@@ -160,7 +158,7 @@ private struct WorkoutChallengePicker: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     if challenges.isEmpty {
-                        Text(L("Keine Challenge.", "No challenge."))
+                        Text(Strings.Health.noChallenge)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding()
@@ -178,12 +176,12 @@ private struct WorkoutChallengePicker: View {
                 }
                 .padding(.vertical, 8)
             }
-            .background(AppPlayfulCanvas())
-            .navigationTitle(L("Challenges", "Challenges"))
+            .background { AppPlayfulCanvas() }
+            .navigationTitle(Strings.General.challenges)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Fertig", "Done")) {
+                    Button(Strings.General.done2) {
                         let calendar = events.map {
                             WorkoutLinkRules.CalendarLink(eventID: $0.id, challengeID: $0.linkedChallengeID)
                         }
@@ -214,7 +212,7 @@ private struct WorkoutEventPicker: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     if events.isEmpty {
-                        Text(L("Keine Kalendereinträge.", "No calendar events."))
+                        Text(Strings.Health.noCalendarEvents)
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding()
@@ -232,12 +230,12 @@ private struct WorkoutEventPicker: View {
                 }
                 .padding(.vertical, 8)
             }
-            .background(AppPlayfulCanvas())
-            .navigationTitle(L("Kalender", "Calendar"))
+            .background { AppPlayfulCanvas() }
+            .navigationTitle(Strings.General.calendar)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Fertig", "Done")) {
+                    Button(Strings.General.done2) {
                         let calendar = events.map {
                             WorkoutLinkRules.CalendarLink(eventID: $0.id, challengeID: $0.linkedChallengeID)
                         }

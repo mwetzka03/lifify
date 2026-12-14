@@ -20,7 +20,7 @@ struct AutoBackupSettingsView: View {
                     choosingFolder = true
                 } label: {
                     Label(
-                        AutoBackup.folderName().map { L("Ordner: \($0)", "Folder: \($0)") } ?? L("Ordner wählen", "Choose folder"),
+                        AutoBackup.folderName().map { Strings.General.folder($0) } ?? Strings.General.chooseFolder,
                         systemImage: "folder"
                     )
                 }
@@ -28,34 +28,28 @@ struct AutoBackupSettingsView: View {
                     Button {
                         backUpNow()
                     } label: {
-                        Label(L("Jetzt sichern", "Back up now"), systemImage: "arrow.up.doc")
+                        Label(Strings.General.backUpNow, systemImage: "arrow.up.doc")
                     }
                     Button(role: .destructive) {
                         AutoBackup.turnOff()
                         revision += 1
                     } label: {
-                        Label(L("Ausschalten", "Turn off"), systemImage: "xmark.circle")
+                        Label(Strings.General.turnOff, systemImage: "xmark.circle")
                     }
                 }
-            } footer: {
                 Text(AutoBackup.statusText())
-            }
-            Section {
-                Text(L(
-                    "Lifify legt einmal pro Woche eine volle Sicherung in diesen Ordner, beim Öffnen der App. Wähle einen Ordner in iCloud Drive, dann lädt iOS die Datei hoch. Die vier neuesten automatischen Dateien bleiben, ältere werden entfernt; andere Dateien im Ordner bleiben unberührt. Fotos sind nicht enthalten. Wiederherstellen geht wie bei jeder Sicherung unter Daten.",
-                    "Once a week, when the app opens, Lifify puts a full backup into this folder. Choose a folder in iCloud Drive and iOS uploads the file. The four newest automatic files stay, older ones are removed; other files in the folder stay untouched. Photos are not included. Restore it like any backup under Data."
-                ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                    .foregroundStyle(.secondary)
+            } header: {
+                InfoHeader(Strings.General.folder2, info: Strings.General.onceAWeekWhenTheApp)
             }
         }
         .id(revision)
-        .navigationTitle(L("Automatische Sicherung", "Automatic backup"))
+        .navigationTitle(Strings.General.automaticBackup)
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
             choose(result)
         }
-        .alert(L("Lifify", "Lifify"), isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+        .alert(Strings.General.lifify, isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") { message = nil }
         } message: {
             Text(message ?? "")
@@ -80,7 +74,7 @@ struct AutoBackupSettingsView: View {
     /// Writes a backup now, outside the weekly rhythm.
     private func backUpNow() {
         let written = AutoBackup.run(context: context, workoutSnapshot: { try workouts.exportSnapshotData() })
-        message = written ? L("Sicherung gespeichert.", "Backup saved.") : AutoBackup.statusText()
+        message = written ? Strings.General.backupSaved : AutoBackup.statusText()
         revision += 1
     }
 }

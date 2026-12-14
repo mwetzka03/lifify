@@ -113,6 +113,8 @@ public struct CalendarReminderDraft: Sendable, Equatable {
     public var interval: Int
     public var weekdays: Set<Int>
     public var includesTime: Bool
+    /// Whether the reminder gets a due date; a one-time challenge without a day has none.
+    public var hasDueDate = true
 
     /// Creates a draft for one reminder write.
     public init(

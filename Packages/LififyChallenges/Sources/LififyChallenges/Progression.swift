@@ -15,11 +15,11 @@ public enum ChallengeDifficulty: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .veryEasy: L("Sehr leicht", "Very easy")
-        case .easy: L("Leicht", "Easy")
-        case .medium: L("Mittel", "Medium")
-        case .hard: L("Schwer", "Hard")
-        case .veryHard: L("Sehr schwer", "Very hard")
+        case .veryEasy: Strings.Challenges.veryEasy
+        case .easy: Strings.Challenges.easy
+        case .medium: Strings.Challenges.medium
+        case .hard: Strings.Challenges.hard
+        case .veryHard: Strings.Challenges.veryHard
         }
     }
 
@@ -113,7 +113,8 @@ public enum ExperienceRules {
     /// - Returns: The XP of that check-off, or 0 when there is none that day.
     public static func paidXP(of challenge: ChallengeItem, on date: Date, completions: [ChallengeCompletion]) -> Int {
         let own = completions.filter { $0.challengeID == challenge.id }.sorted { $0.date < $1.date }
-        guard let index = own.firstIndex(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }) else { return 0 }
+        guard let index = own.firstIndex(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }),
+              !isForfeited(own[index], of: challenge) else { return 0 }
         let doubled = WeeklyBonus.picks(on: own[index].date).contains(challenge.id)
         return xp(of: challenge, index: index) * (doubled ? 2 : 1)
     }
@@ -125,10 +126,11 @@ public enum ExperienceRules {
         return xp(of: challenge, index: count) * (doubled ? 2 : 1)
     }
 
-    /// The base XP of reaching a bonus step of an abstinence run, before its difficulty: the same as
-    /// its coins, because abstinence rewards both evenly.
+    /// The base XP of reaching a bonus step of an abstinence run, before its difficulty: half its
+    /// coins, rounded half up. Abstinence pays mostly coins, like a challenge, while its steps still
+    /// bring far more XP than a single check-off.
     public static func abstinenceStepXP(_ milestone: AbstinenceMilestone) -> Int {
-        MilestoneBonus.abstinenceBaseCoins(milestone)
+        max(1, Int((Double(MilestoneBonus.abstinenceBaseCoins(milestone)) / 2).rounded(.toNearestOrAwayFromZero)))
     }
 
     /// All XP earned so far: check-offs, abstinence steps of every run, and milestone steps.
@@ -139,28 +141,13 @@ public enum ExperienceRules {
     ///   - now: The current time, for the running abstinence runs.
     /// - Returns: The total XP.
     public static func total(challenges: [ChallengeItem], completions: [ChallengeCompletion], now: Date = AppClock.now) -> Int {
-        let byID = Dictionary(challenges.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let bonus = WeeklyBonus.allPicks()
-        var seen: [UUID: Int] = [:]
-        let checks = completions.sorted { $0.date < $1.date }.reduce(0) { sum, completion in
-            guard let challenge = byID[completion.challengeID] else { return sum }
-            let index = seen[challenge.id, default: 0]
-            seen[challenge.id] = index + 1
-            let doubled = bonus[WeeklyBonus.weekKey(completion.date)]?.contains(completion.challengeID) == true
-            return sum + xp(of: challenge, index: index) * (doubled ? 2 : 1)
-        }
-        let abstinence = challenges.filter { $0.category == .abstinence }.reduce(0) { $0 + abstinenceXP(of: $1, now: now) }
-        return checks + abstinence + MilestoneStore.earnedXP()
+        ExperienceTimeline.events(challenges: challenges, completions: completions, now: now).reduce(0) { $0 + $1.xp }
     }
 
-    /// The step XP of an abstinence challenge over its finished runs and the running one.
-    static func abstinenceXP(of challenge: ChallengeItem, now: Date) -> Int {
-        let finished = AbstinenceSettings.relapses(for: challenge.id).map { relapse in
-            AbstinenceRules.reached(start: relapse.date.addingTimeInterval(-relapse.lasted), now: relapse.date)
-        }
-        let running = AbstinenceRules.reached(start: challenge.startDate ?? challenge.createdAt, now: now)
-        let difficulty = AbstinenceSettings.difficulty(for: challenge.id)
-        return (finished + [running]).joined().reduce(0) { $0 + MilestoneBonus.scaled(abstinenceStepXP($1), difficulty) }
+    /// Whether a clean day belongs to an abstinence run that ended in a relapse, so it pays no XP.
+    public static func isForfeited(_ completion: ChallengeCompletion, of challenge: ChallengeItem, calendar: Calendar = .current) -> Bool {
+        guard challenge.category == .abstinence else { return false }
+        return completion.date < calendar.startOfDay(for: challenge.startDate ?? challenge.createdAt)
     }
 }
 
@@ -183,15 +170,15 @@ public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .bronze: L("Bronze", "Bronze")
-        case .silver: L("Silber", "Silver")
-        case .gold: L("Gold", "Gold")
-        case .platinum: L("Platin", "Platinum")
-        case .emerald: L("Smaragd", "Emerald")
-        case .sapphire: L("Saphir", "Sapphire")
-        case .ruby: L("Rubin", "Ruby")
-        case .diamond: L("Diamant", "Diamond")
-        case .legend: L("Legende", "Legend")
+        case .bronze: Strings.Challenges.bronze
+        case .silver: Strings.Challenges.silver
+        case .gold: Strings.Challenges.gold
+        case .platinum: Strings.Challenges.platinum
+        case .emerald: Strings.Challenges.emerald
+        case .sapphire: Strings.Challenges.sapphire
+        case .ruby: Strings.Challenges.ruby
+        case .diamond: Strings.Challenges.diamond
+        case .legend: Strings.Challenges.legend
         }
     }
 
@@ -228,14 +215,14 @@ public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
     public var bonusCoins: Int {
         switch self {
         case .bronze: 0
-        case .silver: 100
-        case .gold: 250
-        case .platinum: 500
-        case .emerald: 1_000
-        case .sapphire: 1_500
-        case .ruby: 2_500
-        case .diamond: 3_500
-        case .legend: 5_000
+        case .silver: 40
+        case .gold: 100
+        case .platinum: 200
+        case .emerald: 400
+        case .sapphire: 600
+        case .ruby: 1_000
+        case .diamond: 1_400
+        case .legend: 2_000
         }
     }
 
@@ -306,41 +293,88 @@ public enum LevelRules {
         )
     }
 
-    /// The coins of reaching a level: five per level, plus a rank's bonus.
+    /// The coins of reaching a level: two per level, plus a rank's bonus. The owner found the earlier
+    /// five per level and rank bonuses too generous, so both are 40 % of them.
     public static func coins(for level: Int) -> Int {
         let rank = ExperienceRank.allCases.first { $0.level == level }
-        return 5 * level + (rank?.bonusCoins ?? 0)
+        return 2 * level + (rank?.bonusCoins ?? 0)
     }
 }
 
-/// Pays the coins of new levels once. Levels earned before this feature existed pay nothing, so
-/// the first start does not flood the wallet.
+/// Keeps the level coins in the wallet equal to the levels reached. Levels earned before this feature
+/// existed pay nothing, so the first start does not flood the wallet; above that floor every reached
+/// level has exactly one booking at today's amount. Because XP are derived, the level can drop (a
+/// changed difficulty or reward table); the bookings of levels no longer reached then go, and they
+/// pay again when the level is reached again.
 @MainActor
 public enum LevelRewards {
-    /// Books a coin transaction for every level above the last paid one.
+    /// Brings the level bookings in line with the current level and amounts.
     ///
     /// - Parameters:
     ///   - progress: The current level.
     ///   - context: The database context.
-    /// - Returns: The levels that were paid.
+    ///   - now: The date of new bookings.
+    /// - Returns: The levels newly paid, to announce them.
     @discardableResult
     public static func settle(_ progress: LevelProgress, context: ModelContext, now: Date = AppClock.now) -> [Int] {
-        let stored = LinkTable.map(.levelRewarded)["level"].flatMap(Int.init)
-        guard let paid = stored else {
-            LinkTable.set(.levelRewarded, key: "level", value: String(progress.level))
-            return []
+        let bookings = levelBookings(context: context)
+        let floor = floor(current: progress.level, booked: bookings.keys)
+        var paid: [Int] = []
+        for (level, booking) in bookings where level <= floor || level > progress.level {
+            context.delete(booking)
         }
-        guard progress.level > paid else { return [] }
-        let levels = Array((paid + 1)...progress.level)
-        for level in levels {
-            let rank = ExperienceRank.allCases.first { $0.level == level }
-            let title = rank.map { L("Rang \($0.title) · Level \(level)", "Rank \($0.title) · level \(level)") }
-                ?? L("Level \(level) erreicht", "Reached level \(level)")
-            context.insert(CoinTransaction(date: now, title: title, amount: LevelRules.coins(for: level)))
+        if progress.level > floor {
+            for level in (floor + 1)...progress.level {
+                let amount = LevelRules.coins(for: level)
+                if let booking = bookings[level] {
+                    if booking.amount != amount { booking.amount = amount }
+                } else {
+                    context.insert(CoinTransaction(date: now, title: title(for: level), amount: amount))
+                    paid.append(level)
+                }
+            }
         }
         LinkTable.set(.levelRewarded, key: "level", value: String(progress.level))
         try? context.save()
-        return levels
+        return paid
+    }
+
+    /// The booking title of a level; a rank level names its rank.
+    static func title(for level: Int) -> String {
+        let rank = ExperienceRank.allCases.first { $0.level == level }
+        return rank.map { Strings.Challenges.rankLevel($0.title, level) }
+            ?? Strings.Challenges.reachedLevel(level)
+    }
+
+    /// The highest level that pays nothing. It is stored on the first check: the level then, or for
+    /// stores from before it was kept, one below the lowest level already booked.
+    private static func floor(current: Int, booked: Dictionary<Int, CoinTransaction>.Keys) -> Int {
+        if let stored = LinkTable.map(.levelRewarded)["floor"].flatMap(Int.init) { return stored }
+        let value = booked.min().map { $0 - 1 } ?? current
+        LinkTable.set(.levelRewarded, key: "floor", value: String(value))
+        return value
+    }
+
+    /// The level bookings by level, read from their titles in either language. A second booking of
+    /// the same level is removed, so each level pays once.
+    private static func levelBookings(context: ModelContext) -> [Int: CoinTransaction] {
+        let all = (try? context.fetch(FetchDescriptor<CoinTransaction>(predicate: #Predicate { $0.referenceID == nil }))) ?? []
+        var byLevel: [Int: CoinTransaction] = [:]
+        for booking in all {
+            guard let level = level(inTitle: booking.title) else { continue }
+            if byLevel[level] == nil { byLevel[level] = booking } else { context.delete(booking) }
+        }
+        return byLevel
+    }
+
+    /// The level a booking title names: "Level 12 erreicht", "Reached level 12", "Rang Gold · Level 25".
+    public static func level(inTitle title: String) -> Int? {
+        let isLevel = (title.hasPrefix("Level ") && title.hasSuffix(" erreicht"))
+            || title.hasPrefix("Reached level ")
+            || ((title.hasPrefix("Rang ") || title.hasPrefix("Rank ")) && title.lowercased().contains("· level "))
+        guard isLevel else { return nil }
+        let digits = title.split(whereSeparator: { !$0.isNumber }).last
+        return digits.flatMap { Int($0) }
     }
 }
 
@@ -355,11 +389,16 @@ public enum ProgressionNotices {
         let coins = LevelRules.coins(for: level)
         if let rank = ExperienceRank.allCases.first(where: { $0.level == level }), rank != .bronze {
             return (
-                L("Neuer Rang: \(rank.title)", "New rank: \(rank.title)"),
-                L("Level \(level) erreicht. +\(coins) Coins.", "Reached level \(level). +\(coins) coins.")
+                Strings.Challenges.newRank(rank.title),
+                Strings.Challenges.levelCrackedCoinsAndTheRank(level, coins)
             )
         }
-        return (L("Level \(level)", "Level \(level)"), L("Weiter so! +\(coins) Coins.", "Keep going! +\(coins) coins."))
+        let title = NoticeVoice.pick([
+            Strings.Challenges.level(level),
+            Strings.Challenges.levelUp2(level),
+            Strings.Challenges.boomLevel(level)
+        ], seed: "level-\(level)")
+        return (title, Strings.Challenges.coinsLandInYourWalletWho(coins))
     }
 
     /// Title and text for a milestone step reached; a step with a badge names it.
@@ -367,14 +406,13 @@ public enum ProgressionNotices {
         let reward = MilestoneRules.reward(ladder, step: step)
         if let badge = MilestoneBadges.badge(kind: ladder.kind, threshold: step) {
             return (
-                "\(MilestoneBadges.familyTitle(of: ladder.kind)): \(badge.name)",
-                "\(badge.detail) +\(reward.xp) XP, +\(reward.coins) Coins."
+                "\(MilestoneBadges.familyTitle(of: ladder.kind)): \(badge.name) 🏅",
+                Strings.Challenges.xpCoinsStraightIntoTheTrophy(badge.detail, reward.xp, reward.coins)
             )
         }
         return (
-            L("Meilenstein: \(ladder.title)", "Milestone: \(ladder.title)"),
-            L("\(MilestoneFormat.value(step, ladder: ladder)) erreicht. +\(reward.xp) XP, +\(reward.coins) Coins.",
-              "Reached \(MilestoneFormat.value(step, ladder: ladder)). +\(reward.xp) XP, +\(reward.coins) coins.")
+            Strings.Challenges.milestoneCracked(ladder.title),
+            Strings.Challenges.reachedXpCoinsTheNextStep(MilestoneFormat.value(step, ladder: ladder), reward.xp, reward.coins)
         )
     }
 }

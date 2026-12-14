@@ -22,8 +22,8 @@ enum AppChrome {
     /// The font of a text role.
     static func font(_ role: AppTextRole) -> Font {
         switch role {
-        case .screenTitle: .title2.weight(.semibold)
-        case .section: .headline
+        case .screenTitle: .title2.weight(.bold)
+        case .section: .title3.weight(.bold)
         case .row: .body
         case .caption: .caption
         case .value: .title3.weight(.semibold)
@@ -43,11 +43,11 @@ enum AppTabs {
     /// Lists the tabs.
     static func items() -> [AppTab] {
         [
-            AppTab(title: L("Home", "Home"), symbol: "house", tag: 0),
-            AppTab(title: L("Finanzen", "Finance"), symbol: "eurosign.circle", tag: 1),
-            AppTab(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements, tag: 2),
-            AppTab(title: L("Gesundheit", "Health"), symbol: AppSymbol.health, tag: 3),
-            AppTab(title: L("Einstellungen", "Settings"), symbol: "gear", tag: 4)
+            AppTab(title: Strings.General.home, symbol: "house", tag: 0),
+            AppTab(title: Strings.General.finance, symbol: "eurosign.circle", tag: 1),
+            AppTab(title: Strings.General.achievements, symbol: AppSymbol.achievements, tag: 2),
+            AppTab(title: Strings.General.health, symbol: AppSymbol.health, tag: 3),
+            AppTab(title: Strings.General.settings, symbol: "gear", tag: 4)
         ]
     }
 }
@@ -56,7 +56,7 @@ enum AppTabs {
 enum HealthScreen {
     /// Lists the section titles.
     static func sectionTitles() -> [String] {
-        [L("Training", "Training"), L("Ernährung", "Nutrition")]
+        [Strings.General.training, Strings.General.nutrition]
     }
 }
 
@@ -70,23 +70,17 @@ enum DepotLoad {
     }
 }
 
-/// Labels for creating challenges.
-enum ChallengeCreateCopy {
-    static var abstinence: String { L("Abstinenz anlegen", "Create abstinence") }
-    static var sport: String { L("Sport anlegen", "Create sport") }
-}
-
 /// The plus menu on the challenges page.
 enum ChallengeCreateMenu {
-    static var challenge: String { L("Challenge", "Challenge") }
-    static var sport: String { L("Sport-Challenge", "Sport challenge") }
-    static var other: String { L("Sonstige Challenge", "Other challenge") }
-    static var milestone: String { L("Meilenstein", "Milestone") }
+    static var challenge: String { Strings.General.challenge }
+    static var sport: String { Strings.General.sportChallenge }
+    static var other: String { Strings.General.otherChallenge }
+    static var milestone: String { Strings.General.milestone }
     /// An abstinence timer, offered as a kind of milestone.
-    static var abstinence: String { L("Abstinenz", "Abstinence") }
+    static var abstinence: String { Strings.General.abstinence }
     /// A milestone with a value the person keeps up to date.
-    static var ownMilestone: String { L("Sonstiger Meilenstein", "Other milestone") }
-    static var group: String { L("Gruppe", "Group") }
+    static var ownMilestone: String { Strings.General.otherMilestone }
+    static var group: String { Strings.General.group }
     /// The top level of the plus menu, in its order.
     static var labels: [String] { [challenge, milestone, group] }
 }
@@ -133,7 +127,7 @@ enum CardBoard {
 enum ChallengeCardCopy {
     /// Formats minutes.
     static func minutesLabel(_ minutes: Int) -> String {
-        L("\(minutes) Minuten", "\(minutes) minutes")
+        Strings.General.minutes(minutes)
     }
 
     /// Builds the schedule line.
@@ -147,9 +141,9 @@ enum ChallengeCardCopy {
 enum AccountBubbleBar {
     /// Lists the account filter's titles.
     static func titles(accountNames: [String], includesDepot: Bool) -> [String] {
-        var titles = [L("Alle Konten", "All accounts")]
+        var titles = [Strings.General.allAccounts]
         titles.append(contentsOf: accountNames)
-        if includesDepot { titles.append(L("Depot", "Portfolio")) }
+        if includesDepot { titles.append(Strings.General.portfolio) }
         return titles
     }
 }
@@ -167,13 +161,11 @@ enum FactorBoard {
 struct ChoiceBubble: View {
     let title: String
     let selected: Bool
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
 
     var body: some View {
-        let palette = AppPalette.resolved(paletteRaw)
-        let fill = AppLook.cardFill(AppAppearance(scheme), palette: palette).color()
-        let accent = AppLook.accent(AppAppearance(scheme), palette: palette).color()
+        let fill = style.cardFill
+        let accent = style.accent
         Text(title)
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
@@ -187,7 +179,7 @@ struct ChoiceBubble: View {
                     Capsule().fill(selected ? accent.opacity(0.22) : Color.clear)
                 }
             }
-            .overlay(Capsule().strokeBorder(selected ? accent.opacity(0.8) : Color.clear, lineWidth: 1.5))
+            .overlay { Capsule().strokeBorder(selected ? accent.opacity(0.8) : Color.clear, lineWidth: 1.5) }
     }
 }
 
@@ -288,33 +280,32 @@ enum SettingsDirectory {
     /// Lists the entries.
     static func rows() -> [SettingsDirectoryRow] {
         [
-            SettingsDirectoryRow(title: L("Nutzereinstellungen", "User settings"), symbol: "person.fill"),
-            SettingsDirectoryRow(title: L("Allgemein", "General"), symbol: "gearshape.fill"),
-            SettingsDirectoryRow(title: L("Finanzen", "Finance"), symbol: "eurosign"),
-            SettingsDirectoryRow(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements),
-            SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: AppSymbol.health),
-            SettingsDirectoryRow(title: L("Daten", "Data"), symbol: "externaldrive.fill")
+            SettingsDirectoryRow(title: Strings.General.userSettings, symbol: "person.fill"),
+            SettingsDirectoryRow(title: Strings.General.general, symbol: "gearshape.fill"),
+            SettingsDirectoryRow(title: Strings.General.finance, symbol: "eurosign"),
+            SettingsDirectoryRow(title: Strings.General.achievements, symbol: AppSymbol.achievements),
+            SettingsDirectoryRow(title: Strings.General.health, symbol: AppSymbol.health),
+            SettingsDirectoryRow(title: Strings.General.data, symbol: "externaldrive.fill")
         ]
     }
 }
 
 /// A row of capsule tabs with a symbol each, the selected one in the style color; used where a screen
-/// switches between two or three boards, such as Health and Achievements.
+/// switches between two or three boards, such as Health and Achievements. It floats above the
+/// boards as a control, so from iOS 26 it is Liquid Glass with the selection sliding inside it.
 struct CapsuleSwitch: View {
     let items: [(title: String, symbol: String)]
     @Binding var selection: Int
-    @Environment(\.colorScheme) private var scheme
-    @AppStorage(AppPalette.storageKey) private var paletteRaw = AppPalette.green.rawValue
+    @AppStyle private var style
+    @Namespace private var pill
 
     var body: some View {
-        let appearance = AppAppearance(scheme)
-        let palette = AppPalette.resolved(paletteRaw)
-        let accent = AppLook.accent(appearance, palette: palette).color()
+        let accent = style.accent
         HStack(spacing: 4) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 let selected = selection == index
                 Button {
-                    selection = index
+                    withAnimation(.snappy) { selection = index }
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: item.symbol)
@@ -325,15 +316,41 @@ struct CapsuleSwitch: View {
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .foregroundStyle(selected ? accent : Color.secondary)
-                    .background(selected ? accent.opacity(0.18) : Color.clear, in: Capsule())
+                    .foregroundStyle(selected ? accent : Color.primary)
+                    .background {
+                        if selected {
+                            Capsule()
+                                .fill(accent.opacity(0.18))
+                                .matchedGeometryEffect(id: "pill", in: pill)
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(4)
-        .background(AppLook.cardFill(appearance, palette: palette).color(), in: Capsule())
-        .overlay(Capsule().strokeBorder(AppLook.cardStroke(appearance, palette: palette).color(), lineWidth: 1))
+        .switchSurface(fill: style.cardFill, stroke: style.cardStroke)
     }
 }
 
+private extension View {
+    /// Real glass from iOS 26; before it, the card fill with its hairline as until now.
+    @ViewBuilder
+    func switchSurface(fill: Color, stroke: Color) -> some View {
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            background(fill, in: Capsule())
+                .overlay { Capsule().strokeBorder(stroke, lineWidth: 1) }
+        }
+    }
+}
+
+
+extension View {
+    /// Lets a page switch's pages turn with a sideways swipe: the pages sit in a `TabView` in page
+    /// style without dots, which keeps taps and vertical scrolling apart from the swipe.
+    func swipePages() -> some View {
+        tabViewStyle(.page(indexDisplayMode: .never))
+    }
+}

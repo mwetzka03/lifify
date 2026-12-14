@@ -11,9 +11,9 @@ public enum AbstinenceDifficulty: String, CaseIterable, Identifiable, Equatable,
 
     public var label: String {
         switch self {
-        case .easy: L("Leicht", "Easy")
-        case .medium: L("Mittel", "Medium")
-        case .hard: L("Schwer", "Hard")
+        case .easy: Strings.Challenges.easy
+        case .medium: Strings.Challenges.medium
+        case .hard: Strings.Challenges.hard
         }
     }
 }
@@ -35,16 +35,16 @@ public enum AbstinenceMilestone: String, CaseIterable, Identifiable, Equatable {
 
     public var label: String {
         switch self {
-        case .hour1: L("1 Stunde", "1 hour")
-        case .hour2: L("2 Stunden", "2 hours")
-        case .hour4: L("4 Stunden", "4 hours")
-        case .hour8: L("8 Stunden", "8 hours")
-        case .hour24: L("24 Stunden", "24 hours")
-        case .hour72: L("72 Stunden", "72 hours")
-        case .day7: L("7 Tage", "7 days")
-        case .day14: L("14 Tage", "14 days")
-        case .day30: L("30 Tage", "30 days")
-        case .year1: L("1 Jahr", "1 year")
+        case .hour1: Strings.Challenges.n1Hour
+        case .hour2: Strings.Challenges.n2Hours
+        case .hour4: Strings.Challenges.n4Hours
+        case .hour8: Strings.Challenges.n8Hours
+        case .hour24: Strings.Challenges.n24Hours
+        case .hour72: Strings.Challenges.n72Hours
+        case .day7: Strings.General.n7Days
+        case .day14: Strings.Challenges.n14Days
+        case .day30: Strings.General.n30Days
+        case .year1: Strings.Challenges.n1Year
         }
     }
 

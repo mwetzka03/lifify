@@ -21,14 +21,14 @@ public enum NoticeFormat: String, Codable, CaseIterable, Sendable {
 
     public var name: String {
         switch self {
-        case .sparkasseDebit: L("Umsatzwecker: Abbuchung", "Balance alert: debit")
-        case .sparkasseCredit: L("Umsatzwecker: Gutschrift", "Balance alert: credit")
-        case .tradeBuy: L("Kauf ausgeführt", "Buy executed")
-        case .tradeSale: L("Verkauf ausgeführt", "Sale executed")
-        case .savingsPlan: L("Sparplan ausgeführt", "Savings plan executed")
-        case .dividend: L("Dividende erhalten", "Dividend received")
-        case .cardPayment: L("Kartenzahlung", "Card payment")
-        case .cancelledOrder: L("Order storniert", "Order cancelled")
+        case .sparkasseDebit: Strings.Finance.balanceAlertDebit
+        case .sparkasseCredit: Strings.Finance.balanceAlertCredit
+        case .tradeBuy: Strings.Finance.buyExecuted
+        case .tradeSale: Strings.Finance.saleExecuted
+        case .savingsPlan: Strings.Finance.savingsPlanExecuted
+        case .dividend: Strings.Finance.dividendReceived
+        case .cardPayment: Strings.Finance.cardPayment
+        case .cancelledOrder: Strings.Finance.orderCancelled
         }
     }
 
@@ -79,7 +79,7 @@ public enum NoticeFormat: String, Codable, CaseIterable, Sendable {
             let verb = self == .tradeBuy ? "Kauf" : "Verkaufen"
             guard let row = Self.groups(#"(?i)\b"# + verb + #"\s+Order von\s+[\d.,]+\s*[×x]\s*(.+?)\s+wurde für\s+("# + Self.amount + #")\s*€\s+ausgeführt"#, in: flat)
             else { return nil }
-            let prefix = self == .tradeBuy ? L("Kauf", "Buy") : L("Verkauf", "Sale")
+            let prefix = self == .tradeBuy ? Strings.Finance.buy : Strings.Finance.sale
             return Self.notice(row[1], title: "\(prefix): \(row[0])", direction: self == .tradeBuy ? .out : .in)
         case .savingsPlan:
             guard let row = Self.groups(#"(?i)\bDein\s+(.+?)\s+Sparplan von\s+("# + Self.amount + #")\s*€\s+wurde ausgeführt"#, in: flat)
@@ -88,7 +88,7 @@ public enum NoticeFormat: String, Codable, CaseIterable, Sendable {
         case .dividend:
             guard let row = Self.groups(#"(?i)(?:Dividende erhalten\s+)?(\S.*?)\s+hat heute eine Dividende\b.*?\bDu hast\s+("# + Self.amount + #")\s*€\s+erhalten"#, in: flat)
             else { return nil }
-            return Self.notice(row[1], title: "\(L("Dividende", "Dividend")): \(row[0])", direction: .in)
+            return Self.notice(row[1], title: "\(Strings.Finance.dividend2): \(row[0])", direction: .in)
         case .cardPayment:
             guard let row = Self.groups(#"(?i)("# + Self.amount + #")\s*€\s+bei\s+(.+?)\s+ausgegeben"#, in: flat)
             else { return nil }

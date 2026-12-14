@@ -170,21 +170,21 @@ public enum WorkoutProgress {
         switch grade {
         case .weak:
             lines = [
-                L("Du Weichei.", "That was soft."),
-                L("Mehr Ausrede als Eisen.", "More excuse than iron."),
-                L("Schwach. Hoch da.", "Weak. Get up.")
+                Strings.Health.thatWasSoft,
+                Strings.Health.moreExcuseThanIron,
+                Strings.Health.weakGetUp
             ]
         case .average:
             lines = [
-                L("Da geht noch mehr.", "There is more in you."),
-                L("Solide. Trotzdem zu wenig.", "Solid. Still not enough."),
-                L("Nicht schlecht. Nicht gut.", "Not bad. Not good.")
+                Strings.Health.thereIsMoreInYou,
+                Strings.Health.solidStillNotEnough,
+                Strings.Health.notBadNotGood
             ]
         case .strong:
             lines = [
-                L("Du Maschine, weiter so.", "Machine. Keep going."),
-                L("Stark. Jetzt noch einer.", "Strong. Now one more."),
-                L("So wird das was.", "That's how it's done.")
+                Strings.Health.machineKeepGoing,
+                Strings.Health.strongNowOneMore,
+                Strings.Health.thatSHowItSDone
             ]
         }
         let index = Int(UInt(bitPattern: seed) % UInt(lines.count))

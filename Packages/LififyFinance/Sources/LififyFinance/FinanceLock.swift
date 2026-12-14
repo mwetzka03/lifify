@@ -109,10 +109,10 @@ public final class FinanceLock {
     }
 
     private static var unlockReason: String {
-        L("Finanzen entsperren", "Unlock Finance")
+        Strings.Finance.unlockFinance
     }
 
     private static var changeReason: String {
-        L("Sperre der Finanzen ändern", "Change the Finance lock")
+        Strings.Finance.changeTheFinanceLock
     }
 }

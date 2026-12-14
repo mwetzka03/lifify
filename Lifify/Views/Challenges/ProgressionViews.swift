@@ -1,19 +1,37 @@
 import LififyChallenges
 import LififyCore
+import LififyFinance
 import LififyHealth
 import SwiftData
 import SwiftUI
 
-/// The level card on top of Challenges: rank, level, the way to the next level and rank, a link
-/// tile to the history, and at the bottom this week's double-XP challenges.
+/// The level card on top of Challenges: rank, level, and the way to the next level and rank. A tap
+/// opens the rank-up page with every level and what earned XP in it; at the bottom sit this week's
+/// double-XP challenges.
 struct LevelCard: View {
     let progress: LevelProgress
     var challenges: [ChallengeItem] = []
     var completions: [ChallengeCompletion] = []
-    /// Opens the history of done challenges; without it the link tile is left out.
-    var onHistory: (() -> Void)?
+    /// Opens the rank-up page; without it the card does not react to taps.
+    var onLevels: (() -> Void)?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let onLevels {
+                Button(action: onLevels) { levelSummary(chevron: true) }
+                    .buttonStyle(.plain)
+            } else {
+                levelSummary(chevron: false)
+            }
+            WeeklyBonusList(challenges: challenges, completions: completions)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appGlassCard(radius: 18)
+    }
+
+    /// Rank, level, total XP, and the bar to the next level, with a chevron when it opens the levels.
+    private func levelSummary(chevron: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: progress.rank.symbol)
@@ -29,6 +47,11 @@ struct LevelCard: View {
                         .monospacedDigit()
                 }
                 Spacer()
+                if chevron {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
             }
             ProgressView(value: progress.fraction)
                 .appAccentTint()
@@ -36,24 +59,14 @@ struct LevelCard: View {
                 Text("\(progress.xpIntoLevel.formatted()) / \(progress.xpForLevel.formatted()) XP")
                 Spacer()
                 if let next = ExperienceRank.next(after: progress.level) {
-                    Text(L("\(next.title) ab Level \(next.level)", "\(next.title) at level \(next.level)"))
+                    Text(Strings.Challenges.atLevel(next.title, next.level))
                 }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
             .monospacedDigit()
-            if let onHistory {
-                Button(action: onHistory) {
-                    LinkTileLabel { Label(L("Verlauf", "History"), systemImage: "clock.arrow.circlepath") }
-                }
-                .buttonStyle(.plain)
-                .appTintedPlate(radius: 14)
-            }
-            WeeklyBonusList(challenges: challenges, completions: completions)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlassCard(radius: 18)
+        .contentShape(Rectangle())
     }
 }
 
@@ -73,7 +86,7 @@ struct WeeklyBonusList: View {
         if !picked.isEmpty {
             Divider()
             VStack(alignment: .leading, spacing: 6) {
-                Label(L("Wochen-Bonus · doppelte XP", "Weekly bonus · double XP"), systemImage: "bolt.fill")
+                Label(Strings.Challenges.weeklyBonusDoubleXp, systemImage: "bolt.fill")
                     .font(.subheadline.weight(.semibold))
                     .appAccentForeground()
                 ForEach(picked) { challenge in
@@ -94,7 +107,7 @@ struct WeeklyBonusList: View {
     private func bonusText(_ challenge: ChallengeItem) -> String {
         let doubled = ExperienceRules.nextXP(of: challenge, completions: completions)
         let plain = max(doubled / 2, 0)
-        return L("+\(doubled) statt \(plain) XP", "+\(doubled) instead of \(plain) XP")
+        return Strings.Challenges.insteadOfXp(doubled, plain)
     }
 
     /// Whether the challenge has a check this week.
@@ -118,13 +131,13 @@ struct MilestoneBoard: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(MilestoneArea.allCases) { area in
                 let inArea = ladders.filter { $0.kind.area == area }
-                let abstinent = area == .health ? abstinence : []
+                let abstinent = area == .abstinence ? abstinence : []
                 if !inArea.isEmpty || !abstinent.isEmpty {
                     areaBox(area, ladders: inArea, abstinence: abstinent)
                 }
             }
             if !hidden.isEmpty {
-                DisclosureGroup(L("Ausgeblendet (\(hidden.count))", "Hidden (\(hidden.count))")) {
+                DisclosureGroup(Strings.Challenges.hidden(hidden.count)) {
                     ForEach(hidden) { ladder in
                         Button {
                             MilestoneStore.setHidden(false, for: ladder.id)
@@ -140,18 +153,27 @@ struct MilestoneBoard: View {
                 .padding(14)
                 .appGlassCard(radius: 18)
             }
-            Text(L(
-                "Meilensteine werden nicht abgehakt: Sie erfüllen sich selbst. Eigene über das Plus oben rechts. Jede erreichte Stufe bringt einmalig XP und Coins nach Schwierigkeit und bleibt erreicht.",
-                "Milestones are not checked off: they fill themselves. Add your own with the plus at the top right. Each step reached pays XP and coins once by difficulty and stays reached."
-            ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         .sheet(item: $edited, onDismiss: reload) { MilestoneLadderForm(ladder: $0) }
         .onAppear(perform: reload)
     }
 
     /// One folding box of an area with its milestones; all start open.
+    /// What a milestone area holds, behind the "i" of its box.
+    private func areaInfo(_ area: MilestoneArea) -> String {
+        let common = Strings.Challenges.milestonesAreNotCheckedOffThey
+        switch area {
+        case .general:
+            return Strings.Challenges.checkOffsStreaksAndYourOwn + common
+        case .abstinence:
+            return Strings.Challenges.eachAbstinenceWithItsTimerIts + common
+        case .finance:
+            return Strings.Challenges.portfolioValueAndEmergencyFundThe + common
+        case .health:
+            return Strings.Challenges.workoutsAndStepsAlsoPerMonth + common
+        }
+    }
+
     private func areaBox(_ area: MilestoneArea, ladders: [MilestoneLadder], abstinence: [ChallengeItem]) -> some View {
         DisclosureGroup(isExpanded: Binding(
             get: { !collapsed.contains(area) },
@@ -178,9 +200,13 @@ struct MilestoneBoard: View {
             }
             .padding(.top, 8)
         } label: {
-            Label("\(area.title) (\(ladders.count + abstinence.count))", systemImage: area.symbol)
-                .font(.headline)
-                .foregroundStyle(.primary)
+            HStack {
+                Label("\(area.title) (\(ladders.count + abstinence.count))", systemImage: area.symbol)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Spacer()
+                InfoButton(text: areaInfo(area))
+            }
         }
         .padding(14)
         .appGlassCard(radius: 18)
@@ -196,17 +222,17 @@ struct MilestoneBoard: View {
     /// Edit for all; built-in ones are hidden, own ones deleted.
     @ViewBuilder
     private func ladderMenu(_ ladder: MilestoneLadder) -> some View {
-        Button { edited = ladder } label: { Label(L("Bearbeiten", "Edit"), systemImage: "pencil") }
+        Button { edited = ladder } label: { Label(Strings.General.edit, systemImage: "pencil") }
         if ladder.kind.isBuiltIn {
             Button {
                 MilestoneStore.setHidden(true, for: ladder.id)
                 reload()
-            } label: { Label(L("Ausblenden", "Hide"), systemImage: "eye.slash") }
+            } label: { Label(Strings.Challenges.hide, systemImage: "eye.slash") }
         } else {
             Button(role: .destructive) {
                 MilestoneStore.remove(ladder.id)
                 reload()
-            } label: { Label(L("Löschen", "Delete"), systemImage: "trash") }
+            } label: { Label(Strings.General.delete, systemImage: "trash") }
         }
     }
 
@@ -227,14 +253,17 @@ struct MilestoneBoard: View {
                 Text("\(MilestoneFormat.value(value, ladder: ladder)) / \(MilestoneFormat.value(next, ladder: ladder))")
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()
             } else {
-                Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
+                Text(Strings.Challenges.allStepsReached).font(.caption).foregroundStyle(.secondary)
+            }
+            if ladder.kind == .emergencyFund {
+                EmergencyCoverageLine(fundCents: value, monthlyCostCents: values.monthlyCostCents)
             }
             let window = MilestoneWindow.indices(count: steps.count) { reached[steps[$0]] != nil }
             MilestoneStepChips(steps: steps[window].map { (MilestoneFormat.value($0, ladder: ladder), reached[$0] != nil) })
             if ladder.isRefreshing {
                 Text(ladder.kind == .stepsYear
-                     ? L("Startet jedes Jahr neu · ein Fünftel der Belohnung je Stufe", "Starts again each year · a fifth of the reward per step")
-                     : L("Startet jeden Monat neu · ein Fünftel der Belohnung je Stufe", "Starts again each month · a fifth of the reward per step"))
+                     ? Strings.Challenges.startsAgainEachYearAFifth
+                     : Strings.Challenges.startsAgainEachMonthAFifth)
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }
@@ -310,19 +339,21 @@ struct MilestoneDetailView: View {
                         .monospacedDigit()
                     if let next {
                         ProgressView(value: min(Double(value) / Double(max(next, 1)), 1)).appAccentTint()
-                        Text(L("Noch \(MilestoneFormat.value(max(next - value, 0), ladder: ladder)) bis \(MilestoneFormat.value(next, ladder: ladder))",
-                               "\(MilestoneFormat.value(max(next - value, 0), ladder: ladder)) to go until \(MilestoneFormat.value(next, ladder: ladder))"))
+                        Text(Strings.Challenges.toGoUntil(MilestoneFormat.value(max(next - value, 0), ladder: ladder), MilestoneFormat.value(next, ladder: ladder)))
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
-                        Text(L("Alle Stufen erreicht", "All steps reached")).font(.caption).foregroundStyle(.secondary)
+                        Text(Strings.Challenges.allStepsReached).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
+                if ladder.kind == .emergencyFund {
+                    EmergencyCoverageLine(fundCents: value, monthlyCostCents: values.monthlyCostCents)
+                }
                 if ladder.kind == .custom {
-                    Stepper(L("Wert ändern", "Change value"), value: ownValue, in: 0...Int.max)
+                    Stepper(Strings.Challenges.changeValue, value: ownValue, in: 0...Int.max)
                 }
             }
-            Section(L("Stufen · \(ladder.difficulty.label)", "Steps · \(ladder.difficulty.label)")) {
+            Section(Strings.Challenges.steps(ladder.difficulty.label)) {
                 ForEach(steps, id: \.self) { threshold in
                     let reward = MilestoneRules.reward(ladder, step: threshold)
                     let badge = MilestoneBadges.badge(kind: ladder.kind, threshold: threshold)
@@ -341,8 +372,8 @@ struct MilestoneDetailView: View {
                                 Text(MilestoneFormat.value(threshold, ladder: ladder))
                                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                             }
-                            Text(reached[threshold].map { L("Erreicht am \(AppDate.numeric($0))", "Reached on \(AppDate.numeric($0))") }
-                                 ?? L("Offen", "Open"))
+                            Text(reached[threshold].map { Strings.Challenges.reachedOn(AppDate.numeric($0)) }
+                                 ?? Strings.General.openText)
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -353,12 +384,12 @@ struct MilestoneDetailView: View {
             }
             Section {
                 if ladder.kind.isBuiltIn {
-                    Button(L("Meilenstein ausblenden", "Hide milestone")) {
+                    Button(Strings.Challenges.hideMilestone) {
                         MilestoneStore.setHidden(true, for: ladder.id)
                         dismiss()
                     }
                 } else {
-                    Button(L("Meilenstein löschen", "Delete milestone"), role: .destructive) {
+                    Button(Strings.Challenges.deleteMilestone, role: .destructive) {
                         MilestoneStore.remove(ladder.id)
                         dismiss()
                     }
@@ -367,7 +398,7 @@ struct MilestoneDetailView: View {
         }
         .navigationTitle(ladder.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button(L("Bearbeiten", "Edit")) { editing = true } }
+        .toolbar { Button(Strings.General.edit) { editing = true } }
         .sheet(isPresented: $editing, onDismiss: reload) { MilestoneLadderForm(ladder: ladder) }
     }
 
@@ -422,25 +453,22 @@ struct MilestoneLadderForm: View {
             AppForm {
                 Section {
                     if ladder.kind == .custom {
-                        TextField(L("Name, z. B. Bücher gelesen", "Name, e.g. books read"), text: $name)
-                        TextField(L("Einheit, z. B. Bücher", "Unit, e.g. books"), text: $unit)
+                        TextField(Strings.Challenges.nameEGBooksRead, text: $name)
+                        TextField(Strings.Challenges.unitEGBooks, text: $unit)
                     } else {
-                        LabeledContent(L("Misst", "Measures"), value: ladder.kind.title)
+                        LabeledContent(Strings.Challenges.measures, value: ladder.kind.title)
                     }
-                    Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
+                    Picker(Strings.Challenges.difficulty, selection: $difficulty) {
                         ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
                     }
                     if ladder.kind == .custom {
-                        Picker(L("Gewichtung", "Weighting"), selection: $focus) {
+                        Picker(Strings.Challenges.weighting, selection: $focus) {
                             ForEach(MilestoneFocus.allCases) { Text($0.label).tag($0) }
                         }
-                        Toggle(L("Jeden Monat neu", "Starts again each month"), isOn: $refreshes)
+                        Toggle(Strings.Challenges.startsAgainEachMonth, isOn: $refreshes)
                     }
-                } footer: {
-                    Text(L(
-                        "Die Schwierigkeit vervielfacht XP und Coins jeder Stufe, wie unter Einstellungen › Erfolge › Meilenstein-Bonus.",
-                        "The difficulty multiplies XP and coins of each step, as set under Settings › Achievements › Milestone bonus."
-                    ))
+                } header: {
+                    InfoHeader(Strings.General.reward, info: Strings.Challenges.theDifficultyMultipliesXpAndCoins)
                 }
                 if ladder.kind == .emergencyFund {
                     accountSection
@@ -448,35 +476,38 @@ struct MilestoneLadderForm: View {
                 if ladder.stepSize != nil {
                     Section {
                         HStack {
-                            TextField(L("Abstand", "Step"), text: $stepSizeText).keyboardType(.numberPad)
+                            TextField(Strings.Challenges.step, text: $stepSizeText).keyboardType(.numberPad)
                             if ladder.kind.isMoney { Text("€").foregroundStyle(.secondary) }
                         }
                     } header: {
-                        Label(L("Stufen alle", "A step every"), systemImage: ladder.kind.symbol)
-                    } footer: {
-                        Text(L("Die Stufen gehen ohne Ende weiter, je eine nach diesem Abstand.", "The steps go on without end, one after each such step."))
+                        HStack {
+                            Label(Strings.Challenges.aStepEvery, systemImage: ladder.kind.symbol)
+                            Spacer(minLength: 8)
+                            InfoButton(text: Strings.Challenges.theStepsGoOnWithoutEnd)
+                                .textCase(nil)
+                        }
                     }
                 } else {
                 Section {
                     ForEach(steps.indices, id: \.self) { index in
                         HStack {
-                            TextField(L("Stufe", "Step"), text: $steps[index]).keyboardType(.numberPad)
+                            TextField(Strings.Challenges.step2, text: $steps[index]).keyboardType(.numberPad)
                             if ladder.kind.isMoney { Text("€").foregroundStyle(.secondary) }
                         }
                     }
                     .onDelete { steps.remove(atOffsets: $0) }
-                    Button { steps.append("") } label: { Label(L("Stufe hinzufügen", "Add step"), systemImage: "plus") }
+                    Button { steps.append("") } label: { Label(Strings.Challenges.addStep, systemImage: "plus") }
                 } header: {
-                    Label(L("Stufen", "Steps"), systemImage: ladder.kind.symbol)
+                    Label(Strings.Challenges.steps2, systemImage: ladder.kind.symbol)
                 }
                 }
             }
             .navigationTitle(ladder.kind == .custom ? ChallengeCreateMenu.ownMilestone : ladder.kind.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save"), action: save)
+                    Button(Strings.General.save2, action: save)
                         .disabled(ladder.kind == .custom && name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
@@ -500,9 +531,7 @@ struct MilestoneLadderForm: View {
                 }
             }
         } header: {
-            Text(L("Konten", "Accounts"))
-        } footer: {
-            Text(L("Zählt den heutigen Stand. Ohne Auswahl zählen alle Girokonten.", "Counts today's balance. Without a choice, all checking accounts count."))
+            InfoHeader(Strings.General.accounts, info: Strings.Challenges.countsTodaySBalanceWithoutA)
         }
     }
 
@@ -525,5 +554,40 @@ struct MilestoneLadderForm: View {
         }
         MilestoneStore.save(updated)
         dismiss()
+    }
+}
+
+/// The months of fixed and variable costs an emergency fund covers, with its traffic light.
+struct EmergencyCoverageLine: View {
+    let fundCents: Int
+    let monthlyCostCents: Int
+
+    var body: some View {
+        if let months = EmergencyCoverage.months(fundCents: fundCents, monthlyCostCents: monthlyCostCents) {
+            let marks = EmergencyCoverage.thresholds()
+            let light = EmergencyCoverage.light(months: months, yellow: marks.yellow, green: marks.green)
+            Label {
+                Text(Strings.Challenges.coversMonthsOfFixedAndVariable(Self.format(months)))
+            } icon: {
+                Image(systemName: "circle.fill").foregroundStyle(Self.color(light))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(Strings.Challenges.emergencyFundCoversMonths(Self.format(months)))
+        }
+    }
+
+    /// One decimal, in the app's language.
+    private static func format(_ months: Double) -> String {
+        months.formatted(.number.precision(.fractionLength(1)))
+    }
+
+    /// The traffic light's color.
+    private static func color(_ light: EmergencyCoverage.Light) -> Color {
+        switch light {
+        case .red: .red
+        case .yellow: .yellow
+        case .green: .green
+        }
     }
 }

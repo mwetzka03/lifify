@@ -41,7 +41,7 @@ struct FinanceFilterControls: View {
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.7)
                     .lineLimit(2)
-                Button(L("Heute", "Today")) {
+                Button(Strings.General.today) {
                     withAnimation { filters.jumpToToday(in: periods) }
                 }
                 .font(.subheadline.weight(.semibold))

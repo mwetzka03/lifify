@@ -43,36 +43,32 @@ struct UserSettingsView: View {
                 BadgeLink(family: .walking)
                 BadgeLink(family: .depot)
             } header: {
-                Text(L("Statistik", "Statistics"))
+                Text(Strings.General.statistics)
             }
             .appGlassRow()
+            InsightsSection(sessions: workouts.sessions)
             Section {
-                DatePicker(L("Geburtsdatum", "Date of birth"), selection: birthSelection, in: ...Date(), displayedComponents: .date)
+                DatePicker(Strings.General.dateOfBirth, selection: birthSelection, in: ...Date(), displayedComponents: .date)
             } header: {
-                Text(L("Persönlich", "Personal"))
-            } footer: {
-                Text(L("Dein Alter fließt ins Kalorienziel ein.", "Your age goes into the calorie target."))
+                InfoHeader(Strings.General.personal, info: Strings.General.yourDateOfBirthGivesYour)
             }
             .appGlassRow()
             Section {
-                MeasureField(title: L("Zentimeter", "Centimetres"), text: $heightText)
-                MeasureField(title: L("Kilogramm", "Kilograms"), text: $weightText)
-                Picker(L("Geschlecht", "Sex"), selection: $sex) {
+                MeasureField(title: Strings.General.centimetres, text: $heightText)
+                MeasureField(title: Strings.General.kilograms, text: $weightText)
+                Picker(Strings.General.sex, selection: $sex) {
                     ForEach(BodySex.allCases) { Text($0.label).tag($0) }
                 }
-                Picker(L("Ziel", "Goal"), selection: $goal) {
+                Picker(Strings.General.goal, selection: $goal) {
                     ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
                 }
             } header: {
-                Text(L("Körper", "Body"))
-            } footer: {
-                Text(L("Aus Größe, Gewicht, Alter und Geschlecht schätzt Lifify deinen Tagesbedarf. Das Ziel zieht davon 15 % ab oder legt 10 % drauf; an Trainingstagen gibt es etwas mehr.",
-                       "From height, weight, age, and sex, Lifify estimates what you need a day. The goal takes 15 % off or adds 10 %; training days get a little more."))
+                InfoHeader(Strings.General.body, info: Strings.General.fromHeightWeightAgeAndSex)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Profil", "Profile"))
+        .navigationTitle(Strings.General.profile)
         .navigationBarTitleDisplayMode(.inline)
         .photosPicker(isPresented: $showsLibrary, selection: $libraryItem, matching: .images)
         .onChange(of: libraryItem) { _, item in
@@ -102,14 +98,14 @@ struct UserSettingsView: View {
     private var photoMenu: some View {
         Group {
             if CameraCapture.isAvailable {
-                Button(L("Foto aufnehmen", "Take photo"), systemImage: "camera") { showsCamera = true }
+                Button(Strings.General.takePhoto, systemImage: "camera") { showsCamera = true }
             }
-            Button(L("Galerie", "Library"), systemImage: "photo") { showsLibrary = true }
+            Button(Strings.General.library, systemImage: "photo") { showsLibrary = true }
             if ProfilePhotoStore.load() != nil {
                 Button(role: .destructive) {
                     ProfilePhotoStore.remove()
                 } label: {
-                    Label(L("Bild entfernen", "Remove photo"), systemImage: "trash")
+                    Label(Strings.General.removePhoto, systemImage: "trash")
                 }
             }
         }
@@ -145,7 +141,7 @@ private struct ProfileHeader<MenuContent: View>: View {
                             .appAccentTint()
                     }
             }
-            TextField(L("Dein Name", "Your name"), text: $name)
+            TextField(Strings.General.yourName, text: $name)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
             Label {
@@ -178,10 +174,10 @@ private struct ProfileStatsGrid: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             ProfileStatTile(title: "XP", value: xp.formatted(), symbol: "sparkles")
             ProfileStatTile(title: "Coins", value: ChallengeService.walletBalance(transactions: transactions).formatted(), symbol: "c.circle.fill")
-            ProfileStatTile(title: L("Längste Streak", "Longest streak"), value: WidgetPublisher.longestStreak(context: context, now: AppClock.now).formatted(), symbol: "flame.fill")
-            ProfileStatTile(title: L("Trainings", "Workouts"), value: sessions.formatted(), symbol: "figure.strengthtraining.traditional")
-            ProfileStatTile(title: L("Haken", "Check-offs"), value: completions.count.formatted(), symbol: "checkmark.circle.fill")
-            ProfileStatTile(title: L("Dabei seit", "Member since"), value: memberSince, symbol: "calendar")
+            ProfileStatTile(title: Strings.General.longestStreak, value: WidgetPublisher.longestStreak(context: context, now: AppClock.now).formatted(), symbol: "flame.fill")
+            ProfileStatTile(title: Strings.General.workouts, value: sessions.formatted(), symbol: "figure.strengthtraining.traditional")
+            ProfileStatTile(title: Strings.General.checkOffs, value: completions.count.formatted(), symbol: "checkmark.circle.fill")
+            ProfileStatTile(title: Strings.General.memberSince, value: memberSince, symbol: "calendar")
         }
         .padding(.vertical, 4)
     }

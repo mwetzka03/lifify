@@ -81,9 +81,9 @@ final class TransactionFormViewModel: ObservableObject {
 
     var formTitle: String {
         if existing == nil {
-            return L("Neue \(category.label)", "New \(category.label)")
+            return Strings.Finance.new(category.label)
         }
-        return L("\(category.label) bearbeiten", "Edit \(category.label)")
+        return Strings.Finance.edit(category.label)
     }
 
     var allowsCategoryChange: Bool {
@@ -164,50 +164,47 @@ final class TransactionFormViewModel: ObservableObject {
             !BookingClassification.category(of: $0, accounts: accounts, viewedAccountID: nil).allowsManualEntry
         } ?? false
         if !category.allowsManualEntry && !keepsGeneratedCategory {
-            errorMessage = L(
-                "Depotkauf, Depotverkauf und Sparplan entstehen nur über das Depot.",
-                "Portfolio buys, sales, and savings plans are created from the portfolio."
-            )
+            errorMessage = Strings.Finance.portfolioBuysSalesAndSavingsPlans
             return false
         }
         guard !title.trimmingCharacters(in: .whitespaces).isEmpty else {
-            errorMessage = L("Bitte einen Titel eingeben.", "Please enter a title.")
+            errorMessage = Strings.Finance.pleaseEnterATitle
             return false
         }
         guard let rawAmount = Money.cents(from: amountText), rawAmount != 0 else {
-            errorMessage = L("Bitte einen gültigen Betrag eingeben.", "Please enter a valid amount.")
+            errorMessage = Strings.Finance.pleaseEnterAValidAmount
             return false
         }
         let portfolios = Set(accounts.filter { $0.kind == .portfolio }.map(\.id))
         if category.usesTwoAccounts {
             guard let fromAccountID, let toAccountID, fromAccountID != toAccountID else {
-                errorMessage = L("Für eine Umbuchung werden zwei verschiedene Konten benötigt.", "A transfer needs two different accounts.")
+                errorMessage = Strings.Finance.aTransferNeedsTwoDifferentAccounts
                 return false
             }
             switch category {
             case .portfolioBuy, .savingsPlan:
                 guard portfolios.contains(toAccountID), !portfolios.contains(fromAccountID) else {
-                    errorMessage = L("Wähle ein Konto und ein Depot.", "Choose an account and a portfolio.")
+                    errorMessage = Strings.Finance.chooseAnAccountAndAPortfolio
                     return false
                 }
             case .portfolioSale:
                 guard portfolios.contains(fromAccountID), !portfolios.contains(toAccountID) else {
-                    errorMessage = L("Wähle ein Depot und ein Konto.", "Choose a portfolio and an account.")
+                    errorMessage = Strings.Finance.chooseAPortfolioAndAnAccount
                     return false
                 }
             case .transfer:
                 guard !portfolios.contains(fromAccountID), !portfolios.contains(toAccountID) else {
-                    errorMessage = L("Eine Umbuchung läuft nicht über das Depot.", "A transfer does not use the portfolio.")
+                    errorMessage = Strings.Finance.aTransferDoesNotUseThe
                     return false
                 }
             case .income, .interest, .dividend, .cashback, .portfolioGift, .expense, .refund, .adjustment:
                 break
             }
         } else if accountID == nil {
-            errorMessage = L("Bitte ein Konto auswählen.", "Please select an account.")
+            errorMessage = Strings.Finance.pleaseSelectAnAccount
             return false
         } else if let accountID, portfolios.contains(accountID), category != .cashback, category != .portfolioGift {
-            errorMessage = L("Für diese Buchung steht das Depot nicht zur Auswahl.", "The portfolio is not available for this transaction.")
+            errorMessage = Strings.Finance.thePortfolioIsNotAvailableFor
             return false
         }
         if category == .refund {
@@ -215,7 +212,7 @@ final class TransactionFormViewModel: ObservableObject {
                   refundOriginalID != id,
                   entries.contains(where: { $0.id == refundOriginalID && $0.kind == .expense })
             else {
-                errorMessage = L("Bitte die ursprüngliche Ausgabe wählen.", "Please choose the original expense.")
+                errorMessage = Strings.Finance.pleaseChooseTheOriginalExpense
                 return false
             }
         }
@@ -229,7 +226,7 @@ final class TransactionFormViewModel: ObservableObject {
             poolValues = []
         }
         guard variableValues != nil, poolValues != nil else {
-            errorMessage = L("Alle Splits benötigen Ziel und Betrag.", "Every split needs a target and amount.")
+            errorMessage = Strings.Finance.everySplitNeedsATargetAnd
             return false
         }
         let previousShoppingID = existing?.shoppingItemID
@@ -239,18 +236,15 @@ final class TransactionFormViewModel: ObservableObject {
             variableValues = [(only.targetID, absolute)]
         }
         if let values = variableValues, !values.isEmpty, values.reduce(0, { $0 + $1.amount }) != absolute {
-            errorMessage = L("Variable Splits müssen dem Gesamtbetrag entsprechen.", "Variable splits must equal the total.")
+            errorMessage = Strings.Finance.variableSplitsMustEqualTheTotal
             return false
         }
         if let values = poolValues, !values.isEmpty, values.reduce(0, { $0 + $1.amount }) != absolute {
-            errorMessage = L("Pool-Splits müssen dem Gesamtbetrag entsprechen.", "Pool splits must equal the total.")
+            errorMessage = Strings.Finance.poolSplitsMustEqualTheTotal
             return false
         }
         if variableValues?.isEmpty == false && (fixedCostID != nil || shoppingItemID != nil) {
-            errorMessage = L(
-                "Variable Splits können nicht zugleich Fixkosten oder einem Einkauf zugeordnet werden.",
-                "Variable splits cannot also be assigned to a fixed cost or shopping item."
-            )
+            errorMessage = Strings.Finance.variableSplitsCannotAlsoBeAssigned
             return false
         }
 

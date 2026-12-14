@@ -279,7 +279,8 @@ extension LififyRuleTests {
 
         @Test func settlePaysEachDayOnce() async throws {
             try await withTestStore { store in
-                let challenge = ChallengeItem(title: "Kein Zucker", category: .abstinence, startDate: start, rewardCoins: 5)
+                // A day pays a third of the base coins: 15 → 5.
+                let challenge = ChallengeItem(title: "Kein Zucker", category: .abstinence, startDate: start, rewardCoins: 15)
                 store.context.insert(challenge)
                 let now = start.addingTimeInterval(30 * 60)
                 AbstinenceService.settle(context: store.context, now: now)

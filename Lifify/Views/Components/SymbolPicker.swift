@@ -78,8 +78,8 @@ enum SymbolCatalog {
             "chart.line.uptrend.xyaxis", "chart.pie", "percent", "repeat", "arrow.left.arrow.right"
         ]
         return symbols.map { SymbolChoice(name: $0, title: $0) } + [
-            SymbolChoice(name: "symbol.hemp-leaf", title: L("Hanfblatt", "Hemp leaf")),
-            SymbolChoice(name: "symbol.cigarette", title: L("Zigarette", "Cigarette"))
+            SymbolChoice(name: "symbol.hemp-leaf", title: Strings.General.hempLeaf),
+            SymbolChoice(name: "symbol.cigarette", title: Strings.General.cigarette)
         ]
     }
 }
@@ -139,7 +139,7 @@ struct SymbolPicker: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(L("Fertig", "Done")) { isPresented = false }
+                        Button(Strings.General.done2) { isPresented = false }
                     }
                 }
             }

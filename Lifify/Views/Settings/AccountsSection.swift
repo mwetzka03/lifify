@@ -29,12 +29,10 @@ struct AccountsSection: View {
             Button {
                 showingNew = true
             } label: {
-                Label(L("Konto anlegen", "Add account"), systemImage: "plus")
+                Label(Strings.Finance.addAccount, systemImage: "plus")
             }
         } header: {
-            Text(L("Konten", "Accounts"))
-        } footer: {
-            Text(L("Tippen bearbeitet ein Konto, Wischen löscht es. Das Hauptkonto bleibt.", "Tap to edit an account, swipe to delete it. The main account stays."))
+            InfoHeader(Strings.General.accounts, info: Strings.Finance.tapToEditAnAccountSwipe)
         }
         .appGlassRow()
     }
@@ -47,7 +45,7 @@ struct AccountsSection: View {
                 Text(accountSubtitle(account)).font(.caption).foregroundStyle(.secondary)
             }
             if account.isMain {
-                Text(L("Hauptkonto", "Main")).font(.caption).appAccentForeground()
+                Text(Strings.Finance.main).font(.caption).appAccentForeground()
             }
             Spacer()
             Image(systemName: account.isLiquid ? "drop.fill" : "drop")
@@ -131,18 +129,18 @@ private struct AccountForm: View {
         NavigationStack {
             AppForm {
                 Section {
-                TextField(L("Name", "Name"), text: $name)
-                Picker(L("Kontotyp", "Account type"), selection: $kind) {
+                TextField(Strings.General.name, text: $name)
+                Picker(Strings.Finance.accountType, selection: $kind) {
                     ForEach(AccountKind.allCases) { Text($0.label).tag($0) }
                 }
                 TextField("IBAN", text: $iban).textInputAutocapitalization(.characters)
-                Toggle(L("Liquide", "Liquid"), isOn: $liquid)
+                Toggle(Strings.Finance.liquid, isOn: $liquid)
                 if kind == .checking {
-                    Toggle(L("Hauptkonto", "Main account"), isOn: $main)
+                    Toggle(Strings.General.mainAccount, isOn: $main)
                 }
                 if kind == .savings {
-                    Picker(L("Oberspartopf", "Savings group"), selection: $parentID) {
-                        Text(L("Keiner", "None")).tag(Optional<UUID>.none)
+                    Picker(Strings.General.savingsGroup, selection: $parentID) {
+                        Text(Strings.General.none2).tag(Optional<UUID>.none)
                         ForEach(allAccounts.filter { $0.kind == .savingsGroup }) {
                             Text($0.name).tag(Optional($0.id))
                         }
@@ -150,15 +148,12 @@ private struct AccountForm: View {
                 }
                 if kind == .portfolio {
                     if linkableCheckingAccounts.isEmpty {
-                        Text(L(
-                            "Lege zuerst ein Girokonto an. Ein Depot muss daran hängen.",
-                            "Create a checking account first. A portfolio has to be linked to one."
-                        ))
+                        Text(Strings.Finance.createACheckingAccountFirstA)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     } else {
-                        Picker(L("Verknüpftes Girokonto", "Linked checking account"), selection: $linkedCheckingID) {
-                            Text(L("Auswählen", "Choose")).tag(Optional<UUID>.none)
+                        Picker(Strings.Finance.linkedCheckingAccount, selection: $linkedCheckingID) {
+                            Text(Strings.Finance.choose).tag(Optional<UUID>.none)
                             ForEach(linkableCheckingAccounts) { Text($0.name).tag(Optional($0.id)) }
                         }
                     }
@@ -170,11 +165,11 @@ private struct AccountForm: View {
                 .appGlassRow()
             }
             .appGlassList()
-            .navigationTitle(L("Konto", "Account"))
+            .navigationTitle(Strings.General.account)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }
@@ -193,10 +188,7 @@ private struct AccountForm: View {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         if kind == .portfolio, linkedCheckingID == nil {
-            validationMessage = L(
-                "Ein Depot muss mit einem Girokonto verknüpft sein.",
-                "A portfolio must be linked to a checking account."
-            )
+            validationMessage = Strings.Finance.aPortfolioMustBeLinkedTo
             return
         }
         if main { allAccounts.forEach { $0.isMain = false } }

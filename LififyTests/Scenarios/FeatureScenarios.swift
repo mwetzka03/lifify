@@ -88,11 +88,16 @@ enum FeatureScenarios {
         let bordeaux = AppLook.accent(.light, palette: .bordeaux)
         let violet = AppLook.accent(.light, palette: .violet)
         let passed = AppPalette.allCases.allSatisfy(AppLook.modesDiffer(palette:))
-            && labels.count == 4
-            && (labels[0] == "Grün" || labels[0] == "Green")
-            && (labels[1] == "Blau" || labels[1] == "Blue")
+            && labels.count == 8
+            && (labels[4] == "Messing" || labels[4] == "Brass")
+            && AppLook.accent(.dark, palette: .brass).red > AppLook.accent(.dark, palette: .brass).blue
+            && labels[0] == "Jade"
+            && (labels[1] == "Ozean" || labels[1] == "Ocean")
             && labels[2] == "Bordeaux"
-            && (labels[3] == "Violett" || labels[3] == "Violet")
+            && labels[3] == "Amethyst"
+            && AppPalette.allCases.allSatisfy { a in
+                AppPalette.allCases.filter { AppLook.accent(.light, palette: $0) == AppLook.accent(.light, palette: a) }.count == 1
+            }
             && blue.blue > green.blue
             && blue.blue > blue.red
             && bordeaux.red > green.red
@@ -160,8 +165,6 @@ enum FeatureScenarios {
             && symbols == ["dumbbell.fill", "fork.knife"]
             && CardBoard.toolbarMinHeight == 36
             && CardBoard.toolbarVerticalPadding == 3
-            && (ChallengeCreateCopy.abstinence == "Abstinenz anlegen" || ChallengeCreateCopy.abstinence == "Create abstinence")
-            && (ChallengeCreateCopy.sport == "Sport anlegen" || ChallengeCreateCopy.sport == "Create sport")
             && (duration == "Einmalig - 30 Minuten" || duration == "Once - 30 minutes")
             && bubbles.first == L("Alle Konten", "All accounts")
             && bubbles.last == L("Depot", "Portfolio")

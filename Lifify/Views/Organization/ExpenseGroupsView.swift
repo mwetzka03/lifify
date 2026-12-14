@@ -35,12 +35,12 @@ struct ExpenseGroupsView: View {
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) { delete(group) } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                     Button { edited = group } label: {
-                        Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        Label(Strings.General.edit, systemImage: "pencil")
                     }
                     .appAccentTint()
                 }
@@ -48,10 +48,10 @@ struct ExpenseGroupsView: View {
             }
         }
         .overlay {
-            if groups.isEmpty { ContentUnavailableView(L("Keine Ausgabengruppen", "No expense groups"), systemImage: "square.stack.3d.up") }
+            if groups.isEmpty { ContentUnavailableView(Strings.Finance.noExpenseGroups, systemImage: "square.stack.3d.up") }
         }
         .appGlassList()
-        .navigationTitle(L("Ausgabengruppen", "Expense groups"))
+        .navigationTitle(Strings.Finance.expenseGroups)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { ExpenseGroupForm(group: nil) }
         .sheet(item: $edited) { ExpenseGroupForm(group: $0) }
@@ -94,7 +94,7 @@ private struct ExpenseGroupDetailView: View {
             }
             Section {
                 if assigned.isEmpty {
-                    Text(L("Noch keine Buchung zugeordnet.", "No transaction assigned yet."))
+                    Text(Strings.Finance.noTransactionAssignedYet)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(assigned) { entry in
@@ -112,18 +112,13 @@ private struct ExpenseGroupDetailView: View {
                         Button {
                             ExpenseGroupAssignmentStore.clear(entryID: entry.id)
                         } label: {
-                            Label(L("Entfernen", "Remove"), systemImage: "minus.circle")
+                            Label(Strings.Finance.remove, systemImage: "minus.circle")
                         }
                         .tint(.orange)
                     }
                 }
             } header: {
-                Text("\(L("Summe", "Total")): \(Money.string(cents: assigned.reduce(0) { $0 + abs($1.amountCents) }))")
-            } footer: {
-                Text(L(
-                    "Die Gruppe gilt nur hier. Die Buchung selbst bleibt unverändert.",
-                    "The group applies only here. The transaction itself stays unchanged."
-                ))
+                InfoHeader("\(Strings.Finance.total): \(Money.string(cents: assigned.reduce(0) { $0 + abs($1.amountCents) }))", info: Strings.Finance.theGroupAppliesOnlyHereThe)
             }
             .appGlassRow()
         }
@@ -153,16 +148,16 @@ private struct ExpenseGroupForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Name", "Name"), text: $name)
-                AppDateField(title: L("Datum", "Date"), selection: $date)
-                TextField(L("Notiz", "Note"), text: $notes, axis: .vertical)
+                TextField(Strings.General.name, text: $name)
+                AppDateField(title: Strings.Finance.date, selection: $date)
+                TextField(Strings.Finance.note, text: $notes, axis: .vertical)
             }
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neue Gruppe", "New group") : L("Gruppe bearbeiten", "Edit group"))
+            .navigationTitle(existing == nil ? Strings.General.newGroup : Strings.General.editGroup)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         guard !name.isEmpty else { return }
                         if let existing {
                             existing.name = name
@@ -216,17 +211,17 @@ private struct ExpenseBookingPicker: View {
                 .buttonStyle(.plain)
                 .appGlassRow()
             }
-            .searchable(text: $query, prompt: L("Buchung suchen", "Search transactions"))
+            .searchable(text: $query, prompt: Strings.Finance.searchTransactions)
             .appGlassList()
-            .navigationTitle(L("Buchungen zuweisen", "Assign transactions"))
+            .navigationTitle(Strings.Finance.assignTransactions)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 selected = Set(ExpenseGroupAssignmentStore.entryIDs(in: groupID))
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         ExpenseGroupAssignmentStore.replace(groupID: groupID, entryIDs: selected)
                         dismiss()
                     }

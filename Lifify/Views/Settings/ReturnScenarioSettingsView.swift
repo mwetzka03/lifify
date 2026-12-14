@@ -15,18 +15,15 @@ struct ReturnScenarioSettingsView: View {
         let _ = revision
         AppForm {
             Section {
-                Toggle(L("Renditeszenario", "Return scenario"), isOn: $isEnabled)
-            } footer: {
-                Text(L(
-                    "ETFs wachsen in künftigen Zeiträumen mit ihrer eigenen Durchschnittsrendite aus 10 Jahren, sonst 5 Jahren, sonst 3 %. Vergangene Renditen sind keine Garantie.",
-                    "ETFs grow in future periods at their own average return over 10 years, else 5 years, else 3 %. Past returns are no guarantee."
-                ))
+                Toggle(Strings.General.returnScenario, isOn: $isEnabled)
+            } header: {
+                InfoHeader(Strings.Finance.forecast, info: Strings.Finance.withoutTheScenarioThePortfolioForecast)
             }
             .appGlassRow()
             if isEnabled {
-                Section(L("Positionen", "Positions")) {
+                Section(Strings.Finance.positions) {
                     ForEach(holdings) { holdingRow($0) }
-                    Button(isLoading ? L("Wird geladen", "Loading") : L("Renditen aktualisieren", "Refresh returns")) {
+                    Button(isLoading ? Strings.General.loading : Strings.Finance.refreshReturns) {
                         Task { await refresh() }
                     }
                     .disabled(isLoading || holdings.isEmpty)
@@ -35,7 +32,7 @@ struct ReturnScenarioSettingsView: View {
             }
         }
         .appGlassList()
-        .navigationTitle(L("Renditeszenario", "Return scenario"))
+        .navigationTitle(Strings.General.returnScenario)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: isEnabled) {
             if isEnabled { await refresh() }
@@ -52,7 +49,7 @@ struct ReturnScenarioSettingsView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            Picker(L("Art", "Type"), selection: overrideBinding(holding)) {
+            Picker(Strings.Finance.typeText, selection: overrideBinding(holding)) {
                 ForEach(ETFOverride.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -61,7 +58,7 @@ struct ReturnScenarioSettingsView: View {
 
     /// The rate with its basis, or a note that the position does not grow.
     private func rateText(_ holding: PortfolioHolding) -> String {
-        guard ReturnScenario.isETF(holding) else { return L("Kein ETF", "Not an ETF") }
+        guard ReturnScenario.isETF(holding) else { return Strings.Finance.notAnEtf }
         let rate = ReturnScenario.storedRate(for: holding.symbol)
         let percent = (rate?.annual ?? ReturnScenario.standardAnnual)
             .formatted(.percent.precision(.fractionLength(1)))

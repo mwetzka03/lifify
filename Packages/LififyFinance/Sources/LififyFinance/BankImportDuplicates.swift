@@ -215,10 +215,7 @@ public enum BankImportDuplicates {
         include: Bool,
         existingCount: Int
     ) -> ImportSimilarChoice {
-        let title = leftover?.title ?? L(
-            "\(existingCount) Buchungen an diesem Tag",
-            "\(existingCount) bookings on this day"
-        )
+        let title = leftover?.title ?? Strings.Finance.bookingsOnThisDay(existingCount)
         return ImportSimilarChoice(
             id: UUID(),
             fingerprint: row.fingerprint,

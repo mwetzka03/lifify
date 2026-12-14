@@ -29,38 +29,34 @@ struct DataManagementView: View {
 
     var body: some View {
         AppForm {
-            Section(L("JSON-Sicherung", "JSON backup")) {
+            Section {
                 Button {
                     createBackup(.all)
                 } label: {
-                    Label(L("Gesamte App exportieren", "Export entire app"), systemImage: "square.and.arrow.up")
+                    Label(Strings.General.exportEntireApp, systemImage: "square.and.arrow.up")
                 }
                 Button {
                     createBackup(.finance)
                 } label: {
-                    Label(L("Finanzen exportieren", "Export finance"), systemImage: "eurosign.circle")
+                    Label(Strings.General.exportFinance, systemImage: "eurosign.circle")
                 }
                 Button {
                     createBackup(.challenges)
                 } label: {
-                    Label(L("Challenges und Kalender exportieren", "Export challenges and calendar"), systemImage: "target")
+                    Label(Strings.General.exportChallenges, systemImage: "trophy.circle")
                 }
                 Button {
                     createBackup(.training)
                 } label: {
-                    Label(L("Gesundheit exportieren (Training und Mahlzeiten)", "Export health (training and meals)"), systemImage: "heart.text.square")
+                    Label(Strings.General.exportHealth, systemImage: "heart.circle")
                 }
                 Button {
                     importingBackup = true
                 } label: {
-                    Label(L("Sicherung wiederherstellen", "Restore backup"), systemImage: "arrow.clockwise.icloud")
+                    Label(Strings.General.restoreBackup, systemImage: "arrow.clockwise.icloud")
                 }
-                Text(L(
-                    "Eine Teilsicherung ersetzt nur diesen Bereich. Eine volle Sicherung ersetzt alles. Fotos sind nicht enthalten.",
-                    "A partial backup replaces only that area. A full backup replaces everything. Photos are not included."
-                ))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            } header: {
+                InfoHeader(Strings.General.backup, info: Strings.General.exportCreatesAJsonFileYou)
             }
             .appGlassRow()
 
@@ -68,10 +64,9 @@ struct DataManagementView: View {
                 NavigationLink {
                     AutoBackupSettingsView()
                 } label: {
-                    Label(L("Automatische Sicherung", "Automatic backup"), systemImage: "clock.arrow.circlepath")
+                    SettingsCategoryLabel(title: Strings.General.automaticBackup, systemImage: "clock.arrow.circlepath",
+                                          value: AutoBackup.shortStatus())
                 }
-            } footer: {
-                Text(AutoBackup.statusText())
             }
             .appGlassRow()
 
@@ -79,35 +74,35 @@ struct DataManagementView: View {
                 Button(role: .destructive) {
                     destructiveAction = .deleteFinance
                 } label: {
-                    Label(L("Finanzen löschen", "Delete finance"), systemImage: "eurosign.circle")
+                    Label(Strings.General.deleteFinance, systemImage: "eurosign.circle")
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteHealth
                 } label: {
-                    Label(L("Gesundheit löschen (Training und Mahlzeiten)", "Delete health (training and meals)"), systemImage: "heart.text.square")
+                    Label(Strings.General.deleteHealth, systemImage: "heart.circle")
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteChallenges
                 } label: {
-                    Label(L("Challenges löschen", "Delete challenges"), systemImage: "target")
+                    Label(Strings.General.deleteChallenges, systemImage: "trophy.circle")
                 }
                 Button(role: .destructive) {
                     destructiveAction = .deleteData
                 } label: {
-                    Label(L("Alle Daten löschen", "Delete all data"), systemImage: "trash")
+                    Label(Strings.General.deleteAllData, systemImage: "trash")
                 }
                 Button(role: .destructive) {
                     destructiveAction = .resetApp
                 } label: {
-                    Label(L("App zurücksetzen", "Reset app"), systemImage: "arrow.counterclockwise")
+                    Label(Strings.General.resetApp, systemImage: "arrow.counterclockwise")
                 }
             } header: {
-                Text(L("Zurücksetzen", "Reset"))
+                InfoHeader(Strings.General.reset, info: Strings.General.deleteRemovesAnAreaSData)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Daten", "Data"))
+        .navigationTitle(Strings.General.data)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
             destructiveAction?.title ?? "",
@@ -117,14 +112,14 @@ struct DataManagementView: View {
             ),
             titleVisibility: .visible
         ) {
-            Button(L("Abbrechen", "Cancel"), role: .cancel) {}
-            Button(L("Endgültig löschen", "Delete permanently"), role: .destructive) {
+            Button(Strings.General.cancel, role: .cancel) {}
+            Button(Strings.General.deletePermanently, role: .destructive) {
                 runDestructiveAction()
             }
         } message: {
             Text(destructiveAction?.message ?? "")
         }
-        .alert(L("Zurücksetzen fehlgeschlagen", "Reset failed"), isPresented: Binding(
+        .alert(Strings.General.resetFailed, isPresented: Binding(
             get: { resetError != nil },
             set: { if !$0 { resetError = nil } }
         )) {
@@ -151,7 +146,7 @@ struct DataManagementView: View {
         ) { result in
             if case let .failure(error) = result { viewModel.message = error.localizedDescription }
         }
-        .alert(L("Lifify", "Lifify"), isPresented: Binding(
+        .alert(Strings.General.lifify, isPresented: Binding(
             get: { viewModel.message != nil && viewModel.review == nil },
             set: { if !$0 { viewModel.message = nil } }
         )) {
@@ -223,9 +218,9 @@ struct FinanceImportSettings: View {
 
     var body: some View {
         Section {
-            Picker(L("Zielkonto", "Destination account"), selection: $viewModel.destination) {
-                Text(L("Auswählen", "Select")).tag(Optional<BankImportDestination>.none)
-                Text(L("Neues separates Girokonto", "New separate checking account")).tag(Optional(BankImportDestination.separateChecking))
+            Picker(Strings.General.destinationAccount, selection: $viewModel.destination) {
+                Text(Strings.General.select).tag(Optional<BankImportDestination>.none)
+                Text(Strings.General.newSeparateCheckingAccount).tag(Optional(BankImportDestination.separateChecking))
                 ForEach(accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }) { account in
                     Text(account.name).tag(Optional(BankImportDestination.account(account.id)))
                 }
@@ -233,32 +228,23 @@ struct FinanceImportSettings: View {
             Button {
                 importingBank = true
             } label: {
-                Label(L("CSV oder CAMT importieren", "Import CSV or CAMT"), systemImage: "square.and.arrow.down")
+                Label(Strings.General.importCsvOrCamt, systemImage: "square.and.arrow.down")
             }
             if viewModel.pendingBank != nil {
-                Text(L(
-                    "Wie hoch ist der aktuelle Kontostand auf diesem Konto?",
-                    "What is the current balance on this account?"
-                ))
+                Text(Strings.General.whatIsTheCurrentBalanceOn)
                 .font(.headline)
-                TextField(L("Aktueller Kontostand", "Current balance"), text: $viewModel.currentBalanceText)
+                TextField(Strings.General.currentBalance, text: $viewModel.currentBalanceText)
                     .keyboardType(.decimalPad)
-                Button(L("Import abschließen", "Finish import")) {
+                Button(Strings.General.finishImport) {
                     viewModel.commitPendingBank(context: context, existingEntries: entries)
                 }
                 .disabled(Money.cents(from: viewModel.currentBalanceText) == nil)
-                Button(L("Abbrechen", "Cancel"), role: .cancel) {
+                Button(Strings.General.cancel, role: .cancel) {
                     viewModel.cancelPendingBank()
                 }
             }
-            Text(L(
-                "CSV oder CAMT. Schon importierte Tage werden übersprungen; zum Schluss gibst du den Kontostand an.",
-                "CSV or CAMT. Days already imported are skipped; at the end you enter the balance."
-            ))
-            .font(.caption)
-            .foregroundStyle(.secondary)
         } header: {
-            Text(L("Bankimport", "Bank import"))
+            InfoHeader(Strings.General.bankImport, info: Strings.General.downloadYourTransactionsFromOnlineBanking)
         }
         .appGlassRow()
         .fileImporter(
@@ -285,41 +271,26 @@ enum DestructiveAction {
 
     var title: String {
         switch self {
-        case .deleteFinance: L("Finanzen löschen?", "Delete finance?")
-        case .deleteHealth: L("Gesundheit löschen?", "Delete health?")
-        case .deleteChallenges: L("Challenges löschen?", "Delete challenges?")
-        case .deleteData: L("Alle Daten löschen?", "Delete all data?")
-        case .resetApp: L("App vollständig zurücksetzen?", "Reset the entire app?")
+        case .deleteFinance: Strings.General.deleteFinance2
+        case .deleteHealth: Strings.General.deleteHealth2
+        case .deleteChallenges: Strings.General.deleteChallenges2
+        case .deleteData: Strings.General.deleteAllData2
+        case .resetApp: Strings.General.resetTheEntireApp
         }
     }
 
     var message: String {
         switch self {
         case .deleteFinance:
-            L(
-                "Buchungen, Budgets, Prognosen, Einkäufe, Schulden, Depot und Pools werden gelöscht. Konten, Challenges, Kalender und Trainings bleiben.",
-                "Transactions, budgets, forecasts, shopping, debts, holdings, and pools will be deleted. Accounts, challenges, calendar, and training remain."
-            )
+            Strings.General.transactionsBudgetsForecastsShoppingDebtsHoldings
         case .deleteHealth:
-            L(
-                "Trainingspläne, Einheiten, Mahlzeiten mit Fotos und die Verknüpfungen zu Challenges werden gelöscht. Fast-Food-Käufe dieser Mahlzeiten werden erstattet. Challenges, Kalender und Finanzen bleiben.",
-                "Workout plans, sessions, meals with photos, and the links to challenges will be deleted. Fast-food purchases of those meals are refunded. Challenges, calendar, and finance remain."
-            )
+            Strings.General.workoutPlansSessionsMealsWithPhotos
         case .deleteChallenges:
-            L(
-                "Challenges, Kalender, Shop, Coins und die Verknüpfungen zu Trainings werden gelöscht. Streak-Multiplikatoren, der Freeze-Faktor und die Abstinenz-Boni gehen auf die Standardwerte zurück. Trainingspläne und Finanzen bleiben.",
-                "Challenges, calendar, shop, coins, and the links to workouts will be deleted. Streak multipliers, the freeze factor, and the abstinence bonuses return to their defaults. Workout plans and finance remain."
-            )
+            Strings.General.challengesCalendarShopCoinsAndThe
         case .deleteData:
-            L(
-                "Buchungen, Budgets, Challenges und weitere Inhalte werden gelöscht. Streak-Multiplikatoren, der Freeze-Faktor und die Abstinenz-Boni gehen auf die Standardwerte zurück. Konten, Sprache und Erscheinungsbild bleiben.",
-                "Transactions, budgets, challenges, and other content will be deleted. Streak multipliers, the freeze factor, and the abstinence bonuses return to their defaults. Accounts, language, and appearance remain."
-            )
+            Strings.General.transactionsBudgetsChallengesAndOtherContent
         case .resetApp:
-            L(
-                "Auch Konten, Trainingsdaten und Einstellungen werden gelöscht. Danach beginnt die Ersteinrichtung erneut.",
-                "Accounts, workout data, and settings will also be deleted. Initial setup starts again afterward."
-            )
+            Strings.General.accountsWorkoutDataAndSettingsWill
         }
     }
 }

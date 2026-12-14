@@ -12,21 +12,21 @@ struct BudgetAlertSection: View {
 
     var body: some View {
         Section {
-            Toggle(L("Budget-Warnungen", "Budget warnings"), isOn: $enabled)
+            Toggle(Strings.Finance.budgetWarnings, isOn: $enabled)
             if enabled {
-                Toggle(L("Variable Kosten und Pools", "Variable costs and pools"), isOn: $budgets)
+                Toggle(Strings.Finance.variableCostsAndPools, isOn: $budgets)
                 if budgets {
                     Stepper(value: $first, in: 50...95, step: 5) {
-                        LabeledContent(L("Erste Warnung", "First warning"), value: "\(first) %")
+                        LabeledContent(Strings.Finance.firstWarning, value: "\(first) %")
                     }
                     Stepper(value: $second, in: 100...150, step: 5) {
-                        LabeledContent(L("Zweite Warnung", "Second warning"), value: "\(second) %")
+                        LabeledContent(Strings.Finance.secondWarning, value: "\(second) %")
                     }
                 }
-                Toggle(L("Tagesbudget überschritten", "Daily budget exceeded"), isOn: $daily)
+                Toggle(Strings.Finance.dailyBudgetExceeded, isOn: $daily)
             }
-        } footer: {
-            Text(L("Eine Mitteilung pro Schwelle und Zeitraum.", "One notice per threshold and period."))
+        } header: {
+            InfoHeader(Strings.Finance.budgetWarnings, info: Strings.Finance.lififyNotifiesYouWhenAVariable)
         }
         .appGlassRow()
     }

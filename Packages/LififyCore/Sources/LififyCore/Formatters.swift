@@ -1,10 +1,5 @@
 import Foundation
 
-/// Returns the text in the language chosen in the app.
-public func L(_ german: String, _ english: String) -> String {
-    AppDefaults.store.string(forKey: "appLanguage") == "en" ? english : german
-}
-
 /// Formats and parses amounts stored as whole cents.
 public enum Money {
     /// Formats cents as a euro amount.
@@ -13,6 +8,13 @@ public enum Money {
         formatter.numberStyle = .currency
         formatter.locale = Locale(identifier: AppDefaults.store.string(forKey: "appLanguage") == "en" ? "en_US" : "de_DE")
         return formatter.string(from: NSNumber(value: Double(cents) / 100)) ?? "\(Double(cents) / 100)"
+    }
+
+    /// Formats cents for an input field, such as "12,50", which ``cents(from:)`` reads back.
+    public static func inputText(cents: Int) -> String {
+        let sign = cents < 0 ? "-" : ""
+        let value = abs(cents)
+        return "\(sign)\(value / 100),\(String(format: "%02d", value % 100))"
     }
 
     /// Formats cents with a plus sign for positive amounts.
@@ -162,6 +164,15 @@ extension Date {
     public var monthKey: String {
         let parts = Date.keyCalendar.dateComponents([.year, .month], from: self)
         return Date.padded(parts.year ?? 0, 4) + "-" + Date.padded(parts.month ?? 0, 2)
+    }
+
+    /// The start of the day a `yyyy-MM-dd` key names, or `nil` for another text.
+    public init?(dayKey: String) {
+        let parts = dayKey.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = Date.keyCalendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return nil }
+        self = date
     }
 
     /// The day as `yyyy-MM-dd`.
