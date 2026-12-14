@@ -167,6 +167,7 @@ public enum ChallengeService {
             ? (pauses ?? (usesStoredState ? ChallengePauseStore.all() : []))
             : []
         let interval = max(ReminderLinkStore.metadata(for: challenge.externalIdentifier)?.interval ?? 1, 1)
+        let weeklyGoal = kind == .week ? weeklyGoal(for: challenge, schedule: schedule) : nil
         var streak = 0
         var freezesLeft = StreakFreeze.startingCount + max(state.purchased, 0)
         var used: [String] = []
@@ -190,6 +191,7 @@ public enum ChallengeService {
                 rangeStart: rangeStart,
                 rangeEnd: rangeEnd,
                 pauses: paused,
+                weeklyGoal: weeklyGoal,
                 calendar: calendar
             )
             let windowEnd = rangeEnd.map { min(period.end, $0) } ?? period.end
@@ -469,11 +471,20 @@ public enum ChallengeService {
         rangeStart: Date,
         rangeEnd: Date?,
         pauses: [ChallengePause],
+        weeklyGoal: Int?,
         calendar: Calendar
     ) -> Int {
         let clippedEnd = rangeEnd.map { min(period.end, $0) } ?? period.end
         guard period.start < clippedEnd else { return 0 }
         let isPaused = { (day: Date) in pauses.contains { $0.contains(day, calendar: calendar) } }
+        if let weeklyGoal {
+            guard weekIsScheduled(period.start, rangeStart: rangeStart, interval: interval, calendar: calendar) else { return 0 }
+            let openDays = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: period.start) }
+                .filter { $0 >= rangeStart && $0 < clippedEnd && !isPaused($0) }
+            // A goal typed by hand counts on any day; one read from weekdays only on those days.
+            let weekdays = WeeklyTarget.manual(for: challenge.id) == nil ? challenge.weekdaySet : []
+            return WeeklyTarget.quota(target: weeklyGoal, openDays: openDays, weekdays: weekdays, calendar: calendar)
+        }
         if schedule.usesCalendar {
             return schedule.events.filter { event in
                 event.startDate >= period.start && event.startDate < clippedEnd && !isPaused(event.startDate)
@@ -501,6 +512,14 @@ public enum ChallengeService {
             guard yearIsScheduled(period.start, rangeStart: rangeStart, interval: interval, calendar: calendar) else { return 0 }
             return period.end > rangeStart && period.start < clippedEnd && !touchesPause ? 1 : 0
         }
+    }
+
+    /// The fixed goal of a weekly challenge, typed or read from its schedule; nil keeps the
+    /// weekday rule of an unlinked challenge.
+    private static func weeklyGoal(for challenge: ChallengeItem, schedule: EventSchedule) -> Int? {
+        if let manual = WeeklyTarget.manual(for: challenge.id) { return manual }
+        guard schedule.usesCalendar else { return nil }
+        return WeeklyTarget.automatic(weekdays: challenge.weekdaySet, eventDates: schedule.events.map(\.startDate)) ?? 1
     }
 
     /// Says whether the interval includes this week.

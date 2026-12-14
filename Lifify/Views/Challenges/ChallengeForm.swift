@@ -26,6 +26,8 @@ struct ChallengeForm: View {
     @State private var hasEndDate: Bool
     @State private var endDate: Date
     @State private var weekdays: Set<Int>
+    /// The goal per week typed by hand; 0 follows the schedule.
+    @State private var weeklyGoal: Int
     @State private var rewardCoins: Int
     @State private var streaksEnabled: Bool
     @State private var difficulty: AbstinenceDifficulty
@@ -61,6 +63,7 @@ struct ChallengeForm: View {
         _hasEndDate = State(initialValue: challenge?.endDate != nil || reminderMetadata?.endDate != nil)
         _endDate = State(initialValue: challenge?.endDate ?? reminderMetadata?.endDate ?? Calendar.current.date(byAdding: .month, value: 1, to: .now)!)
         _weekdays = State(initialValue: challenge?.weekdaySet ?? reminderMetadata?.weekdays ?? [])
+        _weeklyGoal = State(initialValue: challenge.flatMap { WeeklyTarget.manual(for: $0.id) } ?? 0)
         _rewardCoins = State(initialValue: challenge?.rewardCoins ?? ChallengeDifficulty.medium.suggestedCoins)
         _challengeDifficulty = State(initialValue: challenge.map { ChallengeDifficultyStore.difficulty(for: $0.id) } ?? .medium)
         _createsMilestone = State(initialValue: challenge.map { MilestoneStore.hasChallengeLadder($0.id) } ?? true)
@@ -383,12 +386,27 @@ struct ChallengeForm: View {
                 }
                 if recurrence == .weekly {
                     WeekdayPicker(selection: $weekdays)
+                    weeklyGoalStepper
                 }
                 rewardFields
                 if recurrence != .none { streakToggle }
             }
         }
         .appGlassRow()
+    }
+
+    /// The goal per week; "Automatic" follows the weekdays or the linked calendar events.
+    private var weeklyGoalStepper: some View {
+        Stepper(value: $weeklyGoal, in: 0...7) {
+            SettingLabel(
+                title: L("Ziel pro Woche", "Goal per week"),
+                detail: L(
+                    "So oft pro Woche muss die Challenge erledigt sein, damit die Streak hält. „Automatisch“ nimmt die gewählten Wochentage oder, mit verknüpftem Kalender, die Termine einer Woche. Erreichst du das Ziel bis Sonntag nicht, fällt die Streak auf 0, außer ein Freeze deckt die Woche. Beispiel: Ziel 3, Streak 3, diese Woche ein Training: Die Streak zeigt 4, am Sonntagabend ohne Freeze aber 0.",
+                    "This many check-offs a week keep the streak. \"Automatic\" uses the chosen weekdays or, with a linked calendar, the events of a week. Miss the goal by Sunday and the streak drops to 0 unless a freeze covers the week. Example: goal 3, streak 3, one training this week: the streak shows 4, but 0 on Sunday night without a freeze."
+                )
+            )
+            .badge(weeklyGoal == 0 ? L("Automatisch", "Automatic") : "\(weeklyGoal)×")
+        }
     }
 
     /// Close, and save unless the challenge comes read-only from Reminders.
@@ -572,6 +590,7 @@ struct ChallengeForm: View {
         challenge.weekdaySet = !abstinence && recurrence == .weekly ? weekdays : []
         challenge.rewardCoins = max(rewardCoins, 0)
         challenge.streakTarget = 0
+        WeeklyTarget.setManual(!abstinence && recurrence == .weekly ? weeklyGoal : nil, for: challenge.id)
         storeStreakSettings(of: challenge, abstinence: abstinence)
         if existing == nil, savedChallenge == nil {
             context.insert(challenge)

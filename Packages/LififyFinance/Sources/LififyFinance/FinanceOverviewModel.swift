@@ -103,8 +103,23 @@ public struct FinanceOverviewData {
 
     /// The gain of the scope's positions at the end of the selected period, in the chosen basis and unit.
     public func portfolioChange(basis: String, unit: String) -> (text: String, cents: Int) {
-        let day = selectedPeriod?.end ?? FinanceClock.now
-        let positions = scopedHoldings
+        Self.portfolioChange(of: scopedHoldings, in: selectedPeriod, basis: basis, unit: unit)
+    }
+
+    /// The gain of positions in a period. The running period is valued today, like the figure above
+    /// it: its end lies ahead, and a future day only adds forecast growth, which is zero without
+    /// the return scenario, so "today" showed 0 % before.
+    ///
+    /// - Parameters:
+    ///   - positions: The positions in scope.
+    ///   - period: The selected period; nil means today.
+    ///   - basis: The raw value of a ``PortfolioBasis``.
+    ///   - unit: The raw value of a ``PortfolioUnit``.
+    /// - Returns: The text and the signed cents.
+    public static func portfolioChange(
+        of positions: [PortfolioHolding], in period: ForecastPeriod?, basis: String, unit: String
+    ) -> (text: String, cents: Int) {
+        let day = period?.depotValuationDay() ?? FinanceClock.now
         let total = positions.reduce(HoldingPerformance()) { $0.adding(projectedPerformance($1, through: day, holdings: positions)) }
         return total.selected(basis: basis, unit: unit)
     }

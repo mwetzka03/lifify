@@ -66,6 +66,15 @@
 
 ### Training and sport challenges
 
+- A weekly challenge has a goal per week (form › "Goal per week"; link kind
+  `weeklyTarget`, in the challenge backup). "Automatic" takes the chosen
+  weekdays, else, with a linked calendar, the most linked events in one week.
+  Check-offs on any day of the week count. A week below the goal spends a
+  freeze, or without one sets the streak to 0 when the week ends; the open
+  week already adds its check-offs. A first week that starts late, or a week
+  with paused days, needs only the days left (`WeeklyTarget.quota`). The goal
+  no longer comes from a past week's events, because past training events
+  without a training are deleted, which left a missed week without a goal.
 - A training plan, a challenge, and an event can be linked many-to-many.
   Several plans can hang on one recurring event; finishing one of them checks
   the challenge.
@@ -318,6 +327,16 @@
 
 ### Training und Sport-Challenges
 
+- Eine wöchentliche Challenge hat ein Ziel pro Woche (Formular › „Ziel pro
+  Woche“; Verknüpfungsart `weeklyTarget`, im Challenge-Backup). „Automatisch“
+  nimmt die gewählten Wochentage, sonst mit verknüpftem Kalender die meisten
+  verknüpften Termine einer Woche. Haken an jedem Tag der Woche zählen. Eine
+  Woche unter dem Ziel verbraucht einen Freeze oder setzt ohne Freeze die
+  Streak am Wochenende auf 0; die laufende Woche zählt ihre Haken schon mit.
+  Eine erste Woche, die spät beginnt, oder eine Woche mit Pausentagen braucht
+  nur die verbleibenden Tage (`WeeklyTarget.quota`). Das Ziel kommt nicht mehr
+  aus den Terminen einer vergangenen Woche, denn vergangene Trainingstermine
+  ohne Training werden gelöscht, und eine verpasste Woche hatte dann kein Ziel.
 - Trainingsplan, Challenge und Termin lassen sich n:m verknüpfen. An einem
   wiederkehrenden Termin können mehrere Pläne hängen; wird einer absolviert,
   ist die Challenge abgehakt.

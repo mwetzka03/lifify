@@ -105,6 +105,10 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case abstinenceSavings
     /// The shop reward Lifify keeps for an abstinence's exception, keyed by challenge, value reward ID.
     case abstinenceExceptionOffer
+    /// A weekly challenge's own goal per week, keyed by challenge, value the count.
+    case weeklyTarget
+    /// How many exceptions an abstinence allows, keyed by challenge, value "count/week" or "count/month".
+    case abstinenceExceptionLimit
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
@@ -115,7 +119,7 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges,
-        .abstinenceSavings, .abstinenceExceptionOffer]
+        .abstinenceSavings, .abstinenceExceptionOffer, .weeklyTarget, .abstinenceExceptionLimit]
     /// Temporary developer data that a backup must never carry.
     public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }

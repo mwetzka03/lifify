@@ -210,7 +210,7 @@ struct PortfolioRowContent: View {
             kindBadge(kind)
             VStack(alignment: .leading, spacing: 3) {
                 Text(row.holding.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
-                Text("\(kind.label) · \(row.quantity.formatted()) × \(Money.string(cents: row.shownPriceCents))")
+                Text("\(row.quantity.formatted()) × \(Money.string(cents: row.shownPriceCents))")
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 if let cost = averageCostCents {
                     Text(L("Einstand Ø \(Money.string(cents: cost))", "Cost Ø \(Money.string(cents: cost))"))
