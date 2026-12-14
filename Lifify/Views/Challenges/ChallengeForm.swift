@@ -23,6 +23,8 @@ struct ChallengeForm: View {
     @State private var showingNewCategory = false
     @State private var recurrence: ChallengeRecurrence
     @State private var startDate: Date
+    /// Whether a one-time challenge has a day; without one it shows in no day agenda.
+    @State private var hasDay: Bool
     @State private var hasEndDate: Bool
     @State private var endDate: Date
     @State private var weekdays: Set<Int>
@@ -63,6 +65,7 @@ struct ChallengeForm: View {
         ))
         _recurrence = State(initialValue: challenge?.recurrence ?? reminderMetadata?.recurrence ?? .none)
         _startDate = State(initialValue: challenge?.startDate ?? recommendation?.startDate ?? .now)
+        _hasDay = State(initialValue: challenge.map { $0.startDate != nil } ?? (recommendation?.startDate != nil))
         _hasEndDate = State(initialValue: challenge?.endDate != nil || reminderMetadata?.endDate != nil)
         _endDate = State(initialValue: challenge?.endDate ?? reminderMetadata?.endDate ?? Calendar.current.date(byAdding: .month, value: 1, to: .now)!)
         _weekdays = State(initialValue: challenge?.weekdaySet ?? reminderMetadata?.weekdays ?? [])
@@ -394,11 +397,23 @@ struct ChallengeForm: View {
                     WeekdayPicker(selection: $weekdays)
                     weeklyGoalStepper
                 }
+                if recurrence == .none { dayFields }
                 rewardFields
                 if recurrence != .none { streakToggle }
             }
         }
         .appGlassRow()
+    }
+
+    /// The day of a one-time challenge: off keeps it out of every day; a linked event sets it.
+    @ViewBuilder
+    private var dayFields: some View {
+        Toggle(isOn: $hasDay) {
+            SettingLabel(title: Strings.Challenges.onADay, detail: Strings.Challenges.onADayDetail)
+        }
+        if hasDay {
+            AppDateField(title: Strings.Challenges.day, selection: $startDate)
+        }
     }
 
     /// The goal per week; "Automatic" follows the weekdays or the linked calendar events.
@@ -480,7 +495,14 @@ struct ChallengeForm: View {
                 keepingSelection: selected
             )
         }
-        .sorted { $0.startDate < $1.startDate }
+        .sorted { first, second in
+            // With a day chosen, that day's events come first, so its blocker is easy to link.
+            let onDay = { (event: ChallengeCalendarEvent) in
+                hasDay && recurrence == .none && Calendar.current.isDate(event.startDate, inSameDayAs: startDate)
+            }
+            if onDay(first) != onDay(second) { return onDay(first) }
+            return first.startDate < second.startDate
+        }
     }
 
     /// Leaves the group that came from an event.
@@ -542,7 +564,10 @@ struct ChallengeForm: View {
 
     /// Shows the dates the event gave the challenge in the form.
     private func takeDates(of challenge: ChallengeItem) {
-        if let placed = challenge.startDate { startDate = placed }
+        if let placed = challenge.startDate {
+            startDate = placed
+            hasDay = true
+        }
         weekdays = challenge.weekdaySet
         if let end = challenge.endDate {
             endDate = end
@@ -588,7 +613,7 @@ struct ChallengeForm: View {
         challenge.details = details
         challenge.categoryRaw = categoryKey
         challenge.recurrence = abstinence ? .daily : recurrence
-        challenge.startDate = startDate
+        challenge.startDate = !abstinence && recurrence == .none && !hasDay ? nil : startDate
         challenge.endDate = abstinence ? nil : (recurrence != .none && hasEndDate ? endDate : nil)
         challenge.weekdaySet = !abstinence && recurrence == .weekly ? weekdays : []
         challenge.rewardCoins = max(rewardCoins, 0)
@@ -682,7 +707,8 @@ struct ChallengeForm: View {
             recurrence: challenge.recurrence,
             recurrenceInterval: 1,
             weekdays: challenge.weekdaySet,
-            includesTime: EventChallengeLink.reminderIncludesTime(allDay: linkedEvent?.isAllDay ?? true)
+            includesTime: EventChallengeLink.reminderIncludesTime(allDay: linkedEvent?.isAllDay ?? true),
+            hasDueDate: challenge.startDate != nil
         ) else {
             saveMessage = Strings.Challenges.theChallengeWasSavedLocallyBut
             return false

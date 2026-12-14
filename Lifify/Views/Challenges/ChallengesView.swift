@@ -28,6 +28,8 @@ struct ChallengesView: View {
     @State private var showingShop = false
     @State private var showingWallet = false
     @State private var pendingDuration: PendingDuration?
+    /// The tapped challenge waiting for its yes.
+    @State private var checkOff: CheckOffRequest?
     @State private var expandedGroups: Set<UUID> = []
     @State private var groupPendingDelete: ChallengeGroup?
     @AppStorage(StreakSettings.revisionKey) private var streakRevision = 0
@@ -68,6 +70,7 @@ struct ChallengesView: View {
             ToolbarItem(placement: .topBarTrailing) { createMenu }
         }
         .modifier(ChallengeBoardPresentations(board: self))
+        .confirmsCheckOff($checkOff) { finish($0.challenge, on: $0.date) }
         .navigationDestination(isPresented: $showingShop) { ShopView() }
         .navigationDestination(isPresented: $showingWallet) { WalletView() }
         .navigationDestination(isPresented: $showingLevels) { levelScreen }
@@ -644,7 +647,7 @@ struct ChallengesView: View {
         let challenge = challenges.first { $0.id == entry.challengeID }
         return Button {
             guard let challenge, !challenge.isReadOnly else { return }
-            finish(challenge, on: entry.date)
+            askCheckOff(challenge, on: entry.date)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ChallengeTileHeader(iconOwner: entry.challengeID, title: entry.title) {
@@ -727,27 +730,24 @@ struct ChallengesView: View {
         }
     }
 
-    /// Checks a challenge off, asking for minutes when a slot finishes.
+    /// Asks before a tap checks a challenge off or takes the check-off back.
+    private func askCheckOff(_ challenge: ChallengeItem, on date: Date) {
+        let preview = ChallengeFinish.preview(
+            challenge: challenge, on: date, completions: completions, transactions: transactions, events: calendarEvents
+        )
+        checkOff = CheckOffRequest(challenge: challenge, date: date, preview: preview)
+    }
+
+    /// Checks a challenge off after the yes, asking for minutes when a slot finishes.
     private func finish(_ challenge: ChallengeItem, on date: Date) {
-        if let minutes = ChallengeFinish.suggestedMinutes(
-            challenge: challenge,
-            on: date,
-            completions: completions,
-            events: calendarEvents
+        if let minutes = ChallengeFinish.begin(
+            challenge: challenge, on: date, completions: completions,
+            transactions: transactions, events: calendarEvents, context: context
         ) {
             pendingDuration = PendingDuration(challenge: challenge, date: date, suggested: minutes)
-            return
         }
-        ChallengeFinish.commit(
-            challenge: challenge,
-            date: date,
-            actualMinutes: nil,
-            completions: completions,
-            transactions: transactions,
-            events: calendarEvents,
-            context: context
-        )
     }
+
 
     /// The pin button of a challenge.
     private func pinButton(_ challenge: ChallengeItem) -> some View {
@@ -798,7 +798,7 @@ struct ChallengesView: View {
         .contentShape(Rectangle())
         .onTapGesture {
             guard !challenge.isReadOnly, !handLocked else { return }
-            finish(challenge, on: AppClock.now)
+            askCheckOff(challenge, on: AppClock.now)
         }
         .contextMenu {
             editMenu(challenge)

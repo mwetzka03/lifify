@@ -21,6 +21,8 @@ struct ChallengeCalendarView: View {
     @State private var showingNewEvent = false
     @State private var editedEvent: ChallengeCalendarEvent?
     @State private var pendingDuration: PendingDuration?
+    /// The tapped challenge waiting for its yes.
+    @State private var checkOff: CheckOffRequest?
 
     init(initialDate: Date = AppClock.now, initialMode: ChallengeCalendarViewMode = .week) {
         _selectedDate = State(initialValue: initialDate)
@@ -57,7 +59,7 @@ struct ChallengeCalendarView: View {
                                 rewards: rewards,
                                 completions: completions,
                                 onEvent: { editedEvent = $0 },
-                                onChallenge: { finish($0, on: day) }
+                                onChallenge: { askCheckOff($0, on: day) }
                             )
                             .id(day.timeIntervalSinceReferenceDate)
                             .opacity(day < today ? 0.72 : 1)
@@ -90,6 +92,7 @@ struct ChallengeCalendarView: View {
         .sheet(item: $editedEvent) {
             ChallengeEventForm(event: $0, initialDate: $0.startDate)
         }
+        .confirmsCheckOff($checkOff) { finish($0.challenge, on: $0.date) }
         .sheet(item: $pendingDuration) { pending in
             ActualDurationSheet(suggested: pending.suggested) { minutes in
                 ChallengeFinish.commit(
@@ -114,27 +117,24 @@ struct ChallengeCalendarView: View {
         }
     }
 
-    /// Checks a challenge off, asking for minutes when a slot finishes.
+    /// Asks before a tap checks a challenge off or takes the check-off back.
+    private func askCheckOff(_ challenge: ChallengeItem, on date: Date) {
+        let preview = ChallengeFinish.preview(
+            challenge: challenge, on: date, completions: completions, transactions: transactions, events: events
+        )
+        checkOff = CheckOffRequest(challenge: challenge, date: date, preview: preview)
+    }
+
+    /// Checks a challenge off after the yes, asking for minutes when a slot finishes.
     private func finish(_ challenge: ChallengeItem, on date: Date) {
-        if let minutes = ChallengeFinish.suggestedMinutes(
-            challenge: challenge,
-            on: date,
-            completions: completions,
-            events: events
+        if let minutes = ChallengeFinish.begin(
+            challenge: challenge, on: date, completions: completions,
+            transactions: transactions, events: events, context: context
         ) {
             pendingDuration = PendingDuration(challenge: challenge, date: date, suggested: minutes)
-            return
         }
-        ChallengeFinish.commit(
-            challenge: challenge,
-            date: date,
-            actualMinutes: nil,
-            completions: completions,
-            transactions: transactions,
-            events: events,
-            context: context
-        )
     }
+
 
     /// Lists a day's events.
     private func eventsForDay(_ day: Date) -> [ChallengeCalendarEvent] {

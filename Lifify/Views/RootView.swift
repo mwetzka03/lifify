@@ -95,6 +95,7 @@ struct RootView: View {
             LaunchTrace.measure("widgets") { WidgetPublisher.refresh(context: context, plans: workouts.plans, sessions: workouts.sessions) }
             LinkCleanup.observeDeletions(in: context)
             LaunchTrace.measure("link cleanup") { LinkCleanup.run(context: context) }
+            OneTimeDay.repairOnce(context: context, events: (try? context.fetch(FetchDescriptor<ChallengeCalendarEvent>())) ?? [])
             // Plans for a fund not held yet get an empty position, priced by the refresh below.
             let added = SavingsPlanPositions.ensure(context: context)
             await MarketDataService.refresh(holdings: holdings + added, context: context)

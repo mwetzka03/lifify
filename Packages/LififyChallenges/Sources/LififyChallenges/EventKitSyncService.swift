@@ -322,6 +322,7 @@ public final class EventKitSyncService: ObservableObject {
     ///   - recurrenceInterval: The repeat interval, at least 1.
     ///   - weekdays: The weekdays of a weekly recurrence.
     ///   - includesTime: Whether the due date carries a time.
+    ///   - hasDueDate: Whether the reminder gets a due date at all.
     /// - Returns: The linked identifier with `reminder:` prefix, or `nil` on failure.
     public static func saveReminder(
         externalIdentifier: String?,
@@ -332,13 +333,14 @@ public final class EventKitSyncService: ObservableObject {
         recurrence: ChallengeRecurrence,
         recurrenceInterval: Int,
         weekdays: Set<Int>,
-        includesTime: Bool = false
+        includesTime: Bool = false,
+        hasDueDate: Bool = true
     ) async -> String? {
         let interval = max(recurrenceInterval, 1)
         let existing = externalIdentifier.flatMap {
             $0.hasPrefix(reminderPrefix) ? String($0.dropFirst(reminderPrefix.count)) : nil
         }
-        guard let saved = await CalendarBridge.current.saveReminder(CalendarReminderDraft(
+        var draft = CalendarReminderDraft(
             identifier: existing,
             title: title,
             notes: notes,
@@ -348,7 +350,9 @@ public final class EventKitSyncService: ObservableObject {
             interval: interval,
             weekdays: weekdays,
             includesTime: includesTime
-        )) else { return nil }
+        )
+        draft.hasDueDate = hasDueDate
+        guard let saved = await CalendarBridge.current.saveReminder(draft) else { return nil }
         let linked = reminderPrefix + saved
         if recurrence == .none {
             ReminderLinkStore.remove(for: linked)

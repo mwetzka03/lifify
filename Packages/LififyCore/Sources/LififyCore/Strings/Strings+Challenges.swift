@@ -286,5 +286,16 @@ public extension Strings {
         public static var inTotal: String { Localizer.text("Challenges", "inTotal") }
         public static func exceptionsLeftThisWeek(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "exceptionsLeftThisWeek", v1, v2) }
         public static func exceptionsLeftThisMonth(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "exceptionsLeftThisMonth", v1, v2) }
+        public static var onADay: String { Localizer.text("Challenges", "onADay") }
+        public static var onADayDetail: String { Localizer.text("Challenges", "onADayDetail") }
+        public static var day: String { Localizer.text("Challenges", "day") }
+        public static func checkOffQuestion(_ v1: Any) -> String { Localizer.format("Challenges", "checkOffQuestion", v1) }
+        public static func checkOffQuestionOnDay(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "checkOffQuestionOnDay", v1, v2) }
+        public static func takeBackCheckOff(_ v1: Any) -> String { Localizer.format("Challenges", "takeBackCheckOff", v1) }
+        public static func checkOffBrings(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "checkOffBrings", v1, v2) }
+        public static func checkOffLoses(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "checkOffLoses", v1, v2) }
+        public static func streakMoves(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "streakMoves", v1, v2) }
+        public static var checkOff: String { Localizer.text("Challenges", "checkOff") }
+        public static var takeBack: String { Localizer.text("Challenges", "takeBack") }
     }
 }

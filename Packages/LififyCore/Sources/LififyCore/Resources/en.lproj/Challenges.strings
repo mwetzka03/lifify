@@ -359,3 +359,14 @@
 "badge.total-512000000.detail" = "All the way to the Moon (≈ 384,400 km).";
 "exceptionsLeftThisWeek" = "%1$@ of %2$@ left this week";
 "exceptionsLeftThisMonth" = "%1$@ of %2$@ left this month";
+"onADay" = "On a day";
+"onADayDetail" = "Without a day the challenge sits only in the challenge list and on no day, not even today. With a day it shows on that day on Home and in the calendar. A linked event sets its day. Example: \"Build the IKEA Alex\" without a day waits in the list; with Saturday it shows among Saturday's challenges.";
+"day" = "Day";
+"checkOffQuestion" = "Check off “%1$@”?";
+"checkOffQuestionOnDay" = "Check off “%1$@” for %2$@?";
+"takeBackCheckOff" = "Take back the check-off of “%1$@”?";
+"checkOffBrings" = "That brings you +%1$@ coins and +%2$@ XP. 🎯";
+"checkOffLoses" = "The %1$@ coins and %2$@ XP for it go away again.";
+"streakMoves" = "Streak: %1$@ → %2$@ 🔥";
+"checkOff" = "Check off";
+"takeBack" = "Take back";

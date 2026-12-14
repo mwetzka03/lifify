@@ -359,3 +359,14 @@
 "badge.total-512000000.detail" = "Bis zum Mond (≈ 384.400 km).";
 "exceptionsLeftThisWeek" = "Noch %1$@ von %2$@ diese Woche";
 "exceptionsLeftThisMonth" = "Noch %1$@ von %2$@ diesen Monat";
+"onADay" = "An einem Tag";
+"onADayDetail" = "Ohne Tag steht die Challenge nur in der Challenge-Liste und an keinem Tag, auch nicht bei heute. Mit Tag erscheint sie an diesem Tag auf Home und im Kalender. Verknüpfst du einen Termin, gilt dessen Tag. Beispiel: „IKEA Alex aufbauen“ ohne Tag wartet in der Liste; mit Samstag steht sie am Samstag bei den Challenges.";
+"day" = "Tag";
+"checkOffQuestion" = "„%1$@“ abhaken?";
+"checkOffQuestionOnDay" = "„%1$@“ für den %2$@ abhaken?";
+"takeBackCheckOff" = "Haken bei „%1$@“ zurücknehmen?";
+"checkOffBrings" = "Das bringt dir +%1$@ Coins und +%2$@ XP. 🎯";
+"checkOffLoses" = "Die %1$@ Coins und %2$@ XP dafür gehen wieder weg.";
+"streakMoves" = "Streak: %1$@ → %2$@ 🔥";
+"checkOff" = "Abhaken";
+"takeBack" = "Zurücknehmen";

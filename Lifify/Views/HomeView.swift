@@ -23,6 +23,8 @@ struct HomeView: View {
     @State private var mode = ChallengeCalendarViewMode.day
     @State private var selectedDate = AppClock.now
     @State private var pendingDuration: PendingDuration?
+    /// The tapped challenge waiting for its yes.
+    @State private var checkOff: CheckOffRequest?
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @State private var expandedWeekday: Date?
@@ -152,6 +154,7 @@ struct HomeView: View {
             ChallengeService.commitFreezes(for: challenges, completions: completions, events: calendarEvents, on: AppClock.now)
             AbstinenceService.settle(context: context)
         }
+        .confirmsCheckOff($checkOff) { finish($0.challenge, on: $0.date) }
         .sheet(item: $pendingDuration) { pending in
             ActualDurationSheet(suggested: pending.suggested) { minutes in
                 ChallengeFinish.commit(
@@ -170,27 +173,24 @@ struct HomeView: View {
         }
     }
 
-    /// Checks a challenge off, asking for minutes when a slot finishes.
+    /// Asks before a tap checks a challenge off or takes the check-off back.
+    private func askCheckOff(_ challenge: ChallengeItem, on date: Date) {
+        let preview = ChallengeFinish.preview(
+            challenge: challenge, on: date, completions: completions, transactions: transactions, events: calendarEvents
+        )
+        checkOff = CheckOffRequest(challenge: challenge, date: date, preview: preview)
+    }
+
+    /// Checks a challenge off after the yes, asking for minutes when a slot finishes.
     private func finish(_ challenge: ChallengeItem, on date: Date) {
-        if let minutes = ChallengeFinish.suggestedMinutes(
-            challenge: challenge,
-            on: date,
-            completions: completions,
-            events: calendarEvents
+        if let minutes = ChallengeFinish.begin(
+            challenge: challenge, on: date, completions: completions,
+            transactions: transactions, events: calendarEvents, context: context
         ) {
             pendingDuration = PendingDuration(challenge: challenge, date: date, suggested: minutes)
-            return
         }
-        ChallengeFinish.commit(
-            challenge: challenge,
-            date: date,
-            actualMinutes: nil,
-            completions: completions,
-            transactions: transactions,
-            events: calendarEvents,
-            context: context
-        )
     }
+
 
     private var dayView: some View {
         NavigationLink {
@@ -536,7 +536,7 @@ struct HomeView: View {
         case .morning(let items):
             ForEach(items, id: \.challenge.id) { item in
                 Button {
-                    finish(item.challenge, on: AppClock.now)
+                    askCheckOff(item.challenge, on: AppClock.now)
                 } label: {
                     HStack(alignment: .center, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {

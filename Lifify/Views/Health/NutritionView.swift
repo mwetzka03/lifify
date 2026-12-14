@@ -63,7 +63,13 @@ struct NutritionBoard: View {
             }
             .buttonStyle(.bouncy)
         }
-        .onAppear(perform: reload)
+        .onAppear(perform: showStoredMeals)
+        .task {
+            // Settling books the day's coins and can take a moment; it waits for the page swipe to
+            // finish, so the swipe from Training does not stutter.
+            try? await Task.sleep(for: .milliseconds(450))
+            reload()
+        }
         .onChange(of: day) {
             let start = min(calendar.startOfDay(for: day), today)
             if start != day { day = start }
@@ -504,7 +510,12 @@ struct NutritionBoard: View {
         }
     }
 
-    /// Reloads the meals.
+    /// Shows the stored meals at once, without settling the coins yet.
+    private func showStoredMeals() {
+        meals = MealLog.all()
+    }
+
+    /// Settles the day's coins and reloads the meals.
     private func reload() {
         NutritionLedger.settle(context: context, sessions: store.sessions)
         meals = MealLog.all()
