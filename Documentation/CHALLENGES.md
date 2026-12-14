@@ -18,10 +18,10 @@
   due date. One-time challenges made before had the moment of their creation
   as day; on the first launch of 0.7.0 that stamp is cleared once when it lies
   within an hour of the creation and no event is linked (`OneTimeDay`).
-- A tap on a challenge asks first: a small window names the coins and XP the
+- A tap on a challenge asks first: a small card names the coins and XP the
   check-off brings and the streak step (such as 3 → 4), or what taking it back
-  removes. "Check off" books it, "Cancel" leaves everything as it was
-  (`ChallengeFinish.preview`).
+  removes. "Check off" (filled in the style color) books it, "Cancel" (grey)
+  leaves everything as it was; "Take back" is red (`ChallengeFinish.preview`).
 - Abstinence runs a timer, pays a third of its base coins and 10 XP each
   clean day, and pays large bonuses at its time steps (4 to 840 coins and
   half as many XP, times the difficulty). The bonuses of the running run
@@ -304,9 +304,10 @@
   beim ersten Start von 0.7.0 wird dieser Stempel einmal gelöscht, wenn er
   innerhalb einer Stunde nach dem Anlegen liegt und kein Termin verknüpft ist
   (`OneTimeDay`).
-- Ein Tipp auf eine Challenge fragt erst nach: Ein kleines Fenster nennt die
+- Ein Tipp auf eine Challenge fragt erst nach: Eine kleine Karte nennt die
   Coins und XP des Hakens und den Streak-Schritt (etwa 3 → 4) oder, was das
-  Zurücknehmen abzieht. „Abhaken“ bucht, „Abbrechen“ lässt alles, wie es war
+  Zurücknehmen abzieht. „Abhaken“ (in der Stilfarbe gefüllt) bucht,
+  „Abbrechen“ (grau) lässt alles, wie es war; „Zurücknehmen“ ist rot
   (`ChallengeFinish.preview`).
 - Abstinenz läuft mit Timer, zahlt je abstinentem Tag ein Drittel ihrer
   Basis-Coins und 10 XP und an ihren Zeitstufen große Boni (4 bis 840

@@ -365,8 +365,8 @@
 "checkOffQuestion" = "„%1$@“ abhaken?";
 "checkOffQuestionOnDay" = "„%1$@“ für den %2$@ abhaken?";
 "takeBackCheckOff" = "Haken bei „%1$@“ zurücknehmen?";
-"checkOffBrings" = "Das bringt dir +%1$@ Coins und +%2$@ XP. 🎯";
+"checkOffBrings" = "Das bringt dir +%1$@ Coins und +%2$@ XP.";
 "checkOffLoses" = "Die %1$@ Coins und %2$@ XP dafür gehen wieder weg.";
-"streakMoves" = "Streak: %1$@ → %2$@ 🔥";
+"streakMoves" = "Streak: %1$@ → %2$@";
 "checkOff" = "Abhaken";
 "takeBack" = "Zurücknehmen";

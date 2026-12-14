@@ -949,18 +949,28 @@ struct ChallengesView: View {
         }
         let left = metaLines(challenge, linked: linked, note: note, doneNote: doneNote)
         let parts = rewardParts(challenge, own: own, historyDate: historyDate)
-        // Side by side only when everything fits on one line at its natural width; otherwise the
-        // rewards stack on the right and the text wraps, so nothing is cut off in a half-width tile.
+        // The text has more than its schedule line, so the tile is tall enough for a column.
+        let tall = note != nil || doneNote != nil || !linked.isEmpty
+        // Side by side when everything fits on one line. Otherwise a tall text gets the rewards as
+        // a column on the right; a short one gets them as one row below, so a half-width tile does
+        // not grow just for the rewards.
         return ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 left.fixedSize()
                 Spacer(minLength: 8)
                 HStack(spacing: 8) { parts }.fixedSize()
             }
-            HStack(alignment: .top, spacing: 8) {
-                left
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) { parts }.fixedSize()
+            if tall {
+                HStack(alignment: .top, spacing: 8) {
+                    left
+                    Spacer(minLength: 8)
+                    VStack(alignment: .trailing, spacing: 2) { parts }.fixedSize()
+                }
+            } else {
+                VStack(alignment: .trailing, spacing: 4) {
+                    left.frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 8) { parts }.fixedSize()
+                }
             }
         }
         .font(.caption)

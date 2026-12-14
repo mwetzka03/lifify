@@ -365,8 +365,8 @@
 "checkOffQuestion" = "Check off “%1$@”?";
 "checkOffQuestionOnDay" = "Check off “%1$@” for %2$@?";
 "takeBackCheckOff" = "Take back the check-off of “%1$@”?";
-"checkOffBrings" = "That brings you +%1$@ coins and +%2$@ XP. 🎯";
+"checkOffBrings" = "That brings you +%1$@ coins and +%2$@ XP.";
 "checkOffLoses" = "The %1$@ coins and %2$@ XP for it go away again.";
-"streakMoves" = "Streak: %1$@ → %2$@ 🔥";
+"streakMoves" = "Streak: %1$@ → %2$@";
 "checkOff" = "Check off";
 "takeBack" = "Take back";
