@@ -126,11 +126,11 @@ struct ChallengeForm: View {
                 Text(AppDate.numeric(recommendation.startDate)).font(.caption2).foregroundStyle(.secondary)
             }
             HStack(spacing: 12) {
-                Button(L("Übernehmen", "Accept")) { adopt(recommendation) }
+                Button(Strings.Challenges.accept) { adopt(recommendation) }
                     .buttonStyle(.bordered)
                     .lineLimit(1)
                     .fixedSize()
-                Button(L("Ablehnen", "Dismiss"), role: .destructive) {
+                Button(Strings.General.dismiss, role: .destructive) {
                     RecommendationRejection.reject(recommendation)
                     rejectionRevision += 1
                 }
@@ -165,7 +165,7 @@ struct ChallengeForm: View {
     @ViewBuilder
     private var abstinenceMilestoneSections: some View {
         Section {
-            Picker(L("Schwierigkeit", "Difficulty"), selection: $difficulty) {
+            Picker(Strings.Challenges.difficulty, selection: $difficulty) {
                 ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
             }
             ForEach(AbstinenceMilestone.allCases) { milestone in
@@ -179,10 +179,7 @@ struct ChallengeForm: View {
                 }
             }
         } header: {
-            InfoHeader(L("Zeitstufen", "Time steps"), info: L(
-                "Erreicht der Timer eine Stufe, gibt es einmal die Coins und XP daneben; die XP sind halb so hoch wie die Coins. Die Schwierigkeit vervielfacht beides mit dem Faktor aus Einstellungen › Erfolge › Belohnungen › Meilenstein-Bonus. Änderst du sie später, setzt Lifify die Boni der schon erreichten Stufen auf die neuen Beträge. Ein Rückfall startet die Stufen neu und nimmt zurück, was der Lauf gezahlt hat.",
-                "When the timer reaches a step, it pays the coins and XP beside it once; the XP are half the coins. The difficulty multiplies both by the factor from Settings › Achievements › Rewards › Milestone bonus. If you change it later, Lifify sets the bonuses of steps already reached to the new amounts. A relapse starts the steps over and takes back what the run paid."
-            ))
+            InfoHeader(Strings.Challenges.timeSteps, info: Strings.Challenges.whenTheTimerReachesAStep)
         }
         .appGlassRow()
     }
@@ -191,11 +188,11 @@ struct ChallengeForm: View {
     /// A new difficulty suggests its coins; the coins stay editable.
     @ViewBuilder
     private var rewardFields: some View {
-        Picker(L("Schwierigkeit", "Difficulty"), selection: $challengeDifficulty) {
+        Picker(Strings.Challenges.difficulty, selection: $challengeDifficulty) {
             ForEach(ChallengeDifficulty.allCases) { Text($0.label).tag($0) }
         }
         .onChange(of: challengeDifficulty) { _, new in rewardCoins = new.suggestedCoins }
-        LabeledContent(L("Coins", "Coins")) {
+        LabeledContent(Strings.Challenges.coins) {
             TextField("0", value: $rewardCoins, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
@@ -204,21 +201,19 @@ struct ChallengeForm: View {
         LabeledContent {
             Text("\(xp) XP").monospacedDigit()
         } label: {
-            SettingLabel(title: L("XP", "XP"), detail: recurrence == .none
-                ? L("Ein Haken bringt diese XP; die Schwierigkeit setzt den Faktor auf die Coins. XP bringen dich im Level weiter.",
-                    "A check-off pays these XP; the difficulty sets the factor on the coins. XP move you up in level.")
-                : L("So viele XP bringt der erste Haken. Jeder weitere Haken bringt 2 % weniger, aber nie unter 30 %, damit neue Challenges sich lohnen. Die Coins dagegen steigen mit der Streak (Einstellungen › Erfolge › Belohnungen).",
-                    "The first check-off pays this many XP. Each further one pays 2 % less, but never below 30 %, so new challenges stay worth it. Coins instead rise with the streak (Settings › Achievements › Rewards)."))
+            SettingLabel(title: Strings.Challenges.xp, detail: recurrence == .none
+                ? Strings.Challenges.aCheckOffPaysTheseXp
+                : Strings.Challenges.theFirstCheckOffPaysThis)
         }
     }
 
     /// The title names what is edited: an abstinence or a challenge, new or existing.
     private var formTitle: String {
         switch (isAbstinence, existing == nil) {
-        case (true, true): L("Neue Abstinenz", "New abstinence")
-        case (true, false): L("Abstinenz", "Abstinence")
-        case (false, true): L("Neue Challenge", "New challenge")
-        case (false, false): L("Challenge", "Challenge")
+        case (true, true): Strings.Challenges.newAbstinence
+        case (true, false): Strings.General.abstinence
+        case (false, true): Strings.Challenges.newChallenge
+        case (false, false): Strings.General.challenge
         }
     }
 
@@ -228,36 +223,33 @@ struct ChallengeForm: View {
     /// The start time and the coins per day of an abstinence challenge.
     @ViewBuilder
     private var abstinenceEssentials: some View {
-        AppDateField(title: L("Abstinent seit", "Abstinent since"), selection: $startDate, includesTime: true)
+        AppDateField(title: Strings.Challenges.abstinentSince, selection: $startDate, includesTime: true)
         let daily = AbstinenceRewards.dailyCoins(rewardCoins)
         LabeledContent {
             TextField("0", value: $rewardCoins, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
         } label: {
-            SettingLabel(title: L("Basis-Coins", "Base coins"), detail: L(
-                "Der Timer läuft ab „Abstinent seit“. Jeder abstinente Tag zahlt ein Drittel der Basis-Coins, also \(daily) Coins, und \(ExperienceRules.abstinenceDayXP) XP. Das meiste bringen die Zeitstufen weiter unten. Abstinenz erscheint nicht in den Tageslisten und wird nicht abgehakt; nur ein Rückfall wird eingetragen.",
-                "The timer runs from \"Abstinent since\". Each clean day pays a third of the base coins, so \(daily) coins, and \(ExperienceRules.abstinenceDayXP) XP. Most comes from the time steps below. Abstinence does not appear in the day lists and is not checked off; only a relapse is recorded."
-            ))
+            SettingLabel(title: Strings.Challenges.baseCoins, detail: Strings.Challenges.theTimerRunsFromAbstinentSince(daily, ExperienceRules.abstinenceDayXP))
         }
     }
 
     /// The streak switch: among the essentials for a repeating challenge, otherwise further down.
     private var streakToggle: some View {
-        Toggle(L("Streaks aktivieren", "Enable streaks"), isOn: $streaksEnabled)
+        Toggle(Strings.Challenges.enableStreaks, isOn: $streaksEnabled)
     }
 
     /// The settings most challenges never need: description, dates, category, time, group, and links.
     @ViewBuilder
     private var advancedFields: some View {
-        TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
+        TextField(Strings.General.description, text: $details, axis: .vertical)
         if !isAbstinence && recurrence != .none {
-            AppDateField(title: L("Start", "Start"), selection: $startDate)
-            Toggle(L("Enddatum", "End date"), isOn: $hasEndDate)
+            AppDateField(title: Strings.Challenges.start, selection: $startDate)
+            Toggle(Strings.Challenges.endDate, isOn: $hasEndDate)
             if hasEndDate {
-                AppDateField(title: L("Ende", "End"), selection: $endDate, minimum: startDate)
+                AppDateField(title: Strings.Challenges.end, selection: $endDate, minimum: startDate)
             }
-            Toggle(L("Als Meilenstein anlegen", "Add as milestone"), isOn: $createsMilestone)
+            Toggle(Strings.Challenges.addAsMilestone, isOn: $createsMilestone)
         }
         categoryFields
         if isAbstinence {
@@ -273,10 +265,7 @@ struct ChallengeForm: View {
     /// The switch that keeps an exception for this abstinence in the shop.
     private var exceptionToggle: some View {
         Toggle(isOn: $offersException) {
-            SettingLabel(title: L("Ausnahme im Shop", "Exception in the shop"), detail: L(
-                "Legt im Shop die Belohnung „Ausnahme: …“ an. Kaufst du sie, darfst du einmal, etwa ein Bier, ohne dass der Timer neu startet; der Kauf steht unter der Abstinenz als Ausnahme. Sie kostet so viel wie die Boni der letzten drei geschafften Stufen, mindestens aber wie die ersten drei Stufen; der Preis wächst mit dem Lauf mit. Beispiel: Bei erreichten 4, 8 und 24 Stunden kostet sie 18 + 27 + 45 = 90 Coins. Ausschalten entfernt sie aus dem Shop.",
-                "Adds the reward \"Exception: …\" to the shop. Buying it lets you have one, such as a beer, without restarting the timer; the purchase is listed on the abstinence as an exception. It costs the bonuses of the last three reached steps, but at least the first three steps; the price grows with the run. Example: with 4, 8, and 24 hours reached it costs 18 + 27 + 45 = 90 coins. Turning it off removes it from the shop."
-            ))
+            SettingLabel(title: Strings.Challenges.exceptionInTheShop, detail: Strings.Challenges.addsTheRewardExceptionToThe)
         }
     }
 
@@ -284,14 +273,11 @@ struct ChallengeForm: View {
     @ViewBuilder
     private var exceptionLimitFields: some View {
         Stepper(value: $exceptionLimit, in: 0...31) {
-            SettingLabel(title: L("Höchstens", "At most"), detail: L(
-                "So viele Ausnahmen darfst du je Woche oder Monat kaufen; danach ist sie im Shop gesperrt, bis die nächste Woche (ab Montag) oder der nächste Monat beginnt. „Unbegrenzt“ erlaubt beliebig viele. Beispiel: 2 pro Woche erlaubt Mittwoch und Samstag ein Bier, ab Montag wieder 2. 10 pro Monat setzt sich erst zum Monatsersten zurück, nicht nach jeder Woche.",
-                "This many exceptions can be bought per week or month; after that the shop locks it until the next week (from Monday) or month begins. \"Unlimited\" allows any number. Example: 2 per week allows a beer on Wednesday and Saturday, 2 again from Monday. 10 per month resets only on the first of the month, not after each week."
-            ))
-            .badge(exceptionLimit == 0 ? L("Unbegrenzt", "Unlimited") : "\(exceptionLimit)×")
+            SettingLabel(title: Strings.Challenges.atMost, detail: Strings.Challenges.thisManyExceptionsCanBeBought)
+            .badge(exceptionLimit == 0 ? Strings.Challenges.unlimited : "\(exceptionLimit)×")
         }
         if exceptionLimit > 0 {
-            Picker(L("Zeitraum", "Span"), selection: $exceptionSpan) {
+            Picker(Strings.Challenges.span, selection: $exceptionSpan) {
                 ForEach(AbstinenceExceptionLimit.Span.allCases, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -301,13 +287,13 @@ struct ChallengeForm: View {
     /// The category picker with the button for an own category.
     @ViewBuilder
     private var categoryFields: some View {
-        Picker(L("Kategorie", "Category"), selection: $categoryKey) {
+        Picker(Strings.General.category, selection: $categoryKey) {
             ForEach(ChallengeCategory.offered) { Text($0.label).tag($0.rawValue) }
             ForEach(ChallengeCategoryStore.all()) { custom in
                 Text(custom.name).tag(ChallengeCategoryStore.raw(custom.id))
             }
         }
-        Button(L("Kategorie anlegen", "Add category")) { showingNewCategory = true }
+        Button(Strings.Challenges.addCategory) { showingNewCategory = true }
     }
 
     /// Streaks for one-time challenges, the Reminders switch, the group, and the event offer.
@@ -316,24 +302,18 @@ struct ChallengeForm: View {
         if !isAbstinence {
             if recurrence == .none { streakToggle }
             if existing?.isReadOnly != true, !ChallengeTimeRules.isAdopted(existing?.externalIdentifier) {
-                Toggle(L("In Apple Erinnerungen sichern", "Save to Apple Reminders"), isOn: $syncToReminders)
+                Toggle(Strings.Challenges.saveToAppleReminders, isOn: $syncToReminders)
             }
         }
         Picker(selection: $groupID) {
-            Text(L("Keine", "None")).tag(Optional<UUID>.none)
+            Text(Strings.General.none).tag(Optional<UUID>.none)
             ForEach(groups) { Text($0.title).tag(Optional($0.id)) }
         } label: {
-            SettingLabel(title: L("Gruppe", "Group"), detail: L(
-                "Eine Gruppe zeigt mehrere Challenges als eine Karte. Liegen zwei oder mehr Challenges an einem Termin, entsteht die Gruppe „Termin – Tag“ von selbst; die Gruppe hier gilt zusätzlich.",
-                "A group shows several challenges as one card. When two or more challenges sit on one event, the group \"Event – Day\" forms by itself; the group here applies in addition."
-            ))
+            SettingLabel(title: Strings.General.group, detail: Strings.Challenges.aGroupShowsSeveralChallengesAs)
         }
         if ChallengeTimeRules.allowsTime(ChallengeCategory(rawValue: categoryKey) ?? .other) {
             Toggle(isOn: $offersEvents) {
-                SettingLabel(title: L("Für Termine vorschlagen", "Suggest for events"), detail: L(
-                    "Wenn du einem Kalendertermin Challenges zuweist, steht diese oben in der Auswahl. Nur einmalige Challenges können sich einen Termin teilen.",
-                    "When you assign challenges to a calendar event, this one is offered first. Only one-time challenges can share an event."
-                ))
+                SettingLabel(title: Strings.Challenges.suggestForEvents, detail: Strings.Challenges.whenYouAssignChallengesToA)
             }
         }
     }
@@ -342,19 +322,16 @@ struct ChallengeForm: View {
     @ViewBuilder
     private var timeFields: some View {
         LabeledContent {
-            TextField(L("Optional", "Optional"), text: $durationText)
+            TextField(Strings.Challenges.optional, text: $durationText)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
         } label: {
-            SettingLabel(title: L("Dauer in Minuten", "Duration in minutes"), detail: L(
-                "Die geschätzte Dauer legt die Challenge in einen Zeit-Slot: Ein Termin nimmt Challenges auf, bis seine Minuten verbraucht sind. Sind alle Challenges eines Termins abgehakt, rückt der Termin auf die echte Dauer.",
-                "The estimated duration puts the challenge into a time slot: an event takes challenges until its minutes are used up. Once all challenges of an event are checked off, the event moves to the real duration."
-            ))
+            SettingLabel(title: Strings.Challenges.durationInMinutes, detail: Strings.Challenges.theEstimatedDurationPutsTheChallenge)
         }
         NavigationLink {
             ChallengeEventPicker(selection: $linkedEventID, events: linkableEvents)
         } label: {
-            LabeledContent(L("Termin", "Event"), value: linkedEventTitle)
+            LabeledContent(Strings.Challenges.event, value: linkedEventTitle)
         }
     }
 
@@ -399,16 +376,16 @@ struct ChallengeForm: View {
     private var essentialsSection: some View {
         Section {
             if existing?.isReadOnly == true {
-                Text(L("Diese Challenge stammt aus Erinnerungen.", "This challenge comes from Reminders."))
+                Text(Strings.Challenges.thisChallengeComesFromReminders)
                     .foregroundStyle(.secondary)
             }
-            TextField(L("Titel", "Title"), text: $title)
-            SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
+            TextField(Strings.General.title, text: $title)
+            SymbolPicker(title: Strings.General.icon, selection: $icon)
             let _ = categoryRevision
             if isAbstinence {
                 abstinenceEssentials
             } else {
-                Picker(L("Wiederholung", "Recurrence"), selection: $recurrence) {
+                Picker(Strings.Challenges.recurrence, selection: $recurrence) {
                     ForEach(ChallengeRecurrence.allCases) { Text($0.label).tag($0) }
                 }
                 if recurrence == .weekly {
@@ -426,20 +403,17 @@ struct ChallengeForm: View {
     private var weeklyGoalStepper: some View {
         Stepper(value: $weeklyGoal, in: 0...7) {
             SettingLabel(
-                title: L("Ziel pro Woche", "Goal per week"),
-                detail: L(
-                    "So oft pro Woche muss die Challenge erledigt sein, damit die Streak hält. „Automatisch“ nimmt mit verknüpftem Kalender die Termine einer Woche, sonst die gewählten Wochentage. Erreichst du das Ziel bis Sonntag nicht, fällt die Streak auf 0, außer ein Freeze deckt die Woche. Beispiel: Ziel 3, Streak 3, diese Woche ein Training: Die Streak zeigt 4, am Sonntagabend ohne Freeze aber 0.",
-                    "This many check-offs a week keep the streak. \"Automatic\" uses the events of a week with a linked calendar, else the chosen weekdays. Miss the goal by Sunday and the streak drops to 0 unless a freeze covers the week. Example: goal 3, streak 3, one training this week: the streak shows 4, but 0 on Sunday night without a freeze."
-                )
+                title: Strings.Challenges.goalPerWeek,
+                detail: Strings.Challenges.thisManyCheckOffsAWeek
             )
-            .badge(weeklyGoal == 0 ? L("Automatisch", "Automatic") : "\(weeklyGoal)×")
+            .badge(weeklyGoal == 0 ? Strings.General.automatic : "\(weeklyGoal)×")
         }
     }
 
     /// Close, and save unless the challenge comes read-only from Reminders.
     @ToolbarContentBuilder
     private var formToolbar: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Schließen", "Close")) { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(Strings.General.close) { dismiss() } }
         if existing?.isReadOnly != true {
             ToolbarItem(placement: .confirmationAction) {
                 Button {
@@ -448,7 +422,7 @@ struct ChallengeForm: View {
                     if isSaving {
                         ProgressView()
                     } else {
-                        Text(L("Speichern", "Save"))
+                        Text(Strings.General.save2)
                     }
                 }
                 .disabled(title.isEmpty || isSaving)
@@ -458,7 +432,7 @@ struct ChallengeForm: View {
 
     private var linkedEventTitle: String {
         guard let linkedEventID, let event = formEvents.first(where: { $0.id == linkedEventID }) else {
-            return L("Keiner", "None")
+            return Strings.General.none2
         }
         let slot = ChallengeTimeStore.plannedMinutes(for: event.id)
             ?? ChallengeTimeRules.minutes(from: event.startDate, to: event.endDate)
@@ -708,10 +682,7 @@ struct ChallengeForm: View {
             weekdays: challenge.weekdaySet,
             includesTime: EventChallengeLink.reminderIncludesTime(allDay: linkedEvent?.isAllDay ?? true)
         ) else {
-            saveMessage = L(
-                "Die Challenge wurde lokal gespeichert, konnte aber nicht mit Apple Erinnerungen synchronisiert werden.",
-                "The challenge was saved locally but could not be synced with Apple Reminders."
-            )
+            saveMessage = Strings.Challenges.theChallengeWasSavedLocallyBut
             return false
         }
         challenge.externalIdentifier = externalIdentifier

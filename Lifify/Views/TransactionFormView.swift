@@ -55,10 +55,10 @@ struct TransactionFormView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         if viewModel.save(context: context, pools: pools, allSplits: allSplits, accounts: accounts, entries: entries) { dismiss() }
                     }
                 }
@@ -71,19 +71,19 @@ struct TransactionFormView: View {
     private var basicsSection: some View {
         Section {
             if viewModel.allowsCategoryChange {
-                Picker(L("Kategorie", "Category"), selection: $viewModel.category) {
+                Picker(Strings.General.category, selection: $viewModel.category) {
                     ForEach(BookingCategory.manualChoices) { category in
                         Text(category.label).tag(category)
                     }
                 }
             } else {
-                LabeledContent(L("Kategorie", "Category"), value: viewModel.category.label)
+                LabeledContent(Strings.General.category, value: viewModel.category.label)
             }
-            TextField(L("Titel", "Title"), text: $viewModel.title)
-            TextField(L("Betrag", "Amount"), text: $viewModel.amountText)
+            TextField(Strings.General.title, text: $viewModel.title)
+            TextField(Strings.Finance.amount, text: $viewModel.amountText)
                 .keyboardType(.decimalPad)
-            AppDateField(title: L("Datum", "Date"), selection: $viewModel.date)
-            TextField(L("Notiz", "Note"), text: $viewModel.notes, axis: .vertical)
+            AppDateField(title: Strings.Finance.date, selection: $viewModel.date)
+            TextField(Strings.Finance.note, text: $viewModel.notes, axis: .vertical)
         }
         .appGlassRow()
     }
@@ -91,13 +91,13 @@ struct TransactionFormView: View {
     /// One account, or for a transfer the two accounts.
     @ViewBuilder
     private var accountsSection: some View {
-        Section(L("Konten", "Accounts")) {
+        Section(Strings.General.accounts) {
             if viewModel.category.usesTwoAccounts {
-                accountPicker(L("Von", "From"), selection: $viewModel.fromAccountID, portfolio: viewModel.category == .portfolioSale)
-                accountPicker(L("Nach", "To"), selection: $viewModel.toAccountID, portfolio: viewModel.category == .portfolioBuy || viewModel.category == .savingsPlan)
+                accountPicker(Strings.General.from, selection: $viewModel.fromAccountID, portfolio: viewModel.category == .portfolioSale)
+                accountPicker(Strings.Finance.to, selection: $viewModel.toAccountID, portfolio: viewModel.category == .portfolioBuy || viewModel.category == .savingsPlan)
             } else {
                 accountPicker(
-                    L("Konto", "Account"),
+                    Strings.General.account,
                     selection: $viewModel.accountID,
                     portfolio: false,
                     alsoPortfolio: viewModel.category == .cashback || viewModel.category == .portfolioGift
@@ -111,13 +111,13 @@ struct TransactionFormView: View {
     @ViewBuilder
     private var refundSection: some View {
         if viewModel.category == .refund {
-            Section(L("Ursprüngliche Buchung", "Original transaction")) {
+            Section(Strings.Finance.originalTransaction) {
                 if expenseChoices.isEmpty {
-                    Text(L("Es gibt noch keine Ausgabe, die erstattet werden kann.", "There is no expense to refund yet."))
+                    Text(Strings.Finance.thereIsNoExpenseToRefund)
                         .foregroundStyle(.secondary)
                 } else {
-                    Picker(L("Ausgabe", "Expense"), selection: $viewModel.refundOriginalID) {
-                        Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                    Picker(Strings.General.expense, selection: $viewModel.refundOriginalID) {
+                        Text(Strings.General.select).tag(Optional<UUID>.none)
                         ForEach(expenseChoices) { entry in
                             Text(expenseChoiceLabel(entry))
                                 .tag(Optional(entry.id))
@@ -133,9 +133,9 @@ struct TransactionFormView: View {
     @ViewBuilder
     private var transferSection: some View {
         if viewModel.category == .transfer {
-            Section(L("Prognose", "Forecast")) {
-                Picker(L("Umbuchungsprognose", "Transfer forecast"), selection: $viewModel.transferForecastID) {
-                    Text(L("Keine", "None")).tag(Optional<UUID>.none)
+            Section(Strings.Finance.forecast) {
+                Picker(Strings.Finance.transferForecast, selection: $viewModel.transferForecastID) {
+                    Text(Strings.General.none).tag(Optional<UUID>.none)
                     ForEach(transferForecasts) { forecast in
                         Text(forecast.name).tag(Optional(forecast.id))
                     }
@@ -149,19 +149,19 @@ struct TransactionFormView: View {
     @ViewBuilder
     private var assignmentSections: some View {
         if viewModel.category == .expense {
-            Section(L("Direkte Zuordnung", "Direct assignment")) {
-                optionalPicker(L("Fixkosten", "Fixed cost"), selection: $viewModel.fixedCostID, values: fixedCosts.map { ($0.id, $0.name) })
-                optionalPicker(L("Einkauf", "Shopping"), selection: $viewModel.shoppingItemID, values: shopping.map { ($0.id, $0.name) })
+            Section(Strings.Finance.directAssignment) {
+                optionalPicker(Strings.Finance.fixedCost, selection: $viewModel.fixedCostID, values: fixedCosts.map { ($0.id, $0.name) })
+                optionalPicker(Strings.Finance.shopping, selection: $viewModel.shoppingItemID, values: shopping.map { ($0.id, $0.name) })
             }
             .appGlassRow()
             // A variable cost always shows as a split: one with the full amount, or several shares.
             SplitSection(
-                title: L("Variable Kosten", "Variable costs"),
+                title: Strings.Finance.variableCosts,
                 drafts: $viewModel.variableSplits,
                 values: variableBudgets.map { ($0.id, $0.name) }
             )
             SplitSection(
-                title: L("Budgetpools aufteilen", "Split budget pools"),
+                title: Strings.Finance.splitBudgetPools,
                 drafts: $viewModel.poolSplits,
                 values: pools.map { ($0.id, $0.name) }
             )
@@ -200,7 +200,7 @@ struct TransactionFormView: View {
             return portfolio ? account.kind == .portfolio : account.kind != .portfolio
         }
         return Picker(title, selection: selection) {
-            Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+            Text(Strings.General.select).tag(Optional<UUID>.none)
             ForEach(choices) { account in
                 Text(account.kind == .checking ? account.name : "\(account.name) · \(account.kind.label)")
                     .tag(Optional(account.id))
@@ -211,7 +211,7 @@ struct TransactionFormView: View {
     /// A picker with an empty choice.
     private func optionalPicker(_ title: String, selection: Binding<UUID?>, values: [(UUID, String)]) -> some View {
         Picker(title, selection: selection) {
-            Text(L("Keine", "None")).tag(Optional<UUID>.none)
+            Text(Strings.General.none).tag(Optional<UUID>.none)
             ForEach(values, id: \.0) { value in
                 Text(value.1).tag(Optional(value.0))
             }
@@ -229,14 +229,14 @@ private struct SplitSection: View {
         Section(title) {
             ForEach($drafts) { $draft in
                 HStack {
-                    Picker(L("Ziel", "Target"), selection: $draft.targetID) {
-                        Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                    Picker(Strings.General.target, selection: $draft.targetID) {
+                        Text(Strings.General.select).tag(Optional<UUID>.none)
                         ForEach(values, id: \.0) { value in
                             Text(value.1).tag(Optional(value.0))
                         }
                     }
                     .labelsHidden()
-                    TextField(L("Betrag", "Amount"), text: $draft.amountText)
+                    TextField(Strings.Finance.amount, text: $draft.amountText)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                 }
@@ -245,7 +245,7 @@ private struct SplitSection: View {
             Button {
                 drafts.append(SplitDraft())
             } label: {
-                Label(L("Split hinzufügen", "Add split"), systemImage: "plus")
+                Label(Strings.Finance.addSplit, systemImage: "plus")
             }
         }
         .appGlassRow()

@@ -63,12 +63,9 @@ struct DashboardView: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     ContentUnavailableView(
-                        L("Noch kein Zeitraum", "No period yet"),
+                        Strings.Finance.noPeriodYet,
                         systemImage: "calendar",
-                        description: Text(L(
-                            "Lege ein Konto und eine Haupteinnahme an.",
-                            "Create an account and a primary income."
-                        ))
+                        description: Text(Strings.Finance.createAnAccountAndAPrimary)
                     )
                     if isMainTab && !filters.showsDepot { FinanceMoreSection(path: path) }
                 }
@@ -77,7 +74,7 @@ struct DashboardView: View {
         }
         .appGlassCanvas()
         .toolbar(isMainTab ? .hidden : .automatic, for: .navigationBar)
-        .navigationTitle(isMainTab ? "" : L("Finanzen", "Finance"))
+        .navigationTitle(isMainTab ? "" : Strings.General.finance)
         .navigationBarTitleDisplayMode(.inline)
         .modifier(FinanceDestinationRegistration(isEnabled: path == nil))
         .modifier(DashboardSheets(view: self, period: overview.selectedPeriod, account: overview.account))
@@ -152,7 +149,7 @@ struct DashboardView: View {
     /// The forecasts of the period with their search.
     private func forecastSection(_ period: ForecastPeriod, overview: FinanceOverviewData) -> some View {
         Section {
-            FinanceSearchRow(prompt: L("Prognose suchen", "Search forecasts"), query: $forecastQuery, addLabel: L("Prognose hinzufügen", "Add forecast")) {
+            FinanceSearchRow(prompt: Strings.Finance.searchForecasts, query: $forecastQuery, addLabel: Strings.Finance.addForecast) {
                 ForEach(NewForecast.allCases) { kind in
                     Button(kind.label) { newForecast = kind }
                 }
@@ -161,8 +158,8 @@ struct DashboardView: View {
             let lines = overview.forecastLines(period, query: forecastQuery, expanded: savingsForecastsExpanded)
             if lines.isEmpty {
                 Text(forecastQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    ? L("In diesem Zeitraum liegen keine Prognosen.", "There are no forecasts in this period.")
-                    : L("Keine Prognose gefunden.", "No forecast found."))
+                    ? Strings.Finance.thereAreNoForecastsInThis
+                    : Strings.Finance.noForecastFound)
                     .foregroundStyle(.secondary)
                     .appJoinedCard(.single)
             }
@@ -171,14 +168,14 @@ struct DashboardView: View {
                     .appJoinedCard(ListCardEdge.edge(index: index, count: lines.count))
             }
         } header: {
-            sectionHeader(L("Prognosen", "Forecasts"))
+            sectionHeader(Strings.Finance.forecasts)
         }
     }
 
     /// The bookings of the period with their search.
     private func bookingSection(_ overview: FinanceOverviewData) -> some View {
         Section {
-            FinanceSearchRow(prompt: L("Buchung suchen", "Search transactions"), query: $bookingQuery, addLabel: L("Buchung hinzufügen", "Add transaction")) {
+            FinanceSearchRow(prompt: Strings.Finance.searchTransactions, query: $bookingQuery, addLabel: Strings.Finance.addTransaction) {
                 ForEach(BookingCategory.manualChoices) { category in
                     Button(category.label) { newBookingCategory = category }
                 }
@@ -186,8 +183,8 @@ struct DashboardView: View {
             let rows = overview.bookings(matching: bookingQuery)
             if rows.isEmpty {
                 Text(bookingQuery.isEmpty
-                    ? L("In diesem Zeitraum liegen keine Buchungen.", "There are no transactions in this period.")
-                    : L("Keine Buchung gefunden.", "No transaction found."))
+                    ? Strings.Finance.thereAreNoTransactionsInThis
+                    : Strings.Finance.noTransactionFound)
                     .foregroundStyle(.secondary)
                     .appJoinedCard(.single)
             }
@@ -196,7 +193,7 @@ struct DashboardView: View {
                     .appJoinedCard(ListCardEdge.edge(index: index, count: rows.count))
             }
         } header: {
-            sectionHeader(L("Buchungen", "Transactions"))
+            sectionHeader(Strings.General.transactions)
         }
     }
 
@@ -227,14 +224,14 @@ struct DashboardView: View {
             Button(role: .destructive) {
                 BookingList.delete(entry, splits: splits, context: context)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button {
                 editingBooking = entry
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }
@@ -263,36 +260,36 @@ struct DashboardView: View {
         let showNotes = overview.showsForecastNotes(period)
         EqualHeightTileRow {
             linked(.income) {
-                flowTile(L("Einnahmen", "Income"), amount: snapshot.income,
-                         note: showNotes ? FlowNote(title: L("Offen", "Open"), cents: snapshot.openIncome) : nil, fillsRow: true)
+                flowTile(Strings.Finance.income, amount: snapshot.income,
+                         note: showNotes ? FlowNote(title: Strings.General.openText, cents: snapshot.openIncome) : nil, fillsRow: true)
             }
             linked(.expenses) {
-                flowTile(L("Ausgaben", "Expenses"),
+                flowTile(Strings.General.expenses,
                          amount: future ? -(snapshot.bookedExpenses + snapshot.openExpenses) : -snapshot.bookedExpenses,
-                         note: showNotes ? FlowNote(title: L("Offen", "Open"), cents: -snapshot.openExpenses) : nil, fillsRow: true)
+                         note: showNotes ? FlowNote(title: Strings.General.openText, cents: -snapshot.openExpenses) : nil, fillsRow: true)
             }
-            flowTile(L("Differenz", "Difference"), amount: future ? prognose : snapshot.realDifference,
-                     note: showNotes ? FlowNote(title: L("Prognose", "Forecast"), cents: prognose) : nil, fillsRow: true)
+            flowTile(Strings.Finance.difference, amount: future ? prognose : snapshot.realDifference,
+                     note: showNotes ? FlowNote(title: Strings.Finance.forecast, cents: prognose) : nil, fillsRow: true)
         }
         EqualHeightTileRow {
-            balanceTile(L("Startsaldo", "Opening balance"), amount: snapshot.startBalance, liquid: summary.liquidStart)
+            balanceTile(Strings.Finance.openingBalance, amount: snapshot.startBalance, liquid: summary.liquidStart)
             // A finished period's closing balance is what was booked, not a forecast.
             balanceTile(
-                period.isPast() ? L("Endsaldo", "Closing balance") : L("Endsaldo (Prognose)", "Closing balance (forecast)"),
+                period.isPast() ? Strings.Finance.closingBalance : Strings.Finance.closingBalanceForecast,
                 amount: snapshot.startBalance + prognose,
                 liquid: summary.liquidEnd
             )
         }
         EqualHeightTileRow {
             linked(.fixedCosts) {
-                flowTile(L("Fixkosten", "Fixed costs"),
+                flowTile(Strings.Finance.fixedCosts,
                          amount: future ? -(snapshot.bookedFixed + snapshot.remainingFixed) : -snapshot.bookedFixed,
-                         note: showNotes ? FlowNote(title: L("Offen", "Open"), cents: -snapshot.remainingFixed) : nil, fillsRow: true)
+                         note: showNotes ? FlowNote(title: Strings.General.openText, cents: -snapshot.remainingFixed) : nil, fillsRow: true)
             }
             linked(.variableCosts) {
-                flowTile(L("Variable Kosten", "Variable costs"),
+                flowTile(Strings.Finance.variableCosts,
                          amount: future ? -(snapshot.bookedVariable + snapshot.remainingVariable) : -snapshot.bookedVariable,
-                         note: showNotes ? FlowNote(title: L("Offen", "Open"), cents: -snapshot.remainingVariable) : nil, fillsRow: true)
+                         note: showNotes ? FlowNote(title: Strings.General.openText, cents: -snapshot.remainingVariable) : nil, fillsRow: true)
             }
         }
         linked(.shopping) { biasCard(snapshot, showsPlanned: !period.isPast()) }
@@ -339,14 +336,14 @@ struct DashboardView: View {
             Button(role: .destructive) {
                 ForecastSkipStore.skip(item.refKind, id: item.sourceID, on: item.date)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button {
                 editForecast(item)
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }
@@ -364,12 +361,12 @@ struct DashboardView: View {
                     .frame(width: 28)
                     .foregroundStyle(.primary)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(L("Sparpläne", "Savings plans"))
+                    Text(Strings.Finance.savingsPlans)
                         .foregroundStyle(.primary)
-                    Text("\(L("Gesamt", "Total")) \(Money.string(cents: total))")
+                    Text("\(Strings.General.total) \(Money.string(cents: total))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("\(L("Gebucht", "Booked")) \(Money.string(cents: bookedCents)) · \(L("Offen", "Open")) \(Money.string(cents: openCents))")
+                    Text("\(Strings.Finance.booked) \(Money.string(cents: bookedCents)) · \(Strings.General.openText) \(Money.string(cents: openCents))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -524,7 +521,7 @@ struct DashboardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
             if let liquid {
-                Text(L("Liquide", "Liquid"))
+                Text(Strings.Finance.liquid)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(Money.string(cents: liquid))
@@ -552,11 +549,11 @@ struct DashboardView: View {
         /// The menu text.
         var label: String {
             switch self {
-            case .income: L("Einnahmeprognose", "Income forecast")
-            case .transfer: L("Umbuchungsprognose", "Transfer forecast")
-            case .savingsPlan: L("Sparplan", "Savings plan")
-            case .fixedCost: L("Fixkosten", "Fixed cost")
-            case .budget: L("Variable Kosten", "Variable cost")
+            case .income: Strings.Finance.incomeForecast
+            case .transfer: Strings.Finance.transferForecast
+            case .savingsPlan: Strings.Finance.savingsPlan
+            case .fixedCost: Strings.Finance.fixedCost
+            case .budget: Strings.Finance.variableCost
             }
         }
     }
@@ -654,7 +651,7 @@ private struct NetWorthHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(L("Gesamtvermögen", "Net worth"))
+            Text(Strings.Finance.netWorth)
                 .font(.headline)
                 .foregroundStyle(.secondary)
             Text(Money.string(cents: cents))
@@ -683,7 +680,7 @@ private struct ForecastRow: View {
                 Text(item.title)
                     .foregroundStyle(.primary)
                     .lineLimit(2)
-                Text("\(caption) · \(AppDate.numeric(item.date)) · \(item.settled ? L("Gebucht", "Booked") : L("Prognose", "Forecast"))")
+                Text("\(caption) · \(AppDate.numeric(item.date)) · \(item.settled ? Strings.Finance.booked : Strings.Finance.forecast)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -712,11 +709,11 @@ private struct ForecastRow: View {
     /// The kind of forecast in words.
     private var caption: String {
         switch item.kind {
-        case .income: L("Einnahme", "Income")
-        case .expense: isSavings ? L("Sparplan", "Savings plan") : L("Fixkosten", "Fixed cost")
-        case .transfer: L("Umbuchung", "Transfer")
-        case .variable: L("Variable Kosten", "Variable cost")
-        case .shopping: L("Einkaufszettel", "Shopping list")
+        case .income: Strings.General.income
+        case .expense: isSavings ? Strings.Finance.savingsPlan : Strings.Finance.fixedCost
+        case .transfer: Strings.General.transfer
+        case .variable: Strings.Finance.variableCost
+        case .shopping: Strings.Finance.shoppingList
         }
     }
 

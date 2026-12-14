@@ -15,18 +15,15 @@ struct StoreFailureView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(L("Datenspeicher nicht verfügbar", "Data store unavailable"), systemImage: "externaldrive.badge.exclamationmark")
+            Label(Strings.General.dataStoreUnavailable, systemImage: "externaldrive.badge.exclamationmark")
         } description: {
             VStack(spacing: 8) {
-                Text(L(
-                    "Deine Daten wurden nicht verändert. Du kannst eine Sicherung der gesamten App wiederherstellen. Der bisherige Speicher bleibt dabei in einem Archivordner auf dem Gerät.",
-                    "Your data was not changed. You can restore a backup of the entire app. The current store stays in an archive folder on this device."
-                ))
+                Text(Strings.General.yourDataWasNotChangedYou)
                 Text(error.localizedDescription)
                     .font(.caption)
             }
         } actions: {
-            Button(L("Sicherung wiederherstellen", "Restore backup")) {
+            Button(Strings.General.restoreBackup) {
                 choosingBackup = true
             }
             .buttonStyle(.borderedProminent)
@@ -35,7 +32,7 @@ struct StoreFailureView: View {
         .fileImporter(isPresented: $choosingBackup, allowedContentTypes: [.json]) { result in
             restore(result)
         }
-        .alert(L("Wiederherstellung fehlgeschlagen", "Restore failed"), isPresented: Binding(
+        .alert(Strings.General.restoreFailed, isPresented: Binding(
             get: { restoreError != nil },
             set: { if !$0 { restoreError = nil } }
         )) {

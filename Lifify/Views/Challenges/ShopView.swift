@@ -103,7 +103,7 @@ struct ShopView: View {
                 lockBanner
             }
             if activeRewards.isEmpty && streakChallenges.isEmpty {
-                ContentUnavailableView(L("Der Shop ist leer", "The shop is empty"), systemImage: "gift")
+                ContentUnavailableView(Strings.Challenges.theShopIsEmpty, systemImage: "gift")
                     .padding(.top, 48)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
@@ -111,10 +111,10 @@ struct ShopView: View {
                         freezeSection
                     }
                     if activeRewards.isEmpty {
-                        ContentUnavailableView(L("Keine Belohnungen", "No rewards"), systemImage: "gift")
+                        ContentUnavailableView(Strings.Challenges.noRewards, systemImage: "gift")
                             .padding(.top, 12)
                     } else {
-                        Text(L("Belohnungen", "Rewards"))
+                        Text(Strings.General.rewards)
                             .font(.headline)
                             .padding(.horizontal, 16)
                             .padding(.top, 16)
@@ -126,11 +126,11 @@ struct ShopView: View {
             }
         }
         .appGlassCanvas()
-        .navigationTitle(L("Shop", "Shop"))
+        .navigationTitle(Strings.Challenges.shop)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { RewardForm(reward: nil) }
         .sheet(item: $edited) { RewardForm(reward: $0) }
-        .alert(L("Shop", "Shop"), isPresented: Binding(
+        .alert(Strings.Challenges.shop, isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
         )) {
@@ -144,13 +144,10 @@ struct ShopView: View {
         let _ = freezeFactor
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label(L("Streak-Freezes", "Streak freezes"), systemImage: "snowflake")
+                Label(Strings.Challenges.streakFreezes, systemImage: "snowflake")
                     .font(.headline)
                 Spacer()
-                InfoButton(text: L(
-                    "Ein Freeze rettet die Streak einer Challenge über einen verpassten Tag. Jede Challenge mit Streaks startet mit zwei Freezes. Ein weiterer kostet das \(StreakSettings.freezeFactor)-Fache ihrer Basis-Coins und gilt nur für diese Challenge. Den Faktor stellst du unter Einstellungen › Erfolge › Belohnungen ein.",
-                    "A freeze saves a challenge's streak across a missed day. Each challenge with streaks starts with two freezes. Another one costs \(StreakSettings.freezeFactor) times its base coins and applies only to that challenge. Set the factor under Settings › Achievements › Rewards."
-                ))
+                InfoButton(text: Strings.Challenges.aFreezeSavesAChallengeS(StreakSettings.freezeFactor))
             }
             ShopTileGrid(items: streakChallenges) { freezeTile($0) }
         }
@@ -200,12 +197,12 @@ struct ShopView: View {
             Spacer(minLength: 0)
             Button {
                 message = ChallengeService.purchaseFreeze(challenge: challenge, transactions: transactions, context: context)
-                    ? L("Streak-Freeze gekauft.", "Streak freeze purchased.")
+                    ? Strings.Challenges.streakFreezePurchased
                     : ShopCopy.notEnough
             } label: {
                 HStack(spacing: 4) {
                     if isLocked { Image(systemName: "lock.fill") }
-                    Text(isLocked ? ShopCopy.locked : L("Freeze kaufen", "Buy freeze"))
+                    Text(isLocked ? ShopCopy.locked : Strings.General.buyFreeze)
                     CoinAmountView(amount: StreakSettings.price(for: challenge), tint: .white)
                 }
                 .font(.subheadline.weight(.semibold))
@@ -270,7 +267,7 @@ struct ShopView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 if let left = AbstinenceExceptionLimit.remaining(forReward: reward.id) {
-                    Text(L("Noch \(left) Ausnahme(n) erlaubt", "\(left) exception(s) left"))
+                    Text(Strings.Challenges.exceptionSLeft(left))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(left == 0 ? .red : .secondary)
                 }
@@ -288,11 +285,11 @@ struct ShopView: View {
             let usedUp = AbstinenceExceptionLimit.remaining(forReward: reward.id) == 0
             Button {
                 message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
-                    ? L("Belohnung gekauft.", "Reward purchased.")
+                    ? Strings.Challenges.rewardPurchased
                     : ShopCopy.notEnough
             } label: {
                 Label {
-                    Text(isLocked ? ShopCopy.locked : (usedUp ? L("Für jetzt aufgebraucht", "Used up for now") : L("Einlösen", "Redeem")))
+                    Text(isLocked ? ShopCopy.locked : (usedUp ? Strings.Challenges.usedUpForNow : Strings.Challenges.redeem))
                 } icon: {
                     if isLocked || usedUp { Image(systemName: "lock.fill") }
                 }
@@ -317,7 +314,7 @@ struct ShopView: View {
         }
         .contextMenu {
             Button { edited = reward } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             if let url = rewardURL(reward) {
                 Button { openURL(url) } label: {
@@ -327,7 +324,7 @@ struct ShopView: View {
             Button(role: .destructive) {
                 deleteReward(reward)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
     }
@@ -349,8 +346,8 @@ struct ShopView: View {
 
     /// Describes how often a reward was redeemed.
     private func redemptionLabel(_ count: Int) -> String {
-        if count == 1 { return L("1× eingelöst", "Redeemed once") }
-        return "\(count)× \(L("eingelöst", "redeemed"))"
+        if count == 1 { return Strings.Challenges.redeemedOnce }
+        return "\(count)× \(Strings.Challenges.redeemed)"
     }
 
     /// Returns a reward's accent color.
@@ -419,9 +416,9 @@ private struct RewardForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Titel", "Title"), text: $title)
-                TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
-                LabeledContent(L("Preis", "Price")) {
+                TextField(Strings.General.title, text: $title)
+                TextField(Strings.General.description, text: $details, axis: .vertical)
+                LabeledContent(Strings.Challenges.price) {
                     TextField("0", value: $price, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
@@ -432,19 +429,16 @@ private struct RewardForm: View {
                 }
                 TextField("URL", text: $url).keyboardType(.URL).textInputAutocapitalization(.never)
                 Picker(selection: $abstinenceID) {
-                    Text(L("Keine", "None")).tag(Optional<UUID>.none)
+                    Text(Strings.General.none).tag(Optional<UUID>.none)
                     ForEach(challenges.filter { $0.category == .abstinence && !$0.isArchived }) { challenge in
                         Text(challenge.title).tag(Optional(challenge.id))
                     }
                 } label: {
-                    SettingLabel(title: L("Abstinenz-Ausnahme", "Abstinence exception"), detail: L(
-                        "Für Belohnungen wie „ein Bier am Wochenende“: Wird sie eingelöst, läuft der Timer der gewählten Abstinenz weiter, es zählt also nicht als Rückfall. Der Kauf wird unter der Abstinenz als Ausnahme mit Zeitpunkt gespeichert.",
-                        "For rewards like \"one beer at the weekend\": redeeming it keeps the chosen abstinence's timer running, so it does not count as a relapse. The purchase is stored on the abstinence as an exception with its time."
-                    ))
+                    SettingLabel(title: Strings.Challenges.abstinenceException, detail: Strings.Challenges.forRewardsLikeOneBeerAt)
                 }
-                SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
+                SymbolPicker(title: Strings.General.icon, selection: $icon)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(L("Farbe", "Color"))
+                    Text(Strings.Challenges.color)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                         ForEach(rewardPalette, id: \.self) { hex in
                             Button {
@@ -467,7 +461,7 @@ private struct RewardForm: View {
                 }
                 if existing != nil {
                     Section {
-                        Button(L("Belohnung löschen", "Delete reward"), role: .destructive) {
+                        Button(Strings.Challenges.deleteReward, role: .destructive) {
                             confirmDelete = true
                         }
                     }
@@ -475,13 +469,13 @@ private struct RewardForm: View {
                 }
             }
             .appGlassList()
-            .navigationTitle(L("Belohnung", "Reward"))
+            .navigationTitle(Strings.General.reward)
             .confirmationDialog(
-                L("Belohnung löschen?", "Delete reward?"),
+                Strings.Challenges.deleteReward2,
                 isPresented: $confirmDelete,
                 titleVisibility: .visible
             ) {
-                Button(L("Löschen", "Delete"), role: .destructive) {
+                Button(Strings.General.delete, role: .destructive) {
                     guard let existing else { return }
                     RewardPolicyStore.remove(for: existing.id)
                     AbstinenceSettings.setRewardLink(nil, for: existing.id)
@@ -489,17 +483,14 @@ private struct RewardForm: View {
                     try? context.save()
                     dismiss()
                 }
-                Button(L("Abbrechen", "Cancel"), role: .cancel) {}
+                Button(Strings.General.cancel, role: .cancel) {}
             } message: {
-                Text(L(
-                    "Die Belohnung verschwindet aus dem Shop. Bereits verbrauchte Coins bleiben verbucht.",
-                    "The reward leaves the shop. Coins already spent stay on the record."
-                ))
+                Text(Strings.Challenges.theRewardLeavesTheShopCoins)
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         guard !title.isEmpty else { return }
                         let reward = existing ?? RewardItem(title: title, price: price)
                         reward.title = title
@@ -536,19 +527,16 @@ private struct RewardForm: View {
 
 /// Texts of the shop.
 enum ShopCopy {
-    static var notEnough: String { L("Nicht genug Coins.", "Not enough coins.") }
-    static var redemption: String { L("Einlösbarkeit", "Redemption") }
-    static var oneTime: String { L("Einmalig", "One-time") }
-    static var repeatable: String { L("Mehrmals", "Repeatable") }
-    static var locked: String { L("Gesperrt", "Locked") }
-    static var lockedTitle: String { L("Shop gesperrt", "Shop locked") }
+    static var notEnough: String { Strings.Challenges.notEnoughCoins }
+    static var redemption: String { Strings.Challenges.redemption }
+    static var oneTime: String { Strings.Challenges.oneTime }
+    static var repeatable: String { Strings.Challenges.repeatable }
+    static var locked: String { Strings.General.locked }
+    static var lockedTitle: String { Strings.Challenges.shopLocked }
 
     /// Explains the lock and how many coins are missing.
     static func lockedMessage(balance: Int) -> String {
         let missing = ShopAccess.coinsToUnlock(balance: balance)
-        return L(
-            "Dein Guthaben liegt bei \(balance) Coins. Mit \(missing) Coins mehr kannst du wieder einkaufen.",
-            "Your balance is \(balance) coins. Earn \(missing) more coins to shop again."
-        )
+        return Strings.Challenges.yourBalanceIsCoinsEarnMore(balance, missing)
     }
 }

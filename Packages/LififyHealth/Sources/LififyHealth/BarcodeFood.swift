@@ -77,7 +77,7 @@ public enum BarcodeLookup {
     private static func name(of product: [String: Any]) -> String {
         let names = [product["product_name_de"], product["product_name"]].compactMap { $0 as? String }.filter { !$0.isEmpty }
         let brand = (product["brands"] as? String)?.split(separator: ",").first.map(String.init)
-        let base = names.first ?? L("Produkt", "Product")
+        let base = names.first ?? Strings.Health.product
         guard let brand, !brand.isEmpty, !base.localizedCaseInsensitiveContains(brand) else { return base }
         return "\(brand) \(base)"
     }

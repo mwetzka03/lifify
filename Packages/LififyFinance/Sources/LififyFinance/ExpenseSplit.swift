@@ -94,7 +94,7 @@ public enum ExpenseSplit {
         guard amount > 0 else { return nil }
         let repayment = LedgerEntry(
             date: date,
-            title: "\(L("Rückzahlung", "Repayment")) \(debt.contactName): \(expense.title)",
+            title: "\(Strings.Finance.repayment) \(debt.contactName): \(expense.title)",
             amountCents: amount,
             kind: .income,
             accountID: expense.accountID

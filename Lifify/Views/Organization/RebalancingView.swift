@@ -79,19 +79,16 @@ struct RebalancingView: View {
             }
             if snapshot.hasTargets { balancingLink }
         }
-        .navigationTitle(L("Rebalancing", "Rebalancing"))
+        .navigationTitle(Strings.Finance.rebalancing)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     /// The explanation and the shortcut that takes today's split as the target.
     private func introSection(_ snapshot: RebalanceSnapshot) -> some View {
         Section {
-            Text(L(
-                "Leg fest, wie viel Prozent des Depots auf ETFs, Aktien und Krypto und auf einzelne Länder entfallen sollen. Lifify verteilt das auf deine Positionen; danach kannst du jede Position von Hand anpassen.",
-                "Set which percent of the depot should go to ETFs, stocks, and crypto and to single countries. Lifify spreads that over your positions; then you can adjust each one by hand."
-            ))
+            Text(Strings.Finance.setWhichPercentOfTheDepot)
             .font(.subheadline)
-            Button(L("Heutige Aufteilung als Ziel übernehmen", "Use today's split as target")) {
+            Button(Strings.Finance.useTodaySSplitAsTarget) {
                 Rebalancing.adoptCurrentSplit(snapshot.rows)
                 revision += 1
             }
@@ -108,18 +105,16 @@ struct RebalancingView: View {
             ForEach(present) { kind in
                 let value = snapshot.rows(of: kind).reduce(0) { $0 + $1.valueCents }
                 let today = total > 0 ? Int((Double(value) * 10_000 / Double(total)).rounded()) : 0
-                RebalanceTargetLine(title: kind.label, detail: L("Heute \(RebalanceFormat.percent(today)) · \(Money.string(cents: value))",
-                                                                  "Today \(RebalanceFormat.percent(today)) · \(Money.string(cents: value))"),
+                RebalanceTargetLine(title: kind.label, detail: Strings.Finance.today(RebalanceFormat.percent(today), Money.string(cents: value)),
                                     basisPoints: snapshot.classTargets[kind] ?? 0) {
                     ClassRebalancing.setClassTarget($0, for: kind, rows: snapshot.rows, classes: snapshot.classes)
                     revision += 1
                 }
             }
         } header: {
-            Text(L("Ziel je Anlageklasse", "Target per asset class"))
+            Text(Strings.Finance.targetPerAssetClass)
         } footer: {
-            Text(L("Summe \(RebalanceFormat.percent(sum)). Sie sollte 100 % ergeben.",
-                   "Total \(RebalanceFormat.percent(sum)). It should add up to 100 %."))
+            Text(Strings.Finance.totalItShouldAddUpTo(RebalanceFormat.percent(sum)))
                 .foregroundStyle(sum == 10_000 || sum == 0 ? Color.secondary : Color.red)
         }
     }
@@ -127,16 +122,13 @@ struct RebalancingView: View {
     /// The button that spreads class and country targets over the positions.
     private func distributeSection(_ snapshot: RebalanceSnapshot) -> some View {
         Section {
-            Button(L("Positionen automatisch verteilen", "Spread over positions automatically")) {
+            Button(Strings.Finance.spreadOverPositionsAutomatically) {
                 ClassRebalancing.distributeByCountries(rows: snapshot.rows, classes: snapshot.classes, exposure: snapshot.exposure)
                 revision += 1
             }
             .disabled(snapshot.classTargets.values.reduce(0, +) == 0)
         } header: {
-            InfoHeader(L("Automatisch verteilen", "Spread automatically"), info: L(
-                "Jede Klasse behält ihr Ziel. Innerhalb der Klasse bekommen Positionen mehr Gewicht, die Länder unter ihrem Ziel enthalten, und weniger, die Länder über ihrem Ziel enthalten. Ausgangspunkt ist das heutige Gewicht. Deine Handeingaben werden dabei überschrieben.",
-                "Each class keeps its target. Within a class, positions holding countries below their target gain weight and those holding countries above it lose weight, starting from today's weights. This replaces your manual entries."
-            ))
+            InfoHeader(Strings.Finance.spreadAutomatically, info: Strings.Finance.eachClassKeepsItsTargetWithin)
         }
     }
 
@@ -151,7 +143,7 @@ struct RebalancingView: View {
                         .foregroundStyle(.orange)
                 }
             } header: {
-                Text(L("Hinweise", "Notes"))
+                Text(Strings.Finance.notes)
             }
         }
     }
@@ -165,24 +157,20 @@ struct RebalancingView: View {
         return Section {
             ForEach(rows) { row in
                 let today = classValue > 0 ? Int((Double(row.valueCents) * 10_000 / Double(classValue)).rounded()) : 0
-                RebalanceTargetLine(title: row.name, detail: L("Heute \(RebalanceFormat.percent(today)) der Klasse · Depot-Ziel \(RebalanceFormat.percent(row.targetBasisPoints))",
-                                                                "Today \(RebalanceFormat.percent(today)) of the class · depot target \(RebalanceFormat.percent(row.targetBasisPoints))"),
+                RebalanceTargetLine(title: row.name, detail: Strings.Finance.todayOfTheClassDepotTarget(RebalanceFormat.percent(today), RebalanceFormat.percent(row.targetBasisPoints)),
                                     basisPoints: ClassSplit.classShare(depotShare: row.targetBasisPoints, classTarget: classTarget)) {
                     ClassRebalancing.setShareInClass($0, row: row, classTarget: classTarget)
                     revision += 1
                 }
             }
-            Button(L("Nach heutigem Gewicht verteilen", "Split by today's weights")) {
+            Button(Strings.Finance.splitByTodaySWeights) {
                 ClassRebalancing.distributeByWeight(kind, rows: snapshot.rows, classes: snapshot.classes)
                 revision += 1
             }
         } header: {
-            InfoHeader("\(kind.label) · \(RebalanceFormat.percent(classTarget))", info: L(
-                "Die Ziele hier sind Anteile innerhalb der Klasse: 100 % ist die ganze Klasse, nicht das ganze Depot. Zusammen sollten sie 100 % ergeben.",
-                "These targets are shares within the class: 100 % is the whole class, not the whole portfolio. Together they should add up to 100 %."
-            ))
+            InfoHeader("\(kind.label) · \(RebalanceFormat.percent(classTarget))", info: Strings.Finance.theseTargetsAreSharesWithinThe)
         } footer: {
-            Text(L("Summe \(RebalanceFormat.percent(sum))", "Total \(RebalanceFormat.percent(sum))"))
+            Text(Strings.Finance.total2(RebalanceFormat.percent(sum)))
                 .foregroundStyle(abs(sum - 10_000) <= 10 ? Color.secondary : Color.red)
         }
     }
@@ -191,11 +179,10 @@ struct RebalancingView: View {
     private var balancingLink: some View {
         Section {
             NavigationLink(value: FinanceRoute.rebalanceBalancing) {
-                Label(L("Ausgleich ansehen", "See how to balance"), systemImage: "arrow.left.arrow.right")
+                Label(Strings.Finance.seeHowToBalance, systemImage: "arrow.left.arrow.right")
             }
         } header: {
-            InfoHeader(L("Ausgleich", "Balancing"), info: L("Kaufen und verkaufen oder über Sparraten, mit Anker und Wochenrate.",
-                   "Buy and sell or through savings rates, with anchor and weekly rate."))
+            InfoHeader(Strings.Finance.balancing, info: Strings.Finance.buyAndSellOrThroughSavings)
         }
     }
 }
@@ -235,7 +222,7 @@ private struct CountryTargetSection: View {
                 }
             }
             if !choices.isEmpty {
-                Menu(L("Land hinzufügen", "Add country")) {
+                Menu(Strings.Finance.addCountry) {
                     ForEach(choices, id: \.code) { choice in
                         Button(choice.label) {
                             ClassRebalancing.setCountryTarget(choice.basisPoints, code: choice.code)
@@ -245,10 +232,7 @@ private struct CountryTargetSection: View {
                 }
             }
         } header: {
-            InfoHeader(L("Ziel je Land", "Target per country"), info: L(
-                "Anteil am ganzen Depot. Länder ohne Ziel sind frei. 0 % entfernt ein Land. Die Länder stammen aus den ETF-Daten (Einstellungen › ETF-Daten) und bei Aktien aus der ISIN.",
-                "Share of the whole depot. Countries without a target are free. 0 % removes a country. The countries come from the ETF data (Settings › ETF data) and, for stocks, from the ISIN."
-            ))
+            InfoHeader(Strings.Finance.targetPerCountry, info: Strings.Finance.shareOfTheWholeDepotCountries)
         }
     }
 
@@ -256,7 +240,7 @@ private struct CountryTargetSection: View {
     private func detail(_ check: CountryCheck) -> String {
         let today = RebalanceFormat.percent(Int((check.fraction * 10_000).rounded()))
         let planned = RebalanceFormat.percent(snapshot.projectedShare(code: check.code))
-        return L("Heute \(today) · mit Zielaufteilung \(planned)", "Today \(today) · with target split \(planned)")
+        return Strings.Finance.todayWithTargetSplit(today, planned)
     }
 }
 
@@ -267,10 +251,10 @@ struct RebalancingLinkLabel: View {
     var body: some View {
         let off = Rebalancing.offTarget(Rebalancing.rows(holdings: holdings)).count
         HStack {
-            Label(L("Rebalancing", "Rebalancing"), systemImage: "scale.3d")
+            Label(Strings.Finance.rebalancing, systemImage: "scale.3d")
             Spacer()
             if off > 0 {
-                Text(L("\(off) weichen ab", "\(off) off target"))
+                Text(Strings.Finance.offTarget(off))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.orange)
             }
@@ -289,19 +273,16 @@ enum RebalanceFormat {
     static func text(_ warning: RebalanceWarning) -> String {
         switch warning {
         case let .classSum(sum):
-            return L("Die Klassen ergeben \(percent(sum)) statt 100 %.", "The classes add up to \(percent(sum)) instead of 100 %.")
+            return Strings.Finance.theClassesAddUpToInstead(percent(sum))
         case let .classSplit(kind, sum):
-            return L("\(kind.label): Die Positionen ergeben \(percent(sum)) der Klasse statt 100 %.",
-                     "\(kind.label): the positions add up to \(percent(sum)) of the class instead of 100 %.")
+            return Strings.Finance.thePositionsAddUpToOf(kind.label, percent(sum))
         case let .country(label, projected, target):
             let gap = percent(abs(projected - target))
             return projected > target
-                ? L("\(label): Die Zielaufteilung ergibt \(percent(projected)), Ziel \(percent(target)). \(gap) zu viel.",
-                    "\(label): the target split gives \(percent(projected)), target \(percent(target)). \(gap) too much.")
-                : L("\(label): Die Zielaufteilung ergibt \(percent(projected)), Ziel \(percent(target)). \(gap) zu wenig.",
-                    "\(label): the target split gives \(percent(projected)), target \(percent(target)). \(gap) too little.")
+                ? Strings.Finance.theTargetSplitGivesTargetToo(label, percent(projected), percent(target), gap)
+                : Strings.Finance.theTargetSplitGivesTargetToo2(label, percent(projected), percent(target), gap)
         case let .countrySum(sum):
-            return L("Die Länderziele ergeben \(percent(sum)), mehr als 100 %.", "The country targets add up to \(percent(sum)), more than 100 %.")
+            return Strings.Finance.theCountryTargetsAddUpTo(percent(sum))
         }
     }
 }

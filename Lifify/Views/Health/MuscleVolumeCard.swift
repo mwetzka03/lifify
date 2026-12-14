@@ -12,15 +12,15 @@ struct MuscleVolumeCard: View {
         let untrained = MuscleVolume.untrained(sessions: store.sessions, muscles: ExerciseCatalog.muscles(code:), now: now)
         if !lines.isEmpty || !untrained.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label(L("Muskelgruppen diese Woche", "Muscle groups this week"), systemImage: "figure.strengthtraining.functional")
+                Label(Strings.Health.muscleGroupsThisWeek, systemImage: "figure.strengthtraining.functional")
                 if lines.isEmpty {
-                    Text(L("Diese Woche noch kein Satz.", "No set this week yet.")).foregroundStyle(.secondary)
+                    Text(Strings.Health.noSetThisWeekYet).foregroundStyle(.secondary)
                 }
                 ForEach(lines) { line in
                     HStack {
                         Text(MuscleVolume.name(line.muscle))
                         Spacer()
-                        Text(L("\(line.sets) Sätze · \(WorkoutProgress.volumeText(line.volumeKg))", "\(line.sets) sets · \(WorkoutProgress.volumeText(line.volumeKg))"))
+                        Text(Strings.Health.sets(line.sets, WorkoutProgress.volumeText(line.volumeKg)))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
@@ -40,7 +40,7 @@ struct MuscleVolumeCard: View {
 
     /// The muscles not trained for two weeks or longer.
     private func note(_ untrained: [(muscle: String, days: Int)]) -> String {
-        let list = untrained.prefix(4).map { L("\(MuscleVolume.name($0.muscle)) (\($0.days) Tage)", "\(MuscleVolume.name($0.muscle)) (\($0.days) days)") }
-        return L("Lange nicht trainiert: \(list.joined(separator: ", ")).", "Not trained for a while: \(list.joined(separator: ", ")).")
+        let list = untrained.prefix(4).map { Strings.Health.days(MuscleVolume.name($0.muscle), $0.days) }
+        return Strings.Health.notTrainedForAWhile(list.joined(separator: ", "))
     }
 }

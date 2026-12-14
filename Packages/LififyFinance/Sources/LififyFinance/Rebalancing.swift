@@ -144,9 +144,9 @@ public enum AssetClass: String, CaseIterable, Identifiable, Sendable {
     /// The label in the app's language.
     public var label: String {
         switch self {
-        case .etf: L("ETFs und Fonds", "ETFs and funds")
-        case .stock: L("Aktien und Sonstiges", "Stocks and other")
-        case .crypto: L("Krypto", "Crypto")
+        case .etf: Strings.Finance.etfsAndFunds
+        case .stock: Strings.Finance.stocksAndOther
+        case .crypto: Strings.Finance.crypto
         }
     }
 

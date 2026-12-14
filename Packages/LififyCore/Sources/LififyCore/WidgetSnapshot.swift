@@ -351,7 +351,7 @@ public enum ControlRoute {
     /// The remaining budget as the control shows it: hidden behind the Finance lock, empty without a snapshot.
     public static func budgetText(snapshot: WidgetSnapshot?, format: (Int) -> String) -> String {
         guard let snapshot else { return "–" }
-        guard let finance = snapshot.finance else { return L("Gesperrt", "Locked") }
+        guard let finance = snapshot.finance else { return Strings.General.locked }
         return format(finance.remainingCents)
     }
 }

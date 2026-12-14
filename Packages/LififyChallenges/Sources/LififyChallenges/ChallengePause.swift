@@ -13,8 +13,8 @@ public struct ChallengePause: Codable, Equatable, Identifiable, Sendable {
         /// The reason's label.
         public var label: String {
             switch self {
-            case .holiday: L("Urlaub", "Holiday")
-            case .sick: L("Krank", "Sick")
+            case .holiday: Strings.Challenges.holiday
+            case .sick: Strings.Challenges.sick
             }
         }
     }

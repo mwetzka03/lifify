@@ -12,8 +12,8 @@ private enum RebalanceMode: String, CaseIterable, Identifiable {
     /// The label of the switch.
     var label: String {
         switch self {
-        case .trades: L("Mit Verkauf", "With sales")
-        case .savings: L("Über Sparraten", "Through savings")
+        case .trades: Strings.Finance.withSales
+        case .savings: Strings.Finance.throughSavings
         }
     }
 }
@@ -32,7 +32,7 @@ struct RebalanceBalancingView: View {
         return AppForm {
             anchorSection(snapshot.rows)
             Section {
-                Picker(L("Ausgleich", "Balancing"), selection: $mode) {
+                Picker(Strings.Finance.balancing, selection: $mode) {
                     ForEach(RebalanceMode.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -44,7 +44,7 @@ struct RebalanceBalancingView: View {
                 RebalanceSavingsSections(snapshot: snapshot, revision: $revision)
             }
         }
-        .navigationTitle(L("Ausgleich", "Balancing"))
+        .navigationTitle(Strings.Finance.balancing)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -56,15 +56,12 @@ struct RebalanceBalancingView: View {
             set: { RebalanceOptions.anchor = $0.isEmpty ? nil : $0; revision += 1 }
         )
         return Section {
-            Picker(L("Anker", "Anchor"), selection: anchor) {
-                Text(L("Kein Anker", "No anchor")).tag("")
+            Picker(Strings.Finance.anchor, selection: anchor) {
+                Text(Strings.Finance.noAnchor).tag("")
                 ForEach(candidates) { Text($0.name).tag($0.id) }
             }
         } header: {
-            InfoHeader(L("Anker", "Anchor"), info: L(
-                "Der Anker bleibt, wie er ist, und legt das Ziel-Depot fest: Anker-Wert ÷ Anker-Ziel. Ist der MSCI World 10.000 € wert bei 50 % Ziel, rechnet Lifify mit 20.000 € und zeigt, was die übrigen Positionen dafür brauchen.",
-                "The anchor stays as it is and sets the target depot: anchor value ÷ anchor target. If the MSCI World is worth 10,000 € at a 50 % target, Lifify works with 20,000 € and shows what the other positions need."
-            ))
+            InfoHeader(Strings.Finance.anchor, info: Strings.Finance.theAnchorStaysAsItIs)
         }
     }
 }
@@ -77,16 +74,13 @@ private struct RebalanceTradesSections: View {
         let buy = rows.filter(\.isOff).reduce(0) { $0 + max($1.tradeCents, 0) }
         let sell = rows.filter(\.isOff).reduce(0) { $0 + max(-$1.tradeCents, 0) }
         Section {
-            LabeledContent(L("Kaufen", "Buy")) { Text(Money.string(cents: buy)).foregroundStyle(.green).monospacedDigit() }
-            LabeledContent(L("Verkaufen", "Sell")) { Text(Money.string(cents: sell)).foregroundStyle(.red).monospacedDigit() }
+            LabeledContent(Strings.Finance.buy2) { Text(Money.string(cents: buy)).foregroundStyle(.green).monospacedDigit() }
+            LabeledContent(Strings.Finance.sell) { Text(Money.string(cents: sell)).foregroundStyle(.red).monospacedDigit() }
         }
         Section {
             ForEach(rows) { RebalanceDeviationRow(row: $0) }
         } header: {
-            InfoHeader(L("Positionen", "Positions"), info: L(
-                "Im Rahmen ist eine Position bis \(RebalanceFormat.percent(RebalanceOptions.toleranceBasisPoints)) Abweichung (Einstellungen › Depot). Werte von heute, ohne Gebühren und Steuern.",
-                "A position is within range up to a gap of \(RebalanceFormat.percent(RebalanceOptions.toleranceBasisPoints)) (Settings › Depot). Today's values, without fees and taxes."
-            ))
+            InfoHeader(Strings.Finance.positions, info: Strings.Finance.aPositionIsWithinRangeUp(RebalanceFormat.percent(RebalanceOptions.toleranceBasisPoints)))
         }
     }
 }
@@ -102,8 +96,7 @@ private struct RebalanceDeviationRow: View {
                 Spacer()
                 trade
             }
-            Text(L("Ist \(RebalanceFormat.percent(row.currentBasisPoints)) · Ziel \(RebalanceFormat.percent(row.targetBasisPoints))",
-                   "Now \(RebalanceFormat.percent(row.currentBasisPoints)) · Target \(RebalanceFormat.percent(row.targetBasisPoints))"))
+            Text(Strings.Finance.nowTarget(RebalanceFormat.percent(row.currentBasisPoints), RebalanceFormat.percent(row.targetBasisPoints)))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -113,15 +106,15 @@ private struct RebalanceDeviationRow: View {
     @ViewBuilder
     private var trade: some View {
         if row.isAnchor {
-            Label(L("Anker", "Anchor"), systemImage: "anchor").font(.caption.weight(.semibold)).appAccentForeground()
+            Label(Strings.Finance.anchor, systemImage: "anchor").font(.caption.weight(.semibold)).appAccentForeground()
         } else if row.isOff {
             Text(row.tradeCents > 0
-                 ? L("Kaufen \(Money.string(cents: row.tradeCents))", "Buy \(Money.string(cents: row.tradeCents))")
-                 : L("Verkaufen \(Money.string(cents: -row.tradeCents))", "Sell \(Money.string(cents: -row.tradeCents))"))
+                 ? Strings.Finance.buy3(Money.string(cents: row.tradeCents))
+                 : Strings.Finance.sell3(Money.string(cents: -row.tradeCents)))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(row.tradeCents > 0 ? Color.green : Color.red)
         } else {
-            Text(L("Im Rahmen", "Within range")).font(.caption).foregroundStyle(.secondary)
+            Text(Strings.Finance.withinRange).font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -142,7 +135,7 @@ private struct RebalanceSavingsSections: View {
         Section {
             ForEach(plan.lines) { line($0) }
         } header: {
-            Text(L("Sparraten pro Woche", "Savings per week"))
+            Text(Strings.Finance.savingsPerWeek)
         } footer: {
             Text(footer(plan))
         }
@@ -157,19 +150,18 @@ private struct RebalanceSavingsSections: View {
     /// The weekly money, the anchor's rate, and which classes are saved.
     private func settingsSection(weekly: Int) -> some View {
         Section {
-            LabeledContent(L("Höchstens pro Woche", "At most per week")) {
+            LabeledContent(Strings.Finance.atMostPerWeek) {
                 EuroField(cents: weekly) { RebalanceOptions.weeklyBudgetCents = $0; revision += 1 }
             }
             if RebalanceOptions.anchor != nil {
-                LabeledContent(L("Davon für den Anker", "Of that for the anchor")) {
+                LabeledContent(Strings.Finance.ofThatForTheAnchor) {
                     EuroField(cents: RebalanceOptions.anchorWeeklyCents) { RebalanceOptions.anchorWeeklyCents = $0 ?? 0; revision += 1 }
                 }
             }
-            Toggle(L("Aktien mit besparen", "Also save into stocks"), isOn: Binding(get: { RebalanceOptions.savesStocks }, set: { RebalanceOptions.savesStocks = $0; revision += 1 }))
-            Toggle(L("Krypto mit besparen", "Also save into crypto"), isOn: Binding(get: { RebalanceOptions.savesCrypto }, set: { RebalanceOptions.savesCrypto = $0; revision += 1 }))
+            Toggle(Strings.Finance.alsoSaveIntoStocks, isOn: Binding(get: { RebalanceOptions.savesStocks }, set: { RebalanceOptions.savesStocks = $0; revision += 1 }))
+            Toggle(Strings.Finance.alsoSaveIntoCrypto, isOn: Binding(get: { RebalanceOptions.savesCrypto }, set: { RebalanceOptions.savesCrypto = $0; revision += 1 }))
         } header: {
-            InfoHeader(L("Sparbudget", "Savings budget"), info: L("ETFs werden immer bespart. Ein Monat hat vier Ausführungen, wie bei Trade Republic. Leer lassen nimmt die heutigen Sparpläne.",
-                   "ETFs are always saved. A month has four executions, as at Trade Republic. Leave empty to use today's savings plans."))
+            InfoHeader(Strings.Finance.savingsBudget, info: Strings.Finance.etfsAreAlwaysSavedAMonth)
         }
     }
 
@@ -182,8 +174,7 @@ private struct RebalanceSavingsSections: View {
                 Spacer()
                 Text(Money.string(cents: line.catchUpWeeklyCents)).font(.subheadline.weight(.semibold)).monospacedDigit()
             }
-            Text(L("Heute \(Money.string(cents: line.currentWeeklyCents)) · danach \(Money.string(cents: line.keepWeeklyCents))",
-                   "Today \(Money.string(cents: line.currentWeeklyCents)) · afterwards \(Money.string(cents: line.keepWeeklyCents))"))
+            Text(Strings.Finance.todayAfterwards(Money.string(cents: line.currentWeeklyCents), Money.string(cents: line.keepWeeklyCents)))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -193,25 +184,21 @@ private struct RebalanceSavingsSections: View {
     private func footer(_ plan: SavingsRebalancePlan) -> String {
         var parts: [String] = []
         if plan.lines.isEmpty {
-            parts.append(L("Ohne Geld pro Woche oder ohne besparte Position mit Ziel gibt es nichts zu verteilen.",
-                           "Without money per week or a saved position with a target there is nothing to split."))
+            parts.append(Strings.Finance.withoutMoneyPerWeekOrA)
         } else if let weeks = plan.weeks, let months = plan.months {
             parts.append(weeks == 0
-                ? L("Die Ziele sind schon erreicht; die Raten danach halten die Aufteilung.", "The targets are already met; the rates afterwards keep the split.")
-                : L("Mit \(Money.string(cents: plan.weeklyCents)) pro Woche sind die Ziele nach etwa \(weeks) Wochen (\(months) Monaten) erreicht, ohne zu verkaufen. Heutige Kurse, ohne Kursentwicklung.",
-                    "With \(Money.string(cents: plan.weeklyCents)) a week the targets are reached after about \(weeks) weeks (\(months) months), without selling. Today's prices, without price changes."))
+                ? Strings.Finance.theTargetsAreAlreadyMetThe
+                : Strings.Finance.withAWeekTheTargetsAre(Money.string(cents: plan.weeklyCents), weeks, months))
         } else {
-            parts.append(L("Mit diesem Betrag dauert es länger als zehn Jahre; die Raten zeigen die Richtung.",
-                           "With this amount it takes more than ten years; the rates show the direction."))
+            parts.append(Strings.Finance.withThisAmountItTakesMore)
         }
         if !plan.notSaved.isEmpty {
-            parts.append(L("Nicht bespart: \(plan.notSaved.joined(separator: ", ")).", "Not saved: \(plan.notSaved.joined(separator: ", "))."))
+            parts.append(Strings.Finance.notSaved(plan.notSaved.joined(separator: ", ")))
         }
         if !plan.sellOnly.isEmpty {
-            parts.append(L("Ohne Ziel und nur durch Verkauf kleiner: \(plan.sellOnly.joined(separator: ", ")).",
-                           "No target, so only a sale makes them smaller: \(plan.sellOnly.joined(separator: ", "))."))
+            parts.append(Strings.Finance.noTargetSoOnlyASale(plan.sellOnly.joined(separator: ", ")))
         }
-        parts.append(L("Gespeichert wird nichts; die Sparpläne änderst du selbst.", "Nothing is stored; you change the savings plans yourself."))
+        parts.append(Strings.Finance.nothingIsStoredYouChangeThe)
         return parts.joined(separator: " ")
     }
 }
@@ -222,7 +209,7 @@ struct RebalanceToleranceRow: View {
 
     var body: some View {
         Stepper(value: $basisPoints, in: 5...500, step: 5) {
-            LabeledContent(L("Rebalancing-Toleranz", "Rebalancing tolerance"), value: "± \(RebalanceFormat.percent(basisPoints))")
+            LabeledContent(Strings.Finance.rebalancingTolerance, value: "± \(RebalanceFormat.percent(basisPoints))")
         }
         .onChange(of: basisPoints) { _, value in RebalanceOptions.toleranceBasisPoints = value }
     }

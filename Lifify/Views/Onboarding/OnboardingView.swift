@@ -29,27 +29,24 @@ struct OnboardingBroker: Identifiable {
 
 /// The setup steps.
 enum OnboardingSteps {
-    static var title: String { L("Lifify einrichten", "Set up Lifify") }
-    static var start: String { L("Wie möchtest du starten?", "How would you like to start?") }
-    static var newSetup: String { L("Neu einrichten", "Set up as new") }
-    static var restore: String { L("JSON-Sicherung oder Teile laden", "Restore a JSON backup or parts") }
+    static var title: String { Strings.General.setUpLifify }
+    static var start: String { Strings.General.howWouldYouLikeToStart }
+    static var newSetup: String { Strings.General.setUpAsNew }
+    static var restore: String { Strings.General.restoreAJsonBackupOrParts }
     static var restoreNote: String {
-        L(
-            "Die ganze App, oder nur einzelne Bereiche: nur Finanzen, nur Challenges oder nur Gesundheit (Trainings und Mahlzeiten). Mehrere Dateien auf einmal gehen.",
-            "The entire app, or only one area: Finance only, Challenges only, or Health only (workouts and meals). You can pick several files at once."
-        )
+        Strings.General.theEntireAppOrOnlyOne
     }
-    static var welcome: String { L("Willkommen", "Welcome") }
-    static var period: String { L("Budgetzeitraum", "Budget period") }
-    static var account: String { L("Hauptkonto", "Main account") }
-    static var bank: String { L("Hauptkonto importieren (optional)", "Import the main account (optional)") }
+    static var welcome: String { Strings.General.welcome }
+    static var period: String { Strings.General.budgetPeriod }
+    static var account: String { Strings.General.mainAccount }
+    static var bank: String { Strings.General.importTheMainAccountOptional }
     static var tradeRepublic: String { "Trade Republic" }
-    static var broker: String { L("Depot anlegen (optional)", "Add a portfolio (optional)") }
+    static var broker: String { Strings.General.addAPortfolioOptional }
     static var tradeRepublicSignIn: String {
-        L("Trade Republic anmelden (optional)", "Sign in to Trade Republic (optional)")
+        Strings.General.signInToTradeRepublicOptional
     }
     static let count = 9
-    static var secondaryIncome: String { L("Nebeneinnahmen (optional)", "Secondary income (optional)") }
+    static var secondaryIncome: String { Strings.General.secondaryIncomeOptional }
 }
 
 /// Decides where setup resumes.
@@ -165,7 +162,7 @@ struct OnboardingView: View {
                 allowsMultipleSelection: false,
                 onCompletion: importTradeRepublicFile
             )
-            .alert(L("Lifify", "Lifify"), isPresented: Binding(
+            .alert(Strings.General.lifify, isPresented: Binding(
                 get: { message != nil },
                 set: { if !$0 { message = nil } }
             )) {
@@ -237,9 +234,9 @@ struct OnboardingView: View {
     @ViewBuilder
     private var nameStep: some View {
         Section {
-            TextField(L("Dein Name", "Your name"), text: $userName)
+            TextField(Strings.General.yourName, text: $userName)
             DatePicker(
-                L("Geburtsdatum", "Date of birth"),
+                Strings.General.dateOfBirth,
                 selection: $birthDate,
                 in: ...Date(),
                 displayedComponents: .date
@@ -252,27 +249,24 @@ struct OnboardingView: View {
             HStack {
                 TextField("0", text: $heightText)
                     .keyboardType(.decimalPad)
-                Text(L("Zentimeter", "Centimetres"))
+                Text(Strings.General.centimetres)
                     .foregroundStyle(.secondary)
             }
             HStack {
                 TextField("0", text: $weightText)
                     .keyboardType(.decimalPad)
-                Text(L("Kilogramm", "Kilograms"))
+                Text(Strings.General.kilograms)
                     .foregroundStyle(.secondary)
             }
-            Picker(L("Geschlecht", "Sex"), selection: $sex) {
+            Picker(Strings.General.sex, selection: $sex) {
                 ForEach(BodySex.allCases) { Text($0.label).tag($0) }
             }
-            Picker(L("Ziel", "Goal"), selection: $goal) {
+            Picker(Strings.General.goal, selection: $goal) {
                 ForEach(BodyGoal.allCases) { Text($0.label).tag($0) }
             }
             StepGoalField()
         } header: {
-            InfoHeader(OnboardingSteps.welcome, info: L(
-                "Der Name wird nur lokal für deine Begrüßung verwendet. Stell das Geburtsdatum auf deinen Tag, dann geht es weiter. Größe, Gewicht und Ziel kannst du auch später unter Nutzereinstellungen setzen. Sie bestimmen das Kalorienziel. Das Schrittziel wird zur Challenge, sobald Apple Health unter Einstellungen, Gesundheit an ist. Am Geburtstag gibt es einmal im Jahr 500 Coins.",
-                "The name is stored locally only for your greeting. Set the date of birth to your day, then you can continue. Height, weight, and the goal can also be set later under User settings. They set the calorie target. The step goal becomes a challenge once Apple Health is on under Settings, Health. Your birthday pays 500 coins once each year."
-            ))
+            InfoHeader(OnboardingSteps.welcome, info: Strings.General.theNameIsStoredLocallyOnly)
         }
         .appGlassRow()
         Section {
@@ -313,12 +307,12 @@ struct OnboardingView: View {
     @ViewBuilder
     private var accountStep: some View {
         Section {
-            TextField(L("Name des Hauptkontos", "Main account name"), text: $accountName)
+            TextField(Strings.General.mainAccountName, text: $accountName)
             TextField("IBAN", text: $accountIBAN)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
         } header: {
-            InfoHeader(OnboardingSteps.account, info: L("Das Hauptkonto ist verpflichtend und kann später nicht gelöscht werden.", "The main account is required and cannot be deleted later."))
+            InfoHeader(OnboardingSteps.account, info: Strings.General.theMainAccountIsRequiredAnd)
         }
         .appGlassRow()
         Section {
@@ -338,34 +332,28 @@ struct OnboardingView: View {
                 Button {
                     importingBank = true
                 } label: {
-                    Label(L("CSV oder CAMT auswählen", "Select CSV or CAMT"), systemImage: "tablecells")
+                    Label(Strings.General.selectCsvOrCamt, systemImage: "tablecells")
                 }
             }
             if !pendingImportRows.isEmpty {
-                Text(L(
-                    "Wie hoch ist der aktuelle Kontostand?",
-                    "What is the current account balance?"
-                ))
+                Text(Strings.General.whatIsTheCurrentAccountBalance)
                 .font(.headline)
-                TextField(L("Aktueller Kontostand", "Current balance"), text: $openingBalance)
+                TextField(Strings.General.currentBalance, text: $openingBalance)
                     .keyboardType(.decimalPad)
-                Button(L("Import abschließen", "Finish import")) {
+                Button(Strings.General.finishImport) {
                     commitBankImport()
                 }
                 .disabled(Money.cents(from: openingBalance) == nil)
             }
             if !importedRows.isEmpty {
                 Label(
-                    "\(importedRows.count) \(L("Buchungen importiert", "transactions imported"))",
+                    "\(importedRows.count) \(Strings.General.transactionsImported)",
                     systemImage: "checkmark.circle.fill"
                 )
                 .foregroundStyle(.green)
             }
         } header: {
-            InfoHeader(OnboardingSteps.bank, info: L(
-                "CSV oder CAMT aufs Hauptkonto. Du gibst den aktuellen Kontostand an, den Startsaldo rechnet Lifify zurück.",
-                "CSV or CAMT onto the main account. You enter the current balance, and Lifify works the opening backwards."
-            ))
+            InfoHeader(OnboardingSteps.bank, info: Strings.General.csvOrCamtOntoTheMain)
         }
         .appGlassRow()
         Section {
@@ -373,7 +361,7 @@ struct OnboardingView: View {
             if !importedRows.isEmpty {
                 nextButton { step = 6 }
             }
-            Button(L("Ohne Import fortfahren", "Continue without import")) {
+            Button(Strings.General.continueWithoutImport) {
                 pendingImportRows = []
                 step = 6
             }
@@ -387,18 +375,15 @@ struct OnboardingView: View {
         if let statement = pendingDocument?.tradeRepublic {
             Section {
                 Text(String(
-                    format: L(
-                        "%d Buchungen erkannt. Endsaldo %@.",
-                        "%d transactions found. Closing balance %@."
-                    ),
+                    format: Strings.General.dTransactionsFoundClosingBalance,
                     statement.rows.count,
                     Money.string(cents: statement.closingBalanceCents)
                 ))
                 .font(.headline)
-                Button(L("Import abschließen", "Finish import")) {
+                Button(Strings.General.finishImport) {
                     commitTradeRepublicImport()
                 }
-                Button(L("Andere Datei wählen", "Choose another file")) {
+                Button(Strings.General.chooseAnotherFile) {
                     pendingDocument = nil
                 }
             } header: {
@@ -409,13 +394,13 @@ struct OnboardingView: View {
         if tradeRepublicImported {
             Section {
                 Label(
-                    "\(tradeRepublicBooked) \(L("Buchungen importiert", "transactions imported"))",
+                    "\(tradeRepublicBooked) \(Strings.General.transactionsImported)",
                     systemImage: "checkmark.circle.fill"
                 )
                 .foregroundStyle(.green)
                 if createdSeparateChecking {
                     Text(String(
-                        format: L("Separates Girokonto „%@“ angelegt.", "Created the separate checking account “%@”."),
+                        format: Strings.General.createdTheSeparateCheckingAccount,
                         importedAccountName
                     ))
                     .font(.caption)
@@ -423,7 +408,7 @@ struct OnboardingView: View {
                 }
                 if importedHoldingCount > 0 {
                     Text(String(
-                        format: L("%d Depotpositionen übernommen.", "%d portfolio positions imported."),
+                        format: Strings.General.dPortfolioPositionsImported,
                         importedHoldingCount
                     ))
                     .font(.caption)
@@ -447,7 +432,7 @@ struct OnboardingView: View {
             nextButton { step = 8 }
                 .disabled(pendingDocument != nil && !tradeRepublicImported)
         } header: {
-            InfoHeader(L("Erster Zeitraum", "First period"), info: firstPeriodNote)
+            InfoHeader(Strings.General.firstPeriod, info: firstPeriodNote)
         }
         .appGlassRow()
     }
@@ -474,22 +459,19 @@ struct OnboardingView: View {
                         Text(broker.name)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text(L("Nicht unterstützt", "Not supported"))
+                        Text(Strings.General.notSupported)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
         } header: {
-            InfoHeader(OnboardingSteps.broker, info: L(
-                "Trade Republic legt ein Girokonto an und verknüpft das Depot damit. Andere Broker folgen später.",
-                "Trade Republic creates a checking account and links the portfolio to it. Other brokers come later."
-            ))
+            InfoHeader(OnboardingSteps.broker, info: Strings.General.tradeRepublicCreatesACheckingAccount)
         }
         .appGlassRow()
         Section {
             backButton()
-            Button(L("Ohne Depot fortfahren", "Continue without a portfolio")) {
+            Button(Strings.General.continueWithoutAPortfolio) {
                 step = 8
             }
         }
@@ -498,27 +480,27 @@ struct OnboardingView: View {
 
     @ViewBuilder
     private var incomeStep: some View {
-        Section(L("Haupteinnahme", "Primary income")) {
+        Section(Strings.General.primaryIncome) {
             if !positiveRows.isEmpty {
-                Picker(L("Positive Buchung", "Positive transaction"), selection: $primaryRowID) {
-                    Text(L("Manuell", "Manual")).tag(Optional<UUID>.none)
+                Picker(Strings.General.positiveTransaction, selection: $primaryRowID) {
+                    Text(Strings.General.manual).tag(Optional<UUID>.none)
                     ForEach(positiveRows) {
-                        Text("\($0.title) · \(Money.string(cents: $0.amountCents)) · \($0.senderIBAN.isEmpty ? L("keine IBAN", "no IBAN") : $0.senderIBAN)")
+                        Text("\($0.title) · \(Money.string(cents: $0.amountCents)) · \($0.senderIBAN.isEmpty ? Strings.General.noIban : $0.senderIBAN)")
                             .tag(Optional($0.id))
                     }
                 }
                 .onChange(of: primaryRowID) { fillPrimaryIncome() }
             }
-            TextField(L("Bezeichnung", "Name"), text: $primaryName)
+            TextField(Strings.General.name2, text: $primaryName)
             TextField("IBAN", text: $primaryIBAN)
                 .textInputAutocapitalization(.characters)
-            TextField(L("Prognosebetrag", "Forecast amount"), text: $primaryAmount)
+            TextField(Strings.General.forecastAmount, text: $primaryAmount)
                 .keyboardType(.decimalPad)
-            Picker(L("Fälligkeit", "Due date"), selection: $dueRule) {
+            Picker(Strings.General.dueDate, selection: $dueRule) {
                 ForEach(DueRule.allCases) { Text($0.label).tag($0) }
             }
             if dueRule == .calendarDay {
-                Stepper("\(L("Kalendertag", "Calendar day")): \(dueDay)", value: $dueDay, in: 1...31)
+                Stepper("\(Strings.General.calendarDay): \(dueDay)", value: $dueDay, in: 1...31)
             }
         }
         .appGlassRow()
@@ -526,7 +508,7 @@ struct OnboardingView: View {
             Button {
                 secondaryDrafts.append(SecondaryIncomeDraft())
             } label: {
-                Label(L("Nebeneinnahme hinzufügen", "Add secondary income"), systemImage: "plus")
+                Label(Strings.General.addSecondaryIncome, systemImage: "plus")
             }
         } header: {
             Text(OnboardingSteps.secondaryIncome)
@@ -535,27 +517,27 @@ struct OnboardingView: View {
         ForEach($secondaryDrafts) { draft in
             Section {
                 if !positiveRows.isEmpty {
-                    Picker(L("Positive Buchung", "Positive transaction"), selection: draft.rowID) {
-                        Text(L("Manuell", "Manual")).tag(Optional<UUID>.none)
+                    Picker(Strings.General.positiveTransaction, selection: draft.rowID) {
+                        Text(Strings.General.manual).tag(Optional<UUID>.none)
                         ForEach(positiveRows.filter { $0.id != primaryRowID }) { row in
-                            Text("\(row.title) · \(Money.string(cents: row.amountCents)) · \(row.senderIBAN.isEmpty ? L("keine IBAN", "no IBAN") : row.senderIBAN)")
+                            Text("\(row.title) · \(Money.string(cents: row.amountCents)) · \(row.senderIBAN.isEmpty ? Strings.General.noIban : row.senderIBAN)")
                                 .tag(Optional(row.id))
                         }
                     }
                     .onChange(of: draft.wrappedValue.rowID) { fillSecondaryIncome(draft.wrappedValue.id) }
                 }
-                TextField(L("Bezeichnung", "Name"), text: draft.name)
+                TextField(Strings.General.name2, text: draft.name)
                 TextField("IBAN", text: draft.iban)
                     .textInputAutocapitalization(.characters)
-                TextField(L("Prognosebetrag", "Forecast amount"), text: draft.amount)
+                TextField(Strings.General.forecastAmount, text: draft.amount)
                     .keyboardType(.decimalPad)
-                Picker(L("Fälligkeit", "Due date"), selection: draft.dueRule) {
+                Picker(Strings.General.dueDate, selection: draft.dueRule) {
                     ForEach(DueRule.allCases) { Text($0.label).tag($0) }
                 }
                 if draft.dueRule.wrappedValue == .calendarDay {
-                    Stepper("\(L("Kalendertag", "Calendar day")): \(draft.dueDay.wrappedValue)", value: draft.dueDay, in: 1...31)
+                    Stepper("\(Strings.General.calendarDay): \(draft.dueDay.wrappedValue)", value: draft.dueDay, in: 1...31)
                 }
-                Button(L("Nebeneinnahme entfernen", "Remove secondary income"), role: .destructive) {
+                Button(Strings.General.removeSecondaryIncome, role: .destructive) {
                     secondaryDrafts.removeAll { $0.id == draft.wrappedValue.id }
                 }
             }
@@ -569,7 +551,7 @@ struct OnboardingView: View {
                 if isFinishing {
                     ProgressView()
                 } else {
-                    Text(L("Einrichtung abschließen", "Finish setup"))
+                    Text(Strings.General.finishSetup)
                 }
             }
             .disabled(!canFinish || isFinishing)
@@ -589,17 +571,11 @@ struct OnboardingView: View {
             context: context
         ) {
             return String(
-                format: L(
-                    "Erster Zeitraum des Hauptkontos: %@. Frühere Buchungen auf anderen Konten bleiben außerhalb davon.",
-                    "First period of the main account: %@. Earlier bookings on other accounts stay outside it."
-                ),
+                format: Strings.General.firstPeriodOfTheMainAccount,
                 AppDate.range(from: period.start, to: period.end)
             )
         }
-        return L(
-            "Ohne Buchungen auf dem Hauptkonto gibt es noch keinen Zeitraum. Dann werden alle Buchungen übernommen.",
-            "Without bookings on the main account there is no period yet. Every transaction is imported."
-        )
+        return Strings.General.withoutBookingsOnTheMainAccount
     }
 
     private var restoredImportedRows: [ImportedTransaction] {
@@ -629,7 +605,7 @@ struct OnboardingView: View {
     private func nextButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(L("Weiter", "Continue"))
+                Text(Strings.General.continueText)
                 Spacer()
                 Image(systemName: "chevron.right")
             }
@@ -643,7 +619,7 @@ struct OnboardingView: View {
         } label: {
             HStack {
                 Image(systemName: "chevron.left")
-                Text(L("Zurück", "Back"))
+                Text(Strings.General.back)
                 Spacer()
             }
         }
@@ -663,7 +639,7 @@ struct OnboardingView: View {
         }
         checking.isMain = false
         if PortfolioLinkStore.portfolioID(for: checking.id) == nil {
-            let portfolio = Account(name: L("Depot", "Portfolio"), kind: .portfolio, isLiquid: false)
+            let portfolio = Account(name: Strings.General.portfolio, kind: .portfolio, isLiquid: false)
             context.insert(portfolio)
             PortfolioLinkStore.link(portfolio: portfolio.id, to: checking.id)
         }
@@ -704,7 +680,7 @@ struct OnboardingView: View {
                 fileExtension: url.pathExtension
             )
             guard !document.rows.isEmpty else {
-                message = L("Der Export enthält keine Buchungen.", "The export contains no transactions.")
+                message = Strings.General.theExportContainsNoTransactions
                 return
             }
             pendingDocument = nil
@@ -725,7 +701,7 @@ struct OnboardingView: View {
         do {
             let document = try BankImportService.parseTradeRepublic(data: Data(contentsOf: url))
             guard !document.rows.isEmpty else {
-                message = L("Der Auszug enthält keine Buchungen.", "The statement contains no transactions.")
+                message = Strings.General.theStatementContainsNoTransactions
                 return
             }
             pendingDocument = document
@@ -787,7 +763,7 @@ struct OnboardingView: View {
             let day = Calendar.current.startOfDay(for: firstDate)
             let adjustment = LedgerEntry(
                 date: day,
-                title: L("Eröffnungssaldo", "Opening balance"),
+                title: Strings.General.openingBalance,
                 amountCents: opening,
                 kind: .adjustment,
                 accountID: accountID,
@@ -869,10 +845,7 @@ struct OnboardingView: View {
         isFinishing = true
         guard let accountID = mainAccountID ?? accounts.first(where: \.isMain)?.id else {
             isFinishing = false
-            message = L(
-                "Das Hauptkonto fehlt. Bitte gehe zurück und speichere es erneut.",
-                "The main account is missing. Go back and save it again."
-            )
+            message = Strings.General.theMainAccountIsMissingGo
             return
         }
         let primaryForecast = IncomeForecast(
@@ -954,10 +927,7 @@ struct OnboardingView: View {
             let restoredAccounts = try context.fetch(FetchDescriptor<Account>())
             guard restoredAccounts.contains(where: \.isMain) else {
                 step = 4
-                message = BackupService.restoredMessage(scopes) + " " + L(
-                    "Die Sicherung enthält kein Hauptkonto. Bitte richte jetzt eines ein.",
-                    "The backup contains no main account. Set one up now."
-                )
+                message = BackupService.restoredMessage(scopes) + " " + Strings.General.theBackupContainsNoMainAccount2
                 return
             }
             step = 0

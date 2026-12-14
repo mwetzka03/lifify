@@ -24,7 +24,7 @@ struct DepotBenchmarkView: View {
         )
         AppForm {
             Section {
-                Picker(L("Zeitraum", "Period"), selection: $period) {
+                Picker(Strings.General.period, selection: $period) {
                     ForEach(BenchmarkPeriod.allCases) { Text(label($0)).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -39,7 +39,7 @@ struct DepotBenchmarkView: View {
                 }
             }
         }
-        .navigationTitle(L("Vergleich mit MSCI World", "Benchmark MSCI World"))
+        .navigationTitle(Strings.Finance.benchmarkMsciWorld)
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadIndex() }
     }
@@ -47,14 +47,11 @@ struct DepotBenchmarkView: View {
     /// Both returns of the period and their gap.
     private func summary(_ last: BenchmarkPoint) -> some View {
         Section {
-            LabeledContent(L("Depot (zeitgewichtet)", "Depot (time-weighted)")) { percentText(last.depot - 1) }
+            LabeledContent(Strings.Finance.depotTimeWeighted) { percentText(last.depot - 1) }
             LabeledContent("MSCI World") { percentText(last.index - 1) }
-            LabeledContent(L("Unterschied", "Difference")) { percentText(last.depot - last.index, points: true) }
+            LabeledContent(Strings.Finance.difference2) { percentText(last.depot - last.index, points: true) }
         } header: {
-            InfoHeader(L("Rendite im Zeitraum", "Return in the period"), info: L(
-                "Zeitgewichtet: Ein- und Auszahlungen zählen nicht als Gewinn, so ist das Depot mit dem Index vergleichbar. Den MSCI World misst der iShares Core MSCI World (EUNL, Xetra) in Euro mit wieder angelegten Dividenden. Verkaufte und gelöschte Positionen fehlen; Ausschüttungen aufs Konto zählen nicht mit.",
-                "Time-weighted: deposits and withdrawals do not count as gain, so the depot compares with the index. The MSCI World is measured by iShares Core MSCI World (EUNL, Xetra) in euros with dividends reinvested. Sold and deleted positions are missing; payouts to the account are not counted."
-            ))
+            InfoHeader(Strings.Finance.returnInThePeriod, info: Strings.Finance.timeWeightedDepositsAndWithdrawalsDo)
         }
     }
 
@@ -64,11 +61,11 @@ struct DepotBenchmarkView: View {
             Chart(points) { point in
                 let day = Date(dayKey: point.dayKey) ?? .now
                 LineMark(x: .value("Tag", day), y: .value("%", (point.depot - 1) * 100))
-                    .foregroundStyle(by: .value("Reihe", L("Depot", "Depot")))
+                    .foregroundStyle(by: .value("Reihe", Strings.Finance.depot))
                 LineMark(x: .value("Tag", day), y: .value("%", (point.index - 1) * 100))
                     .foregroundStyle(by: .value("Reihe", "MSCI World"))
             }
-            .chartForegroundStyleScale([L("Depot", "Depot"): accent, "MSCI World": Color.secondary])
+            .chartForegroundStyleScale([Strings.Finance.depot: accent, "MSCI World": Color.secondary])
             .frame(height: 220)
         }
     }
@@ -76,26 +73,26 @@ struct DepotBenchmarkView: View {
     /// A signed percent, green above zero and red below.
     private func percentText(_ value: Double, points: Bool = false) -> some View {
         let number = (value * 100).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always()))
-        return Text(points ? L("\(number) Pkt.", "\(number) pts") : "\(number) %")
+        return Text(points ? Strings.Finance.pts(number) : "\(number) %")
             .monospacedDigit()
             .foregroundStyle(value >= 0 ? Color.green : Color.red)
     }
 
     /// The text while nothing can be shown yet.
     private var placeholder: String {
-        if failed { return L("Die Indexkurse ließen sich nicht laden.", "The index prices could not be loaded.") }
-        if index.isEmpty { return L("Indexkurse werden geladen …", "Loading index prices …") }
-        return L("Für diesen Zeitraum gibt es keine Depotwerte.", "There are no depot values for this period.")
+        if failed { return Strings.Finance.theIndexPricesCouldNotBe }
+        if index.isEmpty { return Strings.Finance.loadingIndexPrices }
+        return Strings.Finance.thereAreNoDepotValuesFor
     }
 
     /// The period's short label.
     private func label(_ period: BenchmarkPeriod) -> String {
         switch period {
-        case .month: L("1 M", "1 M")
-        case .yearToDate: L("YTD", "YTD")
-        case .year: L("1 J", "1 Y")
-        case .threeYears: L("3 J", "3 Y")
-        case .fiveYears: L("5 J", "5 Y")
+        case .month: Strings.Finance.n1M
+        case .yearToDate: Strings.Finance.ytd
+        case .year: Strings.Finance.n1Y
+        case .threeYears: Strings.Finance.n3Y
+        case .fiveYears: Strings.Finance.n5Y
         }
     }
 

@@ -8,13 +8,13 @@ public enum CoinBookingKind: String, CaseIterable, Sendable {
     /// The name before the colon in the wallet.
     public var label: String {
         switch self {
-        case .milestone: L("Meilenstein", "Milestone")
-        case .abstinence: L("Abstinenz", "Abstinence")
-        case .challenge: L("Challenge", "Challenge")
-        case .levelUp: L("Levelaufstieg", "Level up")
-        case .shop: L("Shop", "Shop")
-        case .birthday: L("Geburtstag", "Birthday")
-        case .other: L("Sonstiges", "Other")
+        case .milestone: Strings.General.milestone
+        case .abstinence: Strings.General.abstinence
+        case .challenge: Strings.General.challenge
+        case .levelUp: Strings.Challenges.levelUp
+        case .shop: Strings.Challenges.shop
+        case .birthday: Strings.Challenges.birthday
+        case .other: Strings.General.other
         }
     }
 
@@ -76,8 +76,8 @@ public struct CoinBookingClassifier {
         if let reference = booking.referenceID {
             if let line = referencedLine(reference, title: title, amount: booking.amount) { return line }
         }
-        if title == L("Geburtstag", "Birthday") || title == "Geburtstag" || title == "Birthday" {
-            return CoinBookingLine(kind: .birthday, message: L("Bonus", "Bonus"))
+        if title == Strings.Challenges.birthday || title == "Geburtstag" || title == "Birthday" {
+            return CoinBookingLine(kind: .birthday, message: Strings.Challenges.bonus)
         }
         return CoinBookingLine(kind: booking.amount < 0 ? .shop : .other, message: title)
     }
@@ -85,7 +85,7 @@ public struct CoinBookingClassifier {
     /// The line of a booking that references a challenge, a check-off, or a purchase.
     private func referencedLine(_ reference: UUID, title: String, amount: Int) -> CoinBookingLine? {
         if Self.hasPrefix(title, ["Streak-Freeze: ", "Streak freeze: "]) {
-            return CoinBookingLine(kind: .shop, message: "\(L("Streak-Freeze", "Streak freeze")) · \(Self.droppingPrefix(title))")
+            return CoinBookingLine(kind: .shop, message: "\(Strings.General.streakFreeze) · \(Self.droppingPrefix(title))")
         }
         if purchaseIDs.contains(reference) { return CoinBookingLine(kind: .shop, message: title) }
         let challengeID = completionChallenge[reference] ?? reference
@@ -106,8 +106,8 @@ public struct CoinBookingClassifier {
     /// "Bonus: Zigaretten · 24 Stunden" becomes "Zigaretten · 24 Stunden (Bonus)"; a clean day
     /// names the day, a relapse or correction keeps its word in front.
     static func abstinenceMessage(_ title: String, isDay: Bool) -> String {
-        if isDay { return "\(title) · \(L("abstinenter Tag", "clean day"))" }
-        if hasPrefix(title, ["Bonus: "]) { return "\(droppingPrefix(title)) (\(L("Bonus", "bonus")))" }
+        if isDay { return "\(title) · \(Strings.Challenges.cleanDay)" }
+        if hasPrefix(title, ["Bonus: "]) { return "\(droppingPrefix(title)) (\(Strings.Challenges.bonus2))" }
         guard let colon = title.range(of: ": ") else { return title }
         return "\(title[colon.upperBound...]) (\(title[..<colon.lowerBound]))"
     }

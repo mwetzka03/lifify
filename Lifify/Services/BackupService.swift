@@ -45,10 +45,10 @@ enum BackupScope: String, CaseIterable {
 
     var restoreName: String {
         switch self {
-        case .all: L("gesamte App", "entire app")
-        case .finance: L("Finanzen", "Finance")
-        case .challenges: L("Challenges", "Challenges")
-        case .training: L("Gesundheit", "Health")
+        case .all: Strings.General.entireApp
+        case .finance: Strings.General.finance
+        case .challenges: Strings.General.challenges
+        case .training: Strings.General.health
         }
     }
 }
@@ -466,7 +466,7 @@ enum BackupService {
     static func restoredMessage(_ scopes: [BackupScope]) -> String {
         let names = BackupScope.restoreOrder.filter { scopes.contains($0) }.map(\.restoreName)
         let list = names.isEmpty ? BackupScope.all.restoreName : names.joined(separator: ", ")
-        return String(format: L("%@ wiederhergestellt.", "%@ restored."), list)
+        return String(format: Strings.General.restored, list)
     }
 
     /// Deletes user data and keeps the accounts.

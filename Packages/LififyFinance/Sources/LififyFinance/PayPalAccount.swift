@@ -153,8 +153,8 @@ public enum PayPalCSV {
         let code = BankImportService.field(at: columns.code, from: fields)
         let details = [
             type.isEmpty ? nil : "Typ: \(type)",
-            name.isEmpty ? nil : "\(L("Gegenpartei", "Counterparty")): \(name)",
-            "\(L("Transaktionscode", "Transaction ID")): \(code)"
+            name.isEmpty ? nil : "\(Strings.Finance.counterparty): \(name)",
+            "\(Strings.Finance.transactionId): \(code)"
         ].compactMap { $0 }.joined(separator: "\n")
         let title = name.isEmpty ? (type.isEmpty ? "PayPal" : type) : name
         return BankImportService.imported(

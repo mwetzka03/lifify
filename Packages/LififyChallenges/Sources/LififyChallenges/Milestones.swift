@@ -36,16 +36,16 @@ public enum MilestoneKind: String, Codable, CaseIterable, Identifiable, Sendable
 
     public var title: String {
         switch self {
-        case .depotValue: L("Depotwert", "Portfolio value")
-        case .workouts: L("Trainings", "Workouts")
-        case .checkOffs: L("Erledigte Challenges", "Checked challenges")
-        case .streak: L("Längste Streak", "Longest streak")
-        case .steps: L("Schritte gesamt", "Total steps")
-        case .stepsMonth: L("Schritte im Monat", "Steps in a month")
-        case .stepsYear: L("Schritte im Jahr", "Steps in a year")
-        case .custom: L("Eigener Meilenstein", "Own milestone")
-        case .emergencyFund: L("Notgroschen", "Emergency fund")
-        case .challengeCount: L("Challenge", "Challenge")
+        case .depotValue: Strings.General.portfolioValue
+        case .workouts: Strings.General.workouts
+        case .checkOffs: Strings.Challenges.checkedChallenges
+        case .streak: Strings.General.longestStreak
+        case .steps: Strings.Challenges.totalSteps
+        case .stepsMonth: Strings.Challenges.stepsInAMonth
+        case .stepsYear: Strings.Challenges.stepsInAYear
+        case .custom: Strings.Challenges.ownMilestone
+        case .emergencyFund: Strings.General.emergencyFund
+        case .challengeCount: Strings.General.challenge
         }
     }
 
@@ -111,10 +111,10 @@ public enum MilestoneArea: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .general: L("Allgemein", "General")
-        case .abstinence: L("Abstinenz", "Abstinence")
-        case .finance: L("Finanzen", "Finance")
-        case .health: L("Gesundheit", "Health")
+        case .general: Strings.General.general
+        case .abstinence: Strings.General.abstinence
+        case .finance: Strings.General.finance
+        case .health: Strings.General.health
         }
     }
 
@@ -138,9 +138,9 @@ public enum MilestoneFocus: String, CaseIterable, Identifiable, Codable, Sendabl
 
     public var label: String {
         switch self {
-        case .xp: L("Mehr XP", "More XP")
-        case .balanced: L("Ausgeglichen", "Balanced")
-        case .coins: L("Mehr Coins", "More coins")
+        case .xp: Strings.Challenges.moreXp
+        case .balanced: Strings.Challenges.balanced
+        case .coins: Strings.Challenges.moreCoins
         }
     }
 
@@ -590,7 +590,7 @@ public enum MilestoneStore {
                 guard !firstCheck, coins > 0 else { continue }
                 context.insert(CoinTransaction(
                     date: now,
-                    title: "\(L("Meilenstein", "Milestone")): \(ladder.title) · \(MilestoneFormat.value(threshold, ladder: ladder))",
+                    title: "\(Strings.General.milestone): \(ladder.title) · \(MilestoneFormat.value(threshold, ladder: ladder))",
                     amount: coins
                 ))
             }

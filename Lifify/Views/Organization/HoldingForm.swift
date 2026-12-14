@@ -50,24 +50,21 @@ struct HoldingForm: View {
                     purchaseFields
                 }
                 searchFields
-                TextField(L("Stückzahl", "Quantity"), text: $quantity).keyboardType(.decimalPad)
-                TextField(L("Kaufkurs", "Purchase price"), text: $purchasePrice).keyboardType(.decimalPad)
-                TextField(L("Aktueller Kurs (Fallback)", "Current price (fallback)"), text: $currentPrice).keyboardType(.decimalPad)
-                    .infoAccessory(L(
-                        "Lifify sucht den aktuellen Kurs anhand der ISIN bei Yahoo Finance. Schlägt der Abruf fehl, etwa ohne Netz, rechnet es mit diesem Kurs weiter.",
-                        "Lifify looks up the current price by ISIN at Yahoo Finance. If that fails, for example offline, it keeps using this price."
-                    ))
+                TextField(Strings.Finance.quantity, text: $quantity).keyboardType(.decimalPad)
+                TextField(Strings.Finance.purchasePrice, text: $purchasePrice).keyboardType(.decimalPad)
+                TextField(Strings.Finance.currentPriceFallback, text: $currentPrice).keyboardType(.decimalPad)
+                    .infoAccessory(Strings.Finance.lififyLooksUpTheCurrentPrice)
                 if let validationMessage {
                     Text(validationMessage).foregroundStyle(.red)
                 }
             }
             .appGlassList()
-            .navigationTitle(L("Depotposition", "Holding"))
+            .navigationTitle(Strings.Finance.holding)
             .onAppear(perform: prefill)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save"), action: save)
+                    Button(Strings.General.save2, action: save)
                 }
             }
         }
@@ -77,18 +74,15 @@ struct HoldingForm: View {
     @ViewBuilder
     private var accountFields: some View {
         if portfolioAccounts.isEmpty {
-            TextField(L("Depotname", "Portfolio name"), text: $depotName)
-                .infoAccessory(L(
-                    "Für eine Position brauchst du ein Depotkonto. Lifify legt es mit diesem Namen als nicht liquides Konto an und verknüpft es mit dem Girokonto darunter.",
-                    "A position needs a portfolio account. Lifify creates it with this name as a non-liquid account and links it to the checking account below."
-                ))
-            checkingPicker(L("Verknüpftes Girokonto", "Linked checking account"))
+            TextField(Strings.Finance.portfolioName, text: $depotName)
+                .infoAccessory(Strings.Finance.aPositionNeedsAPortfolioAccount)
+            checkingPicker(Strings.Finance.linkedCheckingAccount)
         } else {
-            Picker(L("Depotkonto", "Portfolio account"), selection: $accountID) {
+            Picker(Strings.Finance.portfolioAccount, selection: $accountID) {
                 ForEach(portfolioAccounts) { Text($0.name).tag(Optional($0.id)) }
             }
             if selectedPortfolioNeedsLink {
-                checkingPicker(L("Verknüpftes Girokonto", "Linked checking account"))
+                checkingPicker(Strings.Finance.linkedCheckingAccount)
             }
         }
     }
@@ -96,9 +90,9 @@ struct HoldingForm: View {
     /// The switch that debits a new position's purchase from a checking account.
     @ViewBuilder
     private var purchaseFields: some View {
-        Toggle(L("Kauf vom Girokonto abbuchen", "Debit the purchase from a checking account"), isOn: $bookPurchase)
+        Toggle(Strings.Finance.debitThePurchaseFromAChecking, isOn: $bookPurchase)
         if bookPurchase && !portfolioAccounts.isEmpty && !selectedPortfolioNeedsLink {
-            checkingPicker(L("Girokonto", "Checking account"))
+            checkingPicker(Strings.Finance.checkingAccount)
         }
     }
 
@@ -119,14 +113,14 @@ struct HoldingForm: View {
             if isSearching {
                 ProgressView()
             } else {
-                Label(L("Aktie suchen", "Search stock"), systemImage: "magnifyingglass")
+                Label(Strings.Finance.searchStock, systemImage: "magnifyingglass")
             }
         }
         .disabled(isSearching || !MarketDataService.isQuoteable(symbol))
         ForEach(suggestions) { suggestionRow($0) }
         if let selectedSuggestion {
             LabeledContent(
-                L("Ausgewählt", "Selected"),
+                Strings.Finance.selected,
                 value: selectedSuggestion.name
             )
         }
@@ -165,7 +159,7 @@ struct HoldingForm: View {
                 checkingAccountID = checkingAccounts.first?.id
             }
         }
-        if depotName.isEmpty { depotName = L("Depot", "Portfolio") }
+        if depotName.isEmpty { depotName = Strings.General.portfolio }
     }
 
     /// The checked input of the form.
@@ -183,25 +177,22 @@ struct HoldingForm: View {
         guard let count = Double(quantity.replacingOccurrences(of: ",", with: ".")),
               let purchase = Money.cents(from: purchasePrice),
               !name.isEmpty else {
-            validationMessage = L("Bitte alle Werte prüfen.", "Please check all values.")
+            validationMessage = Strings.Finance.pleaseCheckAllValues
             return nil
         }
         let unchangedLegacyIdentifier = existing.map {
             $0.symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() == normalizedISIN
         } ?? false
         guard MarketDataService.isQuoteable(normalizedISIN) || unchangedLegacyIdentifier else {
-            validationMessage = L("Bitte eine gültige zwölfstellige ISIN eingeben.", "Enter a valid twelve-character ISIN.")
+            validationMessage = Strings.Finance.enterAValidTwelveCharacterIsin
             return nil
         }
         guard let selectedSuggestion else {
-            validationMessage = L("Bitte zuerst eine Aktie aus den Vorschlägen auswählen.", "Select a stock from the suggestions first.")
+            validationMessage = Strings.Finance.selectAStockFromTheSuggestions
             return nil
         }
         if (portfolioAccounts.isEmpty || selectedPortfolioNeedsLink || bookPurchase), checkingAccountID == nil {
-            validationMessage = L(
-                "Ein Depot muss mit einem Girokonto verknüpft sein.",
-                "A portfolio must be linked to a checking account."
-            )
+            validationMessage = Strings.Finance.aPortfolioMustBeLinkedTo
             return nil
         }
         let current = Money.cents(from: currentPrice) ?? purchase
@@ -256,7 +247,7 @@ struct HoldingForm: View {
         if bookPurchase, let checkingAccountID {
             context.insert(LedgerEntry(
                 date: .now,
-                title: "\(L("Kauf", "Buy")): \(holding.name)",
+                title: "\(Strings.Finance.buy): \(holding.name)",
                 amountCents: cost,
                 kind: .transfer,
                 fromAccountID: checkingAccountID,
@@ -306,7 +297,7 @@ struct HoldingForm: View {
     @ViewBuilder
     private func checkingPicker(_ title: String) -> some View {
         if checkingAccounts.isEmpty {
-            Text(L("Lege zuerst ein Girokonto an.", "Create a checking account first."))
+            Text(Strings.General.createACheckingAccountFirst)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
@@ -326,7 +317,7 @@ struct HoldingForm: View {
         }
         let trimmed = depotName.trimmingCharacters(in: .whitespacesAndNewlines)
         let account = Account(
-            name: trimmed.isEmpty ? L("Depot", "Portfolio") : trimmed,
+            name: trimmed.isEmpty ? Strings.General.portfolio : trimmed,
             kind: .portfolio,
             isLiquid: false
         )
@@ -343,10 +334,10 @@ struct HoldingForm: View {
         do {
             suggestions = try await MarketDataService.suggestions(for: symbol)
             if suggestions.isEmpty {
-                validationMessage = L("Keine passende Aktie gefunden.", "No matching stock found.")
+                validationMessage = Strings.Finance.noMatchingStockFound
             }
         } catch {
-            validationMessage = L("Die Aktiensuche ist fehlgeschlagen.", "The stock search failed.")
+            validationMessage = Strings.Finance.theStockSearchFailed
         }
     }
 
@@ -359,7 +350,7 @@ struct HoldingForm: View {
             let cents = try await MarketDataService.currentPriceCents(for: suggestion)
             currentPrice = String(format: "%.2f", Double(cents) / 100)
         } catch {
-            validationMessage = L("Der aktuelle Kurs konnte nicht geladen werden.", "The current price could not be loaded.")
+            validationMessage = Strings.Finance.theCurrentPriceCouldNotBe
         }
     }
 }

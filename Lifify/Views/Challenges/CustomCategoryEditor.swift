@@ -23,25 +23,22 @@ struct CustomCategoryEditor: View {
         NavigationStack {
             AppForm {
                 Section {
-                    TextField(L("Name", "Name"), text: $name)
+                    TextField(Strings.General.name, text: $name)
                     Toggle(isOn: $separate) {
-                        SettingLabel(title: L("Separat anzeigen", "Show separately"), detail: L(
-                        "Separat heißt: die Kategorie bekommt eine eigene Überschrift in der Liste der aktiven Challenges. Sonst liegt sie bei den übrigen.",
-                        "Separate means the category gets its own heading in the active challenge list. Otherwise it stays with the rest."
-                    ))
+                        SettingLabel(title: Strings.Challenges.showSeparately, detail: Strings.Challenges.separateMeansTheCategoryGetsIts)
                     }
                 }
                 .appGlassRow()
             }
             .appGlassList()
-            .navigationTitle(L("Kategorie", "Category"))
+            .navigationTitle(Strings.General.category)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                         .disabled(trimmedName.isEmpty)
                 }
             }

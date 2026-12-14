@@ -81,21 +81,18 @@ public enum ChallengeNudgePlan {
     /// The evening title of a challenge still open, rotating by day.
     public static func openTitle(seed: String) -> String {
         NoticeVoice.pick([
-            L("Da fehlt noch was 👀", "Something's missing 👀"),
-            L("Noch nicht abgehakt? 🙃", "Not checked yet? 🙃"),
-            L("Kurz vor Feierabend ✅", "Nearly done for today ✅")
+            Strings.Challenges.somethingSMissing,
+            Strings.Challenges.notCheckedYet,
+            Strings.Challenges.nearlyDoneForToday
         ], seed: seed)
     }
 
     /// The evening text of a challenge still open; it always names the challenge.
     public static func openBody(_ title: String, seed: String) -> String {
         NoticeVoice.pick([
-            L("\(title) schaut dich erwartungsvoll an. Ein Haken und der Abend gehört dir.",
-              "\(title) is looking at you hopefully. One check and the evening is yours."),
-            L("\(title) wartet noch auf den Haken. Du schaffst das heute noch.",
-              "\(title) still waits for its check. You can still do it today."),
-            L("Heute noch offen: \(title). Ein kleiner Schritt, ein großer Haken.",
-              "Still open today: \(title). One small step, one big check.")
+            Strings.Challenges.isLookingAtYouHopefullyOne(title),
+            Strings.Challenges.stillWaitsForItsCheckYou(title),
+            Strings.Challenges.stillOpenTodayOneSmallStep(title)
         ], seed: seed)
     }
 
@@ -119,11 +116,8 @@ public enum ChallengeNudgePlan {
                     let time = String(format: "%02d:%02d", clock.hour, clock.minute)
                     result.append(ChallengeNudgeRequest(
                         id: "\(nudgePrefix)clock.\(item.id.uuidString).\(stamp).\(clock.hour).\(clock.minute)",
-                        title: L("Es ist soweit ⏰", "It's time ⏰"),
-                        body: L(
-                            "\(item.title) steht für \(time) an. Jetzt anfangen, später freuen.",
-                            "\(item.title) is up at \(time). Start now, smile later."
-                        ),
+                        title: Strings.Challenges.itSTime,
+                        body: Strings.Challenges.isUpAtStartNowSmile(item.title, time),
                         fire: fire
                     ))
                 }
@@ -167,11 +161,8 @@ public enum ChallengeNudgePlan {
         guard let fire = fire(on: date, clock: clock, calendar: calendar), fire > now else { return nil }
         return ChallengeNudgeRequest(
             id: "\(nudgePrefix)streak.\(id.uuidString).\(dayStamp(date, calendar: calendar))",
-            title: L("🔥 Deine Serie wackelt", "🔥 Your streak is wobbling"),
-            body: L(
-                "\(title): \(streak) in Folge. Ein Haken heute, sonst geht die Flamme aus.",
-                "\(title): \(streak) in a row. One check today, or the flame goes out."
-            ),
+            title: Strings.Challenges.yourStreakIsWobbling,
+            body: Strings.Challenges.inARowOneCheckToday(title, streak),
             fire: fire
         )
     }
@@ -194,11 +185,11 @@ public enum BirthdayCheer {
     public static let fireMinute = 0
 
     /// The notification title.
-    public static func title() -> String { L("Alles Gute! 🎂", "Happy birthday! 🎂") }
+    public static func title() -> String { Strings.Challenges.happyBirthday }
 
     /// The notification text.
     public static func body() -> String {
-        L("500 Coins als Geschenk liegen bereit. Feier schön!", "500 coins are waiting as a gift. Enjoy your day!")
+        Strings.Challenges.n500CoinsAreWaitingAsA
     }
 
     /// The next observed birthday at 9:00 that is still ahead and not already awarded.

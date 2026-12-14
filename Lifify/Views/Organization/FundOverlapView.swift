@@ -16,16 +16,16 @@ struct FundOverlapView: View {
                     FundOverlapTile(pair: pair, shared: shared(pair))
                 }
                 if shown.isEmpty {
-                    Text(L("Deine Fonds halten kaum dieselben Firmen.", "Your funds hardly hold the same companies."))
+                    Text(Strings.Finance.yourFundsHardlyHoldTheSame)
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                InfoHeader(L("Welche ETFs dasselbe kaufen", "Which ETFs buy the same"), info: info(hidden: pairs.count - shown.count))
+                InfoHeader(Strings.Finance.whichEtfsBuyTheSame, info: info(hidden: pairs.count - shown.count))
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Überschneidung", "Overlap"))
+        .navigationTitle(Strings.Finance.overlap)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -38,12 +38,9 @@ struct FundOverlapView: View {
 
     /// How the figure is calculated, and the pairs left out.
     private func info(hidden: Int) -> String {
-        var text = L(
-            "Je Paar zählt Lifify für jede Firma, die beide Fonds halten, das kleinere Gewicht zusammen. 100 % heißt: gleiche Firmen mit gleichen Gewichten. Tippe ein Paar an, um die gemeinsamen Firmen zu sehen.",
-            "For each pair Lifify adds up the smaller weight of every company both funds hold. 100 % means the same companies in the same weights. Tap a pair to see the shared companies."
-        )
+        var text = Strings.Finance.forEachPairLififyAddsUp
         if hidden > 0 {
-            text += " " + L("\(hidden) Paare ohne Überschneidung sind ausgeblendet.", "\(hidden) pairs without overlap are hidden.")
+            text += " " + Strings.Finance.pairsWithoutOverlapAreHidden(hidden)
         }
         return text
     }
@@ -101,7 +98,7 @@ private struct FundOverlapTile: View {
     /// The column titles over the companies: one per fund, by its number.
     private var companyHeader: some View {
         HStack {
-            Text(L("\(shared.count) gemeinsame Firmen", "\(shared.count) shared companies"))
+            Text(Strings.Finance.sharedCompanies(shared.count))
             Spacer()
             Text("ETF 1").frame(width: 64, alignment: .trailing)
             Text("ETF 2").frame(width: 64, alignment: .trailing)
@@ -125,9 +122,9 @@ private struct FundOverlapTile: View {
     /// What an overlap level means for the depot.
     private func levelText(_ level: FundOverlapPair.Level) -> String {
         switch level {
-        case .strong: L("Stark: Die beiden kaufen großteils dieselben Firmen.", "Strong: the two mostly buy the same companies.")
-        case .medium: L("Mittel: ein spürbarer gemeinsamer Teil.", "Medium: a noticeable shared part.")
-        case .low: L("Gering: sie ergänzen sich.", "Low: they complement each other.")
+        case .strong: Strings.Finance.strongTheTwoMostlyBuyThe
+        case .medium: Strings.Finance.mediumANoticeableSharedPart
+        case .low: Strings.Finance.lowTheyComplementEachOther
         }
     }
 }

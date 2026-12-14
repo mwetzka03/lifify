@@ -41,7 +41,7 @@ struct FinanceMoreLink: Identifiable, Equatable {
 
 /// Titles and type for Weitere Bereiche. The row type matches the finance tiles.
 enum FinanceMoreDirectory {
-    static let title = L("Weitere", "More")
+    static let title = Strings.General.more
     static let sectionFontName = "headline"
     static let rowFontName = "body"
     static let chevronFontName = "footnote"
@@ -52,20 +52,20 @@ enum FinanceMoreDirectory {
 
     static var rows: [FinanceMoreLink] {
         [
-            FinanceMoreLink(title: L("Budgetpools", "Budget pools"), symbol: "tray.full", route: .budgetPools),
-            FinanceMoreLink(title: L("Ausgabengruppen", "Expense groups"), symbol: "square.stack.3d.up", route: .expenseGroups),
-            FinanceMoreLink(title: L("Schulden", "Debts"), symbol: "person.2", route: .debts),
-            FinanceMoreLink(title: L("Zeitraumsrückblick", "Period review"), symbol: "calendar.badge.clock", route: .periodReview),
-            FinanceMoreLink(title: L("Ausgaben-Kalender", "Spending calendar"), symbol: "calendar", route: .spendingCalendar)
+            FinanceMoreLink(title: Strings.Finance.budgetPools, symbol: "tray.full", route: .budgetPools),
+            FinanceMoreLink(title: Strings.Finance.expenseGroups, symbol: "square.stack.3d.up", route: .expenseGroups),
+            FinanceMoreLink(title: Strings.Finance.debts, symbol: "person.2", route: .debts),
+            FinanceMoreLink(title: Strings.General.periodReview, symbol: "calendar.badge.clock", route: .periodReview),
+            FinanceMoreLink(title: Strings.Finance.spendingCalendar, symbol: "calendar", route: .spendingCalendar)
         ]
     }
 }
 
 /// Labels of the finance tiles.
 enum FinanceTileCopy {
-    static var shopping: String { L("Einkaufszettel", "Shopping list") }
-    static var applied: String { L("Angewendet", "Applied") }
-    static var planned: String { L("Geplant", "Planned") }
+    static var shopping: String { Strings.Finance.shoppingList }
+    static var applied: String { Strings.Finance.applied }
+    static var planned: String { Strings.Finance.planned }
 }
 
 /// Shows the screen of a route.

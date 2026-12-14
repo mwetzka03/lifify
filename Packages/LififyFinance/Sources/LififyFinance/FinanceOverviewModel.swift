@@ -147,12 +147,12 @@ public struct FinanceOverviewData {
     /// Names the date of the net worth.
     public func netWorthCaption(_ period: ForecastPeriod) -> String {
         let today = Calendar.current.startOfDay(for: .now)
-        if period.contains(today) { return L("Heute", "Today") }
-        if period.end < today { return L("Zum Periodenende", "At period end") }
+        if period.contains(today) { return Strings.General.today }
+        if period.end < today { return Strings.Finance.atPeriodEnd }
         if ReturnScenario.applies(on: period.end), holdings.contains(where: ReturnScenario.isETF) {
-            return L("Szenario zum Periodenende", "Scenario at period end")
+            return Strings.Finance.scenarioAtPeriodEnd
         }
-        return L("Prognose zum Periodenende", "Forecast at period end")
+        return Strings.Finance.forecastAtPeriodEnd
     }
 
     /// Identifies the chosen scope and period, so a summary is shown only for the selection it was made for.

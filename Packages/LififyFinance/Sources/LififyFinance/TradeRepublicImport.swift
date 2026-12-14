@@ -185,10 +185,10 @@ public enum TradeRepublicImporter {
         let counterparty = iban(in: rawDescription)
         let unitPrice = trade.map { Int((Double(abs(signed)) / $0.quantity).rounded()) }
         let details = [
-            "\(L("Typ", "Type")): \(type)",
+            "\(Strings.Finance.typeText2): \(type)",
             trade.map { "ISIN: \($0.isin)" },
-            trade.map { "\(L("Stück", "Quantity")): \(quantityText($0.quantity))" },
-            unitPrice.map { "\(L("Kurs", "Price")): \(Money.string(cents: $0))" }
+            trade.map { "\(Strings.Finance.quantity2): \(quantityText($0.quantity))" },
+            unitPrice.map { "\(Strings.Finance.price): \(Money.string(cents: $0))" }
         ].compactMap { $0 }.joined(separator: "\n")
         return BankImportService.imported(
             date: date,
@@ -207,8 +207,8 @@ public enum TradeRepublicImporter {
     /// Builds the display title of an event.
     private static func eventTitle(trade: ImportedSecurityTrade?, fallback: String, type: String) -> String {
         guard let trade else { return fallback.isEmpty ? type : fallback }
-        if trade.isSavingsPlan { return "\(L("Sparplan", "Savings plan")): \(trade.name)" }
-        let action = trade.isSale ? L("Verkauf", "Sale") : L("Kauf", "Purchase")
+        if trade.isSavingsPlan { return "\(Strings.Finance.savingsPlan): \(trade.name)" }
+        let action = trade.isSale ? Strings.Finance.sale : Strings.Finance.purchase
         return "\(action): \(trade.name)"
     }
 

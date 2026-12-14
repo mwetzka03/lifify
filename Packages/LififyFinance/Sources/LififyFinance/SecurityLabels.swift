@@ -78,17 +78,17 @@ public enum SectorNames {
         /// The label in the app's language.
         public var label: String {
             switch self {
-            case .energy: L("Energie", "Energy")
-            case .materials: L("Rohstoffe", "Materials")
-            case .industrials: L("Industrie", "Industrials")
-            case .consumerDiscretionary: L("Nicht-Basiskonsumgüter", "Consumer discretionary")
-            case .consumerStaples: L("Basiskonsumgüter", "Consumer staples")
-            case .health: L("Gesundheit", "Health care")
-            case .financials: L("Finanzen", "Financials")
-            case .technology: L("Informationstechnologie", "Information technology")
-            case .communication: L("Kommunikation", "Communication")
-            case .utilities: L("Versorger", "Utilities")
-            case .realEstate: L("Immobilien", "Real estate")
+            case .energy: Strings.General.energy
+            case .materials: Strings.Finance.materials
+            case .industrials: Strings.Finance.industrials
+            case .consumerDiscretionary: Strings.Finance.consumerDiscretionary
+            case .consumerStaples: Strings.Finance.consumerStaples
+            case .health: Strings.Finance.healthCare
+            case .financials: Strings.Finance.financials
+            case .technology: Strings.Finance.informationTechnology
+            case .communication: Strings.Finance.communication
+            case .utilities: Strings.Finance.utilities
+            case .realEstate: Strings.Finance.realEstate
             }
         }
     }

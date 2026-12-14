@@ -19,7 +19,7 @@ struct InfoButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(L("Info", "Info"))
+        .accessibilityLabel(Strings.General.info)
         .accessibilityHint(text)
         .popover(isPresented: $isShown, arrowEdge: .top) {
             // Explicit colors: a section header would otherwise pass its gray into the bubble.

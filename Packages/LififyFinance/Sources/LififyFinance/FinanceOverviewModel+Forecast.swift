@@ -238,7 +238,7 @@ extension FinanceOverviewData {
     /// - Returns: The lines in date order, the savings header where the first plan falls.
     public func forecastLines(_ period: ForecastPeriod, query: String, expanded: Bool) -> [ForecastDisplayLine] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let groupQuery = !trimmed.isEmpty && L("Sparpläne", "Savings plans").localizedCaseInsensitiveContains(trimmed)
+        let groupQuery = !trimmed.isEmpty && Strings.Finance.savingsPlans.localizedCaseInsensitiveContains(trimmed)
         let items = forecastItems(period).filter { item in
             guard !trimmed.isEmpty else { return true }
             if isSavingsForecast(item), groupQuery { return true }

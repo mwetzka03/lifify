@@ -51,7 +51,7 @@ public enum AbstinenceService {
                     if coins > 0 {
                         SimulatedDayLedger.book(CoinTransaction(
                             date: due,
-                            title: "\(L("Bonus", "Bonus")): \(challenge.title) · \(milestone.label)",
+                            title: "\(Strings.Challenges.bonus): \(challenge.title) · \(milestone.label)",
                             amount: coins,
                             referenceID: challenge.id
                         ), in: context)
@@ -117,7 +117,7 @@ public enum AbstinenceService {
                 change += target
                 SimulatedDayLedger.book(CoinTransaction(
                     date: due,
-                    title: "\(L("Bonus", "Bonus")): \(challenge.title) · \(milestone.label)",
+                    title: "\(Strings.Challenges.bonus): \(challenge.title) · \(milestone.label)",
                     amount: target,
                     referenceID: challenge.id
                 ), in: context)
@@ -191,7 +191,7 @@ public enum AbstinenceService {
         let amount = AbstinenceRewards.forfeit(paid: paid, balance: ChallengeService.walletBalance(transactions: transactions))
         guard amount > 0 else { return }
         SimulatedDayLedger.book(CoinTransaction(
-            date: now, title: "\(L("Rückfall", "Relapse")): \(challenge.title)", amount: -amount, referenceID: challenge.id
+            date: now, title: "\(Strings.General.relapse): \(challenge.title)", amount: -amount, referenceID: challenge.id
         ), in: context)
     }
 

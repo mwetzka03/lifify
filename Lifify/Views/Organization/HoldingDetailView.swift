@@ -36,24 +36,24 @@ private struct LotEditor: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                DatePicker(L("Datum", "Date"), selection: $date, displayedComponents: .date)
-                TextField(L("Stückzahl", "Quantity"), text: $quantity)
+                DatePicker(Strings.Finance.date, selection: $date, displayedComponents: .date)
+                TextField(Strings.Finance.quantity, text: $quantity)
                     .keyboardType(.decimalPad)
-                TextField(L("Betrag", "Amount"), text: $amount)
+                TextField(Strings.Finance.amount, text: $amount)
                     .keyboardType(.decimalPad)
-                Picker(L("Art", "Type"), selection: $kind) {
+                Picker(Strings.Finance.typeText, selection: $kind) {
                     ForEach(LotKind.allCases) { Text($0.label).tag($0) }
                 }
             }
             .appGlassList()
-            .navigationTitle(L("Einzelposition", "Individual position"))
+            .navigationTitle(Strings.Finance.individualPosition)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }
@@ -88,9 +88,9 @@ private enum LotKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .buy: L("Kauf", "Purchase")
-        case .savings: L("Sparplan", "Savings plan")
-        case .sale: L("Verkauf", "Sale")
+        case .buy: Strings.Finance.purchase
+        case .savings: Strings.Finance.savingsPlan
+        case .sale: Strings.Finance.sale
         }
     }
 }
@@ -180,7 +180,7 @@ struct HoldingDetailView: View {
         Section {
             VStack(alignment: .leading, spacing: 2) {
                 if !timing.isToday {
-                    Text("\(L("Stand", "As of")) \(AppDate.numeric(day))\(timing.isFuture ? " (\(L("Prognose", "forecast")))" : "")")
+                    Text("\(Strings.Finance.asOf) \(AppDate.numeric(day))\(timing.isFuture ? " (\(Strings.Finance.forecast2))" : "")")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -192,17 +192,17 @@ struct HoldingDetailView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             performancePickers
-            LabeledContent(L("Stückzahl", "Quantity"), value: quantity.formatted())
+            LabeledContent(Strings.Finance.quantity, value: quantity.formatted())
             LabeledContent(
-                timing.isFuture ? L("Kurs (Prognose)", "Price (forecast)") : L("Kurs", "Price"),
+                timing.isFuture ? Strings.Finance.priceForecast : Strings.Finance.price,
                 value: Money.string(cents: shownPriceCents(value: value, quantity: quantity))
             )
-            LabeledContent(L("Kaufkurs", "Purchase price"), value: Money.string(cents: holding.purchasePriceCents))
+            LabeledContent(Strings.Finance.purchasePrice, value: Money.string(cents: holding.purchasePriceCents))
             if !holding.symbol.isEmpty {
                 LabeledContent("ISIN", value: holding.symbol)
             }
             LabeledContent(
-                L("Aktualisiert", "Updated"),
+                Strings.Finance.updated,
                 value: "\(AppDate.numeric(holding.updatedAt)) \(AppDate.time(holding.updatedAt))"
             )
         }
@@ -212,12 +212,12 @@ struct HoldingDetailView: View {
     /// The switches for the performance basis and unit.
     @ViewBuilder
     private var performancePickers: some View {
-        Picker(L("Zeitraum", "Period"), selection: $basis) {
+        Picker(Strings.General.period, selection: $basis) {
             ForEach(PortfolioBasis.allCases) { Text($0.label).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        Picker(L("Einheit", "Unit"), selection: $unit) {
+        Picker(Strings.Finance.unit, selection: $unit) {
             ForEach(PortfolioUnit.allCases) { Text($0.label).tag($0.rawValue) }
         }
         .pickerStyle(.segmented)
@@ -226,7 +226,7 @@ struct HoldingDetailView: View {
 
     /// The lots held through the shown day and the planned purchases, each with its gain at a price.
     private func lotsSection(price: Int) -> some View {
-        Section(L("Einzelpositionen", "Individual positions")) {
+        Section(Strings.Finance.individualPositions) {
             ForEach(shownLots) { lot in
                 lotRow(lot, price: price)
             }
@@ -250,12 +250,12 @@ struct HoldingDetailView: View {
             Button(role: .destructive) {
                 deleteLot(lot)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button { editedLot = lot } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }
@@ -264,11 +264,11 @@ struct HoldingDetailView: View {
     /// The buttons for buying more and selling.
     private var tradeButtons: some View {
         HStack(spacing: 12) {
-            tradeIcon(L("Nachkauf", "Buy more"), systemImage: "plus.circle.fill") {
+            tradeIcon(Strings.Finance.buyMore, systemImage: "plus.circle.fill") {
                 showingBuy = true
             }
             tradeIcon(
-                L("Verkaufen", "Sell"),
+                Strings.Finance.sell,
                 systemImage: "minus.circle.fill",
                 disabled: holding.quantity <= 0
             ) {
@@ -298,7 +298,7 @@ struct HoldingDetailView: View {
     /// A forecast savings plan purchase with its forecast gain. It cannot be edited because it has not happened.
     private func plannedRow(_ purchase: PlannedPurchase, gain: Int?) -> some View {
         LotLine(
-            title: "\(L("Sparplan", "Savings plan")) (\(L("Prognose", "forecast")))",
+            title: "\(Strings.Finance.savingsPlan) (\(Strings.Finance.forecast2))",
             date: purchase.date,
             detail: "\(purchase.quantity.formatted(.number.precision(.fractionLength(0...4)))) × \(Money.string(cents: purchase.unitPriceCents)) · \(Money.string(cents: purchase.amountCents))",
             gain: gain,
@@ -324,12 +324,12 @@ struct HoldingDetailView: View {
 
     /// Describes a lot.
     private func lotTitle(_ lot: HoldingLot) -> String {
-        if lot.isSale { return L("Verkauf", "Sale") }
-        if lot.isSavingsPlan { return L("Sparplan", "Savings plan") }
+        if lot.isSale { return Strings.Finance.sale }
+        if lot.isSavingsPlan { return Strings.Finance.savingsPlan }
         if lot.source == "cashback" { return "Cashback" }
-        if lot.source == "gift" { return L("Depotgeschenk", "Portfolio gift") }
-        if lot.source == "opening" { return L("Anfangsbestand", "Opening position") }
-        return L("Kauf", "Purchase")
+        if lot.source == "gift" { return Strings.Finance.portfolioGift }
+        if lot.source == "opening" { return Strings.Finance.openingPosition }
+        return Strings.Finance.purchase
     }
 
     /// The icon of a trade.

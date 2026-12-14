@@ -16,26 +16,22 @@ struct FundCostView: View {
         let summary = FundCosts.summary(holdings: holdings)
         AppForm {
             Section {
-                LabeledContent(L("Gewichtete Kostenquote", "Weighted cost ratio"), value: summary.weightedPercent.map(Self.percent) ?? "–")
-                LabeledContent(L("Kosten pro Jahr", "Cost per year")) {
+                LabeledContent(Strings.Finance.weightedCostRatio, value: summary.weightedPercent.map(Self.percent) ?? "–")
+                LabeledContent(Strings.Finance.costPerYear) {
                     Text(Money.string(cents: -summary.yearlyCents)).foregroundStyle(.red).monospacedDigit()
                 }
             } footer: {
                 if !summary.missing.isEmpty {
-                    Text(L("Ohne Kostenquote, nicht mitgezählt: \(summary.missing.joined(separator: ", ")).",
-                           "Without a cost ratio, not counted: \(summary.missing.joined(separator: ", "))."))
+                    Text(Strings.Finance.withoutACostRatioNotCounted(summary.missing.joined(separator: ", ")))
                 }
             }
             Section {
                 ForEach(summary.lines) { line($0) }
             } header: {
-                InfoHeader(L("Fonds", "Funds"), info: L(
-                    "Beim Öffnen holt Lifify die laufenden Kosten (TER) jedes Fonds ohne Wert von Yahoo Finance, so wie der Anbieter sie meldet. Fehlt einer oder stimmt er nicht, tipp rechts auf das Feld und trag ihn ein, z. B. 0,2; dein Wert wird nie überschrieben. Die Kosten werden täglich aus dem Fondsvermögen bezahlt, nicht gebucht. Beispiel: 10.000 € zu 0,2 % kosten 20 € im Jahr.",
-                    "On opening, Lifify fetches the ongoing charges (TER) of each fund without one from Yahoo Finance, as the issuer reports them. If one is missing or wrong, tap the field on the right and enter it, such as 0.2; your value is never overwritten. The costs are paid daily out of the fund, not booked. Example: 10,000 € at 0.2 % cost 20 € a year."
-                ))
+                InfoHeader(Strings.Finance.funds, info: Strings.Finance.onOpeningLififyFetchesTheOngoing)
             }
         }
-        .navigationTitle(L("Kostenquote", "Cost ratio"))
+        .navigationTitle(Strings.Finance.costRatio)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if loading { ProgressView() }
@@ -69,7 +65,7 @@ struct FundCostView: View {
     private func caption(_ line: FundCostLine) -> String {
         let value = Money.string(cents: line.valueCents)
         guard let yearly = line.yearlyCents else { return value }
-        return L("\(value) · \(Money.string(cents: yearly)) pro Jahr", "\(value) · \(Money.string(cents: yearly)) per year")
+        return Strings.Finance.perYear(value, Money.string(cents: yearly))
     }
 
     /// A ratio such as "0,22 %".
@@ -85,7 +81,7 @@ struct FundCostLinkLabel: View {
     var body: some View {
         let summary = FundCosts.summary(holdings: holdings)
         HStack {
-            Label(L("Kostenquote", "Cost ratio"), systemImage: "percent")
+            Label(Strings.Finance.costRatio, systemImage: "percent")
             Spacer()
             if let percent = summary.weightedPercent {
                 Text("\(percent.formatted(.number.precision(.fractionLength(2)))) %")

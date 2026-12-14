@@ -3,12 +3,14 @@ import PackageDescription
 
 let package = Package(
     name: "LififyCore",
+    defaultLocalization: "de",
     platforms: [.iOS(.v17)],
     products: [.library(name: "LififyCore", targets: ["LififyCore"])],
     dependencies: [
 
     ],
     targets: [
-        .target(name: "LififyCore", dependencies: [])
+        // The language files (de.lproj, en.lproj) live in Resources and are read by `Localizer`.
+        .target(name: "LififyCore", dependencies: [], resources: [.process("Resources")])
     ]
 )

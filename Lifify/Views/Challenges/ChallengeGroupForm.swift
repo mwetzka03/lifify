@@ -29,20 +29,20 @@ struct ChallengeGroupForm: View {
         NavigationStack {
             AppForm {
                 Section {
-                    TextField(L("Titel", "Title"), text: $title)
-                    TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
+                    TextField(Strings.General.title, text: $title)
+                    TextField(Strings.General.description, text: $details, axis: .vertical)
                 }
                 .appGlassRow()
                 membersSection
             }
             .appGlassList()
-            .navigationTitle(existingID == nil ? L("Neue Gruppe", "New group") : L("Gruppe bearbeiten", "Edit group"))
+            .navigationTitle(existingID == nil ? Strings.General.newGroup : Strings.General.editGroup)
             .onAppear(perform: loadMembers)
             .onChange(of: challenges.count) { _, _ in loadMembers() }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         Task { await save() }
                     }
                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSaving)
@@ -58,14 +58,14 @@ struct ChallengeGroupForm: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if offered.isEmpty {
-                Text(L("Keine Challenges", "No challenges"))
+                Text(Strings.Challenges.noChallenges)
                     .foregroundStyle(.secondary)
             }
             ForEach(offered) { challenge in
                 challengeToggle(challenge)
             }
         } header: {
-            Text(L("Challenges", "Challenges"))
+            Text(Strings.General.challenges)
         }
         .appGlassRow()
     }
@@ -99,12 +99,9 @@ struct ChallengeGroupForm: View {
     /// Explains which challenges fit the group.
     private var slotNote: String {
         guard linkedEvent != nil else {
-            return L("Jede Challenge kann in diese Gruppe.", "Any challenge can join this group.")
+            return Strings.Challenges.anyChallengeCanJoinThisGroup
         }
-        return L(
-            "Noch \(remainingMinutes) Minuten frei. Challenges mit Dauer passen nur, solange diese Zeit reicht.",
-            "\(remainingMinutes) minutes still free. Challenges with a duration fit only while that time lasts."
-        )
+        return Strings.Challenges.minutesStillFreeChallengesWithA(remainingMinutes)
     }
 
     /// The challenges offered for the group: chosen ones and, with an event, those that fit its slot.

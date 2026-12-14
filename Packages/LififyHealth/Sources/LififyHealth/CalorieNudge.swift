@@ -32,14 +32,13 @@ public enum CalorieNudge {
     /// No meal entered yet.
     private static func empty(goal: BodyGoal, target: Int) -> Note {
         let aim = switch goal {
-        case .loseFat: L("höchstens \(target) kcal", "at most \(target) kcal")
-        case .gainMuscle: L("mindestens \(target) kcal", "at least \(target) kcal")
-        case .maintain: L("rund \(target) kcal", "about \(target) kcal")
+        case .loseFat: Strings.Health.atMostKcal(target)
+        case .gainMuscle: Strings.Health.atLeastKcal(target)
+        case .maintain: Strings.Health.aboutKcal(target)
         }
         return Note(
-            title: L("Hunger auf Daten? 🍽️", "Hungry for data? 🍽️"),
-            body: L("Noch keine Mahlzeit eingetragen. Dein Ziel heute: \(aim). Ein Foto genügt.",
-                    "No meal entered yet. Your goal today: \(aim). A photo is enough.")
+            title: Strings.Health.hungryForData,
+            body: Strings.Health.noMealEnteredYetYourGoal(aim)
         )
     }
 
@@ -47,15 +46,13 @@ public enum CalorieNudge {
     private static func deficit(target: Int, eaten: Int) -> Note {
         guard eaten <= target else {
             return Note(
-                title: L("Etwas drüber", "A little over"),
-                body: L("\(eaten) von \(target) kcal, \(eaten - target) kcal über dem Ziel. Morgen ist ein neuer Tag.",
-                        "\(eaten) of \(target) kcal, \(eaten - target) kcal over the goal. Tomorrow is a new day.")
+                title: Strings.Health.aLittleOver,
+                body: Strings.Health.ofKcalKcalOverTheGoal(eaten, target, eaten - target)
             )
         }
         return Note(
-            title: L("Bisher top 👌", "Nailing it so far 👌"),
-            body: L("\(eaten) von \(target) kcal. Du hast noch \(target - eaten) kcal Luft.",
-                    "\(eaten) of \(target) kcal. You still have \(target - eaten) kcal to spare.")
+            title: Strings.Health.nailingItSoFar,
+            body: Strings.Health.ofKcalYouStillHaveKcal(eaten, target, target - eaten)
         )
     }
 
@@ -63,14 +60,13 @@ public enum CalorieNudge {
     private static func surplus(target: Int, eaten: Int) -> Note {
         guard eaten < target else {
             return Note(
-                title: L("Ziel erreicht", "Goal reached"),
-                body: L("\(eaten) von \(target) kcal. Stark, genug Energie für den Aufbau.", "\(eaten) of \(target) kcal. Strong, enough energy to build.")
+                title: Strings.Health.goalReached,
+                body: Strings.Health.ofKcalStrongEnoughEnergyTo(eaten, target)
             )
         }
         return Note(
-            title: L("Da geht noch was rein 🍝", "Room for more 🍝"),
-            body: L("\(eaten) von \(target) kcal. Es fehlen noch \(target - eaten) kcal, hau rein.",
-                    "\(eaten) of \(target) kcal. \(target - eaten) kcal still to go, eat up.")
+            title: Strings.Health.roomForMore,
+            body: Strings.Health.ofKcalKcalStillToGo(eaten, target, target - eaten)
         )
     }
 
@@ -80,19 +76,19 @@ public enum CalorieNudge {
         let high = NutritionPlan.percent(target, 110)
         if eaten < low {
             return Note(
-                title: L("Noch etwas offen", "A bit to go"),
-                body: L("\(eaten) von \(target) kcal. Noch \(low - eaten) kcal bis zum Zielbereich.", "\(eaten) of \(target) kcal. \(low - eaten) kcal to reach the range.")
+                title: Strings.Health.aBitToGo,
+                body: Strings.Health.ofKcalKcalToReachThe(eaten, target, low - eaten)
             )
         }
         if eaten > high {
             return Note(
-                title: L("Etwas drüber", "A little over"),
-                body: L("\(eaten) kcal, \(eaten - high) kcal über dem Zielbereich.", "\(eaten) kcal, \(eaten - high) kcal above the range.")
+                title: Strings.Health.aLittleOver,
+                body: Strings.Health.kcalKcalAboveTheRange(eaten, eaten - high)
             )
         }
         return Note(
-            title: L("Volltreffer 🎯", "Bullseye 🎯"),
-            body: L("\(eaten) von \(target) kcal. Genau richtig.", "\(eaten) of \(target) kcal. Just right.")
+            title: Strings.Health.bullseye,
+            body: Strings.Health.ofKcalJustRight(eaten, target)
         )
     }
 }

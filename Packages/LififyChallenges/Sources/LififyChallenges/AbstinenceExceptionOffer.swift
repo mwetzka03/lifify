@@ -71,11 +71,10 @@ public enum AbstinenceExceptionOffer {
 
     /// "Ausnahme: Zigaretten".
     static func title(for challenge: ChallengeItem) -> String {
-        "\(L("Ausnahme", "Exception")): \(challenge.title)"
+        "\(Strings.Challenges.exception): \(challenge.title)"
     }
 
     private static var details: String {
-        L("Einmal erlaubt, ohne dass die Abstinenz neu startet. Kostet so viel wie die letzten drei geschafften Stufen.",
-          "Allowed once without restarting the abstinence. Costs as much as the last three reached steps.")
+        Strings.Challenges.allowedOnceWithoutRestartingTheAbstinence
     }
 }

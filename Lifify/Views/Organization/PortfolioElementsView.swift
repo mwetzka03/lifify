@@ -84,9 +84,9 @@ struct PortfolioElementsView: View {
     /// The period, unit, and sort controls.
     private var optionsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PortfolioOptionPicker<PortfolioBasis>(title: L("Zeitraum", "Period"), selection: $basis)
-            PortfolioOptionPicker<PortfolioUnit>(title: L("Einheit", "Unit"), selection: $unit)
-            PortfolioOptionPicker<PortfolioSort>(title: L("Sortierung", "Sort"), selection: $sort)
+            PortfolioOptionPicker<PortfolioBasis>(title: Strings.General.period, selection: $basis)
+            PortfolioOptionPicker<PortfolioUnit>(title: Strings.Finance.unit, selection: $unit)
+            PortfolioOptionPicker<PortfolioSort>(title: Strings.Finance.sort, selection: $sort)
         }
         .padding(12)
         .appTintedPlate(radius: 14)
@@ -107,7 +107,7 @@ struct PortfolioElementsView: View {
             }
             .buttonStyle(.borderless)
             .tint(.primary)
-            .accessibilityLabel(L("Position", "Holding"))
+            .accessibilityLabel(Strings.Finance.holding2)
         }
     }
 
@@ -124,7 +124,7 @@ struct PortfolioElementsView: View {
                 if isRefreshing {
                     ProgressView()
                 } else {
-                    Label(L("Kurse aktualisieren", "Refresh quotes"), systemImage: "arrow.clockwise")
+                    Label(Strings.Finance.refreshQuotes, systemImage: "arrow.clockwise")
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -144,7 +144,7 @@ struct PortfolioElementsView: View {
     @ViewBuilder
     private func holdingList(_ content: PortfolioSnapshot) -> some View {
         if content.rows.isEmpty {
-            Text(L("Keine Depotpositionen", "No holdings"))
+            Text(Strings.Finance.noHoldings)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
@@ -166,8 +166,8 @@ struct PortfolioElementsView: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button(L("Bearbeiten", "Edit")) { edited = row.holding }
-            Button(L("Löschen", "Delete"), role: .destructive) {
+            Button(Strings.General.edit) { edited = row.holding }
+            Button(Strings.General.delete, role: .destructive) {
                 HoldingMaintenance.deletePosition(row.holding, context: context)
             }
         }

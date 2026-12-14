@@ -49,7 +49,7 @@ struct ChallengesView: View {
         }
         .overlay {
             if !showsMilestones && visibleChallengesEmpty {
-                ContentUnavailableView(L("Keine Challenges", "No challenges"), systemImage: "target")
+                ContentUnavailableView(Strings.Challenges.noChallenges, systemImage: "target")
             }
         }
         .toolbar {
@@ -70,7 +70,7 @@ struct ChallengesView: View {
     private var boardContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             CapsuleSwitch(
-                items: [(L("Challenges", "Challenges"), "target"), (L("Meilensteine", "Milestones"), "flag.checkered")],
+                items: [(Strings.General.challenges, "target"), (Strings.Challenges.milestones, "flag.checkered")],
                 selection: Binding(get: { showsMilestones ? 1 : 0 }, set: { showsMilestones = $0 == 1 })
             )
             LevelCard(
@@ -164,20 +164,20 @@ struct ChallengesView: View {
                 .sheet(item: board.$edited) { ChallengeForm(challenge: $0) }
                 .sheet(item: board.$pendingDuration) { board.durationSheet($0) }
                 .alert(
-                    L("Gruppe löschen?", "Delete the group?"),
+                    Strings.Challenges.deleteTheGroup,
                     isPresented: Binding(
                         get: { board.groupPendingDelete != nil },
                         set: { if !$0 { board.groupPendingDelete = nil } }
                     ),
                     presenting: board.groupPendingDelete
                 ) { group in
-                    Button(L("Challenges mitlöschen", "Delete challenges too"), role: .destructive) {
+                    Button(Strings.Challenges.deleteChallengesToo, role: .destructive) {
                         board.removeGroup(group, challengesToo: true)
                     }
-                    Button(L("Nur die Gruppe", "Group only")) {
+                    Button(Strings.Challenges.groupOnly) {
                         board.removeGroup(group, challengesToo: false)
                     }
-                    Button(L("Abbrechen", "Cancel"), role: .cancel) {}
+                    Button(Strings.General.cancel, role: .cancel) {}
                 } message: { group in
                     Text(board.groupDeleteMessage(group))
                 }
@@ -211,7 +211,7 @@ struct ChallengesView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "gift.fill")
-                    Text(L("Shop", "Shop"))
+                    Text(Strings.Challenges.shop)
                 }
             }
             glassToolbarButton {
@@ -314,12 +314,12 @@ struct ChallengesView: View {
     /// The title of a section.
     private func sectionTitle(_ section: ChallengeSections.Section) -> String {
         switch section.id {
-        case "abstinence": return L("Abstinenz", "Abstinence")
-        case "sport": return L("Sport", "Sport")
-        case "rest": return L("Weitere", "More")
+        case "abstinence": return Strings.General.abstinence
+        case "sport": return Strings.General.sport
+        case "rest": return Strings.General.more
         default:
             return ChallengeCategoryStore.all().first { $0.id.uuidString == section.id }?.name
-                ?? L("Weitere", "More")
+                ?? Strings.General.more
         }
     }
 
@@ -350,7 +350,7 @@ struct ChallengesView: View {
     private var pinnedBoard: some View {
         let cards = pinnedChallenges
         return VStack(alignment: .leading, spacing: 8) {
-            Text(L("Angepinnt", "Pinned"))
+            Text(Strings.Challenges.pinned)
                 .appText(.section)
             if !cards.isEmpty {
                 PairedCards(items: cards) { challengeCard($0) }
@@ -367,7 +367,7 @@ struct ChallengesView: View {
 
     private var groupBoard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L("Gruppen", "Groups"))
+            Text(Strings.Challenges.groups)
                 .appText(.section)
             VStack(spacing: 10) {
                 ForEach(looseGroups) { group in
@@ -400,11 +400,11 @@ struct ChallengesView: View {
         }
         .overlay {
             if historyDays.isEmpty && abstinenceHistory.isEmpty {
-                ContentUnavailableView(L("Noch nichts erledigt", "Nothing done yet"), systemImage: "clock.arrow.circlepath")
+                ContentUnavailableView(Strings.Challenges.nothingDoneYet, systemImage: "clock.arrow.circlepath")
             }
         }
         .appGlassCanvas()
-        .navigationTitle(L("Verlauf", "History"))
+        .navigationTitle(Strings.Challenges.history)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -412,7 +412,7 @@ struct ChallengesView: View {
     private var completedBoard: some View {
         if !abstinenceHistory.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L("Abstinenz", "Abstinence"))
+                Text(Strings.General.abstinence)
                     .appText(.section)
                 ForEach(abstinenceHistory) { span in
                     abstinenceHistoryRow(span)
@@ -510,7 +510,7 @@ struct ChallengesView: View {
         Button {
             editedGroup = group
         } label: {
-            Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+            Label(Strings.General.edit, systemImage: "pencil")
         }
         groupPinButton(group)
         Button(role: .destructive) {
@@ -520,7 +520,7 @@ struct ChallengesView: View {
                 groupPendingDelete = group
             }
         } label: {
-            Label(L("Löschen", "Delete"), systemImage: "trash")
+            Label(Strings.General.delete, systemImage: "trash")
         }
     }
 
@@ -534,7 +534,7 @@ struct ChallengesView: View {
                         .foregroundStyle(.secondary)
                 }
                 challengeMeta(challenge)
-                Text(L("Erledigt", "Done"))
+                Text(Strings.General.done)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -554,7 +554,7 @@ struct ChallengesView: View {
             ChallengeGroupPinStore.toggle(group.id)
         } label: {
             Label(
-                pinned ? L("Lösen", "Unpin") : L("Anpinnen", "Pin"),
+                pinned ? Strings.Challenges.unpin : Strings.Challenges.pin,
                 systemImage: pinned ? "pin.slash" : "pin"
             )
         }
@@ -601,7 +601,7 @@ struct ChallengesView: View {
         let range = span.dayCount <= 1
             ? AppDate.numeric(span.first)
             : "\(AppDate.numeric(span.first)) – \(AppDate.numeric(span.last))"
-        let days = span.dayCount == 1 ? L("1 Tag", "1 day") : "\(span.dayCount) \(L("Tage", "days"))"
+        let days = span.dayCount == 1 ? Strings.Challenges.n1Day : "\(span.dayCount) \(Strings.General.days2)"
         return NavigationLink {
             AbstinenceDetailView(challengeID: span.challengeID)
         } label: {
@@ -637,11 +637,11 @@ struct ChallengesView: View {
                 if let challenge {
                     challengeMeta(
                         challenge,
-                        doneNote: L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"),
+                        doneNote: Strings.Challenges.doneOn(AppDate.numeric(entry.date)),
                         historyDate: entry.date
                     )
                 } else {
-                    Text(L("Erledigt am \(AppDate.numeric(entry.date))", "Done on \(AppDate.numeric(entry.date))"))
+                    Text(Strings.Challenges.doneOn(AppDate.numeric(entry.date)))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -741,7 +741,7 @@ struct ChallengesView: View {
             ChallengePinStore.toggle(challenge.id)
         } label: {
             Label(
-                pinned ? L("Lösen", "Unpin") : L("Anpinnen", "Pin"),
+                pinned ? Strings.Challenges.unpin : Strings.Challenges.pin,
                 systemImage: pinned ? "pin.slash" : "pin"
             )
         }
@@ -772,7 +772,7 @@ struct ChallengesView: View {
             challengeMeta(
                 challenge,
                 note: note,
-                doneNote: gray ? L("Heute erledigt", "Done today") : nil
+                doneNote: gray ? Strings.Challenges.doneToday : nil
             )
         }
         .padding(12)
@@ -795,7 +795,7 @@ struct ChallengesView: View {
         Button {
             edited = challenge
         } label: {
-            Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+            Label(Strings.General.edit, systemImage: "pencil")
         }
         deleteButton(challenge)
     }
@@ -819,11 +819,11 @@ struct ChallengesView: View {
             Button(role: .destructive) {
                 deleteChallenge(challenge)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         } else {
             Button {} label: {
-                Label(L("Ausschalten in den Einstellungen", "Turn off in Settings"), systemImage: "gearshape")
+                Label(Strings.Challenges.turnOffInSettings, systemImage: "gearshape")
             }
             .disabled(true)
         }
@@ -871,15 +871,9 @@ struct ChallengesView: View {
     private func groupDeleteMessage(_ group: ChallengeGroup) -> String {
         let calendar = calendarEvents.contains { !$0.isReminderSuggestion && $0.linkedChallengeGroupID == group.id }
         if calendar {
-            return L(
-                "Die Verknüpfung zum Kalender wird entfernt. Sollen die Challenges in der Gruppe mit gelöscht werden? Sonst bleiben sie einzeln.",
-                "The link to the calendar is removed. Should the challenges in the group be deleted too? Otherwise they stay on their own."
-            )
+            return Strings.Challenges.theLinkToTheCalendarIs
         }
-        return L(
-            "Sollen die Challenges in der Gruppe mit gelöscht werden? Sonst bleiben sie einzeln.",
-            "Should the challenges in the group be deleted too? Otherwise they stay on their own."
-        )
+        return Strings.Challenges.shouldTheChallengesInTheGroup
     }
 
     /// Deletes a group, optionally with its challenges.

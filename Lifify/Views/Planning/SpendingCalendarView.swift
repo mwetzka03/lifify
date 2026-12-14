@@ -33,7 +33,7 @@ struct SpendingCalendarView: View {
             }
         }
         .appGlassList()
-        .navigationTitle(L("Ausgaben-Kalender", "Spending calendar"))
+        .navigationTitle(Strings.Finance.spendingCalendar)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -58,7 +58,7 @@ struct SpendingCalendarView: View {
         let expenses = SpendingCalendar.expenses(on: day, entries: entries)
         return Section {
             if expenses.isEmpty {
-                Text(L("Keine Ausgaben an diesem Tag", "No spending on this day")).foregroundStyle(.secondary)
+                Text(Strings.Finance.noSpendingOnThisDay).foregroundStyle(.secondary)
             }
             ForEach(expenses) { entry in
                 TransactionRow(entry: entry, accounts: accounts, holdings: holdings, ledgerEntries: entries)

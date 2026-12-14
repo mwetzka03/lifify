@@ -171,22 +171,13 @@ public enum ChallengeCheckoff {
     /// The note that explains a locked check mark.
     public static func lockCaption(identifier: String?, linkedWorkouts: Int) -> String? {
         if followsSteps(identifier) {
-            return L(
-                "Zählt, wenn Apple Health das Schrittziel meldet.",
-                "Counts when Apple Health reports the step goal."
-            )
+            return Strings.Challenges.countsWhenAppleHealthReportsThe
         }
         if followsNutrition(identifier) {
-            return L(
-                "Zählt mit den Mahlzeiten dieses Tages.",
-                "Counts from the meals of that day."
-            )
+            return Strings.Challenges.countsFromTheMealsOfThat
         }
         if linkedWorkouts > 0 {
-            return L(
-                "Zählt, wenn das Training beendet ist.",
-                "Counts when the workout is finished."
-            )
+            return Strings.Challenges.countsWhenTheWorkoutIsFinished
         }
         return nil
     }

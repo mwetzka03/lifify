@@ -10,9 +10,9 @@ public enum ChallengeCalendarViewMode: String, CaseIterable, Identifiable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .day: L("Tag", "Day")
-        case .week: L("Woche", "Week")
-        case .month: L("Monat", "Month")
+        case .day: Strings.General.day
+        case .week: Strings.General.week
+        case .month: Strings.General.month
         }
     }
 }
@@ -29,12 +29,12 @@ public enum ChallengeRecurrence: String, Codable, CaseIterable, Identifiable, Se
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .none: L("Einmalig", "Once")
-        case .irregular: L("Unregelmäßig", "Irregular")
-        case .daily: L("Täglich", "Daily")
-        case .weekly: L("Wöchentlich", "Weekly")
-        case .monthly: L("Monatlich", "Monthly")
-        case .yearly: L("Jährlich", "Yearly")
+        case .none: Strings.General.once
+        case .irregular: Strings.General.irregular
+        case .daily: Strings.General.daily
+        case .weekly: Strings.General.weekly
+        case .monthly: Strings.General.monthly
+        case .yearly: Strings.General.yearly
         }
     }
 }
@@ -54,12 +54,12 @@ public enum ChallengeCategory: String, Codable, CaseIterable, Identifiable, Send
 
     public var label: String {
         switch self {
-        case .health: L("Gesundheit", "Health")
-        case .abstinence: L("Abstinenz", "Abstinence")
-        case .habit: L("Gewohnheit", "Habit")
-        case .sport: L("Sport", "Sport")
-        case .todo: L("Aufgabe", "To-do")
-        case .other: L("Sonstiges", "Other")
+        case .health: Strings.General.health
+        case .abstinence: Strings.General.abstinence
+        case .habit: Strings.General.habit
+        case .sport: Strings.General.sport
+        case .todo: Strings.General.toDo
+        case .other: Strings.General.other
         }
     }
 }
@@ -113,8 +113,8 @@ public final class ChallengeCalendarEvent {
 
 /// Texts for challenge suggestions from reminders.
 public enum RecommendationCopy {
-    public static var empty: String { L("Keine importierten Empfehlungen", "No imported recommendations") }
-    public static var heading: String { L("Empfehlungen", "Recommendations") }
+    public static var empty: String { Strings.General.noImportedRecommendations }
+    public static var heading: String { Strings.General.recommendations }
 }
 
 /// Recognizes an event that only suggests a reminder as a challenge.

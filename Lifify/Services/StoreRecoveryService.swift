@@ -10,10 +10,7 @@ enum StoreRecoveryError: LocalizedError {
     case notAFullBackup
 
     var errorDescription: String? {
-        L(
-            "Zum Wiederherstellen wird eine Sicherung der gesamten App gebraucht.",
-            "Recovery needs a backup of the entire app."
-        )
+        Strings.General.recoveryNeedsABackupOfThe
     }
 }
 

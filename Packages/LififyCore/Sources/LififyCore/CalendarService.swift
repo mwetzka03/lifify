@@ -228,25 +228,13 @@ public enum CalendarService {
     public static func savingsPlanScheduleText(cadence: Cadence) -> String {
         switch cadence {
         case .weekly:
-            return L(
-                "Abbuchung am 2., 9., 16. und 23. Ist das kein Bankarbeitstag, gilt der nächste.",
-                "Debited on the 2nd, 9th, 16th and 23rd. If that is not a banking day, the next one is used."
-            )
+            return Strings.General.debitedOnThe2nd9th16th
         case .biweekly:
-            return L(
-                "Abbuchung am 2. und 16. Ist das kein Bankarbeitstag, gilt der nächste.",
-                "Debited on the 2nd and 16th. If that is not a banking day, the next one is used."
-            )
+            return Strings.General.debitedOnThe2ndAnd16th
         case .monthly:
-            return L(
-                "Abbuchung am 2. Ist das kein Bankarbeitstag, gilt der nächste.",
-                "Debited on the 2nd. If that is not a banking day, the next one is used."
-            )
+            return Strings.General.debitedOnThe2ndIfThat
         case .yearly:
-            return L(
-                "Abbuchung einmal im Jahr am 2. Ist das kein Bankarbeitstag, gilt der nächste.",
-                "Debited once a year on the 2nd. If that is not a banking day, the next one is used."
-            )
+            return Strings.General.debitedOnceAYearOnThe
         }
     }
 

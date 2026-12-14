@@ -22,7 +22,7 @@ struct AppDateField: View {
                 .labelsHidden()
                 .environment(\.locale, AppDate.locale)
             if includesTime {
-                DatePicker(L("Uhrzeit", "Time"), selection: $selection, displayedComponents: .hourAndMinute)
+                DatePicker(Strings.General.time, selection: $selection, displayedComponents: .hourAndMinute)
                     .environment(\.locale, AppDate.locale)
             }
         } label: {

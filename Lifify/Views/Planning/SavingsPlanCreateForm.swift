@@ -26,28 +26,25 @@ struct SavingsPlanCreateForm: View {
             AppForm {
                 Section {
                 if holdings.isEmpty {
-                    Text(L(
-                        "Lege zuerst eine Depotposition an. Ein Sparplan hängt an einer Position.",
-                        "Create a holding first. A savings plan belongs to a holding."
-                    ))
+                    Text(Strings.Finance.createAHoldingFirstASavings)
                     .foregroundStyle(.secondary)
                 } else {
-                    Picker(L("Position", "Holding"), selection: $holdingID) {
-                        Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                    Picker(Strings.Finance.holding2, selection: $holdingID) {
+                        Text(Strings.General.select).tag(Optional<UUID>.none)
                         ForEach(holdings) { holding in
                             Text(holding.name).tag(Optional(holding.id))
                         }
                     }
-                    TextField(L("Name", "Name"), text: $name)
-                    TextField(L("Betrag", "Amount"), text: $amount)
+                    TextField(Strings.General.name, text: $name)
+                    TextField(Strings.Finance.amount, text: $amount)
                         .keyboardType(.decimalPad)
-                    Picker(L("Rhythmus", "Cadence"), selection: $cadence) {
+                    Picker(Strings.Finance.cadence, selection: $cadence) {
                         ForEach(Cadence.allCases) { item in
                             Text(item.label).tag(item)
                         }
                     }
-                    Picker(L("Abbuchungskonto", "Debit account"), selection: $checkingAccountID) {
-                        Text(L("Auswählen", "Select")).tag(Optional<UUID>.none)
+                    Picker(Strings.Finance.debitAccount, selection: $checkingAccountID) {
+                        Text(Strings.General.select).tag(Optional<UUID>.none)
                         ForEach(debitAccounts) { account in
                             Text(account.name).tag(Optional(account.id))
                         }
@@ -60,17 +57,17 @@ struct SavingsPlanCreateForm: View {
                 .appGlassRow()
             }
             .appGlassList()
-            .navigationTitle(L("Neuer Sparplan", "New savings plan"))
+            .navigationTitle(Strings.Finance.newSavingsPlan)
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: holdingID) { _, newValue in
                 applyHolding(newValue)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                         .disabled(holdings.isEmpty)
                 }
             }

@@ -70,14 +70,14 @@ struct HealthView: View {
             Button {
                 editorPlan = WorkoutPlan(name: "")
             } label: {
-                Label(L("Training anlegen", "Create workout"), systemImage: "plus")
+                Label(Strings.Health.createWorkout, systemImage: "plus")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
                     .appActionTile()
             }
             .buttonStyle(.bouncy)
             if store.plans.isEmpty {
-                Text(L("Noch kein Trainingsplan.", "No workout plan yet."))
+                Text(Strings.Health.noWorkoutPlanYet)
                     .foregroundStyle(.secondary)
             }
             trainingPlans
@@ -93,7 +93,7 @@ struct HealthView: View {
         NavigationLink(value: HealthRoute.pauses) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Label(L("Pause: Urlaub & Krankheit", "Pause: holiday & sick"), systemImage: "pause.fill")
+                    Label(Strings.Health.pauseHolidaySick, systemImage: "pause.fill")
                         .font(.headline)
                         .foregroundStyle(.primary)
                     Text(pauseStatus)
@@ -114,9 +114,9 @@ struct HealthView: View {
     /// Whether a pause runs today, otherwise what the pause does.
     private var pauseStatus: String {
         if let pause = ChallengePauseStore.pause(on: AppClock.now) {
-            return L("Läuft bis \(AppDate.numeric(pause.end))", "Running until \(AppDate.numeric(pause.end))")
+            return Strings.Health.runningUntil(AppDate.numeric(pause.end))
         }
-        return L("Serien pausieren, ohne zu reißen", "Streaks pause without breaking")
+        return Strings.Health.streaksPauseWithoutBreaking
     }
 
     /// One card that folds open to show every past session as a tile inside it.
@@ -126,7 +126,7 @@ struct HealthView: View {
                 withAnimation { historyOpen.toggle() }
             } label: {
                 HStack {
-                    Label(L("Trainingsverlauf", "Workout history"), systemImage: "clock")
+                    Label(Strings.Health.workoutHistory, systemImage: "clock")
                     Spacer()
                     Image(systemName: historyOpen ? "chevron.up" : "chevron.down")
                         .font(.caption.weight(.semibold))
@@ -138,7 +138,7 @@ struct HealthView: View {
             .buttonStyle(.plain)
             if historyOpen {
                 if store.sessions.isEmpty {
-                    Text(L("Noch kein abgeschlossenes Training.", "No finished workout yet."))
+                    Text(Strings.Health.noFinishedWorkoutYet)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(store.sessions) { session in
@@ -177,7 +177,7 @@ struct HealthView: View {
             Button(role: .destructive) {
                 store.deleteSession(id: session.id)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
     }
@@ -217,18 +217,18 @@ struct HealthView: View {
             Button {
                 editorPlan = plan
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             Button {
                 editorPlan = store.duplicatePlan(id: plan.id)
             } label: {
-                Label(L("Kopieren", "Duplicate"), systemImage: "plus.square.on.square")
+                Label(Strings.Health.duplicate, systemImage: "plus.square.on.square")
             }
             Button(role: .destructive) {
                 WorkoutLinkStore.removePlan(plan.id)
                 store.deletePlan(id: plan.id)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
     }
@@ -236,19 +236,16 @@ struct HealthView: View {
     /// When a session of the plan last finished, or that it never ran.
     private func lastDoneText(_ plan: WorkoutPlan) -> String {
         guard let last = store.sessions.filter({ $0.planID == plan.id }).map(\.finishedAt).max() else {
-            return L("Noch nicht trainiert", "Not trained yet")
+            return Strings.Health.notTrainedYet
         }
-        return "\(L("Zuletzt", "Last")) \(AppDate.weekdayShort(last)) \(AppDate.dayMonth(last))"
+        return "\(Strings.Health.last) \(AppDate.weekdayShort(last)) \(AppDate.dayMonth(last))"
     }
 
     /// Describes a plan.
     private func planSummary(_ plan: WorkoutPlan) -> String {
         let exercises = plan.exercises.count
         let sets = plan.exercises.reduce(0) { $0 + $1.sets.count }
-        return L(
-            "\(exercises) Übungen · \(sets) Sätze",
-            "\(exercises) exercises · \(sets) sets"
-        )
+        return Strings.Health.exercisesSets(exercises, sets)
     }
 }
 
@@ -291,7 +288,7 @@ private struct WorkoutSessionRoute: View {
         if let plan = store.plan(id: planID) {
             WorkoutSessionView(plan: plan)
         } else {
-            ContentUnavailableView(L("Plan nicht gefunden", "Plan not found"), systemImage: "figure.strengthtraining.traditional")
+            ContentUnavailableView(Strings.Health.planNotFound, systemImage: "figure.strengthtraining.traditional")
         }
     }
 }
@@ -309,7 +306,7 @@ struct WorkoutPlanDetailView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         NavigationLink(value: HealthRoute.session(plan.id)) {
-                            Text(L("Training starten", "Start workout"))
+                            Text(Strings.Health.startWorkout)
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
@@ -319,7 +316,7 @@ struct WorkoutPlanDetailView: View {
                         Button {
                             backfilledPlan = plan
                         } label: {
-                            Label(L("Training nachtragen", "Add past workout"), systemImage: "clock.arrow.circlepath")
+                            Label(Strings.Health.addPastWorkout, systemImage: "clock.arrow.circlepath")
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
@@ -336,14 +333,14 @@ struct WorkoutPlanDetailView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(ExerciseName.formatted(exercise.name))
                                             .font(.title3.weight(.semibold))
-                                        Text("\(L("Pause", "Rest")) \(WorkoutFormat.rest(exercise.restSeconds))")
+                                        Text("\(Strings.Health.rest) \(WorkoutFormat.rest(exercise.restSeconds))")
                                             .font(.subheadline)
                                             .foregroundStyle(.secondary)
                                     }
                                 }
                                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
                                     HStack {
-                                        Text("\(L("Satz", "Set")) \(index + 1)")
+                                        Text("\(Strings.Health.set) \(index + 1)")
                                         Spacer()
                                         Text("\(WorkoutFormat.weight(set.weightKg)) kg × \(set.reps)")
                                             .monospacedDigit()
@@ -362,7 +359,7 @@ struct WorkoutPlanDetailView: View {
                 .appGlassCanvas()
                 .navigationTitle(plan.name)
                 .toolbar {
-                    Button(L("Bearbeiten", "Edit")) { editorPlan = plan }
+                    Button(Strings.General.edit) { editorPlan = plan }
                 }
                 .sheet(item: $editorPlan) { plan in
                     WorkoutEditorView(plan: plan)
@@ -373,7 +370,7 @@ struct WorkoutPlanDetailView: View {
                         .environmentObject(store)
                 }
             } else {
-                ContentUnavailableView(L("Plan nicht gefunden", "Plan not found"), systemImage: "figure.strengthtraining.traditional")
+                ContentUnavailableView(Strings.Health.planNotFound, systemImage: "figure.strengthtraining.traditional")
             }
         }
     }
@@ -388,7 +385,7 @@ private struct ExerciseVolumeHistory: View {
         let points = ProgressiveOverload.volumeHistory(sessions: sessions, exerciseCode: exerciseCode)
         if !points.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text(L("Volumen", "Volume"))
+                Text(Strings.Health.volume)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 ForEach(points) { point in
@@ -419,14 +416,14 @@ struct WorkoutHistoryView: View {
                         Text(AppDate.numeric(session.finishedAt))
                             .font(.headline)
                             .foregroundStyle(.secondary)
-                        Text("\(L("Dauer", "Duration")) \(WorkoutFormat.duration(seconds: session.durationSeconds))")
+                        Text("\(Strings.Health.duration) \(WorkoutFormat.duration(seconds: session.durationSeconds))")
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
-                        Text("\(L("Volumen", "Volume")) \(WorkoutProgress.volumeText(WorkoutProgress.volume(of: session)))")
+                        Text("\(Strings.Health.volume) \(WorkoutProgress.volumeText(WorkoutProgress.volume(of: session)))")
                             .font(.title3.weight(.semibold))
                         let performed = session.performedExercises
                         if performed.isEmpty {
-                            Text(L("Keine abgeschlossene Übung.", "No completed exercise."))
+                            Text(Strings.Health.noCompletedExercise)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(performed) { exercise in
@@ -471,7 +468,7 @@ struct WorkoutHistoryView: View {
                 .appGlassCanvas()
                 .navigationTitle(session.planName)
             } else {
-                ContentUnavailableView(L("Training nicht gefunden", "Workout not found"), systemImage: "clock")
+                ContentUnavailableView(Strings.Health.workoutNotFound, systemImage: "clock")
             }
         }
     }
@@ -484,7 +481,7 @@ struct WorkoutHistoryListView: View {
     var body: some View {
         List {
             if store.sessions.isEmpty {
-                Text(L("Noch kein abgeschlossenes Training.", "No finished workout yet."))
+                Text(Strings.Health.noFinishedWorkoutYet)
                     .foregroundStyle(.secondary)
                     .appGlassRow()
             }
@@ -509,14 +506,14 @@ struct WorkoutHistoryListView: View {
                     Button(role: .destructive) {
                         store.deleteSession(id: session.id)
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Trainingsverlauf", "Workout history"))
+        .navigationTitle(Strings.Health.workoutHistory)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -48,7 +48,7 @@ struct LiveNumberField<Value: Equatable>: View {
             if focused {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button(L("Fertig", "Done")) { focused = false }
+                    Button(Strings.General.done2) { focused = false }
                 }
             }
         }

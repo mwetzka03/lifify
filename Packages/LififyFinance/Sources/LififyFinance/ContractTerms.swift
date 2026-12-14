@@ -12,9 +12,9 @@ public struct ContractTerms: Codable, Equatable, Sendable {
         public var id: String { rawValue }
         public var label: String {
             switch self {
-            case .days: L("Tage", "Days")
-            case .weeks: L("Wochen", "Weeks")
-            case .months: L("Monate", "Months")
+            case .days: Strings.General.days
+            case .weeks: Strings.General.weeks
+            case .months: Strings.Finance.months3
             }
         }
     }
@@ -214,9 +214,8 @@ public enum ContractTermsStore {
             guard date > now else { return nil }
             return (
                 id: "\(reminderPrefix)\(cost.id.uuidString)",
-                title: L("Kündigungsfrist naht: \(cost.name) ✂️", "Notice period ahead: \(cost.name) ✂️"),
-                body: L("Noch gewollt? Kündigen bis \(AppDate.numeric(deadline.lastCancelDay)), sonst verlängert sich der Vertrag am \(AppDate.numeric(deadline.termEnd)).",
-                        "Still wanted? Cancel by \(AppDate.numeric(deadline.lastCancelDay)), or the contract renews on \(AppDate.numeric(deadline.termEnd))."),
+                title: Strings.Finance.noticePeriodAhead(cost.name),
+                body: Strings.Finance.stillWantedCancelByOrThe(AppDate.numeric(deadline.lastCancelDay), AppDate.numeric(deadline.termEnd)),
                 date: date
             )
         }

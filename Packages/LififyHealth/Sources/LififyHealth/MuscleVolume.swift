@@ -66,16 +66,9 @@ public enum MuscleVolume {
 
     /// The German or English name of a catalog muscle.
     public static func name(_ muscle: String) -> String {
-        let german: [String: String] = [
-            "abdominals": "Bauch", "pectorals": "Brust", "glutes": "Gesäß", "biceps": "Bizeps",
-            "triceps": "Trizeps", "deltoids": "Schultern", "upper back": "Oberer Rücken",
-            "latissimus dorsi": "Latissimus", "calves": "Waden", "quadriceps": "Oberschenkel vorn",
-            "forearms": "Unterarme", "hamstrings": "Oberschenkel hinten", "erector spinae": "Unterer Rücken",
-            "trapezius": "Nacken", "abductors": "Abduktoren", "serratus anterior": "Sägemuskel",
-            "adductors": "Adduktoren", "levator scapulae": "Schulterblattheber"
-        ]
+        // Known muscles are in Health.strings as "muscle.<name>"; others show their catalog name.
         let english = muscle.prefix(1).uppercased() + muscle.dropFirst()
-        return L(german[muscle] ?? english, english)
+        return Localizer.text("Health", "muscle.\(muscle)", fallback: english)
     }
 
     /// The last day each muscle had a completed set.

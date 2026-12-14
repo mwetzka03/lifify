@@ -16,7 +16,7 @@ struct LevelLadderView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 Button(action: onDayHistory) {
-                    LinkTileLabel { Label(L("Verlauf nach Tagen", "History by day"), systemImage: "clock.arrow.circlepath") }
+                    LinkTileLabel { Label(Strings.Challenges.historyByDay, systemImage: "clock.arrow.circlepath") }
                 }
                 .buttonStyle(.bouncy)
                 .appActionTile(radius: 14)
@@ -26,7 +26,7 @@ struct LevelLadderView: View {
             }
             .padding(16)
         }
-        .navigationTitle(L("Level", "Levels"))
+        .navigationTitle(Strings.Challenges.levels)
         .navigationBarTitleDisplayMode(.inline)
         .appGlassCanvas()
     }
@@ -49,10 +49,7 @@ struct LevelLadderView: View {
 
     /// The explanation behind a rank's "i": where it starts and what it pays.
     private func rankInfo(_ rank: ExperienceRank) -> String {
-        L(
-            "\(rank.title) beginnt bei Level \(rank.level) (\(LevelRules.xpToReach(rank.level).formatted()) XP). Jedes neue Level zahlt 2 Coins je Level (Level 20: 40 Coins), der Aufstieg in den Rang zusätzlich \(rank.bonusCoins.formatted()) Coins. Die Stufen IV bis I teilen die Level eines Rangs in vier gleiche Teile.",
-            "\(rank.title) starts at level \(rank.level) (\(LevelRules.xpToReach(rank.level).formatted()) XP). Every new level pays 2 coins per level (level 20: 40 coins), and reaching the rank pays \(rank.bonusCoins.formatted()) coins more. Tiers IV to I split a rank's levels into four even parts."
-        )
+        Strings.Challenges.startsAtLevelXpEveryNew(rank.title, rank.level, LevelRules.xpToReach(rank.level).formatted(), rank.bonusCoins.formatted())
     }
 }
 
@@ -108,11 +105,10 @@ private struct LevelTile: View {
 
     /// When the level was reached, that it is the current one, or how much XP is missing.
     private var statusText: String {
-        if isCurrent { return L("Aktuelles Level", "Current level") }
+        if isCurrent { return Strings.Challenges.currentLevel }
         if let reached = entry.reachedAt { return AppDate.numeric(reached) }
-        if entry.isReached { return L("Start", "Start") }
-        return L("noch \((entry.threshold - totalXP).formatted()) XP · +\(LevelRules.coins(for: entry.level)) Coins",
-                 "\((entry.threshold - totalXP).formatted()) XP to go · +\(LevelRules.coins(for: entry.level)) coins")
+        if entry.isReached { return Strings.Challenges.start }
+        return Strings.Challenges.xpToGoCoins((entry.threshold - totalXP).formatted(), LevelRules.coins(for: entry.level))
     }
 
     /// One source of XP within the level, with how often it paid.

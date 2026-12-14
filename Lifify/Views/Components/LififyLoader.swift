@@ -8,7 +8,7 @@ import UIKit
 /// The motion runs as Core Animation on the system's render server, like the system spinner, so it
 /// stays smooth while the main thread is busy loading. With Reduce Motion the rings stand still.
 struct LififyLoader: View {
-    var text: String? = L("Wird geladen", "Loading")
+    var text: String? = Strings.General.loading
     var size: CGFloat = 56
     @AppStyle private var style
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -24,7 +24,7 @@ struct LififyLoader: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text ?? L("Wird geladen", "Loading"))
+        .accessibilityLabel(text ?? Strings.General.loading)
     }
 
     private var accent: Color {

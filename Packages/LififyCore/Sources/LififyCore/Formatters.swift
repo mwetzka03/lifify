@@ -1,10 +1,5 @@
 import Foundation
 
-/// Returns the text in the language chosen in the app.
-public func L(_ german: String, _ english: String) -> String {
-    AppDefaults.store.string(forKey: "appLanguage") == "en" ? english : german
-}
-
 /// Formats and parses amounts stored as whole cents.
 public enum Money {
     /// Formats cents as a euro amount.

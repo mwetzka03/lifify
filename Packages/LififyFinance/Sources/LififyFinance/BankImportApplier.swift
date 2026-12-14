@@ -256,7 +256,7 @@ public enum BankImportApplier {
         let day = Calendar.current.startOfDay(for: firstDate)
         return LedgerEntry(
             date: day,
-            title: L("Eröffnungssaldo", "Opening balance"),
+            title: Strings.General.openingBalance,
             amountCents: ImportBalance.openingCents(current: current, rowAmounts: document.rows.map(\.amountCents)),
             kind: .adjustment,
             accountID: accountID,
@@ -269,7 +269,7 @@ public enum BankImportApplier {
         guard let statement = document.tradeRepublic, let period else { return nil }
         return LedgerEntry(
             date: Calendar.current.startOfDay(for: period.start),
-            title: L("Startsaldo", "Opening balance"),
+            title: Strings.Finance.openingBalance,
             notes: "Typ: Startsaldo",
             amountCents: statementBalance(before: period.start, rows: document.rows, opening: statement.openingBalanceCents),
             kind: .adjustment,
@@ -285,7 +285,7 @@ public enum BankImportApplier {
               let firstDate = document.rows.map(\.date).min() else { return nil }
         return LedgerEntry(
             date: Calendar.current.date(byAdding: .day, value: -1, to: firstDate) ?? firstDate,
-            title: L("Eröffnungssaldo", "Opening balance"),
+            title: Strings.General.openingBalance,
             amountCents: statement.openingBalanceCents,
             kind: .adjustment,
             accountID: accountID
@@ -438,7 +438,7 @@ public enum BankImportApplier {
             return (named, [], false)
         }
         let account = Account(
-            name: document.tradeRepublic == nil ? L("Girokonto", "Checking account") : "Trade Republic",
+            name: document.tradeRepublic == nil ? Strings.Finance.checkingAccount : "Trade Republic",
             kind: .checking,
             isLiquid: true,
             isMain: false,
@@ -467,7 +467,7 @@ public enum BankImportApplier {
             PortfolioLinkStore.link(portfolio: only.id, to: checking.id)
             return (only, [])
         }
-        let account = Account(name: L("Depot", "Portfolio"), kind: .portfolio, isLiquid: false)
+        let account = Account(name: Strings.General.portfolio, kind: .portfolio, isLiquid: false)
         context.insert(account)
         PortfolioLinkStore.link(portfolio: account.id, to: checking.id)
         return (account, [account])

@@ -29,19 +29,19 @@ public enum DailyBriefing {
     ) -> String {
         var lines: [String] = []
         if !events.isEmpty {
-            lines.append(labeled(L("Termine", "Events"), events))
+            lines.append(labeled(Strings.General.events, events))
         }
         if !challenges.isEmpty {
-            lines.append(labeled(L("Challenges", "Challenges"), challenges))
+            lines.append(labeled(Strings.General.challenges, challenges))
         }
         if !rewards.isEmpty {
-            lines.append(labeled(L("Belohnungen", "Rewards"), rewards))
+            lines.append(labeled(Strings.General.rewards, rewards))
         }
         if !expenses.isEmpty {
-            lines.append(labeled(L("Ausgaben", "Expenses"), expenses))
+            lines.append(labeled(Strings.General.expenses, expenses))
         }
         if lines.isEmpty {
-            return L("Heute steht nichts an.", "Nothing is scheduled today.")
+            return Strings.General.nothingIsScheduledToday
         }
         let joined = lines.joined(separator: "\n")
         if joined.count <= 500 { return joined }
@@ -90,13 +90,13 @@ public enum BriefingSchedule {
     /// The full name of a weekday, where 1 is Sunday.
     public static func weekdayLabel(_ weekday: Int) -> String {
         switch weekday {
-        case 2: L("Montag", "Monday")
-        case 3: L("Dienstag", "Tuesday")
-        case 4: L("Mittwoch", "Wednesday")
-        case 5: L("Donnerstag", "Thursday")
-        case 6: L("Freitag", "Friday")
-        case 7: L("Samstag", "Saturday")
-        case 1: L("Sonntag", "Sunday")
+        case 2: Strings.General.monday
+        case 3: Strings.General.tuesday
+        case 4: Strings.General.wednesday
+        case 5: Strings.General.thursday
+        case 6: Strings.General.friday
+        case 7: Strings.General.saturday
+        case 1: Strings.General.sunday
         default: ""
         }
     }
@@ -120,13 +120,13 @@ public enum BriefingWeek {
     /// The short name of a weekday, where 1 is Sunday.
     public static func abbreviation(_ weekday: Int) -> String {
         switch weekday {
-        case 2: L("Mo", "Mo")
-        case 3: L("Di", "Tu")
-        case 4: L("Mi", "We")
-        case 5: L("Do", "Th")
-        case 6: L("Fr", "Fr")
-        case 7: L("Sa", "Sa")
-        case 1: L("So", "Su")
+        case 2: Strings.General.mo
+        case 3: Strings.General.tu
+        case 4: Strings.General.we
+        case 5: Strings.General.th
+        case 6: Strings.General.fr
+        case 7: Strings.General.sa
+        case 1: Strings.General.su
         default: ""
         }
     }

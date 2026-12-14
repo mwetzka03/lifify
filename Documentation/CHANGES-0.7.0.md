@@ -626,6 +626,10 @@ their migration and test.
   - What: Green, Blue, and Violet are now called Jade, Ocean, and Amethyst; Polar light (midnight, mint, ice blue), Sunset (coral, peach, sand), and Aurora (violet, pink, teal) are new, each with its own light and dark look and widget accent.
   - Why: More choice and names with more character.
   - Effect: The stored values "green", "blue", and "violet" stay, so saved choices and backups keep their style; older versions read the three new values as green.
+- **All texts live in language files.**
+  - What: The 1,670 texts of the app, the packages, and the widgets moved out of the code into `de.lproj` and `en.lproj` in LififyCore, one file per area (General, Finance, Challenges, Health). The code reads them through constants such as `Strings.Finance.costRatio`; texts with values are functions with numbered placeholders. Badge, weekday, muscle, and widget texts are keyed by their data. The language setting picks the folder; the widgets get it from their snapshot.
+  - Why: Texts in the middle of the code were hard to find and change, and a further language needed edits everywhere.
+  - Effect: Every screen shows the same texts as before. A text missing in a file shows marked with ⚠︎. No storage or backup change. Tests: `bothLanguagesHoldTheSameKeysAndPlaceholders`, `dataKeysFindTheirTexts`, `valuesFillTheirPlaceholdersInOrder`; the existing tests that compare texts pass unchanged.
 
 ## Deutsch
 
@@ -1313,3 +1317,7 @@ Backup nennen ihre Migration und ihren Test.
   - Was: Grün, Blau und Violett heißen jetzt Jade, Ozean und Amethyst; neu sind Polarlicht (Mitternacht, Mint, Eisblau), Sunset (Koralle, Pfirsich, Sand) und Aurora (Violett, Pink, Türkis), jeweils mit eigenem hellen und dunklen Aussehen und Widget-Akzent.
   - Warum: Mehr Auswahl und Namen mit mehr Charakter.
   - Auswirkung: Die gespeicherten Werte „green“, „blue“ und „violet“ bleiben, gewählte Stile und Backups behalten ihren Stil; ältere Versionen lesen die drei neuen Werte als Grün.
+- **Alle Texte liegen in Sprachdateien.**
+  - Was: Die 1.670 Texte der App, der Packages und der Widgets sind aus dem Code in `de.lproj` und `en.lproj` in LififyCore gezogen, je Bereich eine Datei (General, Finance, Challenges, Health). Der Code liest sie über Konstanten wie `Strings.Finance.costRatio`; Texte mit Werten sind Funktionen mit nummerierten Platzhaltern. Texte von Abzeichen, Wochentagen, Muskeln und Widgets haben Schlüssel aus ihren Daten. Die Spracheinstellung wählt den Ordner; die Widgets bekommen sie aus ihrem Schnappschuss.
+  - Warum: Texte mitten im Code waren schwer zu finden und zu ändern, und eine weitere Sprache hätte Änderungen überall gebraucht.
+  - Auswirkung: Jede Ansicht zeigt dieselben Texte wie vorher. Ein Text, der in einer Datei fehlt, erscheint mit ⚠︎ markiert. Keine Änderung an Speicher oder Backup. Tests: `bothLanguagesHoldTheSameKeysAndPlaceholders`, `dataKeysFindTheirTexts`, `valuesFillTheirPlaceholdersInOrder`; die bestehenden Tests, die Texte vergleichen, laufen unverändert.

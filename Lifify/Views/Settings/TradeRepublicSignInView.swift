@@ -57,7 +57,7 @@ struct TradeRepublicSignInControls: View {
                 Button(action: onUploadStatement) {
                     TradeRepublicPathRow(
                         variant: TradeRepublicCopy.variantA,
-                        title: L("Kontoauszug hochladen", "Upload statement"),
+                        title: Strings.Finance.uploadStatement,
                         systemImage: "doc.badge.plus",
                         hint: nil
                     )
@@ -110,10 +110,7 @@ struct TradeRepublicSignInControls: View {
             }
         } header: {
             if onUploadStatement != nil {
-                InfoHeader("Trade Republic", info: L(
-                    "Zwei Wege zum selben Stand. A, Kontoauszug: Lade in der Trade-Republic-App die PDF-Umsatzübersicht herunter und lies sie hier ein; das geht ohne Anmeldung. B, Anmelden: Lifify holt mit Telefonnummer und PIN dein Live-Depot und den aktuellen Cash-Stand. PIN und Sitzung werden nicht gespeichert, und Lifify ruft nie von allein etwas ab.",
-                    "Two ways to the same data. A, statement: download the PDF transaction overview in the Trade Republic app and read it here; no sign-in needed. B, sign in: with phone number and PIN, Lifify fetches your live portfolio and current cash. PIN and session are not stored, and Lifify never fetches anything on its own."
-                ))
+                InfoHeader("Trade Republic", info: Strings.Finance.twoWaysToTheSameData)
             } else if showsSkip {
                 InfoHeader(OnboardingSteps.tradeRepublicSignIn, info: TradeRepublicCopy.footnote)
             } else {
@@ -217,8 +214,8 @@ struct TradeRepublicSignInControls: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            field(L("Kontostand", "Account balance")) {
-                TextField(L("Kontostand", "Account balance"), text: $openingBalance)
+            field(Strings.Finance.accountBalance) {
+                TextField(Strings.Finance.accountBalance, text: $openingBalance)
                     .keyboardType(.decimalPad)
             }
             popupActions(
@@ -587,7 +584,7 @@ struct TradeRepublicSampleView: View {
                 }
                 .disabled(exporting || importing)
             } header: {
-                InfoHeader(L("Auszug", "Extract"), info: TradeRepublicCopy.sampleNote)
+                InfoHeader(Strings.Finance.extract, info: TradeRepublicCopy.sampleNote)
             }
             .appGlassRow()
             Section {

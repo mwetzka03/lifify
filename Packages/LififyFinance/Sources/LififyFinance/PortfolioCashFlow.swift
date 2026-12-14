@@ -187,7 +187,7 @@ public enum PortfolioCashFlow {
                 title: entry.title,
                 signedCents: gain,
                 counts: true,
-                caption: L("Kursdifferenz", "Price difference")
+                caption: Strings.Finance.priceDifference
             ))
         } else if gain < 0, kind == .expense {
             lines.append(Line(
@@ -196,7 +196,7 @@ public enum PortfolioCashFlow {
                 title: entry.title,
                 signedCents: gain,
                 counts: true,
-                caption: L("Kursdifferenz", "Price difference")
+                caption: Strings.Finance.priceDifference
             ))
         }
     }

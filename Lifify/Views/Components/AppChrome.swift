@@ -43,11 +43,11 @@ enum AppTabs {
     /// Lists the tabs.
     static func items() -> [AppTab] {
         [
-            AppTab(title: L("Home", "Home"), symbol: "house", tag: 0),
-            AppTab(title: L("Finanzen", "Finance"), symbol: "eurosign.circle", tag: 1),
-            AppTab(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements, tag: 2),
-            AppTab(title: L("Gesundheit", "Health"), symbol: AppSymbol.health, tag: 3),
-            AppTab(title: L("Einstellungen", "Settings"), symbol: "gear", tag: 4)
+            AppTab(title: Strings.General.home, symbol: "house", tag: 0),
+            AppTab(title: Strings.General.finance, symbol: "eurosign.circle", tag: 1),
+            AppTab(title: Strings.General.achievements, symbol: AppSymbol.achievements, tag: 2),
+            AppTab(title: Strings.General.health, symbol: AppSymbol.health, tag: 3),
+            AppTab(title: Strings.General.settings, symbol: "gear", tag: 4)
         ]
     }
 }
@@ -56,7 +56,7 @@ enum AppTabs {
 enum HealthScreen {
     /// Lists the section titles.
     static func sectionTitles() -> [String] {
-        [L("Training", "Training"), L("Ernährung", "Nutrition")]
+        [Strings.General.training, Strings.General.nutrition]
     }
 }
 
@@ -72,15 +72,15 @@ enum DepotLoad {
 
 /// The plus menu on the challenges page.
 enum ChallengeCreateMenu {
-    static var challenge: String { L("Challenge", "Challenge") }
-    static var sport: String { L("Sport-Challenge", "Sport challenge") }
-    static var other: String { L("Sonstige Challenge", "Other challenge") }
-    static var milestone: String { L("Meilenstein", "Milestone") }
+    static var challenge: String { Strings.General.challenge }
+    static var sport: String { Strings.General.sportChallenge }
+    static var other: String { Strings.General.otherChallenge }
+    static var milestone: String { Strings.General.milestone }
     /// An abstinence timer, offered as a kind of milestone.
-    static var abstinence: String { L("Abstinenz", "Abstinence") }
+    static var abstinence: String { Strings.General.abstinence }
     /// A milestone with a value the person keeps up to date.
-    static var ownMilestone: String { L("Sonstiger Meilenstein", "Other milestone") }
-    static var group: String { L("Gruppe", "Group") }
+    static var ownMilestone: String { Strings.General.otherMilestone }
+    static var group: String { Strings.General.group }
     /// The top level of the plus menu, in its order.
     static var labels: [String] { [challenge, milestone, group] }
 }
@@ -127,7 +127,7 @@ enum CardBoard {
 enum ChallengeCardCopy {
     /// Formats minutes.
     static func minutesLabel(_ minutes: Int) -> String {
-        L("\(minutes) Minuten", "\(minutes) minutes")
+        Strings.General.minutes(minutes)
     }
 
     /// Builds the schedule line.
@@ -141,9 +141,9 @@ enum ChallengeCardCopy {
 enum AccountBubbleBar {
     /// Lists the account filter's titles.
     static func titles(accountNames: [String], includesDepot: Bool) -> [String] {
-        var titles = [L("Alle Konten", "All accounts")]
+        var titles = [Strings.General.allAccounts]
         titles.append(contentsOf: accountNames)
-        if includesDepot { titles.append(L("Depot", "Portfolio")) }
+        if includesDepot { titles.append(Strings.General.portfolio) }
         return titles
     }
 }
@@ -280,12 +280,12 @@ enum SettingsDirectory {
     /// Lists the entries.
     static func rows() -> [SettingsDirectoryRow] {
         [
-            SettingsDirectoryRow(title: L("Nutzereinstellungen", "User settings"), symbol: "person.fill"),
-            SettingsDirectoryRow(title: L("Allgemein", "General"), symbol: "gearshape.fill"),
-            SettingsDirectoryRow(title: L("Finanzen", "Finance"), symbol: "eurosign"),
-            SettingsDirectoryRow(title: L("Erfolge", "Achievements"), symbol: AppSymbol.achievements),
-            SettingsDirectoryRow(title: L("Gesundheit", "Health"), symbol: AppSymbol.health),
-            SettingsDirectoryRow(title: L("Daten", "Data"), symbol: "externaldrive.fill")
+            SettingsDirectoryRow(title: Strings.General.userSettings, symbol: "person.fill"),
+            SettingsDirectoryRow(title: Strings.General.general, symbol: "gearshape.fill"),
+            SettingsDirectoryRow(title: Strings.General.finance, symbol: "eurosign"),
+            SettingsDirectoryRow(title: Strings.General.achievements, symbol: AppSymbol.achievements),
+            SettingsDirectoryRow(title: Strings.General.health, symbol: AppSymbol.health),
+            SettingsDirectoryRow(title: Strings.General.data, symbol: "externaldrive.fill")
         ]
     }
 }

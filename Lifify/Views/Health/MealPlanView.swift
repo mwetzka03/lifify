@@ -21,20 +21,17 @@ struct MealPlanView: View {
                 daySection(key)
             }
             Section {
-                Button(L("Zutaten auf den Einkaufszettel", "Add ingredients to the shopping list"), systemImage: "cart.badge.plus") {
+                Button(Strings.Health.addIngredientsToTheShoppingList, systemImage: "cart.badge.plus") {
                     addToShopping(days)
                 }
                 .disabled(MealPlanShopping.ingredients(of: meals).isEmpty)
             } footer: {
-                Text(message ?? L(
-                    "Gleiche Zutaten werden zusammengefasst; was schon offen auf dem Zettel steht, kommt nicht doppelt dazu.",
-                    "Equal ingredients are merged; what is already open on the list is not added twice."
-                ))
+                Text(message ?? Strings.Health.equalIngredientsAreMergedWhatIs)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Wochenplan", "Meal plan"))
+        .navigationTitle(Strings.Health.mealPlan)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { reload(days) }
         .onChange(of: weekDay) { reload(MealPlanStore.weekDays(of: weekDay)) }
@@ -74,11 +71,11 @@ struct MealPlanView: View {
                 }
                 .swipeActions {
                     Button(role: .destructive) { MealPlanStore.remove(id: meal.id); reload(MealPlanStore.weekDays(of: weekDay)) } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
             }
-            Button(L("Mahlzeit planen", "Plan a meal"), systemImage: "plus") {
+            Button(Strings.Health.planAMeal, systemImage: "plus") {
                 edited = PlannedMeal(dayKey: key, title: "")
             }
         } header: {
@@ -105,11 +102,11 @@ struct MealPlanView: View {
 
     /// Puts the week's ingredients on the shopping list in a group named after the week.
     private func addToShopping(_ days: [String]) {
-        let group = L("Wochenplan ab \(day(days.first).map(AppDate.numeric) ?? "")", "Meal plan from \(day(days.first).map(AppDate.numeric) ?? "")")
+        let group = Strings.Health.mealPlanFrom(day(days.first).map(AppDate.numeric) ?? "")
         let added = MealPlanShopping.addToShoppingList(meals, group: group, context: context)
         message = added == 0
-            ? L("Alles steht schon auf dem Einkaufszettel.", "Everything is already on the shopping list.")
-            : L("\(added) Zutaten auf dem Einkaufszettel, Gruppe „\(group)“.", "\(added) ingredients added to the shopping list, group “\(group)”.")
+            ? Strings.Health.everythingIsAlreadyOnTheShopping
+            : Strings.Health.ingredientsAddedToTheShoppingList(added, group)
     }
 }
 
@@ -131,21 +128,21 @@ private struct PlannedMealEditor: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Mahlzeit", "Meal"), text: $title)
+                TextField(Strings.Health.meal, text: $title)
                 Section {
                     TextEditor(text: $ingredients).frame(minHeight: 140)
                 } header: {
-                    InfoHeader(L("Zutaten", "Ingredients"), info: L("Eine Zutat pro Zeile, z. B. „200 g Reis“.", "One ingredient per line, such as “200 g rice”."))
+                    InfoHeader(Strings.Health.ingredients, info: Strings.Health.oneIngredientPerLineSuchAs)
                 }
             }
-            .navigationTitle(L("Mahlzeit planen", "Plan a meal"))
+            .navigationTitle(Strings.Health.planAMeal)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Sichern", "Save")) {
+                    Button(Strings.General.save) {
                         onSave(PlannedMeal(id: meal.id, dayKey: meal.dayKey, title: title.trimmingCharacters(in: .whitespaces),
                                            ingredients: ingredients.components(separatedBy: .newlines)))
                         dismiss()

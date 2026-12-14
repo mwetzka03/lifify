@@ -37,7 +37,7 @@ struct SettingsView: View {
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Einstellungen", "Settings"))
+        .navigationTitle(Strings.General.settings)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarTitleDisplayMode(.inline)
     }
@@ -48,7 +48,7 @@ struct SettingsView: View {
         return HStack(spacing: 14) {
             ProfileAvatar(side: 64)
             VStack(alignment: .leading, spacing: 2) {
-                Text(trimmed.isEmpty ? L("Name", "Name") : trimmed)
+                Text(trimmed.isEmpty ? Strings.General.name : trimmed)
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.primary)
                 Text(subtitle)
@@ -75,7 +75,7 @@ private func settingsDestination(_ symbol: String) -> some View {
 
 /// Texts of the developer mode.
 enum DeveloperCopy {
-    static var toggle: String { L("Entwicklermodus", "Developer mode") }
+    static var toggle: String { Strings.General.developerMode }
 }
 
 /// Appearance, then the app (notifications and version), then developer mode. The person lives under User.
@@ -85,7 +85,7 @@ enum GeneralSettingsOrder {
 
 /// Texts of the editors.
 enum EditorCopy {
-    static var moreSettings: String { L("Weitere Einstellungen", "More settings") }
+    static var moreSettings: String { Strings.General.moreSettings }
     static let moreStartsClosed = true
 }
 
@@ -168,48 +168,39 @@ private struct GeneralSettingsView: View {
     var body: some View {
         AppForm {
             Section {
-                Picker(L("Sprache", "Language"), selection: $language) {
+                Picker(Strings.General.language, selection: $language) {
                     Text("Deutsch").tag("de")
                     Text("English").tag("en")
                 }
-                Picker(L("Erscheinungsbild", "Appearance"), selection: $theme) {
+                Picker(Strings.General.appearance, selection: $theme) {
                     ForEach(AppTheme.allCases) { Text($0.label).tag($0.rawValue) }
                 }
-                Picker(L("Stil", "Style"), selection: $palette) {
+                Picker(Strings.General.style, selection: $palette) {
                     ForEach(AppPalette.allCases) { Text($0.label).tag($0.rawValue) }
-                    Text(L("Zufällig", "Random")).tag(AppPalette.randomRaw)
+                    Text(Strings.General.random).tag(AppPalette.randomRaw)
                 }
             } header: {
-                InfoHeader(L("Darstellung", "Appearance"), info: L(
-                    "Sprache stellt alle Texte der App um. Erscheinungsbild „System“ folgt dem Hell- oder Dunkelmodus des iPhones, „Hell“ und „Dunkel“ legen ihn fest. Der Stil färbt Hintergrund, Karten, Tableiste, Links und Schalter, im hellen und im dunklen Modus je eigen; Einnahmen bleiben grün und Ausgaben rot. Zur Wahl stehen Jade, Ozean, Amethyst, Bordeaux, Messing, Polarlicht, Sunset und Aurora. „Zufällig“ wählt bei jedem Start einen der Stile, der bis zum Beenden der App bleibt. Alle Einstellungen und Daten bleiben auf diesem Gerät, es gibt kein Konto in der Cloud.",
-                    "Language switches every text of the app. Appearance \"System\" follows the iPhone's light or dark mode, \"Light\" and \"Dark\" fix it. The style colors the background, cards, tab bar, links, and switches, each with its own light and dark look; income stays green and expenses red. The choices are Jade, Ocean, Amethyst, Bordeaux, Brass, Polar light, Sunset, and Aurora. \"Random\" picks one of the styles at each launch, kept until the app quits. All settings and data stay on this device; there is no cloud account."
-                ))
+                InfoHeader(Strings.General.appearance2, info: Strings.General.languageSwitchesEveryTextOfThe)
             }
             .appGlassRow()
             Section {
                 NavigationLink {
                     NotificationSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Mitteilungen", "Notifications"), systemImage: "bell.badge.fill")
+                    SettingsCategoryLabel(title: Strings.General.notifications, systemImage: "bell.badge.fill")
                 }
-                LabeledContent(L("Version", "Version"), value: AppChrome.version)
+                LabeledContent(Strings.General.version, value: AppChrome.version)
             } header: {
-                Text(L("App", "App"))
+                Text(Strings.General.app)
             }
             .appGlassRow()
             Section {
                 Toggle(isOn: developerModeBinding) {
-                    SettingLabel(title: DeveloperCopy.toggle, detail: L(
-                        "Zum Ausprobieren: Lifify tut so, als wäre ein anderer Tag. Haken, Coins und Streaks, die an diesem Tag entstehen, werden wieder entfernt, sobald du zum echten Tag zurückkehrst oder den Modus ausschaltest. Dein echtes Wallet ändert sich also nicht.",
-                        "For trying things out: Lifify acts as if it were another day. Check-offs, coins, and streaks made on that day are removed again once you return to the real day or turn the mode off, so your real wallet does not change."
-                    ))
+                    SettingLabel(title: DeveloperCopy.toggle, detail: Strings.General.forTryingThingsOutLififyActs)
                 }
                 if developerMode {
                     DatePicker(selection: simulatedDay, displayedComponents: .date) {
-                        SettingLabel(title: L("Aktueller Tag", "Current day"), detail: L(
-                            "Dieser Tag gilt für Home, Challenges und den Kalender. Finanzen rechnen weiter mit dem echten Datum, damit keine Buchung in einen falschen Zeitraum fällt.",
-                            "This day applies to Home, challenges, and the calendar. Finance keeps using the real date, so no booking lands in the wrong period."
-                        ))
+                        SettingLabel(title: Strings.General.currentDay, detail: Strings.General.thisDayAppliesToHomeChallenges)
                     }
                     let _ = tradeRepublicSampleRevision
                     NavigationLink {
@@ -220,30 +211,27 @@ private struct GeneralSettingsView: View {
                     Button(role: .destructive) {
                         confirmsWalletReset = true
                     } label: {
-                        Label(L("Wallet leeren", "Clear wallet"), systemImage: "trash")
+                        Label(Strings.General.clearWallet, systemImage: "trash")
                     }
                 }
             } header: {
-                Text(L("Entwicklung", "Development"))
+                Text(Strings.General.development)
             }
             .appGlassRow()
         }
         .confirmationDialog(
-            L("Wallet leeren?", "Clear the wallet?"),
+            Strings.General.clearTheWallet,
             isPresented: $confirmsWalletReset,
             titleVisibility: .visible
         ) {
-            Button(L("Verlauf löschen und auf 0 setzen", "Delete history and set to 0"), role: .destructive) {
+            Button(Strings.General.deleteHistoryAndSetTo0, role: .destructive) {
                 WalletReset.clear(context: context)
             }
         } message: {
-            Text(L(
-                "Alle Coin-Buchungen werden endgültig gelöscht. Haken, Käufe, Level und Meilensteine bleiben.",
-                "All coin bookings are deleted for good. Check-offs, purchases, levels, and milestones stay."
-            ))
+            Text(Strings.General.allCoinBookingsAreDeletedFor)
         }
         .appGlassList()
-        .navigationTitle(L("Allgemein", "General"))
+        .navigationTitle(Strings.General.general)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -257,7 +245,7 @@ private struct NotificationSettingsView: View {
     var body: some View {
         AppForm {
             Section {
-                Toggle(L("Tägliches Briefing", "Daily briefing"), isOn: $briefingEnabled)
+                Toggle(Strings.General.dailyBriefing, isOn: $briefingEnabled)
                 BriefingWeekBoard(
                     master: briefingEnabled,
                     revision: briefingRevision,
@@ -266,10 +254,7 @@ private struct NotificationSettingsView: View {
                     briefingRevision += 1
                 }
             } header: {
-                InfoHeader(L("Briefing am Morgen", "Morning briefing"), info: L(
-                    "Eine Mitteilung pro Tag mit dem, was ansteht: heutige Termine, offene Challenges und erwartete Ausgaben. Tippe einen Wochentag an, um ihn an- oder auszuschalten; darunter stellst du für jeden Tag die Uhrzeit ein. Der obere Schalter schaltet alle Tage zusammen aus.",
-                    "One notice a day with what is ahead: today's events, open challenges, and expected expenses. Tap a weekday to turn it on or off; below it you set the time for each day. The switch above turns all days off at once."
-                ))
+                InfoHeader(Strings.General.morningBriefing, info: Strings.General.oneNoticeADayWithWhat)
             }
             .appGlassRow()
             EveningWrapUpSection()
@@ -277,7 +262,7 @@ private struct NotificationSettingsView: View {
         .onChange(of: briefingEnabled) { Task { await DailyBriefingService.refresh(context: context) } }
         .onChange(of: briefingRevision) { Task { await DailyBriefingService.refresh(context: context) } }
         .appGlassList()
-        .navigationTitle(L("Mitteilungen", "Notifications"))
+        .navigationTitle(Strings.General.notifications)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -386,32 +371,32 @@ private struct FinanceSettingsView: View {
                 NavigationLink {
                     FinanceImportSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Bank-Import und Trade Republic", "Bank import and Trade Republic"), systemImage: "square.and.arrow.down.fill")
+                    SettingsCategoryLabel(title: Strings.General.bankImportAndTradeRepublic, systemImage: "square.and.arrow.down.fill")
                 }
                 NavigationLink {
                     ShortcutsSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Kurzbefehle und Mitteilungen", "Shortcuts and notices"), systemImage: "bolt.fill")
+                    SettingsCategoryLabel(title: Strings.General.shortcutsAndNotices, systemImage: "bolt.fill")
                 }
                 NavigationLink {
                     PortfolioSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Depot", "Portfolio"), systemImage: "chart.line.uptrend.xyaxis")
+                    SettingsCategoryLabel(title: Strings.General.portfolio, systemImage: "chart.line.uptrend.xyaxis")
                 }
                 NavigationLink {
                     FinanceAlertsSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Budget und Hinweise", "Budget and alerts"), systemImage: "gauge.with.needle.fill")
+                    SettingsCategoryLabel(title: Strings.General.budgetAndAlerts, systemImage: "gauge.with.needle.fill")
                 }
             } header: {
-                Text(L("Weitere Einstellungen", "More settings"))
+                Text(Strings.General.moreSettings)
             }
             .appGlassRow()
             FinanceLockSection()
         }
         .accountEditor(showingNew: $showingNewAccount, edited: $editedAccount)
         .appGlassList()
-        .navigationTitle(L("Finanzen", "Finance"))
+        .navigationTitle(Strings.General.finance)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -434,7 +419,7 @@ private struct FinanceImportSettingsView: View {
             ) {}
         }
         .appGlassList()
-        .navigationTitle(L("Bank-Import", "Bank import"))
+        .navigationTitle(Strings.General.bankImport2)
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
             isPresented: $importingTradeRepublic,
@@ -452,7 +437,7 @@ private struct FinanceImportSettingsView: View {
                 importModel.finishReview(updated, context: context)
             }
         }
-        .alert(L("Lifify", "Lifify"), isPresented: Binding(
+        .alert(Strings.General.lifify, isPresented: Binding(
             get: { importModel.message != nil && importModel.review == nil },
             set: { if !$0 { importModel.message = nil } }
         )) {
@@ -485,23 +470,23 @@ private struct PortfolioSettingsView: View {
                 NavigationLink {
                     FundDataSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("ETF-Daten", "ETF data"), systemImage: "doc.text.magnifyingglass")
+                    SettingsCategoryLabel(title: Strings.General.etfData, systemImage: "doc.text.magnifyingglass")
                 }
                 NavigationLink {
                     ReturnScenarioSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Renditeszenario", "Return scenario"), systemImage: "percent",
-                                          value: scenarioEnabled ? L("An", "On") : L("Aus", "Off"))
+                    SettingsCategoryLabel(title: Strings.General.returnScenario, systemImage: "percent",
+                                          value: scenarioEnabled ? Strings.General.on : Strings.General.off)
                 }
             } header: {
-                Text(L("Daten und Prognose", "Data and forecast"))
+                Text(Strings.General.dataAndForecast)
             }
             .appGlassRow()
             Section {
             HStack {
                 SettingLabel(
-                    title: L("Gebühr pro Buchung", "Fee per booking"),
-                    detail: L("Wird bei jedem Kauf und Verkauf, den du in Lifify einträgst, als Gebühr vorgeschlagen: einmal pro Buchung, nicht pro Stück. Bei Trade Republic ist das 1 €. Sparplan-Ausführungen sind meist gebührenfrei.", "Suggested as the fee for every buy and sale you enter in Lifify: once per booking, not per share. At Trade Republic it is 1 €. Savings plan executions are usually free.")
+                    title: Strings.General.feePerBooking,
+                    detail: Strings.General.suggestedAsTheFeeForEvery
                 )
                 Spacer()
                 TextField("1,00", text: $feeText)
@@ -514,19 +499,19 @@ private struct PortfolioSettingsView: View {
             RebalanceToleranceRow()
             Toggle(isOn: $dividendsAsIncome) {
                 SettingLabel(
-                    title: L("Dividenden einplanen", "Plan dividends"),
-                    detail: L("Die erwarteten Ausschüttungen deiner Positionen erscheinen in der Finanzprognose als Einnahme am Zahltag, auf dem Girokonto des Depots. Ohne den Schalter zählen nur Dividenden, die schon gebucht sind.", "The expected payouts of your positions show in the finance forecast as income on their pay day, on the portfolio's checking account. Without the switch, only dividends already booked count.")
+                    title: Strings.General.planDividends,
+                    detail: Strings.General.theExpectedPayoutsOfYourPositions
                 )
             }
             Toggle(isOn: $interestEnabled) {
                 SettingLabel(
-                    title: L("Zinsen einplanen", "Plan interest"),
-                    detail: L("Die Prognose rechnet Zinsen auf den erwarteten Stand des Depot-Girokontos am Monatsende, mit dem Zinssatz unten und Zinseszins. So siehst du, was das Guthaben über die Monate bringt.", "The forecast adds interest on the expected month-end balance of the portfolio's checking account, at the rate below and compounded, so you see what the cash earns over the months.")
+                    title: Strings.General.planInterest,
+                    detail: Strings.General.theForecastAddsInterestOnThe
                 )
             }
             if interestEnabled {
                 HStack {
-                    Text(L("Zinssatz pro Jahr", "Yearly rate"))
+                    Text(Strings.General.yearlyRate)
                     Spacer()
                     TextField(CashInterest.standardPercent.formatted(), value: $interestPercent, format: .number.precision(.fractionLength(0...2)))
                         .keyboardType(.decimalPad)
@@ -536,13 +521,13 @@ private struct PortfolioSettingsView: View {
                 }
             }
             } header: {
-                InfoHeader(L("Gebühren und Planung", "Fees and planning"), info: L("Jedes Depot hängt an einem Girokonto: Dort landen Dividenden und Zinsen, von dort gehen Käufe und Sparpläne ab. Das Girokonto wählst du beim Konto des Depots unter Finanzen › Konten.", "Each portfolio is linked to one checking account: dividends and interest land there, and buys and savings plans are paid from it. You pick it at the portfolio's account under Finance › Accounts."))
+                InfoHeader(Strings.General.feesAndPlanning, info: Strings.General.eachPortfolioIsLinkedToOne)
             }
             .appGlassRow()
         }
         .appGlassList()
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle(L("Depot", "Portfolio"))
+        .navigationTitle(Strings.General.portfolio)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if feeText.isEmpty {
@@ -567,17 +552,17 @@ private struct FinanceAlertsSettingsView: View {
             Section {
                 Toggle(isOn: $reviewNotice) {
                     SettingLabel(
-                        title: L("Zeitraumsrückblick", "Period review"),
-                        detail: L("Endet ein Zeitraum (Gehaltszeitraum oder Kalendermonat, wie auf Home gewählt), vergleicht der Rückblick deine Ausgaben je Kategorie mit dem Durchschnitt der bis zu sechs Zeiträume davor: rot, wo du mehr ausgegeben hast, grün, wo weniger. Der Schalter schickt dazu eine Mitteilung. Den Rückblick selbst findest du unter Finanzen › Weitere.", "When a period ends (salary period or calendar month, as chosen on Home), the review compares your spending per category with the average of up to six periods before: red where you spent more, green where less. The switch sends a notice for it. The review itself is under Finance › More.")
+                        title: Strings.General.periodReview,
+                        detail: Strings.General.whenAPeriodEndsSalaryPeriod
                     )
                 }
             } header: {
-                Text(L("Rückblick", "Review"))
+                Text(Strings.General.review)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Budget und Hinweise", "Budget and alerts"))
+        .navigationTitle(Strings.General.budgetAndAlerts)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -601,7 +586,7 @@ private struct ChallengeSettingsView: View {
                                 .foregroundStyle(.primary)
                             Spacer()
                             if category.separate {
-                                Text(L("Separat", "Separate"))
+                                Text(Strings.General.separate)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -611,36 +596,33 @@ private struct ChallengeSettingsView: View {
                         Button(role: .destructive) {
                             ChallengeCategoryStore.remove(category.id)
                         } label: {
-                            Label(L("Löschen", "Delete"), systemImage: "trash")
+                            Label(Strings.General.delete, systemImage: "trash")
                         }
                     }
                 }
-                Button(L("Kategorie hinzufügen", "Add category")) { showingNewCategory = true }
+                Button(Strings.General.addCategory) { showingNewCategory = true }
             } header: {
-                InfoHeader(L("Kategorien", "Categories"), info: L(
-                    "Sport, Abstinenz und Sonstiges gibt es immer. Eigene Kategorien legst du hier an; tippen bearbeitet, wischen löscht. Eine Kategorie mit „Separat“ bekommt in Challenges eine eigene Überschrift, statt mit den übrigen zusammenzustehen.",
-                    "Sport, abstinence, and other always exist. Add your own categories here; tap to edit, swipe to delete. A category marked \"Separate\" gets its own heading in Challenges instead of standing with the others."
-                ))
+                InfoHeader(Strings.General.categories, info: Strings.General.sportAbstinenceAndOtherAlwaysExist)
             }
             .appGlassRow()
             Section {
                 NavigationLink {
                     SystemCalendarSyncView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Kalender & Erinnerungen", "Calendar & Reminders"), systemImage: "arrow.triangle.2.circlepath")
+                    SettingsCategoryLabel(title: Strings.General.calendarReminders, systemImage: "arrow.triangle.2.circlepath")
                 }
                 NavigationLink {
                     RewardSettingsView()
                 } label: {
-                    SettingsCategoryLabel(title: L("Belohnungen", "Rewards"), systemImage: "gift.fill")
+                    SettingsCategoryLabel(title: Strings.General.rewards, systemImage: "gift.fill")
                 }
             } header: {
-                Text(L("Weitere Einstellungen", "More settings"))
+                Text(Strings.General.moreSettings)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Erfolge", "Achievements"))
+        .navigationTitle(Strings.General.achievements)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingNewCategory) {
             CustomCategoryEditor(existing: nil) { _ in }
@@ -660,13 +642,10 @@ private struct RewardSettingsView: View {
     var body: some View {
         AppForm {
             Section {
-                TextField(L("Faktor", "Factor"), text: $factorText)
+                TextField(Strings.General.factor, text: $factorText)
                     .keyboardType(.numberPad)
             } header: {
-                InfoHeader(L("Streak-Freeze", "Streak freeze"), info: L(
-                    "Ein Freeze rettet eine Streak über einen verpassten Tag. Einen zusätzlichen Freeze kaufst du im Shop; er kostet diesen Faktor mal ihre Basis-Coins, bei 10 Basis-Coins und Faktor 10 also 100 Coins. Standard ist 10.",
-                    "A freeze saves a streak across a missed day. You buy an extra freeze in the shop; it costs this factor times its base coins, so 100 coins at 10 base coins and factor 10. The default is 10."
-                ))
+                InfoHeader(Strings.General.streakFreeze, info: Strings.General.aFreezeSavesAStreakAcross)
             }
             .appGlassRow()
             Section {
@@ -683,10 +662,7 @@ private struct RewardSettingsView: View {
                 MultiplierRow(threshold: pickedStreak)
                     .id(pickedStreak)
             } header: {
-                InfoHeader(L("Streak-Multiplikator", "Streak multiplier"), info: L(
-                    "Ab einer Streak-Länge (3×, 7× …) bringt jeder Haken mehr Coins: Basis-Coins mal Faktor. Wähle oben die Stufe und stelle darunter ihren Faktor ein. Sind mehrere Stufen erreicht, zählt nur die höchste; sie multiplizieren sich nicht.",
-                    "From a streak length on (3×, 7× …) every check-off pays more coins: base coins times the factor. Pick the step above and set its factor below. When several steps are reached, only the highest counts; they do not multiply."
-                ))
+                InfoHeader(Strings.General.streakMultiplier, info: Strings.General.fromAStreakLengthOn3)
             }
             .appGlassRow()
             Section {
@@ -694,15 +670,12 @@ private struct RewardSettingsView: View {
                     MilestoneMultiplierRow(difficulty: difficulty)
                 }
             } header: {
-                InfoHeader(L("Meilenstein-Bonus", "Milestone bonus"), info: L(
-                    "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal dem Faktor ihrer Schwierigkeit. Das gilt auch für die Zeitstufen einer Abstinenz. Änderst du einen Faktor, ändern sich auch die XP schon erreichter Stufen; ihre Coins bleiben, wie sie gebucht wurden.",
-                    "Each milestone step reached pays XP and coins times the factor of its difficulty. This includes an abstinence's time steps. A changed factor also changes the XP of steps already reached; their coins stay as they were booked."
-                ))
+                InfoHeader(Strings.General.milestoneBonus, info: Strings.General.eachMilestoneStepReachedPaysXp)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Belohnungen", "Rewards"))
+        .navigationTitle(Strings.General.rewards)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if factorText.isEmpty {
@@ -732,7 +705,7 @@ private struct MultiplierRow: View {
 
     var body: some View {
         HStack {
-            Text("\(L("Nach", "After")) \(threshold)×")
+            Text("\(Strings.General.after) \(threshold)×")
             Spacer()
             TextField("1", text: $text)
                 .keyboardType(.decimalPad)
@@ -834,38 +807,32 @@ private struct HealthSettingsView: View {
     var body: some View {
         AppForm {
             Section {
-                Toggle(L("Aufnahmen in der Galerie sichern", "Save new photos to the library"), isOn: $saveMealPhotos)
-                SecureField(L("Gemini-Schlüssel", "Gemini key"), text: $geminiKey)
+                Toggle(Strings.General.saveNewPhotosToTheLibrary, isOn: $saveMealPhotos)
+                SecureField(Strings.General.geminiKey, text: $geminiKey)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             } header: {
-                InfoHeader(L("Ernährung", "Nutrition"), info: L(
-                    "Fotos von Mahlzeiten bleiben in der App; in die Galerie kommen neue Aufnahmen nur, wenn der Schalter an ist. Mit einem eigenen Gemini-Schlüssel schätzt Lifify Kalorien und Nährwerte aus dem Foto; dafür geht nur das Foto an Google. Der Schlüssel liegt im Schlüsselbund dieses Geräts und ist in keiner Sicherung.",
-                    "Meal photos stay in the app; new shots reach the library only when the switch is on. With your own Gemini key, Lifify estimates calories and nutrients from the photo; only the photo goes to Google. The key sits in this device's keychain and in no backup."
-                ))
+                InfoHeader(Strings.General.nutrition, info: Strings.General.mealPhotosStayInTheApp)
             }
             .appGlassRow()
             Section {
                 NavigationLink {
                     RestChimePicker(selection: $restChimeID)
                 } label: {
-                    SettingsCategoryLabel(title: L("Klingelton", "Chime"), systemImage: "bell.fill",
+                    SettingsCategoryLabel(title: Strings.General.chime, systemImage: "bell.fill",
                                           value: RestChime.tones.first { $0.id == restChimeID }?.name ?? RestChime.selectedName)
                 }
                 Stepper(value: $overloadStep, in: 0.5...10, step: 0.5) {
-                    LabeledContent(L("Gewichtsstufe", "Weight step"), value: "\(WorkoutFormat.weight(overloadStep)) kg")
+                    LabeledContent(Strings.General.weightStep, value: "\(WorkoutFormat.weight(overloadStep)) kg")
                 }
             } header: {
-                InfoHeader(L("Training", "Training"), info: L(
-                    "Der Klingelton erklingt, wenn die Satzpause vorbei ist. Die Gewichtsstufe ist der Schritt, um den Lifify das Gewicht einer Übung erhöht, wenn du im letzten Training alle Wiederholungen geschafft hast, z. B. 2,5 kg. Stagniert eine Übung drei Trainings lang, schlägt Lifify stattdessen eine leichtere Woche vor.",
-                    "The chime plays when the rest between sets is over. The weight step is how much Lifify raises an exercise's weight once you reached every rep in the last workout, such as 2.5 kg. When an exercise stalls for three workouts, Lifify suggests a lighter week instead."
-                ))
+                InfoHeader(Strings.General.training, info: Strings.General.theChimePlaysWhenTheRest)
             }
             .appGlassRow()
             AppleHealthSection()
         }
         .appGlassList()
-        .navigationTitle(L("Gesundheit", "Health"))
+        .navigationTitle(Strings.General.health)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             geminiKey = KeychainStore.string(account: MealRecognition.keyAccount) ?? ""
@@ -904,7 +871,7 @@ private struct RestChimePicker: View {
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Klingelton", "Chime"))
+        .navigationTitle(Strings.General.chime)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

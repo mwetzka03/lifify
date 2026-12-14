@@ -25,27 +25,24 @@ struct BarcodeScanView: View {
                     }
                 }
                 Section {
-                    TextField(L("Barcode eingeben", "Enter barcode"), text: $code)
+                    TextField(Strings.Health.enterBarcode, text: $code)
                         .keyboardType(.numberPad)
                         .onSubmit { Task { await load(code) } }
-                    Button(L("Suchen", "Look up")) { Task { await load(code) } }
+                    Button(Strings.Health.lookUp) { Task { await load(code) } }
                         .disabled(!BarcodeLookup.isBarcode(code) || loading)
                 } footer: {
-                    Text(message ?? L(
-                        "Nur der Barcode geht an Open Food Facts, eine freie Lebensmitteldatenbank.",
-                        "Only the barcode is sent to Open Food Facts, a free food database."
-                    ))
+                    Text(message ?? Strings.Health.onlyTheBarcodeIsSentTo)
                 }
                 if let food { productSection(food) }
             }
-            .navigationTitle(L("Barcode", "Barcode"))
+            .navigationTitle(Strings.Health.barcode)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Übernehmen", "Use")) { use() }
+                    Button(Strings.Health.use) { use() }
                         .disabled(food == nil || amount == nil)
                 }
             }
@@ -56,9 +53,9 @@ struct BarcodeScanView: View {
     private func productSection(_ food: BarcodeFood) -> some View {
         Section {
             Text(food.name).font(.headline)
-            LabeledContent(L("Pro 100 g", "Per 100 g"), value: "\(Int((food.per100g[Nutrient.calories.rawValue] ?? 0).rounded())) kcal")
+            LabeledContent(Strings.Health.per100G, value: "\(Int((food.per100g[Nutrient.calories.rawValue] ?? 0).rounded())) kcal")
             HStack {
-                Text(L("Menge", "Amount"))
+                Text(Strings.General.amount)
                 Spacer()
                 TextField("100", text: $grams)
                     .keyboardType(.decimalPad)
@@ -80,14 +77,14 @@ struct BarcodeScanView: View {
         guard BarcodeLookup.isBarcode(trimmed), !loading, food?.barcode != trimmed else { return }
         code = trimmed
         loading = true
-        message = L("Wird geladen …", "Loading …")
+        message = Strings.Health.loading
         defer { loading = false }
         do {
             food = try await BarcodeLookup.food(barcode: trimmed)
-            message = food == nil ? L("Open Food Facts kennt dieses Produkt nicht oder hat keine Kalorien.", "Open Food Facts does not know this product or has no calories for it.") : nil
+            message = food == nil ? Strings.Health.openFoodFactsDoesNotKnow : nil
             if let serving = food?.servingGrams { grams = serving.formatted(.number.precision(.fractionLength(0...1))) }
         } catch {
-            message = L("Open Food Facts ist gerade nicht erreichbar.", "Open Food Facts cannot be reached right now.")
+            message = Strings.Health.openFoodFactsCannotBeReached
         }
     }
 
@@ -97,7 +94,7 @@ struct BarcodeScanView: View {
         let meal = MealRecord(
             dayKey: dayKey,
             title: food.name,
-            note: L("Open Food Facts · \(grams) g", "Open Food Facts · \(grams) g"),
+            note: Strings.Health.openFoodFactsG(grams),
             source: .manual,
             status: .confirmed,
             nutrients: food.nutrients(grams: amount)

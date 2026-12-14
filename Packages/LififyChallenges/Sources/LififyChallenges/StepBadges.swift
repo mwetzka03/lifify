@@ -12,9 +12,9 @@ public enum StepBadgeScope: String, CaseIterable, Identifiable, Sendable {
     /// The heading of the scope, such as "In a month".
     public var title: String {
         switch self {
-        case .month: L("Im Monat", "In a month")
-        case .year: L("Im Jahr", "In a year")
-        case .total: L("Gesamt", "In total")
+        case .month: Strings.Challenges.inAMonth
+        case .year: Strings.Challenges.inAYear
+        case .total: Strings.Challenges.inTotal
         }
     }
 
@@ -47,18 +47,14 @@ public protocol AchievementBadge: Identifiable, Sendable where ID == String {
 public struct StepBadge: AchievementBadge, Equatable {
     public let scope: StepBadgeScope
     public let steps: Int
-    let nameDE: String
-    let nameEN: String
-    let detailDE: String
-    let detailEN: String
     public let symbol: String
 
     /// The stored key, such as "month-30000"; it never changes once a badge exists.
     public var id: String { "\(scope.rawValue)-\(steps)" }
     /// The badge's name, such as "Manhattan".
-    public var name: String { L(nameDE, nameEN) }
+    public var name: String { Localizer.text("Challenges", "badge.\(id).name") }
     /// What the walked distance compares to.
-    public var detail: String { L(detailDE, detailEN) }
+    public var detail: String { Localizer.text("Challenges", "badge.\(id).detail") }
     /// The steps of the badge.
     public var threshold: Int { steps }
     /// The distance of the steps in whole kilometres.
@@ -93,42 +89,43 @@ public enum StepBadges {
         StepBadgeScope.allCases.first { $0.ladderKind == kind }
     }
 
-    private static func badge(_ scope: StepBadgeScope, _ steps: Int, _ de: String, _ en: String, _ detailDE: String, _ detailEN: String, _ symbol: String) -> StepBadge {
-        StepBadge(scope: scope, steps: steps, nameDE: de, nameEN: en, detailDE: detailDE, detailEN: detailEN, symbol: symbol)
+    /// A badge at a step count; its name and detail are in Challenges.strings under its id.
+    private static func badge(_ scope: StepBadgeScope, _ steps: Int, _ symbol: String) -> StepBadge {
+        StepBadge(scope: scope, steps: steps, symbol: symbol)
     }
 
     static let month: [StepBadge] = [
-        badge(.month, 30_000, "Manhattan", "Manhattan", "Einmal Manhattan der Länge nach (≈ 21,6 km).", "Manhattan end to end (≈ 21.6 km).", "building.2.fill"),
-        badge(.month, 60_000, "Marathon", "Marathon", "Mehr als ein Marathon (42,2 km).", "More than a marathon (42.2 km).", "figure.run"),
-        badge(.month, 150_000, "Mallorca", "Mallorca", "Einmal quer über Mallorca (≈ 100 km).", "Across Mallorca (≈ 100 km).", "sun.max.fill"),
-        badge(.month, 200_000, "Berliner Mauerweg", "Berlin Wall Trail", "Fast der ganze Berliner Mauerweg (≈ 160 km).", "Nearly the whole Berlin Wall Trail (≈ 160 km).", "building.columns.fill"),
-        badge(.month, 250_000, "Tour du Mont Blanc", "Tour du Mont Blanc", "Einmal um den Mont Blanc (≈ 170 km).", "Around Mont Blanc (≈ 170 km).", "mountain.2.fill"),
-        badge(.month, 300_000, "Kreta", "Crete", "Fast Kreta der Länge nach (≈ 260 km).", "Nearly Crete end to end (≈ 260 km).", "sailboat.fill"),
-        badge(.month, 400_000, "Sizilien", "Sicily", "Einmal quer durch Sizilien (≈ 280 km).", "Across Sicily (≈ 280 km).", "flame.fill"),
-        badge(.month, 500_000, "Schottland", "Scotland", "Fast Schottland von Süd nach Nord (≈ 440 km).", "Nearly Scotland south to north (≈ 440 km).", "tree.fill")
+        badge(.month, 30_000, "building.2.fill"),
+        badge(.month, 60_000, "figure.run"),
+        badge(.month, 150_000, "sun.max.fill"),
+        badge(.month, 200_000, "building.columns.fill"),
+        badge(.month, 250_000, "mountain.2.fill"),
+        badge(.month, 300_000, "sailboat.fill"),
+        badge(.month, 400_000, "flame.fill"),
+        badge(.month, 500_000, "tree.fill")
     ]
 
     static let year: [StepBadge] = [
-        badge(.year, 500_000, "Grand Canyon", "Grand Canyon", "Fast der ganze Grand Canyon (≈ 446 km).", "Nearly the whole Grand Canyon (≈ 446 km).", "sun.horizon.fill"),
-        badge(.year, 1_000_000, "Jakobsweg", "Camino de Santiago", "Fast der ganze Camino Francés (≈ 780 km).", "Nearly the whole Camino Francés (≈ 780 km).", "figure.hiking"),
-        badge(.year, 1_500_000, "Alpenbogen", "Alpine arc", "Fast der ganze Bogen der Alpen (≈ 1.200 km).", "Nearly the whole arc of the Alps (≈ 1,200 km).", "snowflake"),
-        badge(.year, 2_000_000, "Island-Ringstraße", "Iceland's Ring Road", "Mehr als einmal rund um Island (≈ 1.320 km).", "More than once around Iceland (≈ 1,320 km).", "globe.europe.africa.fill"),
-        badge(.year, 2_500_000, "Norwegen", "Norway", "Norwegen der Länge nach (≈ 1.750 km).", "Norway end to end (≈ 1,750 km).", "water.waves"),
-        badge(.year, 3_000_000, "Great Barrier Reef", "Great Barrier Reef", "Fast das ganze Great Barrier Reef (≈ 2.300 km).", "Nearly the whole Great Barrier Reef (≈ 2,300 km).", "fish.fill"),
-        badge(.year, 4_000_000, "Donau", "Danube", "Die Donau von der Quelle bis zum Schwarzen Meer (≈ 2.850 km).", "The Danube from its source to the Black Sea (≈ 2,850 km).", "drop.fill"),
-        badge(.year, 5_000_000, "Route 66", "Route 66", "Fast die ganze Route 66 (≈ 3.940 km).", "Nearly all of Route 66 (≈ 3,940 km).", "road.lanes")
+        badge(.year, 500_000, "sun.horizon.fill"),
+        badge(.year, 1_000_000, "figure.hiking"),
+        badge(.year, 1_500_000, "snowflake"),
+        badge(.year, 2_000_000, "globe.europe.africa.fill"),
+        badge(.year, 2_500_000, "water.waves"),
+        badge(.year, 3_000_000, "fish.fill"),
+        badge(.year, 4_000_000, "drop.fill"),
+        badge(.year, 5_000_000, "road.lanes")
     ]
 
     static let total: [StepBadge] = [
-        badge(.total, 5_000_000, "USA von Küste zu Küste", "USA coast to coast", "Ein großes Stück quer durch die USA (≈ 4.500 km).", "A long way across the USA (≈ 4,500 km).", "flag.fill"),
-        badge(.total, 7_500_000, "Mekong", "Mekong", "Weiter, als der Mekong lang ist (≈ 4.900 km).", "Farther than the Mekong is long (≈ 4,900 km).", "water.waves"),
-        badge(.total, 10_000_000, "Amazonas", "Amazon", "Weiter, als der Amazonas lang ist (≈ 6.400 km).", "Farther than the Amazon is long (≈ 6,400 km).", "leaf.fill"),
-        badge(.total, 12_500_000, "Chinesische Mauer", "Great Wall of China", "Weiter als die Ming-Mauer (≈ 8.850 km).", "Farther than the Ming wall (≈ 8,850 km).", "building.columns.fill"),
-        badge(.total, 15_000_000, "Anden", "Andes", "Weiter als die Anden, die längste Gebirgskette der Welt (≈ 7.000 km).", "Farther than the Andes, the world's longest range (≈ 7,000 km).", "mountain.2.fill"),
-        badge(.total, 20_000_000, "Australiens Highway 1", "Australia's Highway 1", "Einmal rund um Australien (≈ 14.500 km).", "Once around Australia (≈ 14,500 km).", "car.fill"),
-        badge(.total, 25_000_000, "Nordpol – Südpol", "North Pole to South Pole", "Fast vom Nordpol zum Südpol (≈ 20.000 km).", "Nearly from pole to pole (≈ 20,000 km).", "location.north.fill"),
-        badge(.total, 53_400_000, "Einmal um die Erde", "Around the Earth", "Einmal um den Äquator (≈ 40.075 km).", "Once around the equator (≈ 40,075 km).", "globe.americas.fill"),
-        badge(.total, 512_000_000, "Bis zum Mond", "To the Moon", "Bis zum Mond (≈ 384.400 km).", "All the way to the Moon (≈ 384,400 km).", "moon.stars.fill")
+        badge(.total, 5_000_000, "flag.fill"),
+        badge(.total, 7_500_000, "water.waves"),
+        badge(.total, 10_000_000, "leaf.fill"),
+        badge(.total, 12_500_000, "building.columns.fill"),
+        badge(.total, 15_000_000, "mountain.2.fill"),
+        badge(.total, 20_000_000, "car.fill"),
+        badge(.total, 25_000_000, "location.north.fill"),
+        badge(.total, 53_400_000, "globe.americas.fill"),
+        badge(.total, 512_000_000, "moon.stars.fill")
     ]
 }
 

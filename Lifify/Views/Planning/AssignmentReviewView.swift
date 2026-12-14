@@ -33,14 +33,14 @@ struct AssignmentReviewView: View {
                     }
                 }
             }
-            .navigationTitle(L("Zuordnungen prüfen", "Check assignments"))
+            .navigationTitle(Strings.General.checkAssignments)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Später", "Later")) { dismiss() }
+                    Button(Strings.Finance.later) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Fertig", "Done")) {
+                    Button(Strings.General.done2) {
                         AssignmentInbox.clear(shown.values.flatMap { $0.map(\.id) })
                         dismiss()
                     }
@@ -73,23 +73,23 @@ struct AssignmentReviewView: View {
                     .foregroundStyle(BookingClassification.differenceColor(entry.amountCents))
             }
             if entry.kind == .expense {
-                Picker(L("Zuordnung", "Assignment"), selection: target(of: entry)) {
-                    Text(L("Keine", "None")).tag(BookingTarget.none)
+                Picker(Strings.Finance.assignment, selection: target(of: entry)) {
+                    Text(Strings.General.none).tag(BookingTarget.none)
                     if !fixedCosts.isEmpty {
-                        Section(L("Fixkosten", "Fixed costs")) {
+                        Section(Strings.Finance.fixedCosts) {
                             ForEach(fixedCosts) { Text($0.name).tag(BookingTarget.fixedCost($0.id)) }
                         }
                     }
                     if !budgets.isEmpty {
-                        Section(L("Variable Kosten", "Variable costs")) {
+                        Section(Strings.Finance.variableCosts) {
                             ForEach(budgets) { Text($0.name).tag(BookingTarget.variableBudget($0.id)) }
                         }
                     }
                 }
                 .pickerStyle(.menu)
                 if !pools.isEmpty {
-                    Picker(L("Pool", "Pool"), selection: pool(of: entry)) {
-                        Text(L("Keiner", "None")).tag(UUID?.none)
+                    Picker(Strings.Finance.pool, selection: pool(of: entry)) {
+                        Text(Strings.General.none2).tag(UUID?.none)
                         ForEach(pools) { Text($0.name).tag(Optional($0.id)) }
                     }
                     .pickerStyle(.menu)
@@ -127,19 +127,17 @@ struct AssignmentReviewView: View {
 
     private func title(of source: AssignmentInbox.Source) -> String {
         switch source {
-        case .bankImport: L("Automatisch zugeordnet beim Import", "Assigned automatically on import")
-        case .notice: L("Neu aus Benachrichtigungen", "New from notifications")
+        case .bankImport: Strings.Finance.assignedAutomaticallyOnImport
+        case .notice: Strings.Finance.newFromNotifications
         }
     }
 
     private func footer(of source: AssignmentInbox.Source) -> String {
         switch source {
         case .bankImport:
-            L("Diese Buchungen haben über eine IBAN- oder Namensregel Fixkosten, variable Kosten oder einen Pool bekommen.",
-              "These bookings got a fixed cost, a variable cost, or a pool through an IBAN or name rule.")
+            Strings.Finance.theseBookingsGotAFixedCost
         case .notice:
-            L("Seit dem letzten Öffnen per Mitteilung gebucht. Regeln haben sie, wo möglich, schon zugeordnet.",
-              "Booked from notifications since the app was last opened. Rules already assigned them where they fit.")
+            Strings.Finance.bookedFromNotificationsSinceTheApp
         }
     }
 }

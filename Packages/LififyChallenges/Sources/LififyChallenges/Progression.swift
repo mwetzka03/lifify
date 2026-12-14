@@ -15,11 +15,11 @@ public enum ChallengeDifficulty: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .veryEasy: L("Sehr leicht", "Very easy")
-        case .easy: L("Leicht", "Easy")
-        case .medium: L("Mittel", "Medium")
-        case .hard: L("Schwer", "Hard")
-        case .veryHard: L("Sehr schwer", "Very hard")
+        case .veryEasy: Strings.Challenges.veryEasy
+        case .easy: Strings.Challenges.easy
+        case .medium: Strings.Challenges.medium
+        case .hard: Strings.Challenges.hard
+        case .veryHard: Strings.Challenges.veryHard
         }
     }
 
@@ -170,15 +170,15 @@ public enum ExperienceRank: Int, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .bronze: L("Bronze", "Bronze")
-        case .silver: L("Silber", "Silver")
-        case .gold: L("Gold", "Gold")
-        case .platinum: L("Platin", "Platinum")
-        case .emerald: L("Smaragd", "Emerald")
-        case .sapphire: L("Saphir", "Sapphire")
-        case .ruby: L("Rubin", "Ruby")
-        case .diamond: L("Diamant", "Diamond")
-        case .legend: L("Legende", "Legend")
+        case .bronze: Strings.Challenges.bronze
+        case .silver: Strings.Challenges.silver
+        case .gold: Strings.Challenges.gold
+        case .platinum: Strings.Challenges.platinum
+        case .emerald: Strings.Challenges.emerald
+        case .sapphire: Strings.Challenges.sapphire
+        case .ruby: Strings.Challenges.ruby
+        case .diamond: Strings.Challenges.diamond
+        case .legend: Strings.Challenges.legend
         }
     }
 
@@ -342,8 +342,8 @@ public enum LevelRewards {
     /// The booking title of a level; a rank level names its rank.
     static func title(for level: Int) -> String {
         let rank = ExperienceRank.allCases.first { $0.level == level }
-        return rank.map { L("Rang \($0.title) · Level \(level)", "Rank \($0.title) · level \(level)") }
-            ?? L("Level \(level) erreicht", "Reached level \(level)")
+        return rank.map { Strings.Challenges.rankLevel($0.title, level) }
+            ?? Strings.Challenges.reachedLevel(level)
     }
 
     /// The highest level that pays nothing. It is stored on the first check: the level then, or for
@@ -389,18 +389,16 @@ public enum ProgressionNotices {
         let coins = LevelRules.coins(for: level)
         if let rank = ExperienceRank.allCases.first(where: { $0.level == level }), rank != .bronze {
             return (
-                L("Neuer Rang: \(rank.title) 🏆", "New rank: \(rank.title) 🏆"),
-                L("Level \(level) geknackt. +\(coins) Coins, und der Rang steht dir richtig gut.",
-                  "Level \(level) cracked. +\(coins) coins, and the rank looks great on you.")
+                Strings.Challenges.newRank(rank.title),
+                Strings.Challenges.levelCrackedCoinsAndTheRank(level, coins)
             )
         }
         let title = NoticeVoice.pick([
-            L("Level \(level)! 🎉", "Level \(level)! 🎉"),
-            L("Level-up: \(level) 🚀", "Level up: \(level) 🚀"),
-            L("Zack, Level \(level) ⚡️", "Boom, level \(level) ⚡️")
+            Strings.Challenges.level(level),
+            Strings.Challenges.levelUp2(level),
+            Strings.Challenges.boomLevel(level)
         ], seed: "level-\(level)")
-        return (title, L("+\(coins) Coins landen im Wallet. Wer soll dich jetzt noch aufhalten?",
-                         "+\(coins) coins land in your wallet. Who could stop you now?"))
+        return (title, Strings.Challenges.coinsLandInYourWalletWho(coins))
     }
 
     /// Title and text for a milestone step reached; a step with a badge names it.
@@ -409,14 +407,12 @@ public enum ProgressionNotices {
         if let badge = MilestoneBadges.badge(kind: ladder.kind, threshold: step) {
             return (
                 "\(MilestoneBadges.familyTitle(of: ladder.kind)): \(badge.name) 🏅",
-                L("\(badge.detail) +\(reward.xp) XP, +\(reward.coins) Coins. Ab in die Vitrine damit!",
-                  "\(badge.detail) +\(reward.xp) XP, +\(reward.coins) coins. Straight into the trophy case!")
+                Strings.Challenges.xpCoinsStraightIntoTheTrophy(badge.detail, reward.xp, reward.coins)
             )
         }
         return (
-            L("Meilenstein geknackt: \(ladder.title) 🎯", "Milestone cracked: \(ladder.title) 🎯"),
-            L("\(MilestoneFormat.value(step, ladder: ladder)) erreicht! +\(reward.xp) XP, +\(reward.coins) Coins. Die nächste Stufe schaut schon rüber.",
-              "\(MilestoneFormat.value(step, ladder: ladder)) reached! +\(reward.xp) XP, +\(reward.coins) coins. The next step is already peeking over.")
+            Strings.Challenges.milestoneCracked(ladder.title),
+            Strings.Challenges.reachedXpCoinsTheNextStep(MilestoneFormat.value(step, ladder: ladder), reward.xp, reward.coins)
         )
     }
 }

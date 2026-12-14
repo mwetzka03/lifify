@@ -207,7 +207,7 @@ extension FinanceService {
             guard cents > 0 else { continue }
             let payout = DividendForecastPayment(
                 key: account.id.uuidString,
-                name: L("Zinsen (Prognose)", "Interest (forecast)"),
+                name: Strings.Finance.interestForecast,
                 date: month.payout,
                 cents: cents,
                 accountID: account.id

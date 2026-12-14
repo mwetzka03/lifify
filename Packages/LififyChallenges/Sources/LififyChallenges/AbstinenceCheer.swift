@@ -6,32 +6,32 @@ public enum AbstinenceCheer {
     /// The notification title of a milestone.
     public static func title(for milestone: AbstinenceMilestone) -> String {
         switch milestone {
-        case .hour1: L("Los geht's! 💪", "Here we go! 💪")
-        case .hour2: L("Weiter so!", "Keep going!")
-        case .hour4: L("Schon vier Stunden!", "Four hours already!")
-        case .hour8: L("Acht Stunden, stark!", "Eight hours, nice!")
-        case .hour24: L("Ein ganzer Tag! 🌅", "A whole day! 🌅")
-        case .hour72: L("Drei Tage am Stück!", "Three days straight!")
-        case .day7: L("Eine Woche! 🔥", "One week! 🔥")
-        case .day14: L("Zwei Wochen!", "Two weeks!")
-        case .day30: L("Ein ganzer Monat! 🏆", "A whole month! 🏆")
-        case .year1: L("Ein ganzes Jahr! 👑", "A whole year! 👑")
+        case .hour1: Strings.Challenges.hereWeGo
+        case .hour2: Strings.Challenges.keepGoing
+        case .hour4: Strings.Challenges.fourHoursAlready
+        case .hour8: Strings.Challenges.eightHoursNice
+        case .hour24: Strings.Challenges.aWholeDay
+        case .hour72: Strings.Challenges.threeDaysStraight
+        case .day7: Strings.Challenges.oneWeek
+        case .day14: Strings.Challenges.twoWeeks
+        case .day30: Strings.Challenges.aWholeMonth
+        case .year1: Strings.Challenges.aWholeYear
         }
     }
 
     /// The encouraging line of a milestone.
     public static func line(for milestone: AbstinenceMilestone) -> String {
         switch milestone {
-        case .hour1: L("Die erste Stunde sitzt.", "The first hour is yours.")
-        case .hour2: L("Zwei Stunden, du bleibst dran.", "Two hours, and you're still in.")
-        case .hour4: L("Vier Stunden. Das fühlt sich gut an.", "Four hours. That feels good.")
-        case .hour8: L("Acht Stunden. Richtig stark.", "Eight hours. Really strong.")
-        case .hour24: L("Ein ganzer Tag. Darauf kannst du stolz sein.", "A whole day. Be proud of that.")
-        case .hour72: L("Drei Tage hintereinander. Weiter so.", "Three days in a row. Keep it up.")
-        case .day7: L("Eine Woche. Das ist ein echter Lauf.", "One week. That is a real run.")
-        case .day14: L("Zwei Wochen. Du bist im Rhythmus.", "Two weeks. You're in the rhythm.")
-        case .day30: L("Ein Monat. Das ist groß.", "One month. That is big.")
-        case .year1: L("Ein Jahr. Das ist riesig.", "One year. That is huge.")
+        case .hour1: Strings.Challenges.theFirstHourIsYours
+        case .hour2: Strings.Challenges.twoHoursAndYouReStill
+        case .hour4: Strings.Challenges.fourHoursThatFeelsGood
+        case .hour8: Strings.Challenges.eightHoursReallyStrong
+        case .hour24: Strings.Challenges.aWholeDayBeProudOf
+        case .hour72: Strings.Challenges.threeDaysInARowKeep
+        case .day7: Strings.Challenges.oneWeekThatIsAReal
+        case .day14: Strings.Challenges.twoWeeksYouReInThe
+        case .day30: Strings.Challenges.oneMonthThatIsBig
+        case .year1: Strings.Challenges.oneYearThatIsHuge
         }
     }
 
@@ -39,6 +39,6 @@ public enum AbstinenceCheer {
     public static func body(challenge: String, milestone: AbstinenceMilestone, coins: Int) -> String {
         let fact = "\(challenge) · \(milestone.label). \(line(for: milestone))"
         guard coins > 0 else { return fact }
-        return "\(fact) +\(coins) \(L("Coins für dich", "coins for you"))."
+        return "\(fact) +\(coins) \(Strings.Challenges.coinsForYou)."
     }
 }

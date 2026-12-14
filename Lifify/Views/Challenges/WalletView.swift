@@ -19,21 +19,21 @@ struct WalletView: View {
                 LabeledContent {
                     CoinAmountView(amount: ChallengeService.walletBalance(transactions: transactions))
                 } label: {
-                    Text(L("Guthaben", "Balance"))
+                    Text(Strings.Challenges.balance)
                 }
                 LabeledContent(
-                    L("Verdient", "Earned"),
+                    Strings.Challenges.earned,
                     value: "\(transactions.filter { $0.amount > 0 }.reduce(0) { $0 + $1.amount })"
                 )
                 LabeledContent(
-                    L("Ausgegeben", "Spent"),
+                    Strings.Challenges.spent,
                     value: "\(abs(transactions.filter { $0.amount < 0 }.reduce(0) { $0 + $1.amount }))"
                 )
-                LabeledContent(L("Käufe", "Purchases"), value: "\(purchases.count)")
+                LabeledContent(Strings.Challenges.purchases, value: "\(purchases.count)")
             }
             .appGlassRow()
 
-            Section(L("Transaktionen", "Transactions")) {
+            Section(Strings.Challenges.transactions) {
                 let classifier = CoinBookingClassifier(
                     challenges: challenges,
                     completions: completions,
@@ -45,7 +45,7 @@ struct WalletView: View {
             }
             .appGlassRow()
 
-            Section(L("Käufe", "Purchases")) {
+            Section(Strings.Challenges.purchases) {
                 ForEach(purchases) { purchase in
                     LabeledContent {
                         CoinAmountView(amount: purchase.price)
@@ -57,7 +57,7 @@ struct WalletView: View {
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Wallet", "Wallet"))
+        .navigationTitle(Strings.Challenges.wallet)
     }
 
     /// One booking: the kind's symbol in a tinted circle, "Kind: message", the date, and the amount.

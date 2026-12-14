@@ -64,7 +64,15 @@ Apple developer account are described to the owner, never guessed.
 - iOS 17 or newer, SwiftUI, SwiftData, Swift 6.
 - No third-party dependencies and no secrets in the repository.
 - Amounts are whole cents.
-- Texts in both languages through `L("Deutsch", "English")`.
+- No shown text stands in the code. Every text lives in the language files
+  `Packages/LififyCore/Sources/LififyCore/Resources/<de|en>.lproj/<Area>.strings`
+  (General, Finance, Challenges, Health) and is read through a constant in
+  `Strings.<Area>` (`Strings/Strings+<Area>.swift`), such as
+  `Strings.Finance.costRatio`; a text with values is a function with
+  placeholders `%1$@`, `%2$@`, such as `Strings.Finance.edit(name)`. A new text
+  gets the same key in both language files and its constant. Texts keyed by
+  data (badges, weekdays, muscles, widgets) are read with `Localizer.text`.
+  Only tests write expected texts with `L("Deutsch", "English")`.
 - Notifications speak in a playful voice, like Duolingo: short, warm, a
   little cheeky, with one emoji, and always with the fact that matters (what,
   how much, until when). Never shaming, never medical. Several wordings of the
@@ -453,7 +461,16 @@ geraten.
 - iOS 17 oder neuer, SwiftUI, SwiftData, Swift 6.
 - Keine Drittanbieter-Abhängigkeiten und keine Secrets im Repository.
 - Beträge sind ganze Cent.
-- Texte in beiden Sprachen über `L("Deutsch", "English")`.
+- Kein angezeigter Text steht im Code. Jeder Text liegt in den Sprachdateien
+  `Packages/LififyCore/Sources/LififyCore/Resources/<de|en>.lproj/<Bereich>.strings`
+  (General, Finance, Challenges, Health) und wird über eine Konstante in
+  `Strings.<Bereich>` (`Strings/Strings+<Bereich>.swift`) gelesen, etwa
+  `Strings.Finance.costRatio`; ein Text mit Werten ist eine Funktion mit
+  Platzhaltern `%1$@`, `%2$@`, etwa `Strings.Finance.edit(name)`. Ein neuer
+  Text bekommt denselben Schlüssel in beiden Sprachdateien und seine
+  Konstante. Texte, deren Schlüssel aus Daten entsteht (Abzeichen, Wochentage,
+  Muskeln, Widgets), liest `Localizer.text`. Nur Tests schreiben erwartete
+  Texte mit `L("Deutsch", "English")`.
 - Mitteilungen sprechen verspielt, wie Duolingo: kurz, warm, ein wenig frech,
   mit einem Emoji und immer mit dem, was zählt (was, wie viel, bis wann). Nie
   beschämend, nie medizinisch. Mehrere Fassungen derselben Mitteilung wechseln

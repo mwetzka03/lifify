@@ -20,41 +20,29 @@ public enum TradeRepublicFailure: Error, Equatable {
     public var message: String {
         switch self {
         case .invalidPhone:
-            L("Die Telefonnummer wurde nicht angenommen.", "The phone number was not accepted.")
+            Strings.Finance.thePhoneNumberWasNotAccepted
         case .invalidPin:
-            L("Die PIN wurde nicht angenommen.", "The PIN was not accepted.")
+            Strings.Finance.thePinWasNotAccepted
         case .notConfirmed:
-            L("Die Anmeldung wurde nicht rechtzeitig bestätigt.", "The sign-in was not confirmed in time.")
+            Strings.Finance.theSignInWasNotConfirmed
         case .sessionDead:
-            L(
-                "Die Sitzung ist abgelaufen. Bitte in der Trade-Republic-App erneut bestätigen.",
-                "The session has expired. Confirm again in the Trade Republic app."
-            )
+            Strings.Finance.theSessionHasExpiredConfirmAgain
         case .notStarted:
-            L(
-                "Trade Republic hat die Anmeldung nicht gestartet. Es kam keine Bestätigung. Die PIN ist dieselbe wie beim Öffnen der App.",
-                "Trade Republic did not start the sign-in. No confirmation was sent. The PIN is the same one that opens the app."
-            )
+            Strings.Finance.tradeRepublicDidNotStartThe
         case .sessionNotKept:
-            L(
-                "Die Bestätigung in der App ist da, die Sitzung kam aber nicht an. Bitte noch einmal anmelden.",
-                "The confirmation in the app arrived, but the session did not. Please sign in again."
-            )
+            Strings.Finance.theConfirmationInTheAppArrived
         case .rejected:
-            L("Die Anmeldung wurde abgelehnt.", "The sign-in was rejected.")
+            Strings.Finance.theSignInWasRejected
         case .busy:
-            L("Zu viele Versuche. Bitte kurz warten.", "Too many attempts. Please wait a moment.")
+            Strings.Finance.tooManyAttemptsPleaseWaitA
         case .invalidCode:
-            L("Der Code wurde nicht angenommen.", "The code was not accepted.")
+            Strings.Finance.theCodeWasNotAccepted
         case .unreadable:
-            L("Die Antwort von Trade Republic ließ sich nicht lesen.", "The Trade Republic reply could not be read.")
+            Strings.Finance.theTradeRepublicReplyCouldNot
         case .transport:
-            L("Trade Republic ist gerade nicht erreichbar.", "Trade Republic could not be reached.")
+            Strings.Finance.tradeRepublicCouldNotBeReached
         case .noSingleDepot:
-            L(
-                "Es gibt mehrere Depots. Verknüpfe das Trade-Republic-Konto in den Konten mit einem Depot und melde dich danach an.",
-                "There is more than one depot. Link the Trade Republic account to one depot under Accounts, then sign in."
-            )
+            Strings.Finance.thereIsMoreThanOneDepot
         }
     }
 }
@@ -259,71 +247,50 @@ public enum TradeRepublicSample {
 
 /// Texts of the Trade Republic flow.
 public enum TradeRepublicCopy {
-    public static var signIn: String { L("Bei Trade Republic anmelden", "Sign in to Trade Republic") }
+    public static var signIn: String { Strings.Finance.signInToTradeRepublic }
     public static var waiting: String {
-        L(
-            "Bestätige die Anmeldung in der Trade-Republic-App.",
-            "Confirm the sign-in in the Trade Republic app."
-        )
+        Strings.Finance.confirmTheSignInInThe
     }
     public static var codePrompt: String {
-        L("Code aus der Authenticator-App", "Code from the authenticator app")
+        Strings.Finance.codeFromTheAuthenticatorApp
     }
     public static var noPositions: String {
-        L("Angemeldet. Trade Republic hat keine Positionen geliefert.", "Signed in. Trade Republic returned no positions.")
+        Strings.Finance.signedInTradeRepublicReturnedNo
     }
     public static var importedFormat: String {
-        L("%d Depotpositionen übernommen.", "%d portfolio positions imported.")
+        Strings.General.dPortfolioPositionsImported
     }
-    public static var skip: String { L("Ohne Anmeldung fortfahren", "Continue without signing in") }
-    public static var cancel: String { L("Abbrechen", "Cancel") }
-    public static var confirmCode: String { L("Code senden", "Send code") }
-    public static var phone: String { L("Telefonnummer", "Phone number") }
-    public static var pin: String { L("PIN", "PIN") }
+    public static var skip: String { Strings.Finance.continueWithoutSigningIn }
+    public static var cancel: String { Strings.General.cancel }
+    public static var confirmCode: String { Strings.Finance.sendCode }
+    public static var phone: String { Strings.Finance.phoneNumber }
+    public static var pin: String { Strings.Finance.pin }
     public static var loading: String {
-        L(
-            "Das Depot wird aktualisiert. Das dauert einen Moment.",
-            "The depot is being updated. This takes a moment."
-        )
+        Strings.Finance.theDepotIsBeingUpdatedThis
     }
-    public static var close: String { L("Schließen", "Close") }
-    public static var balanceSave: String { L("Kontostand speichern", "Save the balance") }
+    public static var close: String { Strings.General.close }
+    public static var balanceSave: String { Strings.Finance.saveTheBalance }
     /// Asks for the balance on a date.
     public static func balancePrompt(_ date: String) -> String {
-        L(
-            "Kontostand auf Trade Republic am \(date). Das ist der Start des ersten Zeitraums, damit das Konto nicht ins Minus rutscht.",
-            "Cash balance on Trade Republic on \(date). That is the start of the first period, so the account does not go negative."
-        )
+        Strings.Finance.cashBalanceOnTradeRepublicOn(date)
     }
-    public static var sample: String { L("Antwort kopieren", "Copy the response") }
-    public static var extract: String { L("Trade-Republic-Auszug", "Trade Republic extract") }
-    public static var saveExtract: String { L("Auszug speichern", "Save extract") }
-    public static var loadExtract: String { L("Auszug laden", "Load extract") }
-    public static var pasteExtract: String { L("Auszug einfügen", "Paste extract") }
+    public static var sample: String { Strings.Finance.copyTheResponse }
+    public static var extract: String { Strings.Finance.tradeRepublicExtract }
+    public static var saveExtract: String { Strings.Finance.saveExtract }
+    public static var loadExtract: String { Strings.Finance.loadExtract }
+    public static var pasteExtract: String { Strings.Finance.pasteExtract }
     public static var emptyExtract: String {
-        L(
-            "Noch kein Auszug. Melde dich zuerst bei Trade Republic an. Danach liegt die Datei hier. Speichern geht wie bei Finanzen exportieren, in die Dateien-App.",
-            "There is no extract yet. Sign in to Trade Republic first. The file is then here. Saving works like Export finance, into the Files app."
-        )
+        Strings.Finance.thereIsNoExtractYetSign
     }
     /// Reports the size of the prepared extract.
     public static func extractReady(_ bytes: Int) -> String {
-        L(
-            "\(bytes) Bytes. Auszug speichern schreibt die Datei in die Dateien-App, wie Finanzen exportieren. Der ganze Text liegt nicht auf diesem Bildschirm.",
-            "\(bytes) bytes. Save extract writes the file into the Files app, like Export finance. The whole text is not on this screen."
-        )
+        Strings.Finance.bytesSaveExtractWritesTheFile(bytes)
     }
     public static var pasteFailed: String {
-        L(
-            "Der Text ist kein Trade-Republic-Auszug. Das ist nicht die Lifify-Sicherung. Nach der Anmeldung den Auszug speichern, wie bei Finanzen exportieren.",
-            "That text is not a Trade Republic extract. That is not the Lifify backup. After signing in, save the extract the same way as Export finance."
-        )
+        Strings.Finance.thatTextIsNotATrade
     }
     public static var pasteWasBackup: String {
-        L(
-            "Das ist eine Lifify-Sicherung, kein Trade-Republic-Auszug. Nach der Anmeldung hier Auszug speichern und diese Datei schicken.",
-            "That is a Lifify backup, not a Trade Republic extract. After signing in, save the extract here and send that file."
-        )
+        Strings.Finance.thatIsALififyBackupNot
     }
     /// Says whether a pasted text is a Lifify backup.
     public static func looksLikeBackup(_ text: String) -> Bool {
@@ -331,43 +298,28 @@ public enum TradeRepublicCopy {
     }
     /// Reports the applied extract.
     public static func appliedExtract(_ count: Int) -> String {
-        L(
-            "\(count) Buchungen aus dem Auszug übernommen.",
-            "\(count) bookings taken from the extract."
-        )
+        Strings.Finance.bookingsTakenFromTheExtract(count)
     }
     public static var sampleNote: String {
-        L(
-            "Nach der Anmeldung liegt die komplette Timeline hier als Datei. Auszug speichern schreibt sie in die Dateien-App, wie Finanzen exportieren. Das ist die Datei zum Schicken. Auszug laden oder einfügen liest einen Trade-Republic-Auszug in Lifify, keine Lifify-JSON-Sicherung.",
-            "After signing in, the complete timeline sits here as a file. Save extract writes it to the Files app, like Export finance. That is the file to send. Load extract or paste reads a Trade Republic extract into Lifify, not a Lifify JSON backup."
-        )
+        Strings.Finance.afterSigningInTheCompleteTimeline
     }
-    public static var copied: String { L("Kopiert", "Copied") }
+    public static var copied: String { Strings.Finance.copied }
     public static var twoUpdatePaths: String {
-        L(
-            "Zwei Wege zum selben Stand: Auszug oder Anmeldung.",
-            "Two ways to the same data: statement or sign-in."
-        )
+        Strings.Finance.twoWaysToTheSameData2
     }
-    public static var variantA: String { L("Variante A", "Option A") }
-    public static var variantB: String { L("Variante B", "Option B") }
+    public static var variantA: String { Strings.Finance.optionA }
+    public static var variantB: String { Strings.Finance.optionB }
     public static var variantAHint: String {
-        L("PDF-Umsatzübersicht einlesen.", "Read the PDF statement.")
+        Strings.Finance.readThePdfStatement
     }
     public static var variantBHint: String {
-        L("Live-Depot und aktuellen Cash-Stand holen.", "Fetch the live depot and current cash.")
+        Strings.Finance.fetchTheLiveDepotAndCurrent
     }
     public static var statementCaption: String {
-        L(
-            "PDF-Umsatzübersicht einlesen.",
-            "Read the PDF statement."
-        )
+        Strings.Finance.readThePdfStatement
     }
     public static var footnote: String {
-        L(
-            "PIN wie in der Trade-Republic-App. Sie wird nicht gespeichert.",
-            "PIN as in the Trade Republic app. It is not stored."
-        )
+        Strings.Finance.pinAsInTheTradeRepublic
     }
 }
 

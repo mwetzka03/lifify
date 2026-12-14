@@ -11,7 +11,7 @@ public struct AbstinenceExceptionLimit: Equatable, Sendable {
 
         /// "pro Woche" or "pro Monat".
         public var label: String {
-            self == .week ? L("pro Woche", "per week") : L("pro Monat", "per month")
+            self == .week ? Strings.Challenges.perWeek : Strings.Challenges.perMonth
         }
     }
 

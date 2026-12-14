@@ -35,23 +35,20 @@ struct ActualDurationSheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                     } label: {
-                        SettingLabel(title: L("Minuten", "Minutes"), detail: L(
-                        "Die Minuten zählen mit. Der Termin wird ersetzt, sobald jede verknüpfte Challenge abgehakt ist.",
-                        "These minutes count. The event is replaced once every linked challenge is checked off."
-                    ))
+                        SettingLabel(title: Strings.Challenges.minutes, detail: Strings.Challenges.theseMinutesCountTheEventIs)
                     }
                 }
                 .appGlassRow()
             }
             .appGlassList()
-            .navigationTitle(L("Echte Dauer", "Actual duration"))
+            .navigationTitle(Strings.Challenges.actualDuration)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel"), action: onCancel)
+                    Button(Strings.General.cancel, action: onCancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Sichern", "Save")) {
+                    Button(Strings.General.save) {
                         let minutes = Int(text.trimmingCharacters(in: .whitespaces)) ?? suggested
                         onSave(max(minutes, 1))
                     }

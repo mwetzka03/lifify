@@ -117,6 +117,11 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   reward reminder, streak warning) is back the next day, reached steps stay
   closed (`NoticeDismissals`, link kind `dismissedNotice`, in the challenge
   backup; closings older than 60 days are dropped).
+- Every text comes from the language files in LififyCore
+  (`Resources/de.lproj` and `Resources/en.lproj`, one file per area: General,
+  Finance, Challenges, Health) through `Strings` and `Localizer`; the language
+  setting picks the folder, and the widgets get it from their snapshot.
+  Another language is a new folder with the same keys.
 - Language (German, English), appearance (system, light, dark), and style
   (Jade, Ocean, Amethyst, Bordeaux, Brass, Polar light, Sunset, Aurora, or random: one of them picked at each
   launch and kept until the app quits; widgets get the same pick).
@@ -310,6 +315,11 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Tag wieder da, erreichte Stufen bleiben zu (`NoticeDismissals`,
   Verknüpfungsart `dismissedNotice`, im Challenge-Backup; Schließungen älter
   als 60 Tage entfallen).
+- Jeder Text kommt aus den Sprachdateien in LififyCore (`Resources/de.lproj`
+  und `Resources/en.lproj`, je Bereich eine Datei: General, Finance,
+  Challenges, Health) über `Strings` und `Localizer`; die Spracheinstellung
+  wählt den Ordner, die Widgets bekommen sie aus ihrem Schnappschuss. Eine
+  weitere Sprache ist ein neuer Ordner mit denselben Schlüsseln.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Jade, Ozean, Amethyst, Bordeaux, Messing, Polarlicht, Sunset, Aurora oder Zufällig: einer davon, bei jedem
   Start gewählt und bis zum Beenden der App beibehalten; die Widgets bekommen

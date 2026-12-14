@@ -17,44 +17,40 @@ struct ExpenseSplitView: View {
         NavigationStack {
             AppForm {
                 Section {
-                    LabeledContent(L("Betrag", "Amount"), value: Money.string(cents: abs(entry.amountCents)))
-                    Toggle(L("Ich trage einen Anteil", "I pay a share too"), isOn: $payerShares)
-                    Button(L("Gleich aufteilen", "Split equally"), systemImage: "equal.circle", action: splitEqually)
+                    LabeledContent(Strings.Finance.amount, value: Money.string(cents: abs(entry.amountCents)))
+                    Toggle(Strings.Finance.iPayAShareToo, isOn: $payerShares)
+                    Button(Strings.Finance.splitEqually, systemImage: "equal.circle", action: splitEqually)
                 }
                 .appGlassRow()
                 Section {
                     ForEach($people, id: \.id) { $person in
                         HStack {
-                            TextField(L("Name", "Name"), text: $person.name)
-                            TextField(L("Anteil", "Share"), text: $person.amount)
+                            TextField(Strings.General.name, text: $person.name)
+                            TextField(Strings.Finance.share, text: $person.amount)
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
                                 .frame(maxWidth: 110)
                         }
                     }
                     .onDelete { people.remove(atOffsets: $0) }
-                    Button(L("Person hinzufügen", "Add person"), systemImage: "person.badge.plus") {
+                    Button(Strings.Finance.addPerson, systemImage: "person.badge.plus") {
                         people.append((UUID(), "", ""))
                     }
                 } header: {
-                    InfoHeader(L("Wer schuldet dir was", "Who owes you what"), info: L(
-                        "Jeder Anteil wird eine Schuld an dich. Im Budget zählt nur dein Teil. Eine Rückzahlung buchst du bei den Schulden.",
-                        "Each share becomes a debt owed to you. Only your part counts in the budget. Book a repayment under Debts."
-                    ))
+                    InfoHeader(Strings.Finance.whoOwesYouWhat, info: Strings.Finance.eachShareBecomesADebtOwed)
                 }
                 .appGlassRow()
             }
-            .navigationTitle(L("Ausgabe teilen", "Split expense"))
+            .navigationTitle(Strings.Finance.splitExpense)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(L("Teilen", "Split"), action: save) }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(Strings.Finance.split, action: save) }
             }
-            .alert(L("Das passt nicht", "That doesn't fit"), isPresented: $failed) {
+            .alert(Strings.Finance.thatDoesnTFit, isPresented: $failed) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(L("Jede Person braucht einen Namen und einen Anteil über null, und zusammen dürfen die Anteile den Betrag nicht übersteigen.",
-                       "Each person needs a name and a share above zero, and together the shares may not exceed the amount."))
+                Text(Strings.Finance.eachPersonNeedsANameAnd)
             }
         }
     }
@@ -91,21 +87,20 @@ struct DebtRepaymentView: View {
             AppForm {
                 Section {
                     LabeledContent(debt.contactName, value: debt.title)
-                    LabeledContent(L("Offen", "Open"), value: Money.string(cents: openCents))
-                    TextField(L("Betrag", "Amount"), text: $amount).keyboardType(.decimalPad)
-                    AppDateField(title: L("Datum", "Date"), selection: $date)
+                    LabeledContent(Strings.General.openText, value: Money.string(cents: openCents))
+                    TextField(Strings.Finance.amount, text: $amount).keyboardType(.decimalPad)
+                    AppDateField(title: Strings.Finance.date, selection: $date)
                 } header: {
-                    InfoHeader(L("Rückzahlung", "Repayment"), info: L("Die Rückzahlung wird als neue Einnahme gebucht und der geteilten Ausgabe als Rückerstattung zugeordnet.",
-                           "The repayment is booked as a new income and linked to the split expense as a refund."))
+                    InfoHeader(Strings.Finance.repayment, info: Strings.Finance.theRepaymentIsBookedAsA)
                 }
                 .appGlassRow()
             }
-            .navigationTitle(L("Rückzahlung buchen", "Book repayment"))
+            .navigationTitle(Strings.Finance.bookRepayment)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Buchen", "Book")) {
+                    Button(Strings.Finance.book) {
                         guard let cents = Money.cents(from: amount), cents > 0 else { return }
                         ExpenseSplit.bookRepayment(of: debt, cents: cents, date: date, entries: entries, context: context)
                         dismiss()

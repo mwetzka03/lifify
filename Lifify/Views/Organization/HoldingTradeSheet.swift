@@ -30,19 +30,19 @@ struct HoldingTradeSheet: View {
             AppForm {
                 typeFields
                 quantityFields
-                TextField(L("Kurs", "Price"), text: $price, prompt: Text(isSale ? L("Kurs", "Price") : L("Kurs eingeben", "Enter price")))
+                TextField(Strings.Finance.price, text: $price, prompt: Text(isSale ? Strings.Finance.price : Strings.Finance.enterPrice))
                     .keyboardType(.decimalPad)
                 if !isTransfer {
                     feeFields
                 }
-                AppDateField(title: L("Datum", "Date"), selection: $date)
+                AppDateField(title: Strings.Finance.date, selection: $date)
                 accountFields
                 if let validationMessage {
                     Text(validationMessage).foregroundStyle(.red)
                 }
             }
             .appGlassList()
-            .navigationTitle(isSale ? L("Verkaufen", "Sell") : L("Nachkaufen", "Buy more"))
+            .navigationTitle(isSale ? Strings.Finance.sell : Strings.Finance.buyMore2)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: prefill)
             .onChange(of: includeFee) {
@@ -50,8 +50,8 @@ struct HoldingTradeSheet: View {
                 fee = TradeFeePreference.editString(cents: defaultFeeCents)
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(L("Buchen", "Book")) { save() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(Strings.Finance.book) { save() } }
             }
         }
     }
@@ -60,20 +60,20 @@ struct HoldingTradeSheet: View {
     @ViewBuilder
     private var typeFields: some View {
         if !isSale {
-            Picker(L("Art", "Type"), selection: $isTransfer) {
-                Text(L("Kauf", "Purchase")).tag(false)
-                Text(L("Übertrag", "Transfer")).tag(true)
+            Picker(Strings.Finance.typeText, selection: $isTransfer) {
+                Text(Strings.Finance.purchase).tag(false)
+                Text(Strings.Finance.transfer).tag(true)
             }
             .pickerStyle(.segmented)
             if isTransfer {
-                Text(L("Ohne Abbuchung vom Girokonto.", "No debit from the checking account."))
+                Text(Strings.Finance.noDebitFromTheCheckingAccount)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         } else {
-            Picker(L("Menge", "Amount"), selection: $sellByPercent) {
-                Text(L("Stückzahl", "Quantity")).tag(false)
-                Text(L("Prozent", "Percent")).tag(true)
+            Picker(Strings.General.amount, selection: $sellByPercent) {
+                Text(Strings.Finance.quantity).tag(false)
+                Text(Strings.Finance.percent).tag(true)
             }
             .pickerStyle(.segmented)
         }
@@ -83,31 +83,28 @@ struct HoldingTradeSheet: View {
     @ViewBuilder
     private var quantityFields: some View {
         if isSale && sellByPercent {
-            TextField(L("Prozent", "Percent"), text: $percentText).keyboardType(.decimalPad)
+            TextField(Strings.Finance.percent, text: $percentText).keyboardType(.decimalPad)
             HStack {
                 ForEach([25, 50, 75, 100], id: \.self) { value in
                     Button("\(value) %") { percentText = "\(value)" }
                         .buttonStyle(.bordered)
                 }
             }
-            Text(L("Das sind \(sharePreview) Stück.", "That is \(sharePreview) shares."))
+            Text(Strings.Finance.thatIsShares(sharePreview))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
-            TextField(L("Stückzahl", "Quantity"), text: $quantity).keyboardType(.decimalPad)
+            TextField(Strings.Finance.quantity, text: $quantity).keyboardType(.decimalPad)
         }
     }
 
     /// The switch and amount of a one-time fee.
     @ViewBuilder
     private var feeFields: some View {
-        Toggle(L("Gebühr", "Fee"), isOn: $includeFee)
+        Toggle(Strings.Finance.fee, isOn: $includeFee)
         if includeFee {
-            TextField(L("Gebühr", "Fee"), text: $fee).keyboardType(.decimalPad)
-                .infoAccessory(L(
-                    "Die Gebühr gilt einmal für diese Buchung, unabhängig von der Stückzahl, und wird mit dem Kauf oder Verkauf vom Girokonto gebucht. Den Vorschlag stellst du unter Einstellungen › Finanzen › Depot ein.",
-                    "The fee applies once to this booking, regardless of quantity, and is booked with the buy or sale on the checking account. Set the suggestion under Settings › Finance › Portfolio."
-                ))
+            TextField(Strings.Finance.fee, text: $fee).keyboardType(.decimalPad)
+                .infoAccessory(Strings.Finance.theFeeAppliesOnceToThis)
         }
     }
 
@@ -115,18 +112,15 @@ struct HoldingTradeSheet: View {
     @ViewBuilder
     private var accountFields: some View {
         if let linked = preferredCheckingAccount, portfolioAccount != nil, !portfolioNeedsLink {
-            LabeledContent(L("Girokonto", "Checking account"), value: linked.name)
+            LabeledContent(Strings.Finance.checkingAccount, value: linked.name)
         } else if !isTransfer || portfolioAccount == nil || portfolioNeedsLink {
             checkingPicker
         }
         if portfolioAccount == nil {
-            Text(L(
-                "Für die Buchung wird ein nicht liquides Depotkonto angelegt.",
-                "A non-liquid portfolio account is created for this booking."
-            ))
+            Text(Strings.Finance.aNonLiquidPortfolioAccountIs)
             .font(.caption)
             .foregroundStyle(.secondary)
-            TextField(L("Depotname", "Portfolio name"), text: $depotName)
+            TextField(Strings.Finance.portfolioName, text: $depotName)
         }
     }
 
@@ -134,16 +128,13 @@ struct HoldingTradeSheet: View {
     @ViewBuilder
     private var checkingPicker: some View {
         if checkingAccounts.isEmpty {
-            Text(L("Lege zuerst ein Girokonto an.", "Create a checking account first."))
+            Text(Strings.General.createACheckingAccountFirst)
                 .foregroundStyle(.secondary)
         } else {
             Picker(selection: $checkingAccountID) {
                 ForEach(checkingAccounts) { Text($0.name).tag(Optional($0.id)) }
             } label: {
-                SettingLabel(title: L("Girokonto", "Checking account"), detail: L(
-                    "Auf dieses Girokonto fließt der Verkaufserlös. Es bleibt mit dem Depot verknüpft; ein zweites Depot bekommt ein eigenes.",
-                    "The sale proceeds go to this checking account. It stays linked to the portfolio; a second portfolio gets its own."
-                ))
+                SettingLabel(title: Strings.Finance.checkingAccount, detail: Strings.Finance.theSaleProceedsGoToThis)
             }
         }
     }
@@ -154,7 +145,7 @@ struct HoldingTradeSheet: View {
             price = String(format: "%.2f", Double(holding.currentPriceCents) / 100)
         }
         if checkingAccountID == nil { checkingAccountID = preferredCheckingAccount?.id }
-        if depotName.isEmpty { depotName = L("Depot", "Portfolio") }
+        if depotName.isEmpty { depotName = Strings.General.portfolio }
     }
 
     /// The checking accounts.
@@ -237,7 +228,7 @@ struct HoldingTradeSheet: View {
         }
         let percent = Double(percentText.replacingOccurrences(of: ",", with: ".")) ?? -1
         guard percent > 0, percent <= 100 else {
-            validationMessage = L("Bitte einen Prozentwert zwischen 0 und 100 eingeben.", "Enter a percentage between 0 and 100.")
+            validationMessage = Strings.Finance.enterAPercentageBetween0And
             return nil
         }
         return percent >= 99.995 ? holding.quantity : holding.quantity * percent / 100
@@ -247,25 +238,25 @@ struct HoldingTradeSheet: View {
     private func validatedInput() -> TradeInput? {
         guard let count = enteredCount() else { return nil }
         guard count > 0, let priceCents = Money.cents(from: price), priceCents > 0 else {
-            validationMessage = L("Bitte Stückzahl und Kurs prüfen.", "Check the quantity and price.")
+            validationMessage = Strings.Finance.checkTheQuantityAndPrice
             return nil
         }
         if isSale, count > holding.quantity {
-            validationMessage = L("Du kannst nicht mehr verkaufen, als im Depot liegt.", "You cannot sell more than the holding contains.")
+            validationMessage = Strings.Finance.youCannotSellMoreThanThe
             return nil
         }
         let feeCents = resolvedFeeCents
         guard feeCents >= 0 else {
-            validationMessage = L("Bitte die Gebühr prüfen.", "Check the fee.")
+            validationMessage = Strings.Finance.checkTheFee
             return nil
         }
         let sharesValue = Int((count * Double(abs(priceCents))).rounded())
         if !isTransfer, isSale, feeCents > sharesValue {
-            validationMessage = L("Die Gebühr ist höher als der Verkaufserlös.", "The fee is higher than the sale proceeds.")
+            validationMessage = Strings.Finance.theFeeIsHigherThanThe
             return nil
         }
         if !isTransfer, checkingAccountID == nil {
-            validationMessage = L("Bitte ein Girokonto auswählen.", "Select a checking account.")
+            validationMessage = Strings.Finance.selectACheckingAccount
             return nil
         }
         return TradeInput(count: count, priceCents: priceCents, feeCents: feeCents, sharesValue: sharesValue)
@@ -280,7 +271,7 @@ struct HoldingTradeSheet: View {
             portfolio = existing
         } else {
             let trimmed = depotName.trimmingCharacters(in: .whitespacesAndNewlines)
-            portfolio = Account(name: trimmed.isEmpty ? L("Depot", "Portfolio") : trimmed, kind: .portfolio, isLiquid: false)
+            portfolio = Account(name: trimmed.isEmpty ? Strings.General.portfolio : trimmed, kind: .portfolio, isLiquid: false)
             context.insert(portfolio)
             createdPortfolio = portfolio
         }
@@ -290,10 +281,7 @@ struct HoldingTradeSheet: View {
         }
         guard let checkingAccountID else {
             if let createdPortfolio { context.delete(createdPortfolio) }
-            validationMessage = L(
-                "Ein Depot muss mit einem Girokonto verknüpft sein.",
-                "A portfolio must be linked to a checking account."
-            )
+            validationMessage = Strings.Finance.aPortfolioMustBeLinkedTo
             return nil
         }
         PortfolioLinkStore.link(portfolio: portfolio.id, to: checkingAccountID)
@@ -308,7 +296,7 @@ struct HoldingTradeSheet: View {
         guard let checkingAccountID else { return nil }
         let entry = LedgerEntry(
             date: date,
-            title: "\(L("Verkauf", "Sell")): \(holding.name)",
+            title: "\(Strings.Finance.sell2): \(holding.name)",
             notes: feeNote(fee),
             amountCents: input.sharesValue - fee,
             kind: .transfer,
@@ -329,7 +317,7 @@ struct HoldingTradeSheet: View {
         if !isTransfer, let checkingAccountID {
             context.insert(LedgerEntry(
                 date: date,
-                title: "\(L("Kauf", "Buy")): \(holding.name)",
+                title: "\(Strings.Finance.buy): \(holding.name)",
                 notes: feeNote(fee),
                 amountCents: addedCost,
                 kind: .transfer,
@@ -350,6 +338,6 @@ struct HoldingTradeSheet: View {
     /// Describes the fee.
     private func feeNote(_ cents: Int) -> String {
         guard cents > 0 else { return "" }
-        return "\(L("Gebühr", "Fee")): \(Money.string(cents: cents))"
+        return "\(Strings.Finance.fee): \(Money.string(cents: cents))"
     }
 }

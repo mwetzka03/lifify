@@ -91,3 +91,9 @@ func expectScenario(_ scenario: @MainActor () -> RuleScenario) async throws {
         #expect(result.passed, "\(result.name): \(result.detail ?? result.reading)")
     }
 }
+
+/// The expected text in the app's language. Only tests hold texts as literals, to check that the
+/// language files give the right text; the app reads every text from `Strings`.
+func L(_ german: String, _ english: String) -> String {
+    Localizer.language == "en" ? english : german
+}

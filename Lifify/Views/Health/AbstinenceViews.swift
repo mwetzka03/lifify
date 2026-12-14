@@ -41,11 +41,11 @@ struct AbstinenceSummary: View {
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
                 if let next = AbstinenceMilestone.allCases.first(where: { now < $0.due(from: start) }) {
-                    Text(L("Nächster Bonus: \(next.label)", "Next bonus: \(next.label)"))
+                    Text(Strings.Health.nextBonus(next.label))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text(L("Alle Boni erreicht", "Every bonus reached"))
+                    Text(Strings.Health.everyBonusReached)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -74,7 +74,7 @@ struct AbstinenceSavingsCard: View {
         Section {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Dieser Lauf", "This run")).font(.caption).foregroundStyle(.secondary)
+                    Text(Strings.Health.thisRun).font(.caption).foregroundStyle(.secondary)
                     Text(Money.string(cents: summary.currentRun))
                         .font(.system(.title, design: .rounded).weight(.bold))
                         .monospacedDigit()
@@ -83,7 +83,7 @@ struct AbstinenceSavingsCard: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(L("Insgesamt", "In total")).font(.caption).foregroundStyle(.secondary)
+                    Text(Strings.Health.inTotal).font(.caption).foregroundStyle(.secondary)
                     Text(Money.string(cents: summary.total))
                         .font(.headline)
                         .monospacedDigit()
@@ -91,22 +91,19 @@ struct AbstinenceSavingsCard: View {
             }
             .padding(.vertical, 4)
         } header: {
-            InfoHeader(L("Gespart", "Saved"), info: savingsInfo)
+            InfoHeader(Strings.Health.saved, info: savingsInfo)
         }
         .appGlassRow()
     }
 
     /// Explains the figure with the stored price and duration.
     private var savingsInfo: String {
-        let unit = setting.unitName.isEmpty ? L("eine Einheit", "one unit") : setting.unitName
+        let unit = setting.unitName.isEmpty ? Strings.Health.oneUnit : setting.unitName
         let hours = setting.lastsHours
         let lasts = hours.truncatingRemainder(dividingBy: 24) == 0
-            ? L("\(Int(hours / 24)) Tage", "\(Int(hours / 24)) days")
-            : L("\(Int(hours)) Stunden", "\(Int(hours)) hours")
-        return L(
-            "Gerechnet mit \(unit) für \(Money.string(cents: setting.priceCents)), die \(lasts) reicht, also \(Money.string(cents: setting.perMonth)) im Monat. „Dieser Lauf“ zählt seit dem letzten Neustart, „Insgesamt“ auch die Zeit früherer Läufe bis zu ihrem Rückfall. Ändern kannst du das unter Bearbeiten.",
-            "Counted with \(unit) at \(Money.string(cents: setting.priceCents)) that lasts \(lasts), so \(Money.string(cents: setting.perMonth)) a month. \"This run\" counts since the last restart, \"In total\" also the time of earlier runs up to their relapse. Change it under Edit."
-        )
+            ? Strings.General.days3(Int(hours / 24))
+            : Strings.Health.hours(Int(hours))
+        return Strings.Health.countedWithAtThatLastsSo(unit, Money.string(cents: setting.priceCents), lasts, Money.string(cents: setting.perMonth))
     }
 }
 
@@ -117,7 +114,7 @@ enum AbstinenceClockText {
         let clock = AbstinenceRules.clock(interval)
         let time = String(format: "%02d:%02d:%02d", clock.hours, clock.minutes, clock.seconds)
         guard clock.days > 0 else { return time }
-        let unit = clock.days == 1 ? L("Tag", "day") : L("Tage", "days")
+        let unit = clock.days == 1 ? Strings.Health.day : Strings.General.days2
         return "\(clock.days) \(unit) \(time)"
     }
 }
@@ -153,26 +150,23 @@ struct AbstinenceDetailView: View {
                 .appGlassList()
                 .navigationTitle(challenge.title)
                 .toolbar {
-                    Button(L("Bearbeiten", "Edit")) { edited = challenge }
+                    Button(Strings.General.edit) { edited = challenge }
                 }
                 .sheet(item: $edited) { ChallengeForm(challenge: $0) }
                 .confirmationDialog(
-                    L("Timer zurücksetzen?", "Reset the timer?"),
+                    Strings.Health.resetTheTimer,
                     isPresented: $confirmingRelapse,
                     titleVisibility: .visible
                 ) {
-                    Button(L("Zurücksetzen", "Reset"), role: .destructive) {
+                    Button(Strings.General.reset, role: .destructive) {
                         AbstinenceService.relapse(challenge, context: context)
                     }
-                    Button(L("Abbrechen", "Cancel"), role: .cancel) {}
+                    Button(Strings.General.cancel, role: .cancel) {}
                 } message: {
-                    Text(L(
-                        "Die Zeit startet neu. Alle Coins und XP dieses Laufs werden abgezogen, höchstens bis dein Guthaben bei 0 ist. Die Boni kannst du im neuen Lauf wieder erreichen.",
-                        "The time starts again. All coins and XP of this run are taken back, at most until your balance is 0. You can reach the bonuses again on the new run."
-                    ))
+                    Text(Strings.Health.theTimeStartsAgainAllCoins)
                 }
             } else {
-                ContentUnavailableView(L("Abstinenz nicht gefunden", "Abstinence not found"), systemImage: "lungs.fill")
+                ContentUnavailableView(Strings.Health.abstinenceNotFound, systemImage: "lungs.fill")
             }
         }
     }
@@ -193,7 +187,7 @@ struct AbstinenceDetailView: View {
                     Text(difficulty.label)
                         .foregroundStyle(.secondary)
                     HStack(spacing: 4) {
-                        Text(L("Pro Tag", "Per day"))
+                        Text(Strings.General.perDay)
                         AbstinenceRewardLabel(coins: AbstinenceRewards.dailyCoins(challenge.rewardCoins), xp: ExperienceRules.abstinenceDayXP)
                     }
                     .font(.subheadline)
@@ -222,10 +216,7 @@ struct AbstinenceDetailView: View {
                     }
                 }
             } header: {
-                InfoHeader(L("Boni", "Bonuses"), info: L(
-                    "Jede erreichte Stufe zahlt ihren Bonus, nicht nur die höchste; die Schwierigkeit erhöht ihn. Ein Rückfall nimmt alle Coins und XP dieses Laufs zurück.",
-                    "Every reached step pays its bonus, not only the highest; the difficulty raises it. A relapse takes back all coins and XP of this run."
-                ))
+                InfoHeader(Strings.Health.bonuses, info: Strings.Health.everyReachedStepPaysItsBonus)
             }
             .appGlassRow()
             if !exceptions.isEmpty {
@@ -239,10 +230,7 @@ struct AbstinenceDetailView: View {
                         }
                     }
                 } header: {
-                    InfoHeader(L("Ausnahmen", "Exceptions"), info: L(
-                        "Eine eingelöste Belohnung stoppt den Timer nicht.",
-                        "A redeemed reward does not stop the timer."
-                    ))
+                    InfoHeader(Strings.Health.exceptions, info: Strings.Health.aRedeemedRewardDoesNotStop)
                 }
                 .appGlassRow()
             }
@@ -251,21 +239,18 @@ struct AbstinenceDetailView: View {
                     ForEach(relapses) { relapse in
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(AppDate.numeric(relapse.date)) · \(AppDate.time(relapse.date))")
-                            Text(L(
-                                "Der Lauf dauerte \(AbstinenceClockText.string(relapse.lasted))",
-                                "That run lasted \(AbstinenceClockText.string(relapse.lasted))"
-                            ))
+                            Text(Strings.Health.thatRunLasted(AbstinenceClockText.string(relapse.lasted)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         }
                     }
                 } header: {
-                    Text(L("Rückfälle", "Relapses"))
+                    Text(Strings.Health.relapses)
                 }
                 .appGlassRow()
             }
             Section {
-                Button(L("Rückfall", "Relapse"), role: .destructive) {
+                Button(Strings.General.relapse, role: .destructive) {
                     confirmingRelapse = true
                 }
             }

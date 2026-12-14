@@ -19,9 +19,9 @@ struct AbstinenceSavingsDraft: Equatable {
         }
         var label: String {
             switch self {
-            case .hours: L("Stunden", "Hours")
-            case .days: L("Tage", "Days")
-            case .weeks: L("Wochen", "Weeks")
+            case .hours: Strings.Challenges.hours
+            case .days: Strings.General.days
+            case .weeks: Strings.General.weeks
             }
         }
     }
@@ -60,22 +60,22 @@ struct AbstinenceSavingsSection: View {
     var body: some View {
         Section {
             Toggle(isOn: $draft.isOn.animation()) {
-                Text(L("Ersparnis anzeigen", "Show savings"))
+                Text(Strings.Challenges.showSavings)
             }
             if draft.isOn {
-                LabeledContent(L("Preis pro Einheit", "Price per unit")) {
+                LabeledContent(Strings.Challenges.pricePerUnit) {
                     EuroField(cents: draft.priceCents) { draft.priceCents = $0 }
                 }
-                TextField(L("Einheit, z. B. Schachtel", "Unit, e.g. pack"), text: $draft.unitName)
+                TextField(Strings.Challenges.unitEGPack, text: $draft.unitName)
                 Stepper(value: $draft.lasts, in: 1...365, step: 1) {
-                    LabeledContent(L("Reicht für", "Lasts"), value: "\(Int(draft.lasts)) \(draft.span.label)")
+                    LabeledContent(Strings.Challenges.lasts, value: "\(Int(draft.lasts)) \(draft.span.label)")
                 }
-                Picker(L("Zeiteinheit", "Time unit"), selection: $draft.span) {
+                Picker(Strings.Challenges.timeUnit, selection: $draft.span) {
                     ForEach(AbstinenceSavingsDraft.Span.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 if let stored = draft.stored {
-                    LabeledContent(L("Entspricht pro Monat", "Equals per month")) {
+                    LabeledContent(Strings.Challenges.equalsPerMonth) {
                         Text(Money.string(cents: stored.perMonth))
                             .monospacedDigit()
                             .foregroundStyle(.green)
@@ -83,10 +83,7 @@ struct AbstinenceSavingsSection: View {
                 }
             }
         } header: {
-            InfoHeader(L("Ersparnis", "Savings"), info: L(
-                "Gib an, was eine Einheit kostet und wie lange sie gereicht hat, etwa eine Schachtel für 8 €, die 2 Tage reicht. Lifify rechnet die abstinente Zeit hoch und zeigt in der Detailansicht, wie viel du in diesem Lauf und insgesamt gespart hast: 10 Tage ohne ergeben dann 40 €. Frühere Läufe zählen mit ihrer Dauer bis zum Rückfall. Das Geld wird nicht gebucht; es ist nur eine Anzeige.",
-                "Enter what one unit costs and how long it lasted, such as a pack for 8 € that lasts 2 days. Lifify counts up the clean time and shows in the detail view how much you saved in this run and in total: 10 days without make 40 €. Earlier runs count with their length up to the relapse. The money is not booked; it is only shown."
-            ))
+            InfoHeader(Strings.Challenges.savings, info: Strings.Challenges.enterWhatOneUnitCostsAnd)
         }
         .appGlassRow()
     }

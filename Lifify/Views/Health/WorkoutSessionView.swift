@@ -51,7 +51,7 @@ struct WorkoutSessionView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(WorkoutFormat.duration(seconds: elapsed))
                             .font(.system(.largeTitle, design: .rounded).monospacedDigit().bold())
-                        Text(L("Dauer", "Duration"))
+                        Text(Strings.Health.duration)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -61,9 +61,9 @@ struct WorkoutSessionView: View {
             .appGlassRow()
             if draft.exercises.isEmpty {
                 ContentUnavailableView(
-                    L("Keine Übungen", "No exercises"),
+                    Strings.Health.noExercises,
                     systemImage: "figure.strengthtraining.traditional",
-                    description: Text(L("Füge der Routine zuerst Übungen hinzu.", "Add exercises to the routine first."))
+                    description: Text(Strings.Health.addExercisesToTheRoutineFirst)
                 )
             }
             ForEach(Array(draft.exercises.enumerated()), id: \.element.id) { index, exercise in
@@ -73,7 +73,7 @@ struct WorkoutSessionView: View {
                             Button(role: .destructive) {
                                 deleteExercise(exercise.id)
                             } label: {
-                                Label(L("Übung löschen", "Delete exercise"), systemImage: "trash")
+                                Label(Strings.Health.deleteExercise, systemImage: "trash")
                             }
                         }
                     if WorkoutProgress.readyToProgress(
@@ -96,7 +96,7 @@ struct WorkoutSessionView: View {
                                 Button(role: .destructive) {
                                     deleteSet(exerciseID: exercise.id, setID: set.id)
                                 } label: {
-                                    Label(L("Satz löschen", "Delete set"), systemImage: "trash")
+                                    Label(Strings.Health.deleteSet, systemImage: "trash")
                                 }
                             }
                     }
@@ -108,7 +108,7 @@ struct WorkoutSessionView: View {
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .appGlassCanvas()
-        .navigationTitle(L("Training", "Workout"))
+        .navigationTitle(Strings.Health.workout)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .background {
@@ -139,24 +139,24 @@ struct WorkoutSessionView: View {
                 Button { requestClose() } label: { Image(systemName: "xmark") }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(L("Fertig", "Done")) { finish() }
+                Button(Strings.General.done2) { finish() }
                     .buttonStyle(.borderedProminent)
                     .disabled(!hasCompletedSet)
             }
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button(L("Fertig", "Done")) {
+                Button(Strings.General.done2) {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
             }
         }
         .confirmationDialog(
-            L("Training verwerfen?", "Discard workout?"),
+            Strings.Health.discardWorkout,
             isPresented: $showDiscard,
             titleVisibility: .visible
         ) {
-            Button(L("Verwerfen", "Discard"), role: .destructive) { dismiss() }
-            Button(L("Weiter trainieren", "Keep training"), role: .cancel) {}
+            Button(Strings.Health.discard, role: .destructive) { dismiss() }
+            Button(Strings.Health.keepTraining, role: .cancel) {}
         }
         .task(id: restToken) {
             await chimeWhenRestEnds()
@@ -182,7 +182,7 @@ struct WorkoutSessionView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ExerciseName.formatted(exercise.name))
                     .font(.title3.weight(.semibold))
-                Text("\(L("Pause", "Rest")) \(WorkoutFormat.rest(exercise.restSeconds))")
+                Text("\(Strings.Health.rest) \(WorkoutFormat.rest(exercise.restSeconds))")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -196,17 +196,14 @@ struct WorkoutSessionView: View {
         let baseReps = exercise.sets.first?.targetReps ?? 0
         let nextWeight = WorkoutFormat.rounded(baseWeight + 2.5)
         return VStack(alignment: .leading, spacing: 8) {
-            Text(L(
-                "Drei Trainings in Folge geschafft. Steigere Gewicht oder Wiederholungen.",
-                "You hit the plan three workouts in a row. Add weight or reps."
-            ))
+            Text(Strings.Health.youHitThePlanThreeWorkouts)
             .font(.subheadline)
             HStack(spacing: 8) {
                 Button("\(WorkoutFormat.weight(nextWeight)) kg") {
                     applyWeight(nextWeight, exerciseIndex: index)
                 }
                 .buttonStyle(.bordered)
-                Button("\(baseReps + 1) \(L("Wdh.", "reps"))") {
+                Button("\(baseReps + 1) \(Strings.Health.reps2)") {
                     applyReps(baseReps + 1, exerciseIndex: index)
                 }
                 .buttonStyle(.bordered)
@@ -221,14 +218,14 @@ struct WorkoutSessionView: View {
     private func overloadRow(_ next: ProgressiveOverload.Suggestion, index: Int) -> some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(L("Vorschlag", "Suggestion")): \(WorkoutFormat.weight(next.weightKg)) kg")
+                Text("\(Strings.Health.suggestion): \(WorkoutFormat.weight(next.weightKg)) kg")
                     .font(.subheadline.weight(.semibold))
                 Text(Self.overloadCaption(next.reason))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            Button(L("Übernehmen", "Apply")) {
+            Button(Strings.General.apply) {
                 applyWeight(next.weightKg, exerciseIndex: index)
             }
             .buttonStyle(.bordered)
@@ -239,19 +236,19 @@ struct WorkoutSessionView: View {
     /// Why the suggestion is what it is.
     private static func overloadCaption(_ reason: ProgressiveOverload.Reason) -> String {
         switch reason {
-        case .raised: L("Letztes Mal alle Wiederholungen geschafft.", "You reached every rep last time.")
-        case .raisedTwice: L("Alle Wiederholungen mit 3 oder mehr in Reserve: zwei Stufen mehr.", "Every rep with 3 or more in reserve: two steps up.")
-        case .hold: L("Gewicht halten, bis alle Wiederholungen mit Reserve sitzen.", "Hold the weight until every rep is there with some in reserve.")
-        case .deload: L("Drei Trainings ohne Fortschritt: eine leichtere Woche mit etwa 10 % weniger.", "Three workouts without progress: a lighter week with about 10 % less.")
+        case .raised: Strings.Health.youReachedEveryRepLastTime
+        case .raisedTwice: Strings.Health.everyRepWith3OrMore
+        case .hold: Strings.Health.holdTheWeightUntilEveryRep
+        case .deload: Strings.Health.threeWorkoutsWithoutProgressALighter
         }
     }
 
     private var columnHeader: some View {
         HStack(spacing: 8) {
-            Text(L("Satz", "Set")).frame(width: 36, alignment: .leading)
-            Text(L("Vorherige", "Previous")).frame(maxWidth: .infinity, alignment: .leading)
+            Text(Strings.Health.set).frame(width: 36, alignment: .leading)
+            Text(Strings.Health.previous).frame(maxWidth: .infinity, alignment: .leading)
             Text("kg").frame(width: 64)
-            Text(L("Wdh.", "Reps")).frame(width: 52)
+            Text(Strings.Health.reps).frame(width: 52)
             Image(systemName: "checkmark").frame(width: 32)
         }
         .font(.caption.weight(.semibold))
@@ -286,7 +283,7 @@ struct WorkoutSessionView: View {
                         exerciseCode: exercise.code,
                         setIndex: setIndex
                     ) {
-                        Text("\(L("Häufig", "Usual")) \(WorkoutFormat.weight(frequent)) kg")
+                        Text("\(Strings.Health.usual) \(WorkoutFormat.weight(frequent)) kg")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -353,11 +350,11 @@ struct WorkoutSessionView: View {
     /// The optional reps in reserve of a completed set, which the next weight suggestion uses.
     private func reserveRow(_ id: UUID) -> some View {
         HStack {
-            Text(L("Wdh. in Reserve", "Reps in reserve"))
+            Text(Strings.Health.repsInReserve)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()
-            Picker(L("Wdh. in Reserve", "Reps in reserve"), selection: reserveBinding(id)) {
+            Picker(Strings.Health.repsInReserve, selection: reserveBinding(id)) {
                 Text("–").tag(Int?.none)
                 ForEach(0...5, id: \.self) { Text($0 == 5 ? "5+" : "\($0)").tag(Int?.some($0)) }
             }
@@ -554,14 +551,14 @@ private struct WorkoutFinishSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(summary.phrase)
                         .font(.title.bold())
-                    Text("\(L("Dauer", "Duration")) \(WorkoutFormat.duration(seconds: summary.durationSeconds))")
+                    Text("\(Strings.Health.duration) \(WorkoutFormat.duration(seconds: summary.durationSeconds))")
                         .font(.title3.weight(.semibold))
                         .monospacedDigit()
-                    Text("\(L("Volumen", "Volume")) \(WorkoutProgress.volumeText(summary.volume))")
+                    Text("\(Strings.Health.volume) \(WorkoutProgress.volumeText(summary.volume))")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.secondary)
                     if summary.records.isEmpty {
-                        Text(L("Kein neuer Rekord.", "No new record."))
+                        Text(Strings.Health.noNewRecord)
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(summary.records) { record in
@@ -581,11 +578,11 @@ private struct WorkoutFinishSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .appGlassList()
-            .navigationTitle(L("Training fertig", "Workout finished"))
+            .navigationTitle(Strings.Health.workoutFinished)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Fertig", "Done")) { dismiss() }
+                    Button(Strings.General.done2) { dismiss() }
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -635,7 +632,7 @@ private struct RestCountdown: View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let remaining = max(0, endsAt.timeIntervalSince(context.date))
             VStack(spacing: 4) {
-                Text(remaining <= 0 ? L("Pause vorbei", "Rest finished") : WorkoutFormat.rest(Int(remaining.rounded(.up))))
+                Text(remaining <= 0 ? Strings.Health.restFinished : WorkoutFormat.rest(Int(remaining.rounded(.up))))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(remaining <= 0 ? Color.green : Color.accentColor)
                 ProgressView(value: total == 0 ? 1 : min(1, max(0, 1 - remaining / Double(total))))

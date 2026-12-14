@@ -33,7 +33,7 @@ struct BudgetPoolsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         if pool.isScalable {
-                            Text("\(L("Übertrag", "Carryover")): \(Money.string(cents: carry))")
+                            Text("\(Strings.Finance.carryover): \(Money.string(cents: carry))")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -45,12 +45,12 @@ struct BudgetPoolsView: View {
                         context.delete(pool)
                         try? context.save()
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                     Button { edited = pool } label: {
-                        Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        Label(Strings.General.edit, systemImage: "pencil")
                     }
                     .appAccentTint()
                 }
@@ -59,11 +59,11 @@ struct BudgetPoolsView: View {
         }
         .overlay {
             if pools.isEmpty {
-                ContentUnavailableView(L("Keine Budgetpools", "No budget pools"), systemImage: "tray.full")
+                ContentUnavailableView(Strings.Finance.noBudgetPools, systemImage: "tray.full")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Budgetpools", "Budget pools"))
+        .navigationTitle(Strings.Finance.budgetPools)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { BudgetPoolForm(pool: nil) }
         .sheet(item: $edited) { BudgetPoolForm(pool: $0) }
@@ -86,20 +86,20 @@ private struct BudgetPoolDetailView: View {
         let remaining = pool.amountCents + carry - spent
         List {
             Section {
-                LabeledContent(L("Budget", "Budget"), value: Money.string(cents: pool.amountCents))
-                LabeledContent(L("Zeitraum", "Period"), value: pool.periodMode.label)
-                LabeledContent(L("Aktuell", "Current"), value: key)
-                LabeledContent(L("Verbraucht", "Spent"), value: Money.string(cents: spent))
+                LabeledContent(Strings.General.budget, value: Money.string(cents: pool.amountCents))
+                LabeledContent(Strings.General.period, value: pool.periodMode.label)
+                LabeledContent(Strings.Finance.current, value: key)
+                LabeledContent(Strings.General.spent, value: Money.string(cents: spent))
                 if pool.isScalable {
-                    LabeledContent(L("Übertrag", "Carryover"), value: Money.string(cents: carry))
+                    LabeledContent(Strings.Finance.carryover, value: Money.string(cents: carry))
                 }
-                LabeledContent(L("Rest", "Remaining"), value: Money.string(cents: remaining))
-                LabeledContent(L("Skalierbar", "Scalable"), value: pool.isScalable ? L("Ja", "Yes") : L("Nein", "No"))
+                LabeledContent(Strings.Finance.remaining, value: Money.string(cents: remaining))
+                LabeledContent(Strings.Finance.scalable, value: pool.isScalable ? Strings.Finance.yes : Strings.Finance.no)
             }
             .appGlassRow()
             Section {
                 if assignedEntries.isEmpty {
-                    Text(L("In diesem Zeitraum ist nichts zugeordnet.", "Nothing is assigned in this period."))
+                    Text(Strings.Finance.nothingIsAssignedInThisPeriod)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(assignedEntries) { entry in
@@ -117,21 +117,18 @@ private struct BudgetPoolDetailView: View {
                         Button(role: .destructive) {
                             unlink(entry)
                         } label: {
-                            Label(L("Lösen", "Unlink"), systemImage: "link.badge.minus")
+                            Label(Strings.Finance.unlink, systemImage: "link.badge.minus")
                         }
                     }
                     .swipeActions(edge: .leading, allowsFullSwipe: false) {
                         Button { editedEntry = entry } label: {
-                            Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                            Label(Strings.General.edit, systemImage: "pencil")
                         }
                         .appAccentTint()
                     }
                 }
             } header: {
-                InfoHeader(L("Buchungen", "Transactions"), info: L(
-                    "Hier stehen die Buchungen, die diesem Pool im gewählten Zeitraum zugeordnet sind. Das Plus oben rechts verknüpft eine bestehende Buchung; es entsteht keine neue. Nach links wischen bearbeitet eine Zuordnung.",
-                    "These are the bookings assigned to this pool in the chosen period. The plus at the top right links an existing booking; no new one is created. Swipe to edit an assignment."
-                ))
+                InfoHeader(Strings.General.transactions, info: Strings.Finance.theseAreTheBookingsAssignedTo)
             }
             .appGlassRow()
         }
@@ -141,7 +138,7 @@ private struct BudgetPoolDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { showingBooking = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel(L("Buchung zuordnen", "Assign transaction"))
+                    .accessibilityLabel(Strings.Finance.assignTransaction)
             }
         }
         .sheet(isPresented: $showingBooking) {
@@ -203,25 +200,22 @@ private struct BudgetPoolForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Name", "Name"), text: $name)
-                TextField(L("Budget", "Budget"), text: $amount).keyboardType(.decimalPad)
-                    .infoAccessory(L(
-                        "Ein Pool ist ein Budget für mehrere Ausgaben über Konten hinweg, etwa Urlaub oder Geschenke. Bleibt am Ende des Zeitraums Geld übrig, wird es in den nächsten Zeitraum mitgenommen. Der Pool gehört zu keinem Konto.",
-                        "A pool is a budget for several expenses across accounts, such as holidays or gifts. Money left over at the end of a period is carried into the next one. The pool is not tied to an account."
-                    ))
-                Picker(L("Zeitraum", "Period"), selection: $mode) {
+                TextField(Strings.General.name, text: $name)
+                TextField(Strings.General.budget, text: $amount).keyboardType(.decimalPad)
+                    .infoAccessory(Strings.Finance.aPoolIsABudgetFor)
+                Picker(Strings.General.period, selection: $mode) {
                     ForEach(BudgetPeriodMode.allCases) { Text($0.label).tag($0) }
                 }
-                Toggle(L("Skalierbar", "Scalable"), isOn: $scalable)
+                Toggle(Strings.Finance.scalable, isOn: $scalable)
                 PayeeRulesSection(rules: $rules, newRule: $newRule, showingPicker: $showingPayeePicker, isExclusive: false)
             }
             .payeeRulePicker(isPresented: $showingPayeePicker, rules: $rules)
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neuer Pool", "New pool") : L("Pool bearbeiten", "Edit pool"))
+            .navigationTitle(existing == nil ? Strings.Finance.newPool : Strings.Finance.editPool)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }
@@ -273,27 +267,24 @@ private struct PoolBookingPicker: View {
             Group {
                 if availableEntries.isEmpty {
                     ContentUnavailableView(
-                        L("Keine freien Buchungen", "No free transactions"),
+                        Strings.Finance.noFreeTransactions,
                         systemImage: "tray",
-                        description: Text(L(
-                            "Jede Buchung, die diesem Pool noch nicht zugeordnet ist, erscheint hier.",
-                            "Transactions that are not yet assigned to this pool appear here."
-                        ))
+                        description: Text(Strings.Finance.transactionsThatAreNotYetAssigned)
                     )
                 } else {
                     bookingList
                 }
             }
-            .searchable(text: $query, prompt: L("Buchung suchen", "Search transactions"))
+            .searchable(text: $query, prompt: Strings.Finance.searchTransactions)
             .appGlassList()
-            .navigationTitle(L("Buchung zuordnen", "Assign transaction"))
+            .navigationTitle(Strings.Finance.assignTransaction)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                         .disabled(selected.isEmpty)
                 }
             }

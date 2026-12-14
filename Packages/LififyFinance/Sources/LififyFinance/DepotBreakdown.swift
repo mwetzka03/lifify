@@ -28,7 +28,7 @@ public enum DepotBreakdown {
         /// fund without holdings) has none, since a fund's ISIN names only where it is domiciled.
         func value(isin: String, profile: SecurityProfile?) -> String? {
             guard let profile else { return nil }
-            if profile.isCrypto { return L("Krypto", "Crypto") }
+            if profile.isCrypto { return Strings.Finance.crypto }
             switch self {
             case .country: return CountryNames.country(ofISIN: isin)
             case .sector: return profile.sector.map(SectorNames.display)

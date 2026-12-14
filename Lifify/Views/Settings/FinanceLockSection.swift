@@ -10,15 +10,12 @@ struct FinanceLockSection: View {
 
     var body: some View {
         Section {
-            Toggle(L("Finanzen mit Face ID sperren", "Lock Finance with Face ID"), isOn: lockBinding)
+            Toggle(Strings.Finance.lockFinanceWithFaceId, isOn: lockBinding)
             if isEnabled {
-                Toggle(L("Finanzwerte in Widgets zeigen", "Show finance values in widgets"), isOn: widgetBinding)
+                Toggle(Strings.Finance.showFinanceValuesInWidgets, isOn: widgetBinding)
             }
         } header: {
-            InfoHeader(L("Sperre", "Lock"), info: L(
-                "Mit der Sperre öffnet Finanzen erst nach Face ID oder dem Gerätecode und bleibt offen, bis die App in den Hintergrund geht. Solange die Sperre an ist, zeigen die Widgets keine Beträge, außer du schaltest „Finanzwerte in Widgets zeigen“ ein.",
-                "With the lock, Finance opens only after Face ID or the passcode and stays open until the app goes to the background. While the lock is on, widgets show no amounts unless you turn on \"Show finance values in widgets\"."
-            ))
+            InfoHeader(Strings.Finance.lock, info: Strings.Finance.withTheLockFinanceOpensOnly)
         }
         .appGlassRow()
     }

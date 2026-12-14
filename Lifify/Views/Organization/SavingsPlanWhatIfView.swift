@@ -28,14 +28,14 @@ struct SavingsPlanWhatIfView: View {
                 testSection
                 resultSection
             }
-            .navigationTitle(L("Was wäre wenn", "What if"))
+            .navigationTitle(Strings.Finance.whatIf)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Schließen", "Close")) { dismiss() }
+                    Button(Strings.General.close) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Betrag übernehmen", "Apply amount"), action: apply)
+                    Button(Strings.Finance.applyAmount, action: apply)
                         .disabled(testCents == nil || testCents == plan.amountCents)
                 }
             }
@@ -45,14 +45,14 @@ struct SavingsPlanWhatIfView: View {
     /// The test amount, the run time, and the horizon.
     private var testSection: some View {
         Section {
-            LabeledContent(L("Heute", "Today"), value: "\(Money.string(cents: plan.amountCents)) · \(plan.cadence.label)")
-            TextField(L("Testbetrag", "Test amount"), text: $amount).keyboardType(.decimalPad)
-            Toggle(L("Nur begrenzt laufen", "Run for a limited time"), isOn: $limitsRun)
+            LabeledContent(Strings.General.today, value: "\(Money.string(cents: plan.amountCents)) · \(plan.cadence.label)")
+            TextField(Strings.Finance.testAmount, text: $amount).keyboardType(.decimalPad)
+            Toggle(Strings.Finance.runForALimitedTime, isOn: $limitsRun)
             if limitsRun {
-                Stepper(L("Läuft \(runYears) Jahre", "Runs \(runYears) years"), value: $runYears, in: 1...40)
+                Stepper(Strings.Finance.runsYears(runYears), value: $runYears, in: 1...40)
             }
-            Picker(L("Prognose in", "Forecast in"), selection: $years) {
-                ForEach(SavingsPlanWhatIf.horizonYears, id: \.self) { Text(L("\($0) J.", "\($0) y")).tag($0) }
+            Picker(Strings.Finance.forecastIn, selection: $years) {
+                ForEach(SavingsPlanWhatIf.horizonYears, id: \.self) { Text(Strings.Finance.y($0)).tag($0) }
             }
             .pickerStyle(.segmented)
         } header: {
@@ -68,22 +68,20 @@ struct SavingsPlanWhatIfView: View {
             Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 6) {
                 GridRow {
                     Text("").gridColumnAlignment(.leading)
-                    Text(L("Heute", "As is")).font(.caption.weight(.semibold))
-                    Text(L("Test", "Test")).font(.caption.weight(.semibold)).appAccentForeground()
+                    Text(Strings.Finance.asIs).font(.caption.weight(.semibold))
+                    Text(Strings.Finance.test).font(.caption.weight(.semibold)).appAccentForeground()
                 }
-                resultRow(L("Eingezahlt", "Paid in"), real.investedCents, test.investedCents)
-                resultRow(L("Wert", "Value"), real.valueCents, test.valueCents)
+                resultRow(Strings.Finance.paidIn, real.investedCents, test.investedCents)
+                resultRow(Strings.Finance.value, real.valueCents, test.valueCents)
             }
-            LabeledContent(L("Unterschied", "Difference")) {
+            LabeledContent(Strings.Finance.difference2) {
                 Text(Money.string(cents: test.valueCents - real.valueCents))
                     .foregroundStyle(test.valueCents >= real.valueCents ? Color.green : Color.red)
             }
         } header: {
-            InfoHeader(L("In \(years) Jahren", "In \(years) years"), info: annualReturn == nil
-                ? L("Ohne Kursentwicklung: Jede Ausführung kauft zum heutigen Kurs. Gespeichert wird nur der Betrag, wenn du ihn übernimmst.",
-                    "Without price changes: each execution buys at today's price. Only the amount is stored, when you apply it.")
-                : L("Mit dem Renditeszenario von \(percent) pro Jahr. Gespeichert wird nur der Betrag, wenn du ihn übernimmst.",
-                    "With the return scenario of \(percent) a year. Only the amount is stored, when you apply it."))
+            InfoHeader(Strings.Finance.inYears(years), info: annualReturn == nil
+                ? Strings.Finance.withoutPriceChangesEachExecutionBuys
+                : Strings.Finance.withTheReturnScenarioOfA(percent))
         }
     }
 

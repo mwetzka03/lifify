@@ -67,7 +67,7 @@ struct HomeView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "hand.wave.fill")
                             .foregroundStyle(style.accent)
-                        Text("\(L("Willkommen zurück", "Welcome back")), \(userName)")
+                        Text("\(Strings.General.welcomeBack), \(userName)")
                             .appText(.screenTitle)
                         levelBadge
                         Spacer(minLength: 0)
@@ -79,10 +79,7 @@ struct HomeView: View {
                 noticeSection(homePopups)
                 if let birth = UserProfile.birth(), BirthdayBonus.isBirthday(birth, on: AppClock.now) {
                     Label(
-                        L(
-                            "Alles Gute zum Geburtstag. 500 Coins liegen in der Wallet.",
-                            "Happy birthday. 500 coins are in the wallet."
-                        ),
+                        Strings.General.happyBirthday500CoinsAreIn,
                         systemImage: "gift.fill"
                     )
                     .font(.subheadline)
@@ -92,7 +89,7 @@ struct HomeView: View {
                     .appGlassCard(radius: 16)
                 }
                 if developerMode {
-                    Text("\(L("Simulierter Tag", "Simulated day")): \(AppDate.numeric(AppClock.now))")
+                    Text("\(Strings.General.simulatedDay): \(AppDate.numeric(AppClock.now))")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.orange)
                         .padding(.horizontal, 10)
@@ -103,10 +100,10 @@ struct HomeView: View {
                 if EveningWrapUp.isEvening(AppClock.now), DayRatingStore.rating(on: AppClock.now.dayKey) == nil {
                     Button { NotificationRoute.open(EveningWrapUp.route) } label: {
                         HStack {
-                            Label(L("Tagesabschluss verfügbar", "Evening wrap-up ready"), systemImage: "moon.stars.fill")
+                            Label(Strings.General.eveningWrapUpReady, systemImage: "moon.stars.fill")
                                 .foregroundStyle(.primary)
                             Spacer(minLength: 8)
-                            Text(L("Hier starten", "Start here"))
+                            Text(Strings.General.startHere)
                                 .fontWeight(.bold)
                                 .appAccentForeground()
                             Image(systemName: "chevron.right")
@@ -133,7 +130,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
 
-                Picker(L("Zeitraum", "Period"), selection: $mode) {
+                Picker(Strings.General.period, selection: $mode) {
                     ForEach(ChallengeCalendarViewMode.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -237,7 +234,7 @@ struct HomeView: View {
                         .appText(.value)
                     Spacer()
                     if AppClock.isToday(selectedDate) {
-                        Text(L("Heute", "Today"))
+                        Text(Strings.General.today)
                             .font(.caption.bold())
                             .foregroundStyle(.white)
                             .padding(.horizontal, 8)
@@ -250,15 +247,15 @@ struct HomeView: View {
                 let dayChallenges = dueChallenges(on: selectedDate)
                 if dayEvents.isEmpty && dayChallenges.isEmpty {
                     ContentUnavailableView(
-                        L("Keine Einträge", "No entries"),
+                        Strings.General.noEntries,
                         systemImage: "calendar",
-                        description: Text(L("Tippe, um den Kalender zu öffnen.", "Tap to open the calendar."))
+                        description: Text(Strings.General.tapToOpenTheCalendar)
                     )
                 } else {
-                    agendaSection(L("Termine", "Events"), systemImage: "calendar", isEmpty: dayEvents.isEmpty) {
+                    agendaSection(Strings.General.events, systemImage: "calendar", isEmpty: dayEvents.isEmpty) {
                         ForEach(dayEvents.prefix(5)) { event in
                             HStack {
-                                Text(event.isAllDay ? L("Ganztägig", "All day") : AppDate.time(event.startDate))
+                                Text(event.isAllDay ? Strings.General.allDay : AppDate.time(event.startDate))
                                     .font(.caption.monospacedDigit())
                                     .foregroundStyle(.secondary)
                                     .frame(width: 58, alignment: .leading)
@@ -274,7 +271,7 @@ struct HomeView: View {
                             }
                         }
                     }
-                    agendaSection(L("Challenges", "Challenges"), systemImage: "target", isEmpty: dayChallenges.isEmpty) {
+                    agendaSection(Strings.General.challenges, systemImage: "target", isEmpty: dayChallenges.isEmpty) {
                         challengeList(dayChallenges, on: selectedDate)
                     }
                 }
@@ -357,17 +354,17 @@ struct HomeView: View {
         let dayChallenges = dueChallenges(on: day)
         return VStack(alignment: .leading, spacing: 8) {
             if dayEvents.isEmpty && dayChallenges.isEmpty {
-                Text(L("Keine Einträge", "No entries"))
+                Text(Strings.General.noEntries)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             if !dayEvents.isEmpty {
-                Text(L("Termine", "Events"))
+                Text(Strings.General.events)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 ForEach(dayEvents) { event in
                     HStack {
-                        Text(event.isAllDay ? L("Ganztägig", "All day") : AppDate.time(event.startDate))
+                        Text(event.isAllDay ? Strings.General.allDay : AppDate.time(event.startDate))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .frame(width: 58, alignment: .leading)
@@ -378,7 +375,7 @@ struct HomeView: View {
                 }
             }
             if !dayChallenges.isEmpty {
-                Text(L("Challenges", "Challenges"))
+                Text(Strings.General.challenges)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                 challengeList(dayChallenges, on: day)
@@ -423,8 +420,8 @@ struct HomeView: View {
                 }
             }
             HStack(spacing: 14) {
-                Label(L("Termine", "Events"), systemImage: "circle.fill").foregroundStyle(paletteAccent)
-                Label(L("Challenges", "Challenges"), systemImage: "circle").foregroundStyle(paletteAccent)
+                Label(Strings.General.events, systemImage: "circle.fill").foregroundStyle(paletteAccent)
+                Label(Strings.General.challenges, systemImage: "circle").foregroundStyle(paletteAccent)
                 Spacer()
             }
             .font(.caption)
@@ -456,7 +453,7 @@ struct HomeView: View {
     private func noticeHeading(count: Int) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "bell.badge.fill").foregroundStyle(style.accent)
-            Text(L("Mitteilungen", "Notices")).font(.subheadline.weight(.bold))
+            Text(Strings.General.notices).font(.subheadline.weight(.bold))
             Text("\(count)")
                 .font(.caption.weight(.bold)).monospacedDigit()
                 .foregroundStyle(.white)
@@ -476,7 +473,7 @@ struct HomeView: View {
                         NavigationLink { ShopView() } label: {
                             HStack(alignment: .center) {
                                 popupRows(popup)
-                                Text(L("Freeze kaufen", "Buy freeze")).appActionCapsule()
+                                Text(Strings.General.buyFreeze).appActionCapsule()
                             }
                         }
                         .buttonStyle(.bouncy)
@@ -507,7 +504,7 @@ struct HomeView: View {
                 .background(Circle().fill(.thinMaterial))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(L("Mitteilung schließen", "Close notice"))
+        .accessibilityLabel(Strings.General.closeNotice)
     }
 
     /// The popup card with its x in the top right corner.
@@ -529,22 +526,22 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             switch popup.kind {
             case .morning:
-                Label(L("Heute abhaken?", "Check off today?"), systemImage: "sunrise.fill")
+                Label(Strings.General.checkOffToday, systemImage: "sunrise.fill")
                     .font(.headline)
             case .reward:
-                Label(L("Belohnung", "Reward"), systemImage: "gift.fill")
+                Label(Strings.General.reward, systemImage: "gift.fill")
                     .font(.headline)
             case .freeze:
                 HStack {
-                    Label(L("Streak in Gefahr", "Streak at risk"), systemImage: "snowflake")
+                    Label(Strings.General.streakAtRisk, systemImage: "snowflake")
                         .font(.headline)
                     Spacer(minLength: 8)
-                    Text(L("Freeze kaufen", "Buy freeze"))
+                    Text(Strings.General.buyFreeze)
                         .appActionCapsule()
                         .padding(.trailing, 30)
                 }
             case .abstinence:
-                Label(L("Geschafft!", "You did it!"), systemImage: "lungs.fill")
+                Label(Strings.General.youDidIt, systemImage: "lungs.fill")
                     .font(.headline)
             }
             popupRows(popup)
@@ -674,13 +671,13 @@ struct HomeView: View {
     private func freezeWarning(done: Int, required: Int, recurrence: ChallengeRecurrence) -> String {
         let when: String
         switch recurrence {
-        case .daily: when = L("heute", "today")
-        case .weekly: when = L("diese Woche", "this week")
-        case .monthly: when = L("diesen Monat", "this month")
-        case .yearly: when = L("dieses Jahr", "this year")
-        case .none, .irregular: when = L("in diesem Zeitraum", "this period")
+        case .daily: when = Strings.General.today2
+        case .weekly: when = Strings.General.thisWeek
+        case .monthly: when = Strings.General.thisMonth
+        case .yearly: when = Strings.General.thisYear
+        case .none, .irregular: when = Strings.General.thisPeriod
         }
-        return "\(done)/\(required) \(when) · \(L("kein Freeze", "no freeze"))"
+        return "\(done)/\(required) \(when) · \(Strings.General.noFreeze)"
     }
 
     /// Describes a challenge's linked events.
@@ -695,9 +692,9 @@ struct HomeView: View {
 
     /// Describes the days until a reward.
     private func rewardDaysText(_ days: Int) -> String {
-        if days == 0 { return L("Heute", "Today") }
-        if days == 1 { return L("in 1 Tag", "in 1 day") }
-        return "\(L("in", "in")) \(days) \(L("Tagen", "days"))"
+        if days == 0 { return Strings.General.today }
+        if days == 1 { return Strings.General.in1Day }
+        return "\(Strings.General.inText) \(days) \(Strings.General.days4)"
     }
 
     /// What the notices depend on: the saved data, the list sizes, the streak and abstinence
@@ -835,10 +832,10 @@ struct HomeView: View {
         let periodEntries = periodEntries
         let visible = Array(periodEntries.prefix(5))
         return VStack(alignment: .leading, spacing: 8) {
-            Text(L("Buchungen", "Transactions"))
+            Text(Strings.General.transactions)
                 .font(.headline)
             if periodEntries.isEmpty {
-                Text(L("Keine Buchungen in diesem Zeitraum", "No transactions in this period"))
+                Text(Strings.General.noTransactionsInThisPeriod)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -850,7 +847,7 @@ struct HomeView: View {
                         PeriodTransactionsView(title: periodTitle, entries: periodEntries, accounts: accounts, holdings: holdings, ledgerEntries: entries)
                     } label: {
                         HStack {
-                            Text(L("Alle anzeigen", "Show all"))
+                            Text(Strings.General.showAll)
                             Spacer()
                             Text("\(periodEntries.count)")
                                 .foregroundStyle(.secondary)
@@ -930,7 +927,7 @@ struct HomeView: View {
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)
             if isEmpty {
-                Text(L("Keine Einträge", "No entries"))
+                Text(Strings.General.noEntries)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             } else {
@@ -990,7 +987,7 @@ private struct BudgetSummaryCard: View {
                         .foregroundStyle(remaining < 0 ? .red : .primary)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                    Text(remaining < 0 ? L("überzogen", "over") : L("verbleibend", "left"))
+                    Text(remaining < 0 ? Strings.General.over : Strings.General.left)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -998,17 +995,17 @@ private struct BudgetSummaryCard: View {
             }
             .frame(width: 112, height: 112)
             VStack(alignment: .leading, spacing: 8) {
-                Text(L("Budget", "Budget")).font(.headline)
-                LabeledContent(L("Gesamt", "Total"), value: Money.string(cents: planned))
-                LabeledContent(L("Verbraucht", "Spent"), value: Money.string(cents: spent))
-                LabeledContent(L("Verbleibend", "Remaining"), value: Money.string(cents: remaining))
+                Text(Strings.General.budget).font(.headline)
+                LabeledContent(Strings.General.total, value: Money.string(cents: planned))
+                LabeledContent(Strings.General.spent, value: Money.string(cents: spent))
+                LabeledContent(Strings.General.remaining, value: Money.string(cents: remaining))
                 if let nextSalary, let daysUntilSalary {
                     Text(salaryText(date: nextSalary, days: daysUntilSalary))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 if let dailyAllowance {
-                    Text("\(L("Pro Tag", "Per day")): \(Money.string(cents: dailyAllowance))")
+                    Text("\(Strings.General.perDay): \(Money.string(cents: dailyAllowance))")
                         .font(.caption.bold())
                 }
             }
@@ -1028,8 +1025,8 @@ private struct BudgetSummaryCard: View {
         let month = Calendar.current.component(.month, from: date)
         let shortDate = String(format: "%02d.%02d.", day, month)
         let phrase = days == 1
-            ? L("Nächstes Gehalt in 1 Tag", "Next salary in 1 day")
-            : "\(L("Nächstes Gehalt in", "Next salary in")) \(days) \(L("Tagen", "days"))"
+            ? Strings.General.nextSalaryIn1Day
+            : "\(Strings.General.nextSalaryIn) \(days) \(Strings.General.days4)"
         return "\(phrase) (\(shortDate))"
     }
 }

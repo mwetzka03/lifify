@@ -34,12 +34,12 @@ struct ExerciseSearchView: View {
                     }
                     .disabled(manualName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 } header: {
-                    Text(L("Eigene Übung", "Custom exercise"))
+                    Text(Strings.Health.customExercise)
                 }
                 .appGlassRow()
                 Section {
                     if results.isEmpty {
-                        Text(L("Keine Treffer", "No matches"))
+                        Text(Strings.Health.noMatches)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(results) { exercise in
@@ -66,17 +66,17 @@ struct ExerciseSearchView: View {
                         }
                     }
                 } header: {
-                    Text(L("Datenbank", "Database"))
+                    Text(Strings.Health.database)
                 }
                 .appGlassRow()
             }
             .appGlassList()
-            .navigationTitle(L("Übung suchen", "Search exercise"))
+            .navigationTitle(Strings.Health.searchExercise)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: L("Name, z. B. Bench Press", "Name, for example Bench Press"))
+            .searchable(text: $query, prompt: Strings.Health.nameForExampleBenchPress)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Schließen", "Close")) { dismiss() }
+                    Button(Strings.General.close) { dismiss() }
                 }
             }
         }
@@ -85,6 +85,6 @@ struct ExerciseSearchView: View {
 
 /// Texts of the search.
 enum ExerciseSearchCopy {
-    static var create: String { L("Übung anlegen", "Create exercise") }
-    static var nameField: String { L("Name der Übung", "Exercise name") }
+    static var create: String { Strings.Health.createExercise }
+    static var nameField: String { Strings.Health.exerciseName }
 }

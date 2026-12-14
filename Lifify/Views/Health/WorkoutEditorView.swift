@@ -32,7 +32,7 @@ struct WorkoutEditorView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField(L("Name, z. B. Push", "Name, for example Push"), text: $plan.name)
+                    TextField(Strings.Health.nameForExamplePush, text: $plan.name)
                         .font(.title2.bold())
                 }
                 .appGlassRow()
@@ -43,7 +43,7 @@ struct WorkoutEditorView: View {
                                 Button(role: .destructive) {
                                     plan.exercises.removeAll { $0.id == exercise.id }
                                 } label: {
-                                    Label(L("Übung löschen", "Delete exercise"), systemImage: "trash")
+                                    Label(Strings.Health.deleteExercise, systemImage: "trash")
                                 }
                             }
                         restControls(exercise)
@@ -54,7 +54,7 @@ struct WorkoutEditorView: View {
                                     Button(role: .destructive) {
                                         removeSet(exerciseID: exercise.id, setID: set.id)
                                     } label: {
-                                        Label(L("Satz löschen", "Delete set"), systemImage: "trash")
+                                        Label(Strings.Health.deleteSet, systemImage: "trash")
                                     }
                                 }
                             if index < exercise.sets.count - 1 {
@@ -64,7 +64,7 @@ struct WorkoutEditorView: View {
                         Button {
                             addSet(to: exercise.id)
                         } label: {
-                            Text("+ \(L("Satz", "Set")) (\(WorkoutFormat.rest(exercise.restSeconds)))")
+                            Text("+ \(Strings.Health.set) (\(WorkoutFormat.rest(exercise.restSeconds)))")
                                 .font(.body.weight(.semibold))
                         }
                         .buttonStyle(.borderless)
@@ -75,21 +75,21 @@ struct WorkoutEditorView: View {
                     Button {
                         showingSearch = true
                     } label: {
-                        Label(L("Übung hinzufügen", "Add exercise"), systemImage: "plus")
+                        Label(Strings.Health.addExercise, systemImage: "plus")
                     }
                 }
                 .appGlassRow()
             }
             .appGlassList()
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(L("Routine bearbeiten", "Edit routine"))
+            .navigationTitle(Strings.Health.editRoutine)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                         .buttonStyle(.borderedProminent)
                         .disabled(plan.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -126,8 +126,8 @@ struct WorkoutEditorView: View {
                 .font(.title3.weight(.semibold))
             Spacer(minLength: 8)
             Menu {
-                Button(L("Nach oben", "Move up")) { move(exercise.id, by: -1) }
-                Button(L("Nach unten", "Move down")) { move(exercise.id, by: 1) }
+                Button(Strings.Health.moveUp) { move(exercise.id, by: -1) }
+                Button(Strings.Health.moveDown) { move(exercise.id, by: 1) }
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
@@ -138,7 +138,7 @@ struct WorkoutEditorView: View {
     /// The rest controls.
     private func restControls(_ exercise: WorkoutPlanExercise) -> some View {
         HStack {
-            Text(L("Pause", "Rest"))
+            Text(Strings.Health.rest)
                 .foregroundStyle(.secondary)
             Spacer()
             Button { changeRest(exercise.id, by: -15) } label: { Image(systemName: "minus") }
@@ -156,10 +156,10 @@ struct WorkoutEditorView: View {
 
     private var columnHeader: some View {
         HStack(spacing: 8) {
-            Text(L("Satz", "Set")).frame(width: 36, alignment: .leading)
-            Text(L("Vorherige", "Previous")).frame(maxWidth: .infinity, alignment: .leading)
+            Text(Strings.Health.set).frame(width: 36, alignment: .leading)
+            Text(Strings.Health.previous).frame(maxWidth: .infinity, alignment: .leading)
             Text("kg").frame(width: 64)
-            Text(L("Wdh.", "Reps")).frame(width: 52)
+            Text(Strings.Health.reps).frame(width: 52)
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(.secondary)
@@ -187,7 +187,7 @@ struct WorkoutEditorView: View {
                     exerciseCode: exercise.code,
                     setIndex: index
                 ) {
-                    Text("\(L("Häufig", "Usual")) \(WorkoutFormat.weight(frequent)) kg")
+                    Text("\(Strings.Health.usual) \(WorkoutFormat.weight(frequent)) kg")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

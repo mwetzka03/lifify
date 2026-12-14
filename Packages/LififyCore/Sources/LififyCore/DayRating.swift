@@ -126,9 +126,8 @@ public enum EveningWrapUp {
         guard isEnabled, await LififyNotifications.requestAccess() else { return }
         LififyNotifications.scheduleDaily(
             id: noticeID,
-            title: L("Feierabend für heute? 🌙", "Calling it a day? 🌙"),
-            body: L("Zwei Minuten: Haken setzen, Zuordnungen prüfen, Mahlzeiten nachtragen, Tag bewerten. Dann ab aufs Sofa.",
-                    "Two minutes: check off, confirm assignments, add meals, rate the day. Then off to the couch."),
+            title: Strings.General.callingItADay,
+            body: Strings.General.twoMinutesCheckOffConfirmAssignments,
             hour: clock.hour, minute: clock.minute, route: route
         )
     }

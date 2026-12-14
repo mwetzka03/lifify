@@ -11,29 +11,26 @@ struct ChallengePauseView: View {
         AppForm {
             Section {
                 if pauses.isEmpty {
-                    Text(L("Keine Pause eingetragen.", "No pause entered.")).foregroundStyle(.secondary)
+                    Text(Strings.Challenges.noPauseEntered).foregroundStyle(.secondary)
                 }
                 ForEach(pauses) { pause in
                     Button { edited = pause } label: { ChallengePauseRow(pause: pause) }
                         .swipeActions {
                             Button(role: .destructive) { remove(pause) } label: {
-                                Label(L("Löschen", "Delete"), systemImage: "trash")
+                                Label(Strings.General.delete, systemImage: "trash")
                             }
                         }
                 }
-                Button(L("Pause eintragen", "Add pause")) {
+                Button(Strings.Challenges.addPause) {
                     edited = ChallengePause(start: AppClock.now, end: AppClock.now, reason: .holiday)
                 }
             } header: {
-                InfoHeader(L("Pausen", "Pauses"), info: L(
-                    "In einer Pause reißt keine Serie und kein Freeze wird verbraucht; verpasste Tage zählen nicht. Eine Woche, ein Monat oder ein Jahr mit nur einem Pflicht-Haken ist frei, sobald die Pause ihn berührt. Abstinenz und die Schritt-Challenge laufen weiter, die Kalorien-Challenge pausiert.",
-                    "During a pause no streak breaks and no freeze is used; missed days do not count. A week, month, or year that asks for a single check-off is free once the pause touches it. Abstinence and the step challenge keep running; the calorie challenge pauses."
-                ))
+                InfoHeader(Strings.Challenges.pauses, info: Strings.Challenges.duringAPauseNoStreakBreaks)
             }
             .appGlassRow()
         }
         .appGlassList()
-        .navigationTitle(L("Urlaub & Krankheit", "Holiday & sick"))
+        .navigationTitle(Strings.Challenges.holidaySick)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $edited) { pause in
             ChallengePauseEditor(pause: pause) { saved in
@@ -80,22 +77,22 @@ private struct ChallengePauseEditor: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                Picker(L("Grund", "Reason"), selection: $pause.reason) {
+                Picker(Strings.Challenges.reason, selection: $pause.reason) {
                     ForEach(ChallengePause.Reason.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                DatePicker(L("Von", "From"), selection: $pause.start, displayedComponents: .date)
-                DatePicker(L("Bis", "To"), selection: $pause.end, in: pause.start..., displayedComponents: .date)
+                DatePicker(Strings.General.from, selection: $pause.start, displayedComponents: .date)
+                DatePicker(Strings.Challenges.to, selection: $pause.end, in: pause.start..., displayedComponents: .date)
             }
             .appGlassList()
-            .navigationTitle(L("Pause", "Pause"))
+            .navigationTitle(Strings.Challenges.pause)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         onSave(ChallengePause(id: pause.id, start: pause.start, end: pause.end, reason: pause.reason))
                         dismiss()
                     }

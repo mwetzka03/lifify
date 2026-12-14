@@ -66,7 +66,7 @@ struct AgendaChallengeRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .opacity(isDone ? 0.45 : 1)
-        .accessibilityValue(isDone ? L("Erledigt", "Done") : "")
+        .accessibilityValue(isDone ? Strings.General.done : "")
     }
 }
 
@@ -85,7 +85,7 @@ struct DailyChallengeTile<Row: View>: View {
                 withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
             } label: {
                 HStack {
-                    Label(L("Täglich", "Daily"), systemImage: "sun.max.fill")
+                    Label(Strings.General.daily, systemImage: "sun.max.fill")
                         .font(.caption.bold())
                     Text("\(doneCount)/\(challenges.count)")
                         .font(.caption.monospacedDigit())

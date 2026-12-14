@@ -9,7 +9,7 @@ struct StartTrainingControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "lifify.control.training") {
             ControlWidgetButton(action: StartTrainingControlIntent()) {
-                Label(L("Training starten", "Start training"), systemImage: "figure.strengthtraining.traditional")
+                Label(Strings.General.controlStartTraining, systemImage: "figure.strengthtraining.traditional")
             }
         }
         .displayName("Training")
@@ -22,10 +22,10 @@ struct LogMealControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "lifify.control.meal") {
             ControlWidgetButton(action: OpenLififyRouteIntent(route: ControlRoute.meal)) {
-                Label(L("Mahlzeit eintragen", "Log a meal"), systemImage: "fork.knife")
+                Label(Strings.General.controlLogMeal, systemImage: "fork.knife")
             }
         }
-        .displayName(LocalizedStringResource(stringLiteral: L("Mahlzeit", "Meal")))
+        .displayName(LocalizedStringResource(stringLiteral: Strings.General.controlMeal))
     }
 }
 
@@ -38,7 +38,7 @@ struct RemainingBudgetControl: ControlWidget {
                 Label(text, systemImage: "eurosign.circle")
             }
         }
-        .displayName(LocalizedStringResource(stringLiteral: L("Restbudget", "Remaining budget")))
+        .displayName(LocalizedStringResource(stringLiteral: Strings.General.controlRemainingBudget))
     }
 
     /// Reads the remaining budget from the widget snapshot.

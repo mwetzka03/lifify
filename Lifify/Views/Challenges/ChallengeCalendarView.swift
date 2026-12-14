@@ -35,9 +35,9 @@ struct ChallengeCalendarView: View {
         let agenda = AgendaScroll.days(around: today)
         return VStack(spacing: 10) {
             HStack {
-                InfoButton(text: L("Heute steht oben. Weiter oben liegt die Vergangenheit, darunter die Zukunft.", "Today sits at the top. The past is further up, and the future is below."))
+                InfoButton(text: Strings.Challenges.todaySitsAtTheTopThe)
                 Spacer()
-                Button(L("Heute", "Today")) {
+                Button(Strings.General.today) {
                     selectedDate = today
                 }
             }
@@ -78,10 +78,10 @@ struct ChallengeCalendarView: View {
             }
         }
         .appGlassCanvas()
-        .navigationTitle(L("Kalender", "Calendar"))
+        .navigationTitle(Strings.General.calendar)
         .toolbar {
             Button { showingNewEvent = true } label: {
-                Label(L("Termin hinzufügen", "Add event"), systemImage: "plus")
+                Label(Strings.Challenges.addEvent, systemImage: "plus")
             }
         }
         .sheet(isPresented: $showingNewEvent) {
@@ -176,19 +176,19 @@ private struct DayAgendaCard: View {
                     .font(.headline)
                 Spacer()
                 if AppClock.isToday(day) {
-                    Text(L("Heute", "Today")).font(.caption).appAccentForeground()
+                    Text(Strings.General.today).font(.caption).appAccentForeground()
                 }
             }
             if events.isEmpty && challenges.isEmpty {
-                Text(L("Keine Einträge", "No entries")).font(.caption).foregroundStyle(.secondary)
+                Text(Strings.General.noEntries).font(.caption).foregroundStyle(.secondary)
             }
             if !events.isEmpty || !challenges.isEmpty {
-                Text(L("Termine", "Events"))
+                Text(Strings.General.events)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
             }
             if events.isEmpty && !challenges.isEmpty {
-                Text(L("Keine Termine", "No events")).font(.caption2).foregroundStyle(.tertiary)
+                Text(Strings.Challenges.noEvents).font(.caption2).foregroundStyle(.tertiary)
             }
             ForEach(events) { event in
                 Button { onEvent(event) } label: {
@@ -214,13 +214,13 @@ private struct DayAgendaCard: View {
                 .buttonStyle(.plain)
             }
             if !events.isEmpty || !challenges.isEmpty {
-                Text(L("Challenges", "Challenges"))
+                Text(Strings.General.challenges)
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
             }
             if challenges.isEmpty && !events.isEmpty {
-                Text(L("Keine Challenges", "No challenges")).font(.caption2).foregroundStyle(.tertiary)
+                Text(Strings.Challenges.noChallenges).font(.caption2).foregroundStyle(.tertiary)
             }
             let split = RecurrenceText.splitDailyQuests(challenges)
             ForEach(split.others) { challengeButton($0) }
@@ -372,41 +372,32 @@ private struct ChallengeEventForm: View {
         NavigationStack {
             AppForm {
                 Section {
-                    Text(L(
-                        "Änderungen und neue Termine werden in den Systemkalender geschrieben.",
-                        "Changes and new events are written to the system calendar."
-                    ))
+                    Text(Strings.Challenges.changesAndNewEventsAreWritten)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                    TextField(L("Titel", "Title"), text: $title)
-                    TextField(L("Beschreibung", "Description"), text: $details, axis: .vertical)
-                    Toggle(L("Ganztägig", "All day"), isOn: $allDay)
-                    AppDateField(title: L("Beginn", "Start"), selection: $start, includesTime: !allDay)
-                    AppDateField(title: L("Ende", "End"), selection: $end, minimum: start, includesTime: !allDay)
+                    TextField(Strings.General.title, text: $title)
+                    TextField(Strings.General.description, text: $details, axis: .vertical)
+                    Toggle(Strings.General.allDay, isOn: $allDay)
+                    AppDateField(title: Strings.General.start, selection: $start, includesTime: !allDay)
+                    AppDateField(title: Strings.Challenges.end, selection: $end, minimum: start, includesTime: !allDay)
                 }
                 .appGlassRow()
                 Section {
                     MoreSettingsToggle(isExpanded: $showsMoreSettings)
                     if showsMoreSettings {
                         if let adoptedChallenge {
-                            Text(L("Verknüpft mit „\(adoptedChallenge.title)“", "Linked to “\(adoptedChallenge.title)”"))
-                                .infoAccessory(L(
-                                "Dieser Termin ist die Challenge „\(adoptedChallenge.title)“. Vorhandene Challenges lassen sich erst verknüpfen, wenn du diese Challenge löschst.",
-                                "This event is the challenge “\(adoptedChallenge.title)”. Existing challenges can be linked again after you delete that challenge."
-                            ))
+                            Text(Strings.Challenges.linkedTo(adoptedChallenge.title))
+                                .infoAccessory(Strings.Challenges.thisEventIsTheChallengeExisting(adoptedChallenge.title))
                         } else {
                             HStack(spacing: 4) {
-                                Text(L("Vorhandene Challenges", "Existing challenges"))
+                                Text(Strings.Challenges.existingChallenges)
                                     .font(.caption.bold())
                                     .foregroundStyle(.secondary)
-                                InfoButton(text: L(
-                                    "Ein Termin ist ein Zeit-Slot: Ihm werden Challenges zugewiesen, bis seine Minuten verbraucht sind. Nur einmalige Challenges teilen sich einen Termin. Sport und Abstinenz belegen ihn immer allein; ist eine Sport-Challenge gewählt, lassen sich keine weiteren zuweisen.",
-                                    "An event is a time slot: challenges are assigned to it until its minutes are used up. Only one-time challenges share an event. Sport and abstinence always take it alone; once a sport challenge is chosen, no more can be added."
-                                ))
+                                InfoButton(text: Strings.Challenges.anEventIsATimeSlot)
                             }
                             if memberIDs.isEmpty || sportLocked {
                                 optionalPicker(
-                                    L("Sport-Challenge", "Sport challenge"),
+                                    Strings.General.sportChallenge,
                                     selection: $linkedChallengeID,
                                     values: challenges.filter { $0.category == .sport && !$0.isArchived }.map { ($0.id, $0.title) }
                                 )
@@ -419,11 +410,11 @@ private struct ChallengeEventForm: View {
                                     allowsAdding: !sportLocked
                                 )
                             }
-                            Text(L("Neue Challenge", "New challenge"))
+                            Text(Strings.Challenges.newChallenge)
                                 .font(.caption.bold())
                                 .foregroundStyle(.secondary)
                                 .padding(.top, 6)
-                            Button(L("Als neue Challenge anlegen", "Create as a new challenge")) {
+                            Button(Strings.Challenges.createAsANewChallenge) {
                                 Task { await adoptAsChallenge() }
                             }
                             .disabled(title.isEmpty || isSaving || !memberIDs.isEmpty || sportLocked)
@@ -431,7 +422,7 @@ private struct ChallengeEventForm: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        optionalPicker(L("Belohnung", "Reward"), selection: $linkedRewardID, values: rewards.map { ($0.id, $0.title) })
+                        optionalPicker(Strings.General.reward, selection: $linkedRewardID, values: rewards.map { ($0.id, $0.title) })
                     }
                 }
                 .appGlassRow()
@@ -445,7 +436,7 @@ private struct ChallengeEventForm: View {
                 }
                 if existing != nil || savedEvent != nil {
                     Section {
-                        Button(L("Termin löschen", "Delete event"), role: .destructive) {
+                        Button(Strings.Challenges.deleteEvent, role: .destructive) {
                             Task { await deleteEvent() }
                         }
                         .disabled(isSaving)
@@ -454,7 +445,7 @@ private struct ChallengeEventForm: View {
                 }
             }
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neuer Termin", "New event") : L("Termin", "Event"))
+            .navigationTitle(existing == nil ? Strings.Challenges.newEvent : Strings.Challenges.event)
             .onAppear {
                 guard let linked = linkedChallengeID,
                       let challenge = challenges.first(where: { $0.id == linked }),
@@ -470,7 +461,7 @@ private struct ChallengeEventForm: View {
             }
             .sheet(item: $adoptedForEditing) { ChallengeForm(challenge: $0) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Schließen", "Close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.close) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         Task { await saveAndClose() }
@@ -478,7 +469,7 @@ private struct ChallengeEventForm: View {
                         if isSaving {
                             ProgressView()
                         } else {
-                            Text(L("Speichern", "Save"))
+                            Text(Strings.General.save2)
                         }
                     }
                     .disabled(title.isEmpty || isSaving)
@@ -489,21 +480,15 @@ private struct ChallengeEventForm: View {
 
     private var adoptHint: String {
         if !memberIDs.isEmpty || sportLocked {
-            return L(
-                "Leere zuerst die vorhandenen Challenges. Danach kann der Termin eine eigene Challenge werden.",
-                "Clear the existing challenges first. Then the event can become its own challenge."
-            )
+            return Strings.Challenges.clearTheExistingChallengesFirstThen
         }
-        return L(
-            "Das legt eine Challenge aus diesem Termin an und öffnet sie zum Einstellen von Coins, Kategorie und Streak. Eine Wiederholung verknüpft die Serie. Danach lassen sich keine vorhandenen Challenges mehr zuweisen.",
-            "This creates a challenge from this event and opens it to set coins, category, and streak. A repeat links the series. Existing challenges cannot be assigned after that."
-        )
+        return Strings.Challenges.thisCreatesAChallengeFromThis
     }
 
     /// A picker with an empty choice.
     private func optionalPicker(_ title: String, selection: Binding<UUID?>, values: [(UUID, String)]) -> some View {
         Picker(title, selection: selection) {
-            Text(L("Keine", "None")).tag(Optional<UUID>.none)
+            Text(Strings.General.none).tag(Optional<UUID>.none)
             ForEach(values, id: \.0) { Text($0.1).tag(Optional($0.0)) }
         }
     }
@@ -579,10 +564,7 @@ private struct ChallengeEventForm: View {
             event.externalIdentifier = identifier
             statusMessage = nil
         } else {
-            statusMessage = L(
-                "Lokal gespeichert. Der Systemkalender konnte nicht aktualisiert werden.",
-                "Saved locally. The system calendar could not be updated."
-            )
+            statusMessage = Strings.Challenges.savedLocallyTheSystemCalendarCould
         }
         if event.modelContext == nil { context.insert(event) }
         savedEvent = event
@@ -697,14 +679,11 @@ private struct ChallengeEventForm: View {
         try? context.save()
         syncWorkoutLinks()
         if event.externalIdentifier == nil {
-            statusMessage = L(
-                "Challenge lokal angelegt. Der Systemkalender konnte nicht aktualisiert werden.",
-                "Challenge saved locally. The system calendar could not be updated."
-            )
+            statusMessage = Strings.Challenges.challengeSavedLocallyTheSystemCalendar
         } else if metadata == nil {
-            statusMessage = L("Challenge angelegt.", "Challenge created.")
+            statusMessage = Strings.Challenges.challengeCreated
         } else {
-            statusMessage = L("Wiederkehrende Challenge angelegt.", "Recurring challenge created.")
+            statusMessage = Strings.Challenges.recurringChallengeCreated
         }
         adoptedForEditing = challenge
     }

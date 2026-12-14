@@ -23,8 +23,8 @@ public enum PortfolioBasis: String, PortfolioOption {
     /// The text shown in the control.
     public var label: String {
         switch self {
-        case .today: L("Heute", "Today")
-        case .purchase: L("Seit Kauf", "Since purchase")
+        case .today: Strings.General.today
+        case .purchase: Strings.Finance.sincePurchase
         }
     }
 }
@@ -38,8 +38,8 @@ public enum PortfolioSort: String, PortfolioOption {
     /// The text shown in the control.
     public var label: String {
         switch self {
-        case .value: L("Wert", "Value")
-        case .purchase: L("Kauf", "Purchase")
+        case .value: Strings.Finance.value
+        case .purchase: Strings.Finance.purchase
         case .name: "A–Z"
         }
     }
@@ -113,11 +113,11 @@ public struct HoldingPerformance {
             return (signedPercent(percent), purchaseCents)
         }
         guard let cents = dayCents else {
-            return (L("Kein Vortageskurs", "No previous close"), 0)
+            return (Strings.Finance.noPreviousClose, 0)
         }
         if useEuro { return (signedMoney(cents), cents) }
         guard let percent = dayPercent else {
-            return (L("Kein Vortageskurs", "No previous close"), cents)
+            return (Strings.Finance.noPreviousClose, cents)
         }
         return (signedPercent(percent), cents)
     }

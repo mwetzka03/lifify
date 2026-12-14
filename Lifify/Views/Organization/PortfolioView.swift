@@ -43,12 +43,12 @@ struct PortfolioView: View {
         return List {
             valueSection(content)
             Section {
-                PortfolioOptionPicker<PortfolioBasis>(title: L("Zeitraum", "Period"), selection: $basis)
-                PortfolioOptionPicker<PortfolioUnit>(title: L("Einheit", "Unit"), selection: $unit)
+                PortfolioOptionPicker<PortfolioBasis>(title: Strings.General.period, selection: $basis)
+                PortfolioOptionPicker<PortfolioUnit>(title: Strings.Finance.unit, selection: $unit)
             }
             .appGlassRow()
             Section {
-                PortfolioOptionPicker<PortfolioSort>(title: L("Sortierung", "Sort"), selection: $sort)
+                PortfolioOptionPicker<PortfolioSort>(title: Strings.Finance.sort, selection: $sort)
             }
             .appGlassRow()
             linksSection(content)
@@ -56,11 +56,11 @@ struct PortfolioView: View {
         }
         .overlay {
             if content.rows.isEmpty && savingsPlans.isEmpty {
-                ContentUnavailableView(L("Keine Depotpositionen", "No holdings"), systemImage: "chart.line.uptrend.xyaxis")
+                ContentUnavailableView(Strings.Finance.noHoldings, systemImage: "chart.line.uptrend.xyaxis")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Depot", "Portfolio"))
+        .navigationTitle(Strings.General.portfolio)
         .toolbar { toolbarButtons }
         .onAppear {
             HoldingMaintenance.backfillPurchaseDates(holdings)
@@ -112,14 +112,14 @@ struct PortfolioView: View {
             Button(role: .destructive) {
                 HoldingMaintenance.deletePosition(row.holding, context: context)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button {
                 edited = row.holding
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }
@@ -181,14 +181,14 @@ struct PortfolioValueHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(L("Depotwert", "Portfolio value"))
+            Text(Strings.General.portfolioValue)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text(Money.string(cents: content.marketValueCents))
                 .font(.title2.bold())
             PortfolioPerformanceLabel(performance: content.totals, basis: basis, unit: unit)
             if content.usesScenario {
-                Label(L("Szenario mit historischer ETF-Rendite", "Scenario with historic ETF return"), systemImage: "chart.line.uptrend.xyaxis")
+                Label(Strings.Finance.scenarioWithHistoricEtfReturn, systemImage: "chart.line.uptrend.xyaxis")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -213,7 +213,7 @@ struct PortfolioRowContent: View {
                 Text("\(row.quantity.formatted()) × \(Money.string(cents: row.shownPriceCents))")
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 if let cost = averageCostCents {
-                    Text(L("Einstand Ø \(Money.string(cents: cost))", "Cost Ø \(Money.string(cents: cost))"))
+                    Text(Strings.Finance.cost(Money.string(cents: cost)))
                         .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
@@ -306,23 +306,23 @@ enum DepotTool: CaseIterable, Identifiable {
 
     /// The title of the link to the tools page.
     static var moreLabel: some View {
-        Label(L("Weitere", "More"), systemImage: "ellipsis.circle")
+        Label(Strings.General.more, systemImage: "ellipsis.circle")
     }
 }
 
 /// The labels of the depot's links, with a symbol each, shared by the list and the card layout.
 enum PortfolioLinkLabel {
     static var savingsPlans: some View {
-        Label(L("Sparpläne", "Savings plans"), systemImage: "arrow.triangle.2.circlepath")
+        Label(Strings.Finance.savingsPlans, systemImage: "arrow.triangle.2.circlepath")
     }
 
     static var shares: some View {
-        Label(L("Anteile", "Shares"), systemImage: "chart.pie")
+        Label(Strings.Finance.shares, systemImage: "chart.pie")
     }
 
     /// The link to the comparison with the MSCI World.
     static var benchmark: some View {
-        Label(L("Vergleich mit MSCI World", "Benchmark MSCI World"), systemImage: "chart.line.uptrend.xyaxis")
+        Label(Strings.Finance.benchmarkMsciWorld, systemImage: "chart.line.uptrend.xyaxis")
     }
 }
 
@@ -339,7 +339,7 @@ struct DepotToolsView: View {
             }
             .appGlassRow()
         }
-        .navigationTitle(L("Weitere", "More"))
+        .navigationTitle(Strings.General.more)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -13,8 +13,7 @@ struct InsightsSection: View {
         Section {
             if let insights {
                 if insights.isEmpty {
-                    Text(L("Noch kein deutlicher Zusammenhang. Dafür braucht es je Seite mindestens \(Insights.minimumDays) Tage.",
-                           "No clear link yet. Each side needs at least \(Insights.minimumDays) days."))
+                    Text(Strings.General.noClearLinkYetEachSide(Insights.minimumDays))
                         .foregroundStyle(.secondary)
                 }
                 ForEach(insights) { insight in
@@ -24,8 +23,7 @@ struct InsightsSection: View {
                 ProgressView()
             }
         } header: {
-            InfoHeader(L("Erkenntnisse", "Insights"), info: L("Lifify vergleicht Tage mit und ohne etwas, z. B. Training, wenig Schritte oder Fast Food, mit deinen Ausgaben, deiner Stimmung und Energie, aus deinen Daten der letzten \(Insights.windowDays) Tage. Ein Satz erscheint nur, wenn beide Seiten mindestens \(Insights.minimumDays) Tage haben und der Unterschied deutlich ist. Ein Zusammenhang sagt nichts über die Ursache und ist kein medizinischer Rat.",
-                   "Lifify compares days with and without something, such as training, few steps, or fast food, against your spending, mood, and energy, from your data of the last \(Insights.windowDays) days. A sentence appears only when both sides have at least \(Insights.minimumDays) days and the difference is clear. A link says nothing about cause and is no medical advice."))
+            InfoHeader(Strings.General.insights, info: Strings.General.lififyComparesDaysWithAndWithout(Insights.windowDays, Insights.minimumDays))
         }
         .appGlassRow()
         .task { await load() }

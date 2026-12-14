@@ -16,8 +16,8 @@ private enum ShareMode: String, CaseIterable, Identifiable {
     /// The label of the switch.
     var label: String {
         switch self {
-        case .normal: L("Normal", "Normal")
-        case .deep: L("Tiefenanalyse", "Deep analysis")
+        case .normal: Strings.Finance.normal
+        case .deep: Strings.Finance.deepAnalysis
         }
     }
 }
@@ -31,10 +31,10 @@ private enum DeepView: String, CaseIterable, Identifiable {
     /// The label of the switch.
     var label: String {
         switch self {
-        case .companies: L("Firmen", "Companies")
-        case .country: L("Länder", "Countries")
-        case .sector: L("Sektoren", "Sectors")
-        case .currency: L("Währungen", "Currencies")
+        case .companies: Strings.Finance.companies
+        case .country: Strings.Finance.countries
+        case .sector: Strings.Finance.sectors
+        case .currency: Strings.Finance.currencies
         }
     }
 
@@ -125,9 +125,9 @@ struct PortfolioShareChartView: View {
                 modeSection
             } else if content.shares.isEmpty {
                 ContentUnavailableView(
-                    L("Keine Depotpositionen", "No holdings"),
+                    Strings.Finance.noHoldings,
                     systemImage: "chart.pie",
-                    description: Text(L("Ohne Bestand gibt es keine Anteile.", "There are no shares without holdings."))
+                    description: Text(Strings.Finance.thereAreNoSharesWithoutHoldings)
                 )
                 .appGlassRow()
             } else {
@@ -139,7 +139,7 @@ struct PortfolioShareChartView: View {
         }
         .overlay(alignment: .top) {
             if mode == .deep && isLoadingFunds && deepReady {
-                Label(L("Zusammensetzungen werden geladen", "Loading fund holdings"), systemImage: "arrow.triangle.2.circlepath")
+                Label(Strings.Finance.loadingFundHoldings, systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -148,7 +148,7 @@ struct PortfolioShareChartView: View {
             }
         }
         .appGlassList()
-        .navigationTitle(L("Anteile", "Shares"))
+        .navigationTitle(Strings.Finance.shares)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: mode) {
             selectedID = nil
@@ -163,7 +163,7 @@ struct PortfolioShareChartView: View {
     /// Shown while the deep analysis prepares, so the screen never looks frozen.
     private var loadingSection: some View {
         Section {
-            LififyLoader(text: L("Tiefenanalyse wird berechnet", "Calculating the deep analysis"))
+            LififyLoader(text: Strings.Finance.calculatingTheDeepAnalysis)
             .frame(maxWidth: .infinity, minHeight: 220)
         }
         .listRowBackground(Color.clear)
@@ -187,13 +187,13 @@ struct PortfolioShareChartView: View {
     /// The switch between positions and companies.
     private var modeSection: some View {
         Section {
-            Picker(L("Ansicht", "View"), selection: $mode) {
+            Picker(Strings.Finance.view, selection: $mode) {
                 ForEach(ShareMode.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             if mode == .deep {
-                Picker(L("Aufteilung", "Split"), selection: $deepView) {
+                Picker(Strings.Finance.split2, selection: $deepView) {
                     ForEach(DeepView.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
@@ -216,7 +216,7 @@ struct PortfolioShareChartView: View {
                 .listRowBackground(rowFill(selected: displayed?.id == share.id))
             }
         } header: {
-            Text(L("Anteile", "Shares"))
+            Text(Strings.Finance.shares)
         } footer: {
             if !content.notes.isEmpty {
                 Text(content.notes.joined(separator: " "))
@@ -266,7 +266,7 @@ struct PortfolioShareChartView: View {
                 NavigationLink {
                     FundOverlapView(funds: funds)
                 } label: {
-                    Label(L("Überschneidung der ETFs", "ETF overlap"), systemImage: "square.on.square")
+                    Label(Strings.Finance.etfOverlap, systemImage: "square.on.square")
                 }
             }
             .appGlassRow()
@@ -304,7 +304,7 @@ struct PortfolioShareChartView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
-                Text(L("Anteil antippen", "Tap a share"))
+                Text(Strings.Finance.tapAShare)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -368,9 +368,9 @@ struct PortfolioShareChartView: View {
         let positions = lookThroughPositions()
         let funds = Set(fundHoldings.map(\.symbol))
         let result = deepView.dimension.map {
-            DepotBreakdown.analyze(positions, by: $0, unknownTitle: L("Ohne Angabe", "Not stated"), funds: funds)
-        } ?? DepotLookThrough.analyze(positions, otherTitle: L("Sonstige", "Other"), funds: funds)
-        let pie = DepotLookThrough.chartLines(result.lines, otherTitle: L("Sonstige", "Other"))
+            DepotBreakdown.analyze(positions, by: $0, unknownTitle: Strings.Finance.notStated, funds: funds)
+        } ?? DepotLookThrough.analyze(positions, otherTitle: Strings.Finance.other, funds: funds)
+        let pie = DepotLookThrough.chartLines(result.lines, otherTitle: Strings.Finance.other)
         let pieShares = pie.enumerated().map { index, line in
             PortfolioShare(id: line.id, label: line.label, cents: line.cents, fraction: line.fraction, colorIndex: index)
         }
@@ -384,26 +384,16 @@ struct PortfolioShareChartView: View {
 
     /// Explains leverage and funds without data.
     private func deepNotes(_ result: LookThroughResult) -> [String] {
-        var notes = [deepView == .companies ? L(
-            "In der Liste stehen Einträge unter 0,1 % unter Sonstige, in der Grafik alles unter 0,5 %.",
-            "The list combines entries below 0.1 % into Other, the chart everything below 0.5 %."
-        ) : L(
-            "Einzelaktien und Positionen ohne Angabe in der Bestandsliste stehen unter Ohne Angabe; in der Grafik alles unter 0,5 % unter Sonstige.",
-            "Single stocks and holdings the list does not state stand under Not stated; the chart combines everything below 0.5 % into Other."
-        )]
+        var notes = [deepView == .companies ? Strings.Finance.theListCombinesEntriesBelow0 : Strings.Finance.singleStocksAndHoldingsTheList]
         if result.hasLeverage {
-            notes.append(L(
-                "Hebel-ETFs zählen mit ihrem Hebel, deshalb kann die Summe über 100 % liegen (\(SharePercent.string(result.totalFraction))).",
-                "Leveraged ETFs count with their leverage, so the sum can exceed 100 % (\(SharePercent.string(result.totalFraction)))."
-            ))
+            notes.append(Strings.Finance.leveragedEtfsCountWithTheirLeverage(SharePercent.string(result.totalFraction)))
         }
         if !result.uncoveredFunds.isEmpty {
             let names = result.uncoveredFunds.joined(separator: ", ")
             notes.append(deepView == .companies
-                ? L("Ohne Zusammensetzung als ein Eintrag: \(names).", "Shown as one entry without holdings: \(names).")
-                : L("Ohne diese Angabe in der Bestandsliste: \(names).", "The holdings list has no such column: \(names)."))
-            notes.append(L("Daten aktualisieren oder eine eigene Datei laden: Einstellungen › ETF-Daten.",
-                           "Refresh the data or load your own file: Settings › ETF data."))
+                ? Strings.Finance.shownAsOneEntryWithoutHoldings(names)
+                : Strings.Finance.theHoldingsListHasNoSuch(names))
+            notes.append(Strings.Finance.refreshTheDataOrLoadYour)
         }
         return notes
     }

@@ -103,7 +103,7 @@ public enum PeriodReviewBuilder {
     }
 
     /// The category of expenses without a plan.
-    private static var otherTitle: String { L("Sonstiges", "Other") }
+    private static var otherTitle: String { Strings.General.other }
 
     /// Orders by the size of the deviation, then by name.
     private static func isLargerDeviation(_ lhs: PeriodReviewLine, _ rhs: PeriodReviewLine) -> Bool {
@@ -180,9 +180,8 @@ public enum PeriodReviewNotifier {
         guard await LififyNotifications.requestAccess() else { return }
         LififyNotifications.send(
             id: "lifify.periodReview.\(period.id)",
-            title: L("Dein Rückblick ist da 📊", "Your review is ready 📊"),
-            body: L("Wo ist das Geld hin? Zwei Minuten, und du weißt, wo du mehr oder weniger ausgegeben hast.",
-                    "Where did the money go? Two minutes, and you know where you spent more or less."),
+            title: Strings.Finance.yourReviewIsReady,
+            body: Strings.Finance.whereDidTheMoneyGoTwo,
             route: route
         )
     }

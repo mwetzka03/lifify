@@ -14,13 +14,13 @@ public enum NoticeTemplateAction: String, Codable, CaseIterable, Equatable, Hash
 
     public var label: String {
         switch self {
-        case .expense: L("Ausgabe", "Expense")
-        case .income: L("Einnahme", "Income")
-        case .transferIn: L("Umbuchung auf dieses Konto", "Transfer onto this account")
-        case .transferOut: L("Umbuchung von diesem Konto", "Transfer from this account")
-        case .depotBuy: L("Depotkauf", "Portfolio buy")
-        case .depotSale: L("Depotverkauf", "Portfolio sale")
-        case .ignore: L("Nicht buchen", "Do not book")
+        case .expense: Strings.General.expense
+        case .income: Strings.General.income
+        case .transferIn: Strings.Finance.transferOntoThisAccount
+        case .transferOut: Strings.Finance.transferFromThisAccount
+        case .depotBuy: Strings.Finance.portfolioBuy
+        case .depotSale: Strings.Finance.portfolioSale
+        case .ignore: Strings.Finance.doNotBook
         }
     }
 }

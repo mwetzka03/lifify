@@ -51,8 +51,9 @@ struct LififyProvider: TimelineProvider {
 }
 
 /// Picks the text in the app's language.
-private func text(_ snapshot: WidgetSnapshot?, _ german: String, _ english: String) -> String {
-    snapshot?.isGerman == false ? english : german
+private func text(_ snapshot: WidgetSnapshot?, _ key: String) -> String {
+    // The extension has no app settings, so the snapshot carries the app's language.
+    Localizer.text("General", key, language: snapshot?.isGerman == false ? "en" : "de")
 }
 
 /// Formats cents as euros.
@@ -81,7 +82,7 @@ private struct LockedAmounts: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "lock.fill").font(.title2)
-            Text(text(snapshot, "Gesperrt", "Locked")).font(.caption.weight(.semibold))
+            Text(text(snapshot, "widget.locked")).font(.caption.weight(.semibold))
         }
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -148,9 +149,9 @@ private struct ChallengeList: View {
     var body: some View {
         let items = entry.snapshot?.challenges(on: entry.date) ?? []
         VStack(alignment: .leading, spacing: 5) {
-            WidgetHeader(title: text(entry.snapshot, "Heute", "Today"), symbol: "checklist", snapshot: entry.snapshot)
+            WidgetHeader(title: text(entry.snapshot, "widget.today"), symbol: "checklist", snapshot: entry.snapshot)
             if items.isEmpty {
-                Text(text(entry.snapshot, "Alles erledigt", "All done")).font(.caption)
+                Text(text(entry.snapshot, "widget.allDone")).font(.caption)
             }
             ForEach(items.prefix(limit)) { ChallengeLine(challenge: $0, tint: accent(entry.snapshot)) }
         }
@@ -213,12 +214,12 @@ private struct TrainingBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            WidgetHeader(title: text(snapshot, "Nächstes Training", "Next workout"), symbol: "figure.strengthtraining.traditional", snapshot: snapshot)
+            WidgetHeader(title: text(snapshot, "widget.nextWorkout"), symbol: "figure.strengthtraining.traditional", snapshot: snapshot)
             if let training = snapshot?.nextTraining {
                 Text(training.title).font(.headline).lineLimit(2)
                 Text(training.date.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.secondary)
             } else {
-                Text(text(snapshot, "Kein Termin", "Nothing planned")).font(.caption)
+                Text(text(snapshot, "widget.nothingPlanned")).font(.caption)
             }
         }
     }
@@ -234,7 +235,7 @@ private struct StepsLine: View {
             Label(steps.count.formatted(), systemImage: "figure.walk")
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-            Text("\(text(snapshot, "Schritte, Stand", "steps as of")) \(steps.readAt.formatted(date: .omitted, time: .shortened))")
+            Text("\(text(snapshot, "widget.stepsAsOf")) \(steps.readAt.formatted(date: .omitted, time: .shortened))")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -285,7 +286,7 @@ private struct DailyLine: View {
 
     var body: some View {
         if let daily = snapshot?.finance?.dailyCents {
-            Text("\(text(snapshot, "Pro Tag", "Per day")) \(euros(daily))")
+            Text("\(text(snapshot, "widget.perDay")) \(euros(daily))")
                 .font(.caption2)
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
@@ -415,7 +416,7 @@ struct LififyWidget: Widget {
                 .widgetSurface(entry.snapshot)
         }
         .configurationDisplayName("Lifify")
-        .description("Budget, Level, Challenges und mehr, je nach Größe.")
+        .description(Localizer.text("General", "widget.gallery.overview"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -453,7 +454,7 @@ struct BudgetRingLockWidget: Widget {
             .widgetSurface(entry.snapshot)
         }
         .configurationDisplayName("Budget")
-        .description("Verbrauchtes Budget in Prozent.")
+        .description(Localizer.text("General", "widget.gallery.budget"))
         .supportedFamilies([.accessoryCircular])
     }
 }
@@ -464,16 +465,16 @@ struct NextChallengeLockWidget: Widget {
         StaticConfiguration(kind: "LififyNextLock", provider: LififyProvider()) { entry in
             let items = entry.snapshot?.challenges(on: entry.date) ?? []
             VStack(alignment: .leading, spacing: 1) {
-                Text(text(entry.snapshot, "Nächste Challenge", "Next challenge")).font(.caption2)
-                Text(items.first?.title ?? text(entry.snapshot, "Alles erledigt", "All done"))
+                Text(text(entry.snapshot, "widget.nextChallenge")).font(.caption2)
+                Text(items.first?.title ?? text(entry.snapshot, "widget.allDone"))
                     .font(.headline)
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetSurface(entry.snapshot)
         }
-        .configurationDisplayName("Nächste Challenge")
-        .description("Die nächste offene Challenge.")
+        .configurationDisplayName(Localizer.text("General", "widget.gallery.nextChallenge"))
+        .description(Localizer.text("General", "widget.gallery.nextChallengeDetail"))
         .supportedFamilies([.accessoryRectangular])
     }
 }
@@ -486,7 +487,7 @@ struct CoinsLockWidget: Widget {
                 .widgetSurface(entry.snapshot)
         }
         .configurationDisplayName("Coins")
-        .description("Der Stand des Wallets.")
+        .description(Localizer.text("General", "widget.gallery.coins"))
         .supportedFamilies([.accessoryInline])
     }
 }

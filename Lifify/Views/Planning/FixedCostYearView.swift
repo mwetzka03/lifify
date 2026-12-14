@@ -23,33 +23,30 @@ struct FixedCostYearView: View {
                     lineRow(line)
                 }
             } header: {
-                InfoHeader(L("Summe pro Jahr", "Total per year"), info: L(
-                    "Hochgerechnet aus Betrag und Rhythmus. Sparpläne und beendete Fixkosten zählen nicht mit.",
-                    "Projected from amount and cadence. Savings plans and ended fixed costs are left out."
-                ))
+                InfoHeader(Strings.Finance.totalPerYear, info: Strings.Finance.projectedFromAmountAndCadenceSavings)
             }
             .appGlassRow()
         }
         .overlay {
             if lines.isEmpty {
-                ContentUnavailableView(L("Keine Fixkosten", "No fixed costs"), systemImage: "repeat")
+                ContentUnavailableView(Strings.Finance.noFixedCosts, systemImage: "repeat")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Fixkosten pro Jahr", "Fixed costs per year"))
+        .navigationTitle(Strings.Finance.fixedCostsPerYear)
     }
 
     /// The yearly total with its monthly share.
     private func totalRow(_ total: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(L("Summe pro Jahr", "Total per year"))
+            Text(Strings.Finance.totalPerYear)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text(Money.string(cents: -total))
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.red)
                 .monospacedDigit()
-            Text("\(L("Im Monat", "Per month")) \(Money.string(cents: -Int((Double(total) / 12).rounded())))")
+            Text("\(Strings.Finance.perMonth2) \(Money.string(cents: -Int((Double(total) / 12).rounded())))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

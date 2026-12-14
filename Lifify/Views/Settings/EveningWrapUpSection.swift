@@ -9,15 +9,12 @@ struct EveningWrapUpSection: View {
 
     var body: some View {
         Section {
-            Toggle(L("Tagesabschluss am Abend", "Evening wrap-up"), isOn: $enabled)
+            Toggle(Strings.General.eveningWrapUp2, isOn: $enabled)
             if enabled {
-                DatePicker(L("Uhrzeit", "Time"), selection: time, displayedComponents: .hourAndMinute)
+                DatePicker(Strings.General.time, selection: time, displayedComponents: .hourAndMinute)
             }
         } header: {
-            InfoHeader(L("Tagesabschluss", "Evening wrap-up"), info: L(
-                "Ein kurzer Ablauf am Abend: offene Challenges abhaken, automatische Zuordnungen bestätigen, fehlende Mahlzeiten nachtragen und den Tag mit Stimmung und Energie bewerten. Jeder Schritt lässt sich überspringen. Die Mitteilung zur gewählten Uhrzeit öffnet ihn; ab 18 Uhr bietet Home ihn auch ohne Mitteilung an.",
-                "A short flow in the evening: check open challenges, confirm automatic assignments, add missing meals, and rate the day's mood and energy. Every step can be skipped. The notice at the chosen time opens it; from 6 pm Home offers it without a notice too."
-            ))
+            InfoHeader(Strings.General.eveningWrapUp, info: Strings.General.aShortFlowInTheEvening)
         }
         .appGlassRow()
         .onChange(of: enabled) { reschedule() }

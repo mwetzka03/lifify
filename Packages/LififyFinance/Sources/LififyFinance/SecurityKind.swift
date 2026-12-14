@@ -19,8 +19,8 @@ public enum SecurityKind: String, CaseIterable, Sendable {
     public var label: String {
         switch self {
         case .fund: "ETF"
-        case .stock: L("Aktie", "Stock")
-        case .derivative: L("Derivat", "Derivative")
+        case .stock: Strings.Finance.stock
+        case .derivative: Strings.Finance.derivative
         case .crypto: "Krypto"
         }
     }

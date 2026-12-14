@@ -72,18 +72,18 @@ struct FixedCostsView: View {
                 }
             } header: {
                 if let period = filters.period(in: periods) {
-                    Text("\(L("Offen im Zeitraum", "Open in")) \(AppDate.range(from: period.start, to: period.end))")
+                    Text("\(Strings.Finance.openIn) \(AppDate.range(from: period.start, to: period.end))")
                 }
             }
             .appGlassRow()
         }
         .overlay {
             if regularCosts.isEmpty && savingsCosts.isEmpty && activeSavingsPlans.isEmpty {
-                ContentUnavailableView(L("Keine Fixkosten", "No fixed costs"), systemImage: "repeat")
+                ContentUnavailableView(Strings.Finance.noFixedCosts, systemImage: "repeat")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Fixkosten", "Fixed costs"))
+        .navigationTitle(Strings.Finance.fixedCosts)
         .toolbar {
             Button { showingNew = true } label: { Image(systemName: "plus") }
         }
@@ -103,7 +103,7 @@ struct FixedCostsView: View {
                 .foregroundStyle(.red)
                 .monospacedDigit()
         } label: {
-            Label(L("Pro Jahr", "Per year"), systemImage: "calendar")
+            Label(Strings.Finance.perYear2, systemImage: "calendar")
         }
     }
 
@@ -133,7 +133,7 @@ struct FixedCostsView: View {
             Button {
                 edited = cost
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }
@@ -142,13 +142,13 @@ struct FixedCostsView: View {
     /// Describes a cost.
     private func detail(for cost: FixedCost) -> String {
         guard cost.isActive else {
-            return "\(cost.cadence.label) · \(L("Beendet", "Ended"))"
+            return "\(cost.cadence.label) · \(Strings.Finance.ended)"
         }
         let next = FinanceService.nextChargeDate(for: cost, entries: entries)
-        let nextText = next.map { "\(L("Nächste", "Next")) \(AppDate.numeric($0))" }
-            ?? L("Keine weitere Abbuchung", "No further debit")
+        let nextText = next.map { "\(Strings.Finance.next) \(AppDate.numeric($0))" }
+            ?? Strings.Finance.noFurtherDebit2
         let open = openCount(for: cost)
-        let openText = open == 1 ? L("1 offen", "1 open") : "\(open) \(L("offen", "open"))"
+        let openText = open == 1 ? Strings.Finance.n1Open : "\(open) \(Strings.Finance.openText)"
         if SavingsPlanFixedCosts.isSavingsCost(cost) {
             return "\(cost.cadence.label) · \(nextText) · \(openText)"
         }
@@ -172,11 +172,11 @@ struct FixedCostsView: View {
                 .frame(width: 28)
                 .foregroundStyle(.primary)
             VStack(alignment: .leading, spacing: 8) {
-                Text(L("Sparpläne", "Savings plans"))
+                Text(Strings.Finance.savingsPlans)
                     .foregroundStyle(.primary)
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L("Pro Woche", "Per week"))
+                        Text(Strings.Finance.perWeek)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(Money.string(cents: SavingsPlanFixedCosts.weeklyCostCents(of: activeSavingsPlans)))
@@ -185,7 +185,7 @@ struct FixedCostsView: View {
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(L("Pro Monat", "Per month"))
+                        Text(Strings.Finance.perMonth)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(Money.string(cents: SavingsPlanFixedCosts.monthlyCostCents(of: activeSavingsPlans)))
@@ -233,11 +233,11 @@ struct FixedCostForm: View {
                 }
             }
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neue Fixkosten", "New fixed cost") : L("Fixkosten bearbeiten", "Edit fixed cost"))
+            .navigationTitle(existing == nil ? Strings.Finance.newFixedCost : Strings.Finance.editFixedCost)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) {
+                    Button(Strings.General.save2) {
                         guard draft.save(into: existing, context: context) != nil else { return }
                         Task { await ContractTermsStore.scheduleReminders(costs: (try? context.fetch(FetchDescriptor<FixedCost>())) ?? []) }
                         dismiss()
@@ -255,16 +255,16 @@ struct FixedCostFields: View {
     @Query(sort: \Account.name) private var accounts: [Account]
 
     var body: some View {
-        TextField(L("Name", "Name"), text: $draft.name)
-        TextField(L("Betrag", "Amount"), text: $draft.amountText).keyboardType(.decimalPad)
-        SymbolPicker(title: L("Symbol", "Icon"), selection: $draft.icon)
-        Picker(L("Konto", "Account"), selection: $draft.accountID) {
-            Text(L("Keins", "None")).tag(Optional<UUID>.none)
+        TextField(Strings.General.name, text: $draft.name)
+        TextField(Strings.Finance.amount, text: $draft.amountText).keyboardType(.decimalPad)
+        SymbolPicker(title: Strings.General.icon, selection: $draft.icon)
+        Picker(Strings.General.account, selection: $draft.accountID) {
+            Text(Strings.Finance.none).tag(Optional<UUID>.none)
             ForEach(accounts.filter { $0.kind != .portfolio && $0.kind != .savingsGroup }) {
                 Text($0.name).tag(Optional($0.id))
             }
         }
-        Picker(L("Rhythmus", "Cadence"), selection: $draft.cadence) {
+        Picker(Strings.Finance.cadence, selection: $draft.cadence) {
             ForEach(Cadence.allCases) { Text($0.label).tag($0) }
         }
         if draft.isManaged {
@@ -272,14 +272,14 @@ struct FixedCostFields: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
-            AppDateField(title: L("Erste Fälligkeit", "First due date"), selection: $draft.firstDate)
-            Picker(L("Fälligkeitsregel", "Due rule"), selection: $draft.dueRule) {
+            AppDateField(title: Strings.Finance.firstDueDate, selection: $draft.firstDate)
+            Picker(Strings.Finance.dueRule, selection: $draft.dueRule) {
                 ForEach(DueRule.allCases) { Text($0.label).tag($0) }
             }
             if draft.dueRule == .calendarDay {
-                Stepper("\(L("Tag", "Day")): \(draft.day)", value: $draft.day, in: 1...31)
+                Stepper("\(Strings.General.day): \(draft.day)", value: $draft.day, in: 1...31)
             }
         }
-        Toggle(L("Aktiv", "Active"), isOn: $draft.isActive)
+        Toggle(Strings.General.active, isOn: $draft.isActive)
     }
 }

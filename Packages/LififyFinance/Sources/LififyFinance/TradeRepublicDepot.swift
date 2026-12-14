@@ -246,7 +246,7 @@ public enum TradeRepublicDepotApplier {
         case .create:
             let checking = tradeRepublic ?? makeChecking(context: context)
             tradeRepublic = checking
-            let created = Account(name: L("Depot", "Portfolio"), kind: .portfolio, isLiquid: false)
+            let created = Account(name: Strings.General.portfolio, kind: .portfolio, isLiquid: false)
             context.insert(created)
             PortfolioLinkStore.link(portfolio: created.id, to: checking.id)
             return created
@@ -407,7 +407,7 @@ public enum TradeRepublicDepotApplier {
         guard !known.contains(fingerprint), amountCents != 0 else { return false }
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let label = name.isEmpty ? "IPO" : name
-        let action = L("Depotkauf", "Portfolio buy")
+        let action = Strings.Finance.portfolioBuy
         context.insert(LedgerEntry(
             date: date,
             title: "\(action): \(label)",
@@ -478,7 +478,7 @@ public enum TradeRepublicDepotApplier {
         }
         let cash = abs(amountCents)
         let label = holding.name.isEmpty ? title : holding.name
-        let action = sale ? L("Verkauf", "Sale") : (savingsPlan ? L("Sparplan", "Savings plan") : L("Kauf", "Purchase"))
+        let action = sale ? Strings.Finance.sale : (savingsPlan ? Strings.Finance.savingsPlan : Strings.Finance.purchase)
         let unit = quantity > 0 ? Int((Double(cash) / quantity).rounded()) : 0
         var entryID: UUID?
         if bookCash, cash > 0 {
@@ -557,7 +557,7 @@ public enum TradeRepublicDepotApplier {
         guard !known.contains(fingerprint) else { return false }
         let label = holding.name.isEmpty ? title : holding.name
         let gift = statementType != "Cashback"
-        let action = gift ? L("Depotgeschenk", "Portfolio gift") : "Cashback"
+        let action = gift ? Strings.Finance.portfolioGift : "Cashback"
         let shown = abs(amountCents)
         if shown > 0 || gift {
             context.insert(LedgerEntry(
@@ -669,19 +669,19 @@ public enum TradeRepublicDepotApplier {
     ) -> String {
         var lines: [String] = []
         if !statementType.isEmpty {
-            lines.append("\(L("Typ", "Type")): \(statementType)")
+            lines.append("\(Strings.Finance.typeText2): \(statementType)")
         }
         if let symbol, !symbol.isEmpty {
             lines.append("ISIN: \(symbol)")
         }
         if let quantity, quantity > 0.0000005 {
-            lines.append("\(L("Stück", "Quantity")): \(quantityText(quantity))")
+            lines.append("\(Strings.Finance.quantity2): \(quantityText(quantity))")
         }
         if let unitCents, unitCents > 0 {
-            lines.append("\(L("Kurs", "Price")): \(Money.string(cents: unitCents))")
+            lines.append("\(Strings.Finance.price): \(Money.string(cents: unitCents))")
         }
         if !eventType.isEmpty {
-            lines.append("\(L("Ereignis", "Event")): \(eventType)")
+            lines.append("\(Strings.Finance.event): \(eventType)")
         }
         return lines.joined(separator: "\n")
     }
@@ -1044,7 +1044,7 @@ public enum TradeRepublicDepotApplier {
                 lots[index].date = event.date
                 if let entryID = lots[index].ledgerEntryID, let entry = entries.first(where: { $0.id == entryID }) {
                     let label = holding.name.isEmpty ? event.title : holding.name
-                    entry.title = "\(event.savingsPlan ? L("Sparplan", "Savings plan") : L("Kauf", "Purchase")): \(label)"
+                    entry.title = "\(event.savingsPlan ? Strings.Finance.savingsPlan : Strings.Finance.purchase): \(label)"
                     entry.date = event.date
                 }
                 known.insert(TradeRepublicTimeline.fingerprint(event.id))
@@ -1102,7 +1102,7 @@ public enum TradeRepublicDepotApplier {
             guard item.savingsPlan, let quantity = item.quantity, quantity > 0.0000005, item.amountCents < 0 else { return nil }
             return ImportedTransaction(
                 date: item.date,
-                title: "\(L("Sparplan", "Savings plan")): \(item.title)",
+                title: "\(Strings.Finance.savingsPlan): \(item.title)",
                 notes: item.isin,
                 amountCents: item.amountCents,
                 iban: "",
@@ -1214,7 +1214,7 @@ public enum TradeRepublicDepotApplier {
             }
             let opening = LedgerEntry(
                 date: startDay,
-                title: L("Startsaldo", "Opening balance"),
+                title: Strings.Finance.openingBalance,
                 notes: "Typ: Startsaldo",
                 amountCents: liveCents - later,
                 kind: .adjustment,
@@ -1273,7 +1273,7 @@ public enum TradeRepublicOpeningBalance {
         }) else { return }
         context.insert(LedgerEntry(
             date: Calendar.current.startOfDay(for: date),
-            title: L("Startsaldo", "Opening balance"),
+            title: Strings.Finance.openingBalance,
             notes: "Typ: Startsaldo",
             amountCents: cents,
             kind: .adjustment,

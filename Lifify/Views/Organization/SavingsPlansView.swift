@@ -20,7 +20,7 @@ struct SavingsPlansView: View {
         List {
             totalsSection
             if plans.isEmpty {
-                Text(L("Keine Sparpläne.", "No savings plans."))
+                Text(Strings.Finance.noSavingsPlans)
                     .foregroundStyle(.secondary)
                     .appGlassRow()
             } else {
@@ -32,7 +32,7 @@ struct SavingsPlansView: View {
             executionsSection
         }
         .appGlassList()
-        .navigationTitle(L("Sparpläne", "Savings plans"))
+        .navigationTitle(Strings.Finance.savingsPlans)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
         .sheet(item: $editedPlan) { plan in
@@ -55,13 +55,13 @@ struct SavingsPlansView: View {
     private var totalsSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L("Alle aktiven Sparpläne", "All active savings plans"))
+                Text(Strings.Finance.allActiveSavingsPlans)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 HStack {
-                    total(L("Pro Woche", "Per week"), cents: SavingsPlanFixedCosts.weeklyCostCents(of: plans), alignment: .leading)
+                    total(Strings.Finance.perWeek, cents: SavingsPlanFixedCosts.weeklyCostCents(of: plans), alignment: .leading)
                     Spacer()
-                    total(L("Pro Monat", "Per month"), cents: SavingsPlanFixedCosts.monthlyCostCents(of: plans), alignment: .trailing)
+                    total(Strings.Finance.perMonth, cents: SavingsPlanFixedCosts.monthlyCostCents(of: plans), alignment: .trailing)
                 }
                 Text(CalendarService.savingsPlanScheduleText(cadence: .weekly))
                     .font(.caption)
@@ -87,7 +87,7 @@ struct SavingsPlansView: View {
     private var executionsSection: some View {
         Section {
             if bookedExecutions.isEmpty {
-                Text(L("In diesem Zeitraum liegt keine Ausführung.", "There is no execution in this period."))
+                Text(Strings.Finance.thereIsNoExecutionInThis)
                     .foregroundStyle(.secondary)
             }
             ForEach(bookedExecutions) { entry in
@@ -103,7 +103,7 @@ struct SavingsPlansView: View {
                 }
             }
         } header: {
-            Text(L("Gebuchte Sparpläne", "Booked savings plans"))
+            Text(Strings.Finance.bookedSavingsPlans)
         }
         .appGlassRow()
     }
@@ -152,11 +152,11 @@ private struct SavingsPlanLabel: View {
     }
 
     private var subtitle: String {
-        let account = checkingName.isEmpty ? L("Girokonto", "Checking account") : checkingName
+        let account = checkingName.isEmpty ? Strings.Finance.checkingAccount : checkingName
         if let next = plan.nextExecution() {
-            return "\(plan.cadence.label) · \(L("Nächste", "Next")) \(AppDate.numeric(next)) · \(account)"
+            return "\(plan.cadence.label) · \(Strings.Finance.next) \(AppDate.numeric(next)) · \(account)"
         }
-        return "\(plan.cadence.label) · \(L("Letzte", "Last")) \(AppDate.numeric(plan.lastExecution)) · \(account)"
+        return "\(plan.cadence.label) · \(Strings.Finance.last) \(AppDate.numeric(plan.lastExecution)) · \(account)"
     }
 }
 
@@ -174,22 +174,22 @@ private func savingsPlanRow(
         checkingName: accounts.first { $0.id == plan.checkingAccountID }?.name ?? ""
     )
     .contextMenu {
-        Button(L("Bearbeiten", "Edit")) { onEdit(plan) }
-        Button(L("Was wäre wenn", "What if")) { onTest(plan) }
-        Button(L("Löschen", "Delete"), role: .destructive) { onDelete(plan) }
+        Button(Strings.General.edit) { onEdit(plan) }
+        Button(Strings.Finance.whatIf) { onTest(plan) }
+        Button(Strings.General.delete, role: .destructive) { onDelete(plan) }
     }
     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
         Button(role: .destructive) { onDelete(plan) } label: {
-            Label(L("Löschen", "Delete"), systemImage: "trash")
+            Label(Strings.General.delete, systemImage: "trash")
         }
     }
     .swipeActions(edge: .leading, allowsFullSwipe: false) {
         Button { onEdit(plan) } label: {
-            Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+            Label(Strings.General.edit, systemImage: "pencil")
         }
         .appAccentTint()
         Button { onTest(plan) } label: {
-            Label(L("Was wäre wenn", "What if"), systemImage: "wand.and.stars")
+            Label(Strings.Finance.whatIf, systemImage: "wand.and.stars")
         }
     }
 }
@@ -223,29 +223,29 @@ private struct SavingsPlanEditor: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Name", "Name"), text: $name)
-                TextField(L("Betrag", "Amount"), text: $amount)
+                TextField(Strings.General.name, text: $name)
+                TextField(Strings.Finance.amount, text: $amount)
                     .keyboardType(.decimalPad)
-                Picker(L("Rhythmus", "Cadence"), selection: $cadence) {
+                Picker(Strings.Finance.cadence, selection: $cadence) {
                     ForEach(Cadence.allCases) { Text($0.label).tag($0) }
                 }
-                Picker(L("Abbuchungskonto", "Debit account"), selection: $checkingAccountID) {
+                Picker(Strings.Finance.debitAccount, selection: $checkingAccountID) {
                     ForEach(debitAccounts) { account in
                         Text(account.name).tag(account.id)
                     }
                 }
-                DatePicker(L("Letzte Ausführung", "Last execution"), selection: $lastExecution, displayedComponents: .date)
+                DatePicker(Strings.Finance.lastExecution, selection: $lastExecution, displayedComponents: .date)
             }
             .appGlassList()
-            .navigationTitle(L("Sparplan bearbeiten", "Edit savings plan"))
+            .navigationTitle(Strings.Finance.editSavingsPlan)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: fillDefaultAccount)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }

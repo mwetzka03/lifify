@@ -31,16 +31,13 @@ struct WorkoutBackfillView: View {
         NavigationStack {
             AppForm {
                 Section {
-                    DatePicker(L("Beginn", "Start"), selection: $start, in: ...Date.now)
-                    Stepper("\(L("Dauer", "Length")): \(minutes) min", value: $minutes, in: 5...300, step: 5)
+                    DatePicker(Strings.General.start, selection: $start, in: ...Date.now)
+                    Stepper("\(Strings.Health.length): \(minutes) min", value: $minutes, in: 5...300, step: 5)
                 }
                 Section {
-                    Toggle(L("Standardwerte übernehmen", "Use the usual values"), isOn: $usesPlanValues)
+                    Toggle(Strings.Health.useTheUsualValues, isOn: $usesPlanValues)
                 } header: {
-                    InfoHeader(L("Sätze", "Sets"), info: L(
-                        "Übernimmt Gewichte und Wiederholungen, wie sie der Plan gerade zeigt; sie folgen den letzten Trainings. Ausgeschaltet trägst du jeden Satz selbst ein.",
-                        "Takes weights and repetitions as the plan shows them now; they follow the last trainings. Turned off, you enter each set yourself."
-                    ))
+                    InfoHeader(Strings.Health.sets2, info: Strings.Health.takesWeightsAndRepetitionsAsThe)
                 }
                 if !usesPlanValues {
                     ForEach($exercises) { $exercise in
@@ -52,14 +49,14 @@ struct WorkoutBackfillView: View {
                     }
                 }
             }
-            .navigationTitle(L("Training nachtragen", "Add past workout"))
+            .navigationTitle(Strings.Health.addPastWorkout)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save"), action: save)
+                    Button(Strings.General.save2, action: save)
                 }
             }
         }
@@ -68,7 +65,7 @@ struct WorkoutBackfillView: View {
     /// One set with weight and repetitions; zero repetitions leave it out.
     private func setRow(index: Int, set: Binding<WorkoutSessionSet>) -> some View {
         HStack {
-            Text("\(L("Satz", "Set")) \(index + 1)")
+            Text("\(Strings.Health.set) \(index + 1)")
             Spacer()
             TextField("kg", value: set.weightKg, format: .number.precision(.fractionLength(0...2)))
                 .keyboardType(.decimalPad)

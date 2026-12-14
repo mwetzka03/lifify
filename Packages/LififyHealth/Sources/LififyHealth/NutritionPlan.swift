@@ -13,9 +13,9 @@ public enum BodySex: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .female: L("Weiblich", "Female")
-        case .male: L("Männlich", "Male")
-        case .unspecified: L("Keine Angabe", "Unspecified")
+        case .female: Strings.Health.female
+        case .male: Strings.Health.male
+        case .unspecified: Strings.Health.unspecified
         }
     }
 
@@ -52,9 +52,9 @@ public enum BodyGoal: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .loseFat: L("Fett verlieren", "Lose fat")
-        case .maintain: L("Halten", "Maintain")
-        case .gainMuscle: L("Muskeln aufbauen", "Build muscle")
+        case .loseFat: Strings.Health.loseFat
+        case .maintain: Strings.Health.maintain
+        case .gainMuscle: Strings.Health.buildMuscle
         }
     }
 
@@ -207,20 +207,20 @@ public enum Nutrient: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .calories: L("Kalorien", "Calories")
-        case .protein: L("Eiweiß", "Protein")
-        case .carbohydrate: L("Kohlenhydrate", "Carbohydrates")
-        case .fat: L("Fett", "Fat")
-        case .saturatedFat: L("Gesättigte Fettsäuren", "Saturated fat")
-        case .omega3: L("Omega-3", "Omega-3")
-        case .omega6: L("Omega-6", "Omega-6")
-        case .fiber: L("Ballaststoffe", "Fiber")
-        case .vitaminD: L("Vitamin D", "Vitamin D")
-        case .vitaminB12: L("Vitamin B12", "Vitamin B12")
-        case .vitaminC: L("Vitamin C", "Vitamin C")
-        case .calcium: L("Kalzium", "Calcium")
-        case .iron: L("Eisen", "Iron")
-        case .magnesium: L("Magnesium", "Magnesium")
+        case .calories: Strings.Health.calories
+        case .protein: Strings.Health.protein
+        case .carbohydrate: Strings.Health.carbohydrates
+        case .fat: Strings.Health.fat
+        case .saturatedFat: Strings.Health.saturatedFat
+        case .omega3: Strings.Health.omega3
+        case .omega6: Strings.Health.omega6
+        case .fiber: Strings.Health.fiber
+        case .vitaminD: Strings.Health.vitaminD
+        case .vitaminB12: Strings.Health.vitaminB12
+        case .vitaminC: Strings.Health.vitaminC
+        case .calcium: Strings.Health.calcium
+        case .iron: Strings.Health.iron
+        case .magnesium: Strings.Health.magnesium
         }
     }
 }
@@ -238,12 +238,12 @@ public enum MealKind: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .whole: L("Unverarbeitet", "Whole food")
-        case .balanced: L("Ausgewogen", "Balanced")
-        case .hearty: L("Deftig", "Hearty")
-        case .sweet: L("Süß", "Sweet")
-        case .fastFood: L("Fast Food", "Fast food")
-        case .alcohol: L("Alkohol", "Alcohol")
+        case .whole: Strings.Health.wholeFood
+        case .balanced: Strings.Health.balanced
+        case .hearty: Strings.Health.hearty
+        case .sweet: Strings.Health.sweet
+        case .fastFood: Strings.Health.fastFood
+        case .alcohol: Strings.Health.alcohol
         }
     }
 
@@ -375,19 +375,19 @@ public struct MealRecord: Codable, Identifiable, Equatable {
 /// Texts of the nutrition area.
 public enum NutritionCopy {
     public static var recognitionPending: String {
-        L("Die Erkennung ist noch nicht verbunden.", "Recognition is not connected yet.")
+        Strings.Health.recognitionIsNotConnectedYet
     }
 
     public static var recognitionFailed: String {
-        L("Die Erkennung hat nicht geantwortet. Die Werte kannst du selbst setzen.", "Recognition did not answer. You can set the values yourself.")
+        Strings.Health.recognitionDidNotAnswerYouCan
     }
 
     public static var recognizing: String {
-        L("Das Foto wird gelesen.", "The photo is being read.")
+        Strings.Health.thePhotoIsBeingRead
     }
 
     public static var emptyDay: String {
-        L("Noch keine Mahlzeit an diesem Tag.", "No meal on this day yet.")
+        Strings.Health.noMealOnThisDayYet
     }
 
     public static var calorieChallenge: String {
@@ -397,9 +397,9 @@ public enum NutritionCopy {
     /// The challenge title of a goal.
     public static func challengeTitle(for goal: BodyGoal) -> String {
         switch goal {
-        case .loseFat: L("Kaloriendefizit", "Calorie deficit")
-        case .maintain: L("Kalorien halten", "Hold calories")
-        case .gainMuscle: L("Muskelaufbau", "Build muscle")
+        case .loseFat: Strings.Health.calorieDeficit
+        case .maintain: Strings.Health.holdCalories
+        case .gainMuscle: Strings.Health.buildMuscle2
         }
     }
 

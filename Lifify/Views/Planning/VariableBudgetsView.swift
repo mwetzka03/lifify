@@ -66,7 +66,7 @@ struct VariableBudgetsView: View {
                                 .font(.subheadline)
                         }
                         ProgressView(value: min(Double(spent) / Double(max(planned, 1)), 1))
-                        Text("\(L("Verfügbar", "Available")): \(Money.string(cents: planned - spent))")
+                        Text("\(Strings.Finance.available): \(Money.string(cents: planned - spent))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Text(accountCaption(budget))
@@ -79,14 +79,14 @@ struct VariableBudgetsView: View {
                     Button(role: .destructive) {
                         delete(budget)
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                     Button {
                         editing = budget
                     } label: {
-                        Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        Label(Strings.General.edit, systemImage: "pencil")
                     }
                     .appAccentTint()
                 }
@@ -98,11 +98,11 @@ struct VariableBudgetsView: View {
         }
         .overlay {
             if visibleBudgets.isEmpty {
-                ContentUnavailableView(L("Keine variablen Kosten", "No variable costs"), systemImage: "gauge.with.dots.needle.67percent")
+                ContentUnavailableView(Strings.Finance.noVariableCosts, systemImage: "gauge.with.dots.needle.67percent")
             }
         }
         .appGlassList()
-        .navigationTitle(L("Variable Kosten", "Variable costs"))
+        .navigationTitle(Strings.Finance.variableCosts)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { VariableBudgetForm(budget: nil) }
         .sheet(item: $editing) { VariableBudgetForm(budget: $0) }
@@ -146,7 +146,7 @@ struct VariableBudgetsView: View {
     /// Describes a budget's accounts.
     private func accountCaption(_ budget: VariableBudget) -> String {
         if VariableBudgetAccounts.storedIDs(for: budget.id) == nil, budget.accountID == nil {
-            return L("Alle Konten", "All accounts")
+            return Strings.General.allAccounts
         }
         let names = VariableBudgetAccounts.targets(for: budget, cashAccountIDs: cashIDs).compactMap { id in
             accounts.first { $0.id == id }?.name
@@ -214,10 +214,7 @@ private struct VariableBudgetDetailView: View {
                 .appGlassRow()
             }
             if assigned.isEmpty {
-                Text(L(
-                    "In diesem Zeitraum sind keine Buchungen zugeordnet.",
-                    "No transactions are assigned in this period."
-                ))
+                Text(Strings.Finance.noTransactionsAreAssignedInThis)
                 .foregroundStyle(.secondary)
             } else {
                 ForEach(assigned) { entry in
@@ -236,12 +233,12 @@ private struct VariableBudgetDetailView: View {
                         Button(role: .destructive) {
                             unassign(entry)
                         } label: {
-                            Label(L("Lösen", "Unlink"), systemImage: "link.badge.minus")
+                            Label(Strings.Finance.unlink, systemImage: "link.badge.minus")
                         }
                     }
                     .swipeActions(edge: .leading, allowsFullSwipe: false) {
                         Button { editedEntry = entry } label: {
-                            Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                            Label(Strings.General.edit, systemImage: "pencil")
                         }
                         .appAccentTint()
                     }
@@ -254,7 +251,7 @@ private struct VariableBudgetDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { showingAdder = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel(L("Buchungen hinzufügen", "Add bookings"))
+                    .accessibilityLabel(Strings.Finance.addBookings)
             }
         }
         .sheet(isPresented: $showingAdder) { BudgetBookingAdder(budget: budget) }
@@ -309,9 +306,9 @@ struct VariableBudgetForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Name", "Name"), text: $name)
-                TextField(L("Monatsbetrag", "Monthly amount"), text: $amount).keyboardType(.decimalPad)
-                SymbolPicker(title: L("Symbol", "Icon"), selection: $icon)
+                TextField(Strings.General.name, text: $name)
+                TextField(Strings.Finance.monthlyAmount, text: $amount).keyboardType(.decimalPad)
+                SymbolPicker(title: Strings.General.icon, selection: $icon)
                 Section {
                     ForEach(cashAccounts) { account in
                         Button {
@@ -334,22 +331,19 @@ struct VariableBudgetForm: View {
                         .buttonStyle(.borderless)
                     }
                 } header: {
-                    InfoHeader(L("Konten", "Accounts"), info: L(
-                        "Der Betrag wird gleichmäßig auf die gewählten Konten verteilt. Ohne Auswahl gilt er für alle Konten.",
-                        "The amount is split evenly across the selected accounts. With no selection it applies to every account."
-                    ))
+                    InfoHeader(Strings.General.accounts, info: Strings.Finance.theAmountIsSplitEvenlyAcross)
                 }
                 .appGlassRow()
                 PayeeRulesSection(rules: $rules, newRule: $newRule, showingPicker: $showingPayeePicker)
-                TextField(L("Notiz", "Note"), text: $notes, axis: .vertical)
+                TextField(Strings.Finance.note, text: $notes, axis: .vertical)
             }
             .payeeRulePicker(isPresented: $showingPayeePicker, rules: $rules)
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neue variable Kosten", "New variable cost") : L("Variable Kosten bearbeiten", "Edit variable cost"))
+            .navigationTitle(existing == nil ? Strings.Finance.newVariableCost : Strings.Finance.editVariableCost)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }
@@ -426,21 +420,18 @@ private struct BudgetBookingAdder: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    InfoHeader(L("Buchungen", "Bookings"), info: L(
-                        "Gewählte Buchungen gehören danach zu dieser variablen Kosten, auch wenn sie vorher woanders zugeordnet waren.",
-                        "Picked bookings then belong to this variable cost, even if they were assigned elsewhere before."
-                    ))
+                    InfoHeader(Strings.Finance.bookings, info: Strings.Finance.pickedBookingsThenBelongToThis)
                 }
             }
-            .searchable(text: $query, prompt: L("Buchung suchen", "Search bookings"))
-            .navigationTitle(L("Buchungen hinzufügen", "Add bookings"))
+            .searchable(text: $query, prompt: Strings.Finance.searchBookings)
+            .navigationTitle(Strings.Finance.addBookings)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Abbrechen", "Cancel")) { dismiss() }
+                    Button(Strings.General.cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Hinzufügen", "Add")) {
+                    Button(Strings.Finance.add) {
                         for entry in entries where chosen.contains(entry.id) {
                             BookingTarget.variableBudget(budget.id).apply(to: entry, context: context)
                             VariableBudgetAccounts.include(entry.accountID, in: budget)

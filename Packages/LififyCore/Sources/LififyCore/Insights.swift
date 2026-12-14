@@ -64,8 +64,8 @@ public enum Insights {
         guard let result = compare(known, split: \.trained, value: { Double($0.spentCents ?? 0) }) else { return nil }
         let percent = Int((abs(result.gap) * 100).rounded())
         let text = result.gap < 0
-            ? L("An Trainingstagen gibst du \(percent) % weniger aus als an anderen Tagen.", "On training days you spend \(percent) % less than on other days.")
-            : L("An Trainingstagen gibst du \(percent) % mehr aus als an anderen Tagen.", "On training days you spend \(percent) % more than on other days.")
+            ? Strings.General.onTrainingDaysYouSpendPercent(percent)
+            : Strings.General.onTrainingDaysYouSpendPercent2(percent)
         return (Insight(id: "spending", text: text, days: result.days), abs(result.gap))
     }
 
@@ -79,10 +79,7 @@ public enum Insights {
         let activeRate = share(active, \.fastFood)
         guard quietRate - activeRate >= minimumGap else { return nil }
         let steps = quietSteps.formatted(.number.locale(Locale(identifier: "de_DE")))
-        let text = L(
-            "Nach Tagen unter \(steps) Schritten isst du öfter Fast Food: an \(Int((quietRate * 100).rounded())) % statt \(Int((activeRate * 100).rounded())) % der Tage.",
-            "After days under \(steps) steps you eat fast food more often: on \(Int((quietRate * 100).rounded())) % instead of \(Int((activeRate * 100).rounded())) % of days."
-        )
+        let text = Strings.General.afterDaysUnderStepsYouEat(steps, Int((quietRate * 100).rounded()), Int((activeRate * 100).rounded()))
         return (Insight(id: "fastFood", text: text, days: (quiet.count, active.count)), quietRate - activeRate)
     }
 
@@ -94,12 +91,12 @@ public enum Insights {
         let text: String
         if id == "energy" {
             text = higher
-                ? L("An Trainingstagen bewertest du deine Energie höher.", "On training days you rate your energy higher.")
-                : L("An Trainingstagen bewertest du deine Energie niedriger.", "On training days you rate your energy lower.")
+                ? Strings.General.onTrainingDaysYouRateYour
+                : Strings.General.onTrainingDaysYouRateYour2
         } else {
             text = higher
-                ? L("An Trainingstagen bewertest du deine Stimmung besser.", "On training days you rate your mood better.")
-                : L("An Trainingstagen bewertest du deine Stimmung schlechter.", "On training days you rate your mood lower.")
+                ? Strings.General.onTrainingDaysYouRateYour3
+                : Strings.General.onTrainingDaysYouRateYour4
         }
         return (Insight(id: id, text: text, days: result.days), abs(result.gap))
     }

@@ -59,7 +59,7 @@ extension WorkoutPlan {
 
     /// The default name of a copy, such as "Push (Kopie)".
     public var copyName: String {
-        L("\(name) (Kopie)", "\(name) (copy)")
+        Strings.General.copy(name)
     }
 }
 

@@ -113,7 +113,7 @@ public enum PortfolioConsolidation {
             changed = true
         }
         if portfolios.count == 1, let only = portfolios.first, isGeneratedName(only.name) {
-            only.name = L("Depot", "Portfolio")
+            only.name = Strings.General.portfolio
             changed = true
         }
         if changed { try? context.save() }

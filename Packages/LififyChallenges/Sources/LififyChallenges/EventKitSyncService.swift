@@ -54,7 +54,7 @@ public final class EventKitSyncService: ObservableObject {
             reconcileWorkoutLinks(context: context)
             if promptForAccess {
                 message = String(
-                    format: L("%d Termine und %d Erinnerungen synchronisiert.", "%d events and %d reminders synced."),
+                    format: Strings.Challenges.dEventsAndDRemindersSynced,
                     importedEvents,
                     importedReminders
                 )
@@ -141,7 +141,7 @@ public final class EventKitSyncService: ObservableObject {
             }
         )
         let model = ChallengeCalendarEvent(
-            title: snapshot.title ?? L("Kalenderereignis", "Calendar event"),
+            title: snapshot.title ?? Strings.Challenges.calendarEvent,
             startDate: snapshot.startDate,
             endDate: snapshot.endDate,
             isAllDay: snapshot.isAllDay,

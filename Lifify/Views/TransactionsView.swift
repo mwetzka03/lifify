@@ -33,16 +33,16 @@ struct TransactionsView: View {
             transactionList(list)
         }
         .appGlassCanvas()
-        .navigationTitle(L("Buchungen", "Transactions"))
+        .navigationTitle(Strings.General.transactions)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, prompt: L("Titel oder Notiz", "Title or note"))
+        .searchable(text: $search, prompt: Strings.Finance.titleOrNote)
         .toolbar {
             Menu {
                 ForEach(BookingCategory.manualChoices) { category in
                     Button(category.label) { newBookingCategory = category }
                 }
             } label: {
-                Label(L("Buchung hinzufügen", "Add transaction"), systemImage: "plus")
+                Label(Strings.Finance.addTransaction, systemImage: "plus")
             }
         }
         .sheet(item: $newBookingCategory) { category in
@@ -69,11 +69,11 @@ struct TransactionsView: View {
         .overlay {
             if filtered.isEmpty {
                 ContentUnavailableView(
-                    L("Keine Buchungen", "No transactions"),
+                    Strings.Finance.noTransactions,
                     systemImage: "list.bullet.rectangle",
                     description: Text(entries.isEmpty
-                        ? L("Erfasse eine Einnahme, Ausgabe, Umbuchung oder Saldo-Korrektur.", "Add income, an expense, a transfer or a balance adjustment.")
-                        : L("In diesem Zeitraum und Konto liegen keine Buchungen.", "There are no transactions in this period and account."))
+                        ? Strings.Finance.addIncomeAnExpenseATransfer
+                        : Strings.Finance.thereAreNoTransactionsInThis2)
                 )
             }
         }
@@ -98,14 +98,14 @@ struct TransactionsView: View {
             Button(role: .destructive) {
                 BookingList.delete(entry, splits: splits, context: context)
             } label: {
-                Label(L("Löschen", "Delete"), systemImage: "trash")
+                Label(Strings.General.delete, systemImage: "trash")
             }
         }
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button {
                 editing = entry
             } label: {
-                Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                Label(Strings.General.edit, systemImage: "pencil")
             }
             .appAccentTint()
         }

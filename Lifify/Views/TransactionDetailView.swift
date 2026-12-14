@@ -53,7 +53,7 @@ struct TransactionDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(L("Fertig", "Done")) { dismiss() }
+                Button(Strings.General.done2) { dismiss() }
             }
         }
         .sheet(isPresented: $showingRefund) {
@@ -74,23 +74,23 @@ struct TransactionDetailView: View {
     @ViewBuilder
     private var summarySection: some View {
         Section {
-            LabeledContent(L("Kategorie", "Category"), value: category.label)
+            LabeledContent(Strings.General.category, value: category.label)
             HStack {
-                Text(L("Betrag", "Amount"))
+                Text(Strings.Finance.amount)
                 Spacer()
                 Text(Money.string(cents: displayAmount))
                     .foregroundStyle(BookingClassification.amountColor(category: category, signed: displayAmount))
             }
             if let remainder = expenseRemainder {
                 HStack {
-                    Text(L("Zählt als", "Counts as"))
+                    Text(Strings.Finance.countsAs)
                     Spacer()
                     Text(Money.string(cents: remainder))
                         .foregroundStyle(BookingClassification.differenceColor(remainder))
                 }
             }
             LabeledContent(
-                L("Datum", "Date"),
+                Strings.Finance.date,
                 value: AppDate.weekdayAndNumeric(entry.date)
             )
         }
@@ -105,18 +105,18 @@ struct TransactionDetailView: View {
                 Button {
                     showingRefund = true
                 } label: {
-                    Label(L("Rückerstattung anlegen", "Add refund"), systemImage: "arrow.uturn.backward.circle")
+                    Label(Strings.Finance.addRefund, systemImage: "arrow.uturn.backward.circle")
                 }
                 Button {
                     showingSplit = true
                 } label: {
-                    Label(L("Ausgabe teilen", "Split expense"), systemImage: "person.2")
+                    Label(Strings.Finance.splitExpense, systemImage: "person.2")
                 }
                 if entry.fixedCostID == nil {
                     Button {
                         showingFixedCost = true
                     } label: {
-                        Label(L("Als Fixkosten anlegen", "Add as fixed cost"), systemImage: "repeat")
+                        Label(Strings.Finance.addAsFixedCost, systemImage: "repeat")
                     }
                 }
             }
@@ -127,7 +127,7 @@ struct TransactionDetailView: View {
                 Button {
                     showingRefundLink = true
                 } label: {
-                    Label(L("Als Rückerstattung verknüpfen", "Link as refund"), systemImage: "arrow.uturn.backward.circle")
+                    Label(Strings.Finance.linkAsRefund, systemImage: "arrow.uturn.backward.circle")
                 }
             }
             .appGlassRow()
@@ -138,7 +138,7 @@ struct TransactionDetailView: View {
     @ViewBuilder
     private var refundSections: some View {
         if category == .refund {
-            Section(L("Ursprüngliche Buchung", "Original transaction")) {
+            Section(Strings.Finance.originalTransaction) {
                 if let original = originalBooking {
                     NavigationLink {
                         TransactionDetailView(entry: original, embedsNavigation: false)
@@ -146,11 +146,11 @@ struct TransactionDetailView: View {
                         linkedBookingLine(original)
                     }
                 } else {
-                    Text(L("Die ursprüngliche Buchung fehlt.", "The original transaction is missing."))
+                    Text(Strings.Finance.theOriginalTransactionIsMissing)
                         .foregroundStyle(.secondary)
                 }
                 if entry.kind == .income {
-                    Button(L("Verknüpfung lösen", "Remove link"), role: .destructive) {
+                    Button(Strings.Finance.removeLink, role: .destructive) {
                         RefundLinkStore.unlink(refundID: entry.id)
                         // The category depends on the link, so the screen closes instead of showing stale data.
                         dismiss()
@@ -160,7 +160,7 @@ struct TransactionDetailView: View {
             .appGlassRow()
         }
         if !linkedRefunds.isEmpty {
-            Section(L("Rückerstattungen", "Refunds")) {
+            Section(Strings.Finance.refunds) {
                 ForEach(linkedRefunds) { refund in
                     NavigationLink {
                         TransactionDetailView(entry: refund, embedsNavigation: false)
@@ -177,11 +177,11 @@ struct TransactionDetailView: View {
     @ViewBuilder
     private var saleSection: some View {
         if category == .portfolioSale {
-            Section(L("Verkauf", "Sale")) {
-                LabeledContent(L("Einkaufspreis", "Purchase price"), value: saleCostText)
-                LabeledContent(L("Verkaufspreis", "Sale price"), value: saleProceedsText)
+            Section(Strings.Finance.sale) {
+                LabeledContent(Strings.Finance.purchasePrice2, value: saleCostText)
+                LabeledContent(Strings.Finance.salePrice, value: saleProceedsText)
                 HStack {
-                    Text(L("Differenz", "Difference"))
+                    Text(Strings.Finance.difference)
                     Spacer()
                     Text(saleDifferenceText)
                         .foregroundStyle(saleDifferenceColor)
@@ -195,7 +195,7 @@ struct TransactionDetailView: View {
     @ViewBuilder
     private var transferSection: some View {
         if let from = account(entry.fromAccountID), let to = account(entry.toAccountID) {
-            Section(L("Beide Buchungen", "Both transactions")) {
+            Section(Strings.Finance.bothTransactions) {
                 accountLine(from, signed: -abs(entry.amountCents))
                 accountLine(to, signed: abs(entry.amountCents))
             }
@@ -207,7 +207,7 @@ struct TransactionDetailView: View {
     @ViewBuilder
     private var assignmentSection: some View {
         if !assignmentRows.isEmpty {
-            Section(L("Zuordnung", "Assignment")) {
+            Section(Strings.Finance.assignment) {
                 ForEach(assignmentRows) { row in
                     LabeledContent(row.title, value: row.value)
                 }
@@ -219,18 +219,18 @@ struct TransactionDetailView: View {
     /// The accounts the booking touches.
     @ViewBuilder
     private var accountsSection: some View {
-        Section(L("Konten", "Accounts")) {
+        Section(Strings.General.accounts) {
             if let account = account(entry.accountID) {
-                LabeledContent(L("Konto", "Account"), value: account.name)
+                LabeledContent(Strings.General.account, value: account.name)
                 if !account.iban.isEmpty {
                     LabeledContent("IBAN", value: account.iban)
                 }
             }
             if let account = account(entry.fromAccountID) {
-                LabeledContent(L("Von", "From"), value: account.name)
+                LabeledContent(Strings.General.from, value: account.name)
             }
             if let account = account(entry.toAccountID) {
-                LabeledContent(L("Nach", "To"), value: account.name)
+                LabeledContent(Strings.Finance.to, value: account.name)
             }
         }
         .appGlassRow()
@@ -240,20 +240,20 @@ struct TransactionDetailView: View {
     @ViewBuilder
     private var detailsSection: some View {
         if !entry.notes.isEmpty {
-            Section(L("Buchungsdetails", "Transaction details")) {
+            Section(Strings.Finance.transactionDetails) {
                 if !importDetails.isEmpty {
                     Text(importDetails)
                         .textSelection(.enabled)
                 }
                 if !importIBANs.sender.isEmpty {
                     LabeledContent(
-                        L("Sender-IBAN", "Sender IBAN"),
+                        Strings.Finance.senderIban,
                         value: importIBANs.sender
                     )
                 }
                 if !importIBANs.recipient.isEmpty {
                     LabeledContent(
-                        L("Empfänger-IBAN", "Recipient IBAN"),
+                        Strings.Finance.recipientIban,
                         value: importIBANs.recipient
                     )
                 }
@@ -270,7 +270,7 @@ struct TransactionDetailView: View {
             guard let pool = pools.first(where: { $0.id == split.targetID }) else { continue }
             rows.append(AssignmentLine(
                 id: "pool-\(split.id.uuidString)",
-                title: L("Budgetpool", "Budget pool"),
+                title: Strings.Finance.budgetPool,
                 value: "\(pool.name) · \(Money.string(cents: split.amountCents))"
             ))
         }
@@ -278,14 +278,14 @@ struct TransactionDetailView: View {
            let group = expenseGroups.first(where: { $0.id == groupID }) {
             rows.append(AssignmentLine(
                 id: "group-\(group.id.uuidString)",
-                title: L("Ausgabengruppe", "Expense group"),
+                title: Strings.Finance.expenseGroup,
                 value: group.name
             ))
         }
         if let fixedID = entry.fixedCostID, let cost = fixedCosts.first(where: { $0.id == fixedID }) {
             rows.append(AssignmentLine(
                 id: "fixed-\(cost.id.uuidString)",
-                title: L("Fixkosten", "Fixed cost"),
+                title: Strings.Finance.fixedCost,
                 value: cost.name
             ))
         }
@@ -297,7 +297,7 @@ struct TransactionDetailView: View {
            let budget = variableBudgets.first(where: { $0.id == variableID }) {
             rows.append(AssignmentLine(
                 id: "variable-\(budget.id.uuidString)",
-                title: L("Variable Kosten", "Variable cost"),
+                title: Strings.Finance.variableCost,
                 value: budget.name
             ))
         }
@@ -305,14 +305,14 @@ struct TransactionDetailView: View {
             guard let budget = variableBudgets.first(where: { $0.id == split.targetID }) else { continue }
             rows.append(AssignmentLine(
                 id: "variable-split-\(split.id.uuidString)",
-                title: L("Variable Kosten", "Variable cost"),
+                title: Strings.Finance.variableCost,
                 value: "\(budget.name) · \(Money.string(cents: split.amountCents))"
             ))
         }
         if let shoppingID = entry.shoppingItemID, let item = shopping.first(where: { $0.id == shoppingID }) {
             rows.append(AssignmentLine(
                 id: "shopping-\(item.id.uuidString)",
-                title: L("Einkauf", "Shopping"),
+                title: Strings.Finance.shopping,
                 value: item.name
             ))
         }
@@ -320,7 +320,7 @@ struct TransactionDetailView: View {
            let forecast = TransferForecastStore.all().first(where: { $0.id == forecastID }) {
             rows.append(AssignmentLine(
                 id: "transfer-\(forecast.id.uuidString)",
-                title: L("Umbuchungsprognose", "Transfer forecast"),
+                title: Strings.Finance.transferForecast,
                 value: forecast.name
             ))
         }
@@ -328,7 +328,7 @@ struct TransactionDetailView: View {
            let forecast = incomeForecasts.first(where: { $0.id == forecastID }) {
             rows.append(AssignmentLine(
                 id: "income-\(forecast.id.uuidString)",
-                title: L("Einnahmenprognose", "Income forecast"),
+                title: Strings.Finance.incomeForecast2,
                 value: forecast.name
             ))
         }

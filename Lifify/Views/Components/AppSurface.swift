@@ -56,14 +56,14 @@ enum AppPalette: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         // The stored values stay "green", "blue", and "violet", so saved choices and backups keep working.
-        case .green: L("Jade", "Jade")
-        case .blue: L("Ozean", "Ocean")
-        case .bordeaux: L("Bordeaux", "Bordeaux")
-        case .violet: L("Amethyst", "Amethyst")
-        case .brass: L("Messing", "Brass")
-        case .polar: L("Polarlicht", "Polar light")
-        case .sunset: L("Sunset", "Sunset")
-        case .aurora: L("Aurora", "Aurora")
+        case .green: Strings.General.jade
+        case .blue: Strings.General.ocean
+        case .bordeaux: Strings.General.bordeaux
+        case .violet: Strings.General.amethyst
+        case .brass: Strings.General.brass
+        case .polar: Strings.General.polarLight
+        case .sunset: Strings.General.sunset
+        case .aurora: Strings.General.aurora
         }
     }
 

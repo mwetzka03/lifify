@@ -110,15 +110,12 @@ public enum BankImportError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unreadableFile: L("Datei konnte nicht gelesen werden.", "The file could not be read.")
-        case .unsupportedCSV: L("CSV-Spalten wurden nicht erkannt.", "CSV columns were not recognized.")
-        case .unsupportedPDF: L("Dieses PDF ist kein Kontoauszug.", "This PDF is not a bank statement.")
-        case .pdfUseTradeRepublicImport: L(
-            "PDF-Dateien gehören in den separaten Trade-Republic-Import.",
-            "PDF files belong in the separate Trade Republic import."
-        )
-        case .invalidXML: L("CAMT-XML ist ungültig.", "The CAMT XML is invalid.")
-        case .missingAccount: L("Das gewählte Konto wurde nicht gefunden.", "The selected account was not found.")
+        case .unreadableFile: Strings.Finance.theFileCouldNotBeRead
+        case .unsupportedCSV: Strings.Finance.csvColumnsWereNotRecognized
+        case .unsupportedPDF: Strings.Finance.thisPdfIsNotABank
+        case .pdfUseTradeRepublicImport: Strings.Finance.pdfFilesBelongInTheSeparate
+        case .invalidXML: Strings.Finance.theCamtXmlIsInvalid
+        case .missingAccount: Strings.Finance.theSelectedAccountWasNotFound
         }
     }
 }
@@ -213,9 +210,9 @@ public enum BankImportService {
             let reference = field(at: referenceIndex, from: fields)
             let counterpartyName = field(at: counterpartyNameIndex, from: fields)
             let title = [counterpartyName, bookingText, purpose]
-                .first(where: { !$0.isEmpty }) ?? L("Importierte Buchung", "Imported transaction")
+                .first(where: { !$0.isEmpty }) ?? Strings.Finance.importedTransaction
             let legacyTitle = [purpose, bookingText, counterpartyName]
-                .first(where: { !$0.isEmpty }) ?? L("Importierte Buchung", "Imported transaction")
+                .first(where: { !$0.isEmpty }) ?? Strings.Finance.importedTransaction
             let ownIBAN = field(at: ownIBANIndex, from: fields)
             let genericIBAN = ibanIndex.flatMap { fields.indices.contains($0) ? fields[$0] : nil } ?? ""
             var senderIBAN = senderIBANIndex.flatMap { fields.indices.contains($0) ? fields[$0] : nil } ?? ""
@@ -228,10 +225,10 @@ public enum BankImportService {
                 if recipientIBAN.isEmpty { recipientIBAN = genericIBAN }
             }
             let details = [
-                bookingText.isEmpty ? nil : "\(L("Buchungstext", "Booking text")): \(bookingText)",
-                purpose.isEmpty ? nil : "\(L("Verwendungszweck", "Purpose")): \(purpose)",
-                reference.isEmpty ? nil : "\(L("Referenz", "Reference")): \(reference)",
-                counterpartyName.isEmpty ? nil : "\(L("Gegenpartei", "Counterparty")): \(counterpartyName)"
+                bookingText.isEmpty ? nil : "\(Strings.Finance.bookingText): \(bookingText)",
+                purpose.isEmpty ? nil : "\(Strings.Finance.purpose): \(purpose)",
+                reference.isEmpty ? nil : "\(Strings.Finance.reference): \(reference)",
+                counterpartyName.isEmpty ? nil : "\(Strings.Finance.counterparty): \(counterpartyName)"
             ]
             .compactMap { $0 }
             .joined(separator: "\n")
@@ -288,7 +285,7 @@ public enum BankImportService {
         )
         return ImportedTransaction(
             date: date,
-            title: title.isEmpty ? L("Importierte Buchung", "Imported transaction") : title,
+            title: title.isEmpty ? Strings.Finance.importedTransaction : title,
             notes: notes,
             amountCents: amount,
             iban: iban,
@@ -347,8 +344,8 @@ public enum BankImportService {
     /// Writes sender and recipient IBAN into the notes.
     public static func ibanNotes(sender: String, recipient: String) -> String {
         [
-            sender.isEmpty ? nil : "\(L("Sender-IBAN", "Sender IBAN")): \(sender)",
-            recipient.isEmpty ? nil : "\(L("Empfänger-IBAN", "Recipient IBAN")): \(recipient)"
+            sender.isEmpty ? nil : "\(Strings.Finance.senderIban): \(sender)",
+            recipient.isEmpty ? nil : "\(Strings.Finance.recipientIban): \(recipient)"
         ]
         .compactMap { $0 }
         .joined(separator: "\n")
@@ -535,7 +532,7 @@ private final class CAMTParserDelegate: NSObject, XMLParserDelegate {
                 )
                 rows.append(ImportedTransaction(
                     date: date,
-                    title: title.isEmpty ? L("CAMT-Buchung", "CAMT transaction") : title,
+                    title: title.isEmpty ? Strings.Finance.camtTransaction : title,
                     notes: BankImportService.ibanNotes(sender: senderIBAN, recipient: recipientIBAN),
                     amountCents: amount,
                     iban: iban,

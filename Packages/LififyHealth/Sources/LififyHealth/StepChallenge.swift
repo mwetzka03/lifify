@@ -23,7 +23,7 @@ public enum StepChallenge {
 
     /// The challenge's title for a goal.
     public static func title(for goal: Int) -> String {
-        L("\(goal.formatted()) Schritte", "\(goal.formatted()) steps")
+        Strings.Health.steps3(goal.formatted())
     }
 
     /// Creates, renames, archives, or revives the challenge to match the goal.
@@ -89,23 +89,20 @@ public enum StepChallenge {
         guard goal > 0 else { return nil }
         guard let steps, let readAt else {
             return CalorieNudge.Note(
-                title: L("Deine Schritte warten 👟", "Your steps are waiting 👟"),
-                body: L("Heute sind \(goal.formatted()) Schritte das Ziel. Kurz Lifify öffnen, damit sie zählen.",
-                        "Today's goal is \(goal.formatted()) steps. Open Lifify for a second so they count.")
+                title: Strings.Health.yourStepsAreWaiting,
+                body: Strings.Health.todaySGoalIsStepsOpen(goal.formatted())
             )
         }
         let time = readAt.formatted(date: .omitted, time: .shortened)
         guard steps < goal else {
             return CalorieNudge.Note(
-                title: L("Schrittziel erreicht", "Step goal reached"),
-                body: L("\(steps.formatted()) Schritte (Stand \(time)). Deine Sneaker sind stolz auf dich 🥳",
-                        "\(steps.formatted()) steps (as of \(time)). Your sneakers are proud of you 🥳")
+                title: Strings.Health.stepGoalReached,
+                body: Strings.Health.stepsAsOfYourSneakersAre(steps.formatted(), time)
             )
         }
         return CalorieNudge.Note(
-            title: L("Fast geschafft 👟", "Almost there 👟"),
-            body: L("\(steps.formatted()) von \(goal.formatted()) Schritten (Stand \(time)). Noch \((goal - steps).formatted()), eine Runde um den Block und das Ziel gehört dir.",
-                    "\(steps.formatted()) of \(goal.formatted()) steps (as of \(time)). \((goal - steps).formatted()) to go, one lap around the block and the goal is yours.")
+            title: Strings.Health.almostThere,
+            body: Strings.Health.ofStepsAsOfToGo(steps.formatted(), goal.formatted(), time, (goal - steps).formatted())
         )
     }
 
@@ -113,10 +110,7 @@ public enum StepChallenge {
     private static func create(context: ModelContext) -> ChallengeItem {
         let challenge = ChallengeItem(
             title: title(for: goal),
-            details: L(
-                "Ein Tag zählt, wenn Apple Health mindestens das Schrittziel meldet. Lifify liest die Schritte beim Öffnen und bucht auch vergangene Tage nach.",
-                "A day counts when Apple Health reports at least the step goal. Lifify reads the steps when it opens and also books past days."
-            ),
+            details: Strings.Health.aDayCountsWhenAppleHealth,
             category: .other,
             recurrence: .daily,
             startDate: Calendar.current.startOfDay(for: AppClock.now),

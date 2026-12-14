@@ -60,19 +60,16 @@ struct EventChallengeTimeSection: View {
 
     var body: some View {
         Group {
-            Picker(L("Filter", "Filter"), selection: $filter) {
+            Picker(Strings.Challenges.filter, selection: $filter) {
                 ForEach(ChallengeTimeFilter.allCases) { Text($0.label).tag($0) }
             }
             LabeledContent {
-                Text("\(remaining) \(L("Min", "min"))")
+                Text("\(remaining) \(Strings.Challenges.min)")
             } label: {
-                SettingLabel(title: L("Noch frei", "Still free"), detail: L(
-                "Nur einmalige Challenges teilen sich einen Termin. Er behält seine Länge, bis jede verknüpfte Challenge abgehakt ist. Dann werden die echten Dauern addiert, das Ende ist der letzte Haken, und der alte Termin wird ersetzt. Sport und Abstinenz bleiben außen vor.",
-                "Only one-time challenges share an event. It keeps its length until every linked challenge is checked off. Then the real durations are added, the end is the last check-off, and the old event is replaced. Sport and abstinence stay out of this."
-            ))
+                SettingLabel(title: Strings.Challenges.stillFree, detail: Strings.Challenges.onlyOneTimeChallengesShareAn)
             }
             if visible.isEmpty {
-                Text(L("Keine passende Challenge.", "No matching challenge."))
+                Text(Strings.Challenges.noMatchingChallenge)
                     .foregroundStyle(.secondary)
             }
             ForEach(visible) { challenge in
@@ -95,7 +92,7 @@ struct EventChallengeTimeSection: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(challenge.title)
-                    Text(minutes.map { "\($0) \(L("Min", "min"))" } ?? L("Ohne Zeit", "Without time"))
+                    Text(minutes.map { "\($0) \(Strings.Challenges.min)" } ?? Strings.Challenges.withoutTime)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -4,17 +4,17 @@ import Foundation
 public enum LinkCaption {
     /// The caption for a linked challenge.
     public static func challenge(_ title: String) -> String {
-        L("Mit Challenge \(title) verknüpft", "Linked to challenge \(title)")
+        Strings.General.linkedToChallenge(title)
     }
 
     /// The caption for a linked group.
     public static func group(_ title: String) -> String {
-        L("Mit Gruppe \(title) verknüpft", "Linked to group \(title)")
+        Strings.General.linkedToGroup(title)
     }
 
     /// The caption for a linked reward.
     public static func reward(_ title: String) -> String {
-        L("Mit Belohnung \(title) verknüpft", "Linked to reward \(title)")
+        Strings.General.linkedToReward(title)
     }
 
     /// One title uses the single-challenge caption. Several are listed together.
@@ -22,10 +22,7 @@ public enum LinkCaption {
         let names = titles.filter { !$0.isEmpty }
         if names.count == 1 { return challenge(names[0]) }
         if names.count > 1 {
-            return L(
-                "Mit Challenges \(countedTitles(names)) verknüpft",
-                "Linked to challenges \(countedTitles(names))"
-            )
+            return Strings.General.linkedToChallenges(countedTitles(names))
         }
         if let fallback, !fallback.isEmpty { return challenge(fallback) }
         return nil
@@ -37,13 +34,13 @@ public enum LinkCaption {
         guard let first = unique.first else { return nil }
         if unique.count == 1, count == 1, let singleDate {
             let when = AppDate.numeric(singleDate)
-            return L("Mit Kalender \(first) · \(when) verknüpft", "Linked to calendar \(first) · \(when)")
+            return Strings.General.linkedToCalendar(first, when)
         }
         if unique.count == 1 {
-            return L("Mit Kalender \(first) · \(count) verknüpft", "Linked to calendar \(first) · \(count)")
+            return Strings.General.linkedToCalendar(first, count)
         }
         let names = unique.prefix(3).joined(separator: ", ")
-        return L("Mit Kalender \(names) verknüpft", "Linked to calendar \(names)")
+        return Strings.General.linkedToCalendar2(names)
     }
 
     /// Collapses repeated titles. Twelve events named Gym become "Gym · 12".

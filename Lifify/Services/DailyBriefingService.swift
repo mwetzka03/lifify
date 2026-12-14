@@ -30,9 +30,9 @@ enum DailyBriefingService {
             items.append((
                 id: "lifify.briefing.\(stamp)",
                 title: NoticeVoice.pick([
-                    L("Dein Tag im Überblick ☀️", "Your day at a glance ☀️"),
-                    L("Bereit für heute? ☀️", "Ready for today? ☀️"),
-                    L("Kurzer Blick auf heute ☀️", "A quick look at today ☀️")
+                    Strings.General.yourDayAtAGlance,
+                    Strings.General.readyForToday,
+                    Strings.General.aQuickLookAtToday
                 ], seed: stamp),
                 body: body(for: day, context: context, calendar: calendar),
                 date: fire

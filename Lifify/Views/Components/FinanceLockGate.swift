@@ -38,12 +38,12 @@ struct FinanceLockGate<Content: View>: View {
             Image(systemName: "lock.fill")
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
-            Text(L("Finanzen sind gesperrt", "Finance is locked"))
+            Text(Strings.General.financeIsLocked)
                 .font(.headline)
             Button {
                 Task { await lock.unlock() }
             } label: {
-                Label(L("Entsperren", "Unlock"), systemImage: "faceid")
+                Label(Strings.General.unlock, systemImage: "faceid")
                     .font(.headline)
                     .padding(.horizontal, 20)
                     .frame(height: 48)

@@ -127,7 +127,7 @@ public enum ImportBalance {
         }
         let entry = LedgerEntry(
             date: date,
-            title: L("Saldo-Korrektur", "Balance adjustment"),
+            title: Strings.General.balanceAdjustment,
             notes: "Typ: Saldo-Korrektur",
             amountCents: currentCents,
             kind: .adjustment,
@@ -144,7 +144,7 @@ public enum ImportBalance {
         pin.date = date
         pin.amountCents = cents
         pin.kind = .adjustment
-        pin.title = L("Saldo-Korrektur", "Balance adjustment")
+        pin.title = Strings.General.balanceAdjustment
         pin.notes = "Typ: Saldo-Korrektur"
         pin.importFingerprint = currentFingerprint
         pin.accountID = accountID
@@ -226,7 +226,7 @@ public enum ImportBalance {
         let day = Calendar.current.startOfDay(for: first)
         let opening = LedgerEntry(
             date: day,
-            title: L("Eröffnungssaldo", "Opening balance"),
+            title: Strings.General.openingBalance,
             amountCents: 0,
             kind: .adjustment,
             accountID: account.id,
@@ -250,7 +250,7 @@ public enum ImportBalance {
         let last = BankImportCursor.date(for: account.id) ?? FinanceClock.now
         let entry = LedgerEntry(
             date: Calendar.current.startOfDay(for: last),
-            title: L("Saldo-Korrektur", "Balance adjustment"),
+            title: Strings.General.balanceAdjustment,
             notes: "Typ: Saldo-Korrektur",
             amountCents: delta,
             kind: delta >= 0 ? .income : .expense,
@@ -292,8 +292,8 @@ public enum ImportBalance {
 
     /// Says whether the booking is titled as an opening balance.
     private static func isOpeningTitle(_ entry: LedgerEntry) -> Bool {
-        entry.title == L("Eröffnungssaldo", "Opening balance")
-            || entry.title == L("Startsaldo", "Opening balance")
+        entry.title == Strings.General.openingBalance
+            || entry.title == Strings.Finance.openingBalance
             || entry.title == "Eröffnungssaldo"
             || entry.title == "Startsaldo"
             || entry.title == "Opening balance"

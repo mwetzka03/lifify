@@ -296,7 +296,7 @@ public enum ChallengeService {
         let price = StreakSettings.price(for: challenge)
         guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: price) == .open else { return false }
         SimulatedDayLedger.book(CoinTransaction(
-            title: "\(L("Streak-Freeze", "Streak freeze")): \(challenge.title)",
+            title: "\(Strings.General.streakFreeze): \(challenge.title)",
             amount: -price,
             referenceID: challenge.id
         ), in: context)

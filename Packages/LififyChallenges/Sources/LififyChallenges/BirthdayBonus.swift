@@ -190,7 +190,7 @@ public enum BirthdayBonusService {
         ))
         SimulatedDayLedger.book(CoinTransaction(
             date: now,
-            title: L("Geburtstag", "Birthday"),
+            title: Strings.Challenges.birthday,
             amount: BirthdayBonus.coins,
             referenceID: reference
         ), in: context)

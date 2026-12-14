@@ -32,7 +32,7 @@ struct ShoppingListView: View {
             itemList
         }
         .appGlassCanvas()
-        .navigationTitle(L("Einkaufszettel", "Shopping list"))
+        .navigationTitle(Strings.Finance.shoppingList)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { ShoppingItemForm(item: nil) }
         .sheet(item: $edited) { ShoppingItemForm(item: $0) }
@@ -49,7 +49,7 @@ struct ShoppingListView: View {
             }
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Angewendet", "Applied"))
+                    Text(Strings.Finance.applied)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(Money.string(cents: bias.applied))
@@ -59,7 +59,7 @@ struct ShoppingListView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(L("Geplant", "Planned"))
+                    Text(Strings.Finance.planned)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(Money.string(cents: bias.planned))
@@ -106,7 +106,7 @@ struct ShoppingListView: View {
                 }
                 .swipeActions(edge: .leading, allowsFullSwipe: false) {
                     Button { edited = item } label: {
-                        Label(L("Bearbeiten", "Edit"), systemImage: "pencil")
+                        Label(Strings.General.edit, systemImage: "pencil")
                     }
                     .appAccentTint()
                 }
@@ -115,7 +115,7 @@ struct ShoppingListView: View {
                         context.delete(item)
                         try? context.save()
                     } label: {
-                        Label(L("Löschen", "Delete"), systemImage: "trash")
+                        Label(Strings.General.delete, systemImage: "trash")
                     }
                 }
                 .appGlassRow()
@@ -123,7 +123,7 @@ struct ShoppingListView: View {
         }
         .appGlassList()
         .overlay {
-            if items.isEmpty { ContentUnavailableView(L("Einkaufszettel ist leer", "Shopping list is empty"), systemImage: "cart") }
+            if items.isEmpty { ContentUnavailableView(Strings.Finance.shoppingListIsEmpty, systemImage: "cart") }
         }
     }
 
@@ -177,22 +177,22 @@ struct ShoppingItemDetailView: View {
         NavigationStack {
             AppForm {
                 Section {
-                    LabeledContent(L("Artikel", "Item"), value: item.name)
-                    LabeledContent(L("Geplanter Betrag", "Planned amount"), value: Money.string(cents: item.amountCents))
+                    LabeledContent(Strings.Finance.item, value: item.name)
+                    LabeledContent(Strings.Finance.plannedAmount, value: Money.string(cents: item.amountCents))
                     if let planned = item.plannedDate {
-                        LabeledContent(L("Geplant am", "Planned on"), value: AppDate.numeric(planned))
+                        LabeledContent(Strings.Finance.plannedOn, value: AppDate.numeric(planned))
                     }
                     HStack {
                         Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(isChecked ? Color.green : Color.secondary)
-                        Text(isChecked ? L("Gekauft", "Purchased") : L("Offen", "Open"))
+                        Text(isChecked ? Strings.Finance.purchased : Strings.General.openText)
                         Spacer()
                     }
                 }
                 .appGlassRow()
-                Section(L("Buchungen", "Transactions")) {
+                Section(Strings.General.transactions) {
                     if bookings.isEmpty {
-                        Text(L("Noch keine Buchung zugeordnet.", "No transaction is assigned yet."))
+                        Text(Strings.Finance.noTransactionIsAssignedYet)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(bookings) { entry in
@@ -222,7 +222,7 @@ struct ShoppingItemDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Fertig", "Done")) { dismiss() }
+                    Button(Strings.General.done2) { dismiss() }
                 }
             }
         }
@@ -257,22 +257,22 @@ struct ShoppingItemForm: View {
     var body: some View {
         NavigationStack {
             AppForm {
-                TextField(L("Artikel", "Item"), text: $name)
-                TextField(L("Geplanter Betrag", "Planned amount"), text: $amount).keyboardType(.decimalPad)
-                TextField(L("Gruppe", "Group"), text: $group)
+                TextField(Strings.Finance.item, text: $name)
+                TextField(Strings.Finance.plannedAmount, text: $amount).keyboardType(.decimalPad)
+                TextField(Strings.General.group, text: $group)
                 TextField("URL", text: $url).textInputAutocapitalization(.never).keyboardType(.URL)
-                TextField(L("Notiz", "Note"), text: $notes, axis: .vertical)
-                Toggle(L("Für einen Gehaltszeitraum planen", "Plan for a salary period"), isOn: $plansDate)
+                TextField(Strings.Finance.note, text: $notes, axis: .vertical)
+                Toggle(Strings.Finance.planForASalaryPeriod, isOn: $plansDate)
                 if plansDate {
-                    AppDateField(title: L("Geplant am", "Planned on"), selection: $plannedDate)
+                    AppDateField(title: Strings.Finance.plannedOn, selection: $plannedDate)
                 }
             }
             .appGlassList()
-            .navigationTitle(existing == nil ? L("Neuer Artikel", "New item") : L("Artikel", "Item"))
+            .navigationTitle(existing == nil ? Strings.Finance.newItem : Strings.Finance.item)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Abbrechen", "Cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Speichern", "Save")) { save() }
+                    Button(Strings.General.save2) { save() }
                 }
             }
         }

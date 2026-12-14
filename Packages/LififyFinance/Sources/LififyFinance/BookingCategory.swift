@@ -20,18 +20,18 @@ public enum BookingCategory: String, CaseIterable, Identifiable {
 
     public var label: String {
         switch self {
-        case .income: L("Einnahme", "Income")
-        case .interest: L("Zinsen", "Interest")
-        case .dividend: L("Dividende", "Dividend")
+        case .income: Strings.General.income
+        case .interest: Strings.Finance.interest
+        case .dividend: Strings.Finance.dividend2
         case .cashback: "Cashback"
-        case .portfolioGift: L("Depotgeschenk", "Portfolio gift")
-        case .expense: L("Ausgabe", "Expense")
-        case .refund: L("Rückerstattung", "Refund")
-        case .portfolioBuy: L("Depotkauf", "Portfolio buy")
-        case .portfolioSale: L("Depotverkauf", "Portfolio sale")
-        case .savingsPlan: L("Sparplan", "Savings plan")
-        case .transfer: L("Umbuchung", "Transfer")
-        case .adjustment: L("Saldo-Korrektur", "Balance adjustment")
+        case .portfolioGift: Strings.Finance.portfolioGift
+        case .expense: Strings.General.expense
+        case .refund: Strings.Finance.refund
+        case .portfolioBuy: Strings.Finance.portfolioBuy
+        case .portfolioSale: Strings.Finance.portfolioSale
+        case .savingsPlan: Strings.Finance.savingsPlan
+        case .transfer: Strings.General.transfer
+        case .adjustment: Strings.General.balanceAdjustment
         }
     }
 
@@ -265,7 +265,7 @@ public enum BookingClassification {
         case .cashback:
             return "Cashback: \(stripped)"
         case .portfolioGift:
-            return "\(L("Depotgeschenk", "Portfolio gift")): \(stripped)"
+            return "\(Strings.Finance.portfolioGift): \(stripped)"
         case .income, .interest, .dividend, .expense, .refund, .transfer, .adjustment:
             return stripped
         }

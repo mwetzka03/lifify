@@ -11,8 +11,8 @@ public enum DashboardPeriodMode: String, CaseIterable, Identifiable {
 
     public var label: String {
         switch self {
-        case .calendarMonth: L("Kalendermonat", "Calendar month")
-        case .salaryPeriod: L("Seit letztem Gehalt", "Since last salary")
+        case .calendarMonth: Strings.Finance.calendarMonth
+        case .salaryPeriod: Strings.Finance.sinceLastSalary
         }
     }
 }
