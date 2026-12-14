@@ -109,6 +109,14 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   a gradient and outline in the style color, the symbol in a filled circle,
   and a springy press. Home notices that ask for something (check off
   today, buy a streak freeze) look the same.
+- Home notices (check off today, reward reminders, streak at risk, reached
+  abstinence steps) sit right under the welcome, under the heading
+  "Notices" with their count, even when there is only one; from three on
+  they are rows in one card. Each has an x in its top right corner. A closed
+  notice stays closed after a restart; one that returns each day (check-off,
+  reward reminder, streak warning) is back the next day, reached steps stay
+  closed (`NoticeDismissals`, link kind `dismissedNotice`, in the challenge
+  backup; closings older than 60 days are dropped).
 - Language (German, English), appearance (system, light, dark), and style
   (green, blue, bordeaux, violet, brass, or random: one of them picked at each
   launch and kept until the app quits; widgets get the same pick).
@@ -293,6 +301,15 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Symbol in einem gefüllten Kreis und ein federnder Druck. Hinweise auf Home,
   die etwas verlangen (heute abhaken, Streak-Freeze kaufen), sehen genauso
   aus.
+- Mitteilungen auf Home (heute abhaken, Belohnungs-Erinnerungen, Streak in
+  Gefahr, erreichte Abstinenz-Stufen) stehen direkt unter der Begrüßung,
+  unter der Überschrift „Mitteilungen“ mit ihrer Zahl, auch wenn es nur eine
+  ist; ab drei sind sie Zeilen einer Karte. Jede hat oben rechts ein x. Eine
+  geschlossene Mitteilung bleibt auch nach einem Neustart zu; eine, die jeden
+  Tag kommt (Abhaken, Belohnungs-Erinnerung, Streak-Warnung), ist am nächsten
+  Tag wieder da, erreichte Stufen bleiben zu (`NoticeDismissals`,
+  Verknüpfungsart `dismissedNotice`, im Challenge-Backup; Schließungen älter
+  als 60 Tage entfallen).
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
   (Grün, Blau, Bordeaux, Violett, Messing oder Zufällig: einer davon, bei jedem
   Start gewählt und bis zum Beenden der App beibehalten; die Widgets bekommen

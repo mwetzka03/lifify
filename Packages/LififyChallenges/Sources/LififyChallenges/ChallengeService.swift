@@ -605,6 +605,8 @@ public enum ChallengeService {
         context: ModelContext
     ) -> Bool {
         guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: reward.price) == .open else { return false }
+        // An abstinence's limit keeps exceptions rare; the shop shows the button as used up.
+        guard AbstinenceExceptionLimit.remaining(forReward: reward.id) != 0 else { return false }
         let purchase = RewardPurchase(rewardID: reward.id, title: reward.title, price: reward.price)
         context.insert(purchase)
         SimulatedDayLedger.record(.purchase(id: purchase.id, rewardID: reward.id, rewardWasActive: reward.isActive))

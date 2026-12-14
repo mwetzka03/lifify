@@ -269,6 +269,11 @@ struct ShopView: View {
                 Text(redemptionLabel(purchases.filter { $0.rewardID == reward.id }.count))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
+                if let left = AbstinenceExceptionLimit.remaining(forReward: reward.id) {
+                    Text(L("Noch \(left) Ausnahme(n) erlaubt", "\(left) exception(s) left"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(left == 0 ? .red : .secondary)
+                }
                 if !reward.details.isEmpty {
                     Text(reward.details)
                         .font(.caption)
@@ -280,24 +285,25 @@ struct ShopView: View {
             .padding(.horizontal, 12)
             .padding(.top, 10)
             Spacer(minLength: 0)
+            let usedUp = AbstinenceExceptionLimit.remaining(forReward: reward.id) == 0
             Button {
                 message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
                     ? L("Belohnung gekauft.", "Reward purchased.")
                     : ShopCopy.notEnough
             } label: {
                 Label {
-                    Text(isLocked ? ShopCopy.locked : L("Einlösen", "Redeem"))
+                    Text(isLocked ? ShopCopy.locked : (usedUp ? L("Für jetzt aufgebraucht", "Used up for now") : L("Einlösen", "Redeem")))
                 } icon: {
-                    if isLocked { Image(systemName: "lock.fill") }
+                    if isLocked || usedUp { Image(systemName: "lock.fill") }
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-                .background(isLocked ? Color.gray : accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(isLocked || usedUp ? Color.gray : accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(.plain)
-            .disabled(isLocked)
+            .disabled(isLocked || usedUp)
             .padding(.horizontal, 12)
             .padding(.top, 10)
             .padding(.bottom, 12)

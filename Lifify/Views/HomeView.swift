@@ -27,6 +27,8 @@ struct HomeView: View {
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @State private var expandedWeekday: Date?
     @State private var popupMemo = RenderMemo<PopupKey, [HomePopup]>()
+    /// Bumped when a notice is closed, so the list is built again.
+    @State private var dismissRevision = 0
     @AppStorage("userName") private var userName = ""
     @AppStorage(UserProfile.birthKey) private var birthRaw = ""
     @AppStorage("dashboardPeriodMode") private var dashboardPeriod = DashboardPeriodMode.calendarMonth.rawValue
@@ -74,6 +76,7 @@ struct HomeView: View {
                     .padding(.vertical, 12)
                     .appGlassCard(radius: 20)
                 }
+                noticeSection(homePopups)
                 if let birth = UserProfile.birth(), BirthdayBonus.isBirthday(birth, on: AppClock.now) {
                     Label(
                         L(
@@ -97,7 +100,6 @@ struct HomeView: View {
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                noticeSection(homePopups)
                 if EveningWrapUp.isEvening(AppClock.now), DayRatingStore.rating(on: AppClock.now.dayKey) == nil {
                     Button { NotificationRoute.open(EveningWrapUp.route) } label: {
                         HStack {
@@ -431,52 +433,95 @@ struct HomeView: View {
         .appGlassCard(radius: 16)
     }
 
-    /// The notices on top, combined into one card from three on. The caller builds the list once
-    /// per drawing, since each build checks every challenge's streak.
+    /// The notices right under the welcome, under one "Notices" heading even when there is one,
+    /// so they read as notifications. From three on they sit as rows in one card. The caller builds
+    /// the list once per drawing, since each build checks every challenge's streak.
     @ViewBuilder
     private func noticeSection(_ popups: [HomePopup]) -> some View {
-        if popups.count >= 3 {
-            combinedNoticeCard(popups)
-        } else {
-            ForEach(popups) { popup in
-                popupCard(popup)
+        if !popups.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                noticeHeading(count: popups.count)
+                if popups.count >= 3 {
+                    combinedNoticeCard(popups)
+                } else {
+                    ForEach(popups) { popup in
+                        popupCard(popup)
+                    }
+                }
             }
         }
     }
 
-    /// All notices in one card.
+    /// "Notices" with the bell and the count.
+    private func noticeHeading(count: Int) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "bell.badge.fill").foregroundStyle(style.accent)
+            Text(L("Mitteilungen", "Notices")).font(.subheadline.weight(.bold))
+            Text("\(count)")
+                .font(.caption.weight(.bold)).monospacedDigit()
+                .foregroundStyle(.white)
+                .padding(.horizontal, 7).padding(.vertical, 2)
+                .background(Capsule().fill(style.accent))
+            Spacer()
+        }
+        .padding(.horizontal, 4)
+    }
+
+    /// All notices as rows in one card, each with its own x.
     private func combinedNoticeCard(_ popups: [HomePopup]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(L("Hinweise", "Notices"), systemImage: "bell.fill")
-                .font(.headline)
             ForEach(popups) { popup in
-                if case .freeze = popup.kind {
-                    NavigationLink { ShopView() } label: {
-                        HStack(alignment: .center) {
-                            popupRows(popup)
-                            Text(L("Freeze kaufen", "Buy freeze")).appActionCapsule()
+                HStack(alignment: .top, spacing: 8) {
+                    if case .freeze = popup.kind {
+                        NavigationLink { ShopView() } label: {
+                            HStack(alignment: .center) {
+                                popupRows(popup)
+                                Text(L("Freeze kaufen", "Buy freeze")).appActionCapsule()
+                            }
                         }
+                        .buttonStyle(.bouncy)
+                    } else {
+                        popupRows(popup)
                     }
-                    .buttonStyle(.bouncy)
-                } else {
-                    popupRows(popup)
+                    closeButton(popup)
                 }
+                if popup.id != popups.last?.id { Divider() }
             }
         }
         .padding()
         .noticeSurface(asksForAction: popups.contains(where: \.asksForAction))
     }
 
-    /// The popup card.
-    @ViewBuilder
-    private func popupCard(_ popup: HomePopup) -> some View {
-        if case .freeze = popup.kind {
-            // The whole tile is the way to the shop, so it is one button rather than a link inside.
-            NavigationLink { ShopView() } label: { popupCardBody(popup) }
-                .buttonStyle(.bouncy)
-        } else {
-            popupCardBody(popup)
+    /// The x that closes a notice; a recurring one is back on its next day.
+    private func closeButton(_ popup: HomePopup) -> some View {
+        Button {
+            withAnimation(.snappy) {
+                NoticeDismissals.dismiss(popup.dismissalKey(now: AppClock.now))
+                dismissRevision += 1
+            }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(.thinMaterial))
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("Mitteilung schließen", "Close notice"))
+    }
+
+    /// The popup card with its x in the top right corner.
+    private func popupCard(_ popup: HomePopup) -> some View {
+        Group {
+            if case .freeze = popup.kind {
+                // The whole tile is the way to the shop, so it is one button rather than a link inside.
+                NavigationLink { ShopView() } label: { popupCardBody(popup) }
+                    .buttonStyle(.bouncy)
+            } else {
+                popupCardBody(popup)
+            }
+        }
+        .overlay(alignment: .topTrailing) { closeButton(popup).padding(8) }
     }
 
     /// The popup card's look: its title, its rows, and the surface for its kind.
@@ -496,6 +541,7 @@ struct HomeView: View {
                     Spacer(minLength: 8)
                     Text(L("Freeze kaufen", "Buy freeze"))
                         .appActionCapsule()
+                        .padding(.trailing, 30)
                 }
             case .abstinence:
                 Label(L("Geschafft!", "You did it!"), systemImage: "lungs.fill")
@@ -663,6 +709,7 @@ struct HomeView: View {
         var abstinenceRevision: Int
         var developerDay: Double
         var minute: Int
+        var dismissRevision: Int
     }
 
     /// The notices, built once per data state: each build checks every challenge's streak.
@@ -673,7 +720,8 @@ struct HomeView: View {
             streakRevision: streakRevision,
             abstinenceRevision: abstinenceRevision,
             developerDay: developerDay,
-            minute: Int(AppClock.now.timeIntervalSinceReferenceDate / 60)
+            minute: Int(AppClock.now.timeIntervalSinceReferenceDate / 60),
+            dismissRevision: dismissRevision
         )
         return popupMemo.value(for: key) { buildPopups() }
     }
@@ -701,7 +749,8 @@ struct HomeView: View {
         if !abstinenceNotices.isEmpty {
             popups.append(HomePopup(id: "abstinence", kind: .abstinence(abstinenceNotices)))
         }
-        return popups
+        let now = AppClock.now
+        return popups.filter { !NoticeDismissals.isDismissed($0.dismissalKey(now: now)) }
     }
 
     private var freezeWarnings: [(challenge: ChallengeItem, done: Int, required: Int)] {
@@ -1137,6 +1186,14 @@ private extension View {
 }
 
 private extension HomePopup {
+    /// The occurrence the x closes: reached abstinence steps once, everything else for the day.
+    func dismissalKey(now: Date) -> String {
+        if case .abstinence(let notices) = kind {
+            return "abstinence:" + notices.map(\.id).sorted().joined(separator: ",")
+        }
+        return NoticeDismissals.dailyKey(id, on: now)
+    }
+
     /// Whether the notice asks the person to do something, so Home shows it as an action tile.
     var asksForAction: Bool {
         switch kind {

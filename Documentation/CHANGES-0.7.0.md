@@ -618,6 +618,10 @@ their migration and test.
   - What: A weekly challenge has a goal per week, typed by hand or read from its weekdays or linked events; a week below it spends a freeze or breaks the streak. The finance overview values the running period today for the depot change.
   - Why: The goal came from a past week's calendar events, which are deleted when no training happened, so a missed week had no goal and the GYM streak never broke. The depot change used the period's end, a future day, where prices do not move without the return scenario, so it showed 0 %.
   - Effect: Streaks are recalculated from the start, so missed weeks now spend freezes or reset the streak. Storage: new link kind `weeklyTarget` in the challenge backup (no schema change). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
+- **Home notices read as notifications and can be closed; abstinence exceptions have a limit.**
+  - What: Notices sit right under the welcome under "Notices" with a count, each with an x; a closed notice stays closed after a restart, and one that returns daily is back the next day. An abstinence's shop exception can be limited to a number per week or per month.
+  - Why: A single notice did not look like a notification and could not be put away; exceptions could be bought without end.
+  - Effect: Storage: link kinds `dismissedNotice` and `abstinenceExceptionLimit` in the challenge backup (no schema change). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
 
 ## Deutsch
 
@@ -1297,3 +1301,7 @@ Backup nennen ihre Migration und ihren Test.
   - Was: Eine wöchentliche Challenge hat ein Ziel pro Woche, von Hand gesetzt oder aus Wochentagen oder verknüpften Terminen gelesen; eine Woche darunter verbraucht einen Freeze oder bricht die Streak. Die Finanzübersicht bewertet die laufende Periode für die Depot-Änderung mit heute.
   - Warum: Das Ziel kam aus den Kalenderterminen einer vergangenen Woche, die ohne Training gelöscht werden; eine verpasste Woche hatte so kein Ziel, und die GYM-Streak brach nie. Die Depot-Änderung nutzte das Periodenende, einen künftigen Tag, an dem sich ohne Renditeszenario kein Kurs bewegt, und zeigte 0 %.
   - Auswirkung: Streaks werden von Beginn an neu berechnet, verpasste Wochen verbrauchen jetzt Freezes oder setzen die Streak zurück. Speicher: neue Verknüpfungsart `weeklyTarget` im Challenge-Backup (keine Schemaänderung). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
+- **Home-Mitteilungen sind als Mitteilungen erkennbar und schließbar; Abstinenz-Ausnahmen haben eine Grenze.**
+  - Was: Mitteilungen stehen direkt unter der Begrüßung unter „Mitteilungen“ mit Zahl, jede mit einem x; eine geschlossene bleibt nach einem Neustart zu, eine tägliche ist am nächsten Tag wieder da. Die Shop-Ausnahme einer Abstinenz lässt sich auf eine Zahl pro Woche oder pro Monat begrenzen.
+  - Warum: Eine einzelne Mitteilung sah nicht wie eine Mitteilung aus und ließ sich nicht wegräumen; Ausnahmen ließen sich ohne Ende kaufen.
+  - Auswirkung: Speicher: Verknüpfungsarten `dismissedNotice` und `abstinenceExceptionLimit` im Challenge-Backup (keine Schemaänderung). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.

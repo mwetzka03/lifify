@@ -135,6 +135,12 @@
   (`AbstinenceExceptionOffer.price`); it is updated as the run grows.
   Turning the switch off, or deleting the abstinence, removes the reward; a
   reward deleted in the shop turns the switch off.
+- With the switch on, "At most" limits the exceptions per week or per month
+  (link kind `abstinenceExceptionLimit`, in the challenge backup). A weekly
+  limit starts again each Monday, a monthly one on the first of the month;
+  10 per month does not reset after a week. When the span's exceptions are
+  used, the shop shows the reward as used up and buying it does nothing.
+  "Unlimited" (0) allows any number.
 
 ### Levels, ranks, and milestones
 
@@ -400,6 +406,13 @@
   (`AbstinenceExceptionOffer.price`); er wächst mit dem Lauf mit. Ausschalten
   oder Löschen der Abstinenz entfernt die Belohnung; eine im Shop gelöschte
   Belohnung schaltet den Schalter aus.
+- Mit eingeschaltetem Schalter begrenzt „Höchstens“ die Ausnahmen pro Woche
+  oder pro Monat (Verknüpfungsart `abstinenceExceptionLimit`, im
+  Challenge-Backup). Eine Wochengrenze beginnt jeden Montag neu, eine
+  Monatsgrenze am Monatsersten; 10 pro Monat setzt sich nicht nach einer
+  Woche zurück. Sind die Ausnahmen des Zeitraums verbraucht, zeigt der Shop
+  die Belohnung als aufgebraucht, und ein Kauf bewirkt nichts. „Unbegrenzt“
+  (0) erlaubt beliebig viele.
 
 ### Level, Ränge und Meilensteine
 

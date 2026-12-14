@@ -844,6 +844,7 @@ struct ChallengesView: View {
         StreakSettings.remove(for: challenge.id)
         AbstinenceExceptionOffer.set(false, for: challenge, context: context)
         WeeklyTarget.setManual(nil, for: challenge.id)
+        AbstinenceExceptionLimit.set(nil, for: challenge.id)
         AbstinenceSettings.remove(for: challenge.id)
         ChallengeTimeStore.removeChallenge(challenge.id)
         MilestoneStore.syncChallengeLadder(challengeID: challenge.id, title: challenge.title, enabled: false)

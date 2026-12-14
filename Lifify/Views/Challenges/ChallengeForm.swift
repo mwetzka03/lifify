@@ -33,6 +33,9 @@ struct ChallengeForm: View {
     @State private var difficulty: AbstinenceDifficulty
     @State private var savings: AbstinenceSavingsDraft
     @State private var offersException: Bool
+    /// Exceptions allowed per span; 0 allows any number.
+    @State private var exceptionLimit: Int
+    @State private var exceptionSpan: AbstinenceExceptionLimit.Span
     @State private var challengeDifficulty: ChallengeDifficulty
     @State private var createsMilestone: Bool
     @State private var durationText: String
@@ -71,6 +74,9 @@ struct ChallengeForm: View {
         _difficulty = State(initialValue: challenge.map { AbstinenceSettings.difficulty(for: $0.id) } ?? .medium)
         _savings = State(initialValue: AbstinenceSavingsDraft(challenge.flatMap { AbstinenceSavingsStore.savings(for: $0.id) }))
         _offersException = State(initialValue: challenge.map { AbstinenceExceptionOffer.rewardID(for: $0.id) != nil } ?? false)
+        let limit = challenge.flatMap { AbstinenceExceptionLimit.limit(for: $0.id) }
+        _exceptionLimit = State(initialValue: limit?.count ?? 0)
+        _exceptionSpan = State(initialValue: limit?.span ?? .week)
         _durationText = State(initialValue: challenge.flatMap { ChallengeTimeStore.minutes(for: $0.id).map(String.init) } ?? "")
         _linkedEventID = State(initialValue: challenge.flatMap { ChallengeTimeStore.eventID(containing: $0.id) })
         _groupID = State(initialValue: challenge?.groupIDs.first)
@@ -254,7 +260,10 @@ struct ChallengeForm: View {
             Toggle(L("Als Meilenstein anlegen", "Add as milestone"), isOn: $createsMilestone)
         }
         categoryFields
-        if isAbstinence { exceptionToggle }
+        if isAbstinence {
+            exceptionToggle
+            if offersException { exceptionLimitFields }
+        }
         if !isAbstinence && categoryKey != ChallengeCategory.sport.rawValue {
             timeFields
         }
@@ -268,6 +277,24 @@ struct ChallengeForm: View {
                 "Legt im Shop die Belohnung „Ausnahme: …“ an. Kaufst du sie, darfst du einmal, etwa ein Bier, ohne dass der Timer neu startet; der Kauf steht unter der Abstinenz als Ausnahme. Sie kostet so viel wie die Boni der letzten drei geschafften Stufen, mindestens aber wie die ersten drei Stufen; der Preis wächst mit dem Lauf mit. Beispiel: Bei erreichten 4, 8 und 24 Stunden kostet sie 18 + 27 + 45 = 90 Coins. Ausschalten entfernt sie aus dem Shop.",
                 "Adds the reward \"Exception: …\" to the shop. Buying it lets you have one, such as a beer, without restarting the timer; the purchase is listed on the abstinence as an exception. It costs the bonuses of the last three reached steps, but at least the first three steps; the price grows with the run. Example: with 4, 8, and 24 hours reached it costs 18 + 27 + 45 = 90 coins. Turning it off removes it from the shop."
             ))
+        }
+    }
+
+    /// How many exceptions a week or month allows.
+    @ViewBuilder
+    private var exceptionLimitFields: some View {
+        Stepper(value: $exceptionLimit, in: 0...31) {
+            SettingLabel(title: L("Höchstens", "At most"), detail: L(
+                "So viele Ausnahmen darfst du je Woche oder Monat kaufen; danach ist sie im Shop gesperrt, bis die nächste Woche (ab Montag) oder der nächste Monat beginnt. „Unbegrenzt“ erlaubt beliebig viele. Beispiel: 2 pro Woche erlaubt Mittwoch und Samstag ein Bier, ab Montag wieder 2. 10 pro Monat setzt sich erst zum Monatsersten zurück, nicht nach jeder Woche.",
+                "This many exceptions can be bought per week or month; after that the shop locks it until the next week (from Monday) or month begins. \"Unlimited\" allows any number. Example: 2 per week allows a beer on Wednesday and Saturday, 2 again from Monday. 10 per month resets only on the first of the month, not after each week."
+            ))
+            .badge(exceptionLimit == 0 ? L("Unbegrenzt", "Unlimited") : "\(exceptionLimit)×")
+        }
+        if exceptionLimit > 0 {
+            Picker(L("Zeitraum", "Span"), selection: $exceptionSpan) {
+                ForEach(AbstinenceExceptionLimit.Span.allCases, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
         }
     }
 
@@ -609,6 +636,10 @@ struct ChallengeForm: View {
             AbstinenceService.changeDifficulty(challenge, to: difficulty, context: context)
             AbstinenceSavingsStore.set(savings.stored, for: challenge.id)
             AbstinenceExceptionOffer.set(offersException, for: challenge, context: context)
+            AbstinenceExceptionLimit.set(
+                offersException && exceptionLimit > 0 ? AbstinenceExceptionLimit(count: exceptionLimit, span: exceptionSpan) : nil,
+                for: challenge.id
+            )
         } else {
             StreakSettings.setEnabled(streaksEnabled, for: challenge.id)
             AbstinenceSettings.remove(for: challenge.id)

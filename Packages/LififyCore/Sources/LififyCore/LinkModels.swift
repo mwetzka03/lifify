@@ -109,6 +109,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case weeklyTarget
     /// How many exceptions an abstinence allows, keyed by challenge, value "count/week" or "count/month".
     case abstinenceExceptionLimit
+    /// Home notices closed with their x, keyed by notice occurrence, value the day key of closing.
+    case dismissedNotice
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
@@ -119,7 +121,7 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges,
-        .abstinenceSavings, .abstinenceExceptionOffer, .weeklyTarget, .abstinenceExceptionLimit]
+        .abstinenceSavings, .abstinenceExceptionOffer, .weeklyTarget, .abstinenceExceptionLimit, .dismissedNotice]
     /// Temporary developer data that a backup must never carry.
     public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }
