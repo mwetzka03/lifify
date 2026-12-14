@@ -63,20 +63,7 @@ struct HomeView: View {
                 let _ = developerMode
                 let _ = developerDay
                 let _ = birthRaw
-                if !userName.isEmpty {
-                    HStack(spacing: 10) {
-                        Image(systemName: "hand.wave.fill")
-                            .foregroundStyle(style.accent)
-                        Text("\(Strings.General.welcomeBack), \(userName)")
-                            .appText(.screenTitle)
-                        levelBadge
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .appGlassCard(radius: 20)
-                }
-                noticeSection(homePopups)
+                welcomeBox(homePopups)
                 if let birth = UserProfile.birth(), BirthdayBonus.isBirthday(birth, on: AppClock.now) {
                     Label(
                         Strings.General.happyBirthday500CoinsAreIn,
@@ -96,25 +83,6 @@ struct HomeView: View {
                         .padding(.vertical, 6)
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if EveningWrapUp.isEvening(AppClock.now), DayRatingStore.rating(on: AppClock.now.dayKey) == nil {
-                    Button { NotificationRoute.open(EveningWrapUp.route) } label: {
-                        HStack {
-                            Label(Strings.General.eveningWrapUpReady, systemImage: "moon.stars.fill")
-                                .foregroundStyle(.primary)
-                            Spacer(minLength: 8)
-                            Text(Strings.General.startHere)
-                                .fontWeight(.bold)
-                                .appAccentForeground()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.bold))
-                                .appAccentForeground()
-                        }
-                        .font(.subheadline)
-                        .padding(12)
-                        .appActionTile(radius: 16)
-                    }
-                    .buttonStyle(.bouncy)
                 }
                 let snapshot = budget
                 NavigationLink {
@@ -430,22 +398,63 @@ struct HomeView: View {
         .appGlassCard(radius: 16)
     }
 
-    /// The notices right under the welcome, under one "Notices" heading even when there is one,
-    /// so they read as notifications. From three on they sit as rows in one card. The caller builds
-    /// the list once per drawing, since each build checks every challenge's streak.
+    /// The welcome and the notices in one box: the greeting on top, then each notice as a tile
+    /// under one "Notices" heading, so they read as part of the welcome. The caller builds the list
+    /// once per drawing, since each build checks every challenge's streak.
     @ViewBuilder
-    private func noticeSection(_ popups: [HomePopup]) -> some View {
-        if !popups.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                noticeHeading(count: popups.count)
-                if popups.count >= 3 {
-                    combinedNoticeCard(popups)
-                } else {
-                    ForEach(popups) { popup in
-                        popupCard(popup)
-                    }
+    private func welcomeBox(_ popups: [HomePopup]) -> some View {
+        let wrapUp = showsWrapUp
+        let count = popups.count + (wrapUp ? 1 : 0)
+        if !userName.isEmpty || count > 0 {
+            VStack(alignment: .leading, spacing: 12) {
+                if !userName.isEmpty { welcomeRow }
+                if count > 0 {
+                    if !userName.isEmpty { Divider() }
+                    noticeHeading(count: count)
+                    ForEach(popups) { popupCard($0) }
+                    if wrapUp { wrapUpTile }
                 }
             }
+            .padding(14)
+            .appGlassCard(radius: 22)
+        }
+    }
+
+    /// Whether the evening wrap-up waits: in the evening, before the day is rated.
+    private var showsWrapUp: Bool {
+        EveningWrapUp.isEvening(AppClock.now) && DayRatingStore.rating(on: AppClock.now.dayKey) == nil
+    }
+
+    /// The tile that starts the evening wrap-up.
+    private var wrapUpTile: some View {
+        Button { NotificationRoute.open(EveningWrapUp.route) } label: {
+            HStack {
+                Label(Strings.General.eveningWrapUpReady, systemImage: "moon.stars.fill")
+                    .foregroundStyle(.primary)
+                Spacer(minLength: 8)
+                Text(Strings.General.startHere)
+                    .fontWeight(.bold)
+                    .appAccentForeground()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .appAccentForeground()
+            }
+            .font(.subheadline)
+            .padding(12)
+            .noticeSurface(asksForAction: true)
+        }
+        .buttonStyle(.bouncy)
+    }
+
+    /// "Willkommen zurück, Name" with the level.
+    private var welcomeRow: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "hand.wave.fill")
+                .foregroundStyle(style.accent)
+            Text("\(Strings.General.welcomeBack), \(userName)")
+                .appText(.screenTitle)
+            levelBadge
+            Spacer(minLength: 0)
         }
     }
 
@@ -461,32 +470,6 @@ struct HomeView: View {
                 .background(Capsule().fill(style.accent))
             Spacer()
         }
-        .padding(.horizontal, 4)
-    }
-
-    /// All notices as rows in one card, each with its own x.
-    private func combinedNoticeCard(_ popups: [HomePopup]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(popups) { popup in
-                HStack(alignment: .top, spacing: 8) {
-                    if case .freeze = popup.kind {
-                        NavigationLink { ShopView() } label: {
-                            HStack(alignment: .center) {
-                                popupRows(popup)
-                                Text(Strings.General.buyFreeze).appActionCapsule()
-                            }
-                        }
-                        .buttonStyle(.bouncy)
-                    } else {
-                        popupRows(popup)
-                    }
-                    closeButton(popup)
-                }
-                if popup.id != popups.last?.id { Divider() }
-            }
-        }
-        .padding()
-        .noticeSurface(asksForAction: popups.contains(where: \.asksForAction))
     }
 
     /// The x that closes a notice; a recurring one is back on its next day.
@@ -499,9 +482,9 @@ struct HomeView: View {
         } label: {
             Image(systemName: "xmark")
                 .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(style.accent)
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(.thinMaterial))
+                .background(Circle().fill(style.accent.opacity(0.16)))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Strings.General.closeNotice)
@@ -532,14 +515,9 @@ struct HomeView: View {
                 Label(Strings.General.reward, systemImage: "gift.fill")
                     .font(.headline)
             case .freeze:
-                HStack {
-                    Label(Strings.General.streakAtRisk, systemImage: "snowflake")
-                        .font(.headline)
-                    Spacer(minLength: 8)
-                    Text(Strings.General.buyFreeze)
-                        .appActionCapsule()
-                        .padding(.trailing, 30)
-                }
+                Label(Strings.General.streakAtRisk, systemImage: "snowflake")
+                    .font(.headline)
+                    .padding(.trailing, 30)
             case .abstinence:
                 Label(Strings.General.youDidIt, systemImage: "lungs.fill")
                     .font(.headline)
@@ -615,13 +593,14 @@ struct HomeView: View {
             }
         case .freeze(let items):
             VStack(alignment: .leading, spacing: 6) {
+                // The whole tile leads to the shop; freezes there have no limit.
                 ForEach(items, id: \.challenge.id) { item in
                     HStack {
                         Text(item.challenge.title).foregroundStyle(.primary)
                         Spacer(minLength: 8)
-                        Text(freezeWarning(done: item.done, required: item.required, recurrence: item.challenge.recurrence))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(style.accent)
                     }
                 }
             }
@@ -647,17 +626,17 @@ struct HomeView: View {
         }
     }
 
-    /// The surface of a notice: an action tile when it asks for something (check off, buy a
-    /// freeze), a calm card when it only reports (a reward, a reached step).
+    /// The surface of a notice inside the welcome box: a stronger style tint when it asks for
+    /// something (check off, buy a freeze), a light one when it only reports.
     struct NoticeSurfaceModifier: ViewModifier {
         let asksForAction: Bool
+        @AppStyle private var style
 
         func body(content: Content) -> some View {
-            if asksForAction {
-                content.appActionTile(radius: 18)
-            } else {
-                content.appGlassCard(radius: 18)
-            }
+            content.background(
+                style.accent.opacity(asksForAction ? 0.14 : 0.07),
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+            )
         }
     }
 
@@ -665,19 +644,6 @@ struct HomeView: View {
     private func abstinenceNoticeLine(_ notice: AbstinenceNotice) -> String {
         guard let milestone = AbstinenceMilestone(rawValue: notice.milestone) else { return notice.milestone }
         return "\(milestone.label). \(AbstinenceCheer.line(for: milestone))"
-    }
-
-    /// Warns that a streak has no freeze left.
-    private func freezeWarning(done: Int, required: Int, recurrence: ChallengeRecurrence) -> String {
-        let when: String
-        switch recurrence {
-        case .daily: when = Strings.General.today2
-        case .weekly: when = Strings.General.thisWeek
-        case .monthly: when = Strings.General.thisMonth
-        case .yearly: when = Strings.General.thisYear
-        case .none, .irregular: when = Strings.General.thisPeriod
-        }
-        return "\(done)/\(required) \(when) · \(Strings.General.noFreeze)"
     }
 
     /// Describes a challenge's linked events.

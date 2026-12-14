@@ -91,7 +91,8 @@ open on the list, and adds the rest in a group "Meal plan from <Monday>"
 
 ### What is in the app
 
-Health has Training and Nutrition. Nutrition is one day at a time. Today is
+Health has Training and Nutrition; the switch at the top or a sideways swipe
+changes between them. Nutrition is one day at a time. Today is
 the start, and earlier days can be filled in. A later day cannot.
 
 A day shows the calorie target, what was eaten, and what is left. Every
@@ -309,7 +310,8 @@ steht, und legt den Rest in eine Gruppe „Wochenplan ab <Montag>“
 
 ### Was in der App ist
 
-Gesundheit hat Training und Ernährung. Ernährung gilt immer für einen Tag.
+Gesundheit hat Training und Ernährung; der Umschalter oben oder ein Wischen
+zur Seite wechselt zwischen ihnen. Ernährung gilt immer für einen Tag.
 Heute ist der Anfang, frühere Tage lassen sich nachtragen. Ein späterer Tag
 geht nicht.
 

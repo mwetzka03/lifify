@@ -68,4 +68,17 @@ public extension AbstinenceExceptionLimit {
         else { return nil }
         return limit.remaining(after: AbstinenceSettings.exceptions(for: challengeID).map(\.date), on: now)
     }
+
+    /// "Noch 2 von 3 diese Woche" for a reward that is an exception with a limit, and whether none
+    /// is left; nil otherwise.
+    static func leftText(forReward rewardID: UUID, now: Date = AppClock.now) -> (text: String, isUsedUp: Bool)? {
+        guard let challengeID = AbstinenceSettings.rewardLink(for: rewardID),
+              let limit = limit(for: challengeID),
+              let left = remaining(forReward: rewardID, now: now)
+        else { return nil }
+        let text = limit.span == .week
+            ? Strings.Challenges.exceptionsLeftThisWeek(left, limit.count)
+            : Strings.Challenges.exceptionsLeftThisMonth(left, limit.count)
+        return (text, left == 0)
+    }
 }

@@ -205,6 +205,9 @@ struct ShopView: View {
                     Text(isLocked ? ShopCopy.locked : Strings.General.buyFreeze)
                     CoinAmountView(amount: StreakSettings.price(for: challenge), tint: .white)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 8)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
@@ -224,86 +227,15 @@ struct ShopView: View {
         }
     }
 
-    /// One reward tile.
+    /// One reward tile: the coloured head with name and price, what it is, and the buy button.
     private func rewardTile(_ reward: RewardItem) -> some View {
         let accent = rewardAccent(reward)
         return VStack(alignment: .leading, spacing: 0) {
-            Button { edited = reward } label: {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .center, spacing: 10) {
-                        AppSymbolImage(name: reward.icon)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 36, height: 36)
-                            .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        Text(reward.title)
-                            .appText(.section)
-                            .foregroundStyle(.white)
-                            .lineLimit(3)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    CoinAmountView(amount: reward.price, tint: .white)
-                        .font(.subheadline.weight(.semibold))
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(accent)
-            }
-            .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 6) {
-                if let url = rewardURL(reward) {
-                    Button { openURL(url) } label: {
-                        Label(reward.urlString, systemImage: "link")
-                            .font(.caption)
-                            .appAccentForeground()
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
-                }
-                Text(redemptionLabel(purchases.filter { $0.rewardID == reward.id }.count))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                if let left = AbstinenceExceptionLimit.remaining(forReward: reward.id) {
-                    Text(Strings.Challenges.exceptionSLeft(left))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(left == 0 ? .red : .secondary)
-                }
-                if !reward.details.isEmpty {
-                    Text(reward.details)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 10)
+            Button { edited = reward } label: { rewardHead(reward, accent: accent) }
+                .buttonStyle(.plain)
+            rewardInfo(reward)
             Spacer(minLength: 0)
-            let usedUp = AbstinenceExceptionLimit.remaining(forReward: reward.id) == 0
-            Button {
-                message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
-                    ? Strings.Challenges.rewardPurchased
-                    : ShopCopy.notEnough
-            } label: {
-                Label {
-                    Text(isLocked ? ShopCopy.locked : (usedUp ? Strings.Challenges.usedUpForNow : Strings.Challenges.redeem))
-                } icon: {
-                    if isLocked || usedUp { Image(systemName: "lock.fill") }
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background(isLocked || usedUp ? Color.gray : accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .disabled(isLocked || usedUp)
-            .padding(.horizontal, 12)
-            .padding(.top, 10)
-            .padding(.bottom, 12)
+            rewardBuyButton(reward, accent: accent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .appGlassCard(radius: 20)
@@ -348,6 +280,109 @@ struct ShopView: View {
     private func redemptionLabel(_ count: Int) -> String {
         if count == 1 { return Strings.Challenges.redeemedOnce }
         return "\(count)× \(Strings.Challenges.redeemed)"
+    }
+
+    /// The abstinence a reward is the exception of, if it is one.
+    private func exceptionChallenge(of reward: RewardItem) -> ChallengeItem? {
+        AbstinenceSettings.rewardLink(for: reward.id).flatMap { id in challenges.first { $0.id == id } }
+    }
+
+    /// The tile's coloured head. An exception names its abstinence under an "Ausnahme" tag, so the
+    /// name is never cut after the prefix.
+    private func rewardHead(_ reward: RewardItem, accent: Color) -> some View {
+        let abstinence = exceptionChallenge(of: reward)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                AppSymbolImage(name: reward.icon)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 36, height: 36)
+                    .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    if abstinence != nil {
+                        Text(Strings.Challenges.exception.uppercased())
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(.white.opacity(0.25), in: Capsule())
+                    }
+                    Text(abstinence?.title ?? reward.title)
+                        .appText(.section)
+                        .foregroundStyle(.white)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            CoinAmountView(amount: reward.price, tint: .white)
+                .font(.subheadline.weight(.semibold))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(accent)
+    }
+
+    /// What the reward is, how often it was bought, how many exceptions are left, and its link.
+    private func rewardInfo(_ reward: RewardItem) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !reward.details.isEmpty {
+                Text(reward.details)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let left = AbstinenceExceptionLimit.leftText(forReward: reward.id) {
+                Label(left.text, systemImage: "hourglass")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(left.isUsedUp ? .red : .primary)
+            }
+            Text(redemptionLabel(purchases.filter { $0.rewardID == reward.id }.count))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            if let url = rewardURL(reward) {
+                Button { openURL(url) } label: {
+                    Label(reward.urlString, systemImage: "link")
+                        .font(.caption)
+                        .appAccentForeground()
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+    }
+
+    /// The buy button; grey with a lock while the shop is locked or the exceptions are used up.
+    private func rewardBuyButton(_ reward: RewardItem, accent: Color) -> some View {
+        let usedUp = AbstinenceExceptionLimit.remaining(forReward: reward.id) == 0
+        return Button {
+            message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
+                ? Strings.Challenges.rewardPurchased
+                : ShopCopy.notEnough
+        } label: {
+            Label {
+                Text(isLocked ? ShopCopy.locked : (usedUp ? Strings.Challenges.usedUpForNow : Strings.Challenges.redeem))
+            } icon: {
+                if isLocked || usedUp { Image(systemName: "lock.fill") }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(isLocked || usedUp ? Color.gray : accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(isLocked || usedUp)
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+        .padding(.bottom, 12)
     }
 
     /// Returns a reward's accent color.

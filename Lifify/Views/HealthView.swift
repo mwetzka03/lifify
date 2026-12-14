@@ -26,14 +26,18 @@ struct HealthView: View {
     @State private var historyOpen = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if CardBoard.healthFiltersShareOneRow {
-                    healthFilter
-                }
-                selectedBoard
+        VStack(spacing: 0) {
+            if CardBoard.healthFiltersShareOneRow {
+                healthFilter
+                    .padding([.horizontal, .top], 16)
+                    .padding(.bottom, 8)
             }
-            .padding(16)
+            // A sideways swipe turns between training and nutrition, like the switch above.
+            TabView(selection: $selectedTile) {
+                page { trainingBoard }.tag(0)
+                page { NutritionBoard() }.tag(1)
+            }
+            .swipePages()
         }
         .appGlassCanvas()
         .navigationTitle("")
@@ -56,12 +60,13 @@ struct HealthView: View {
         )
     }
 
-    @ViewBuilder
-    private var selectedBoard: some View {
-        if selectedTile == 1 {
-            NutritionBoard()
-        } else {
-            trainingBoard
+    /// One page of the board in its own scroll view.
+    private func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView {
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding([.horizontal, .bottom], 16)
+                .padding(.top, 8)
         }
     }
 

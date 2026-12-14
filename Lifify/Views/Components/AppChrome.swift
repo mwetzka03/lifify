@@ -346,3 +346,11 @@ private extension View {
     }
 }
 
+
+extension View {
+    /// Lets a page switch's pages turn with a sideways swipe: the pages sit in a `TabView` in page
+    /// style without dots, which keeps taps and vertical scrolling apart from the swipe.
+    func swipePages() -> some View {
+        tabViewStyle(.page(indexDisplayMode: .never))
+    }
+}

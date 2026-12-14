@@ -67,7 +67,7 @@
 "thisChallengeComesFromReminders" = "This challenge comes from Reminders.";
 "recurrence" = "Recurrence";
 "goalPerWeek" = "Goal per week";
-"thisManyCheckOffsAWeek" = "This many check-offs a week keep the streak. \"Automatic\" uses the events of a week with a linked calendar, else the chosen weekdays. Miss the goal by Sunday and the streak drops to 0 unless a freeze covers the week. Example: goal 3, streak 3, one training this week: the streak shows 4, but 0 on Sunday night without a freeze.";
+"thisManyCheckOffsAWeek" = "This many check-offs a week keep the streak. \"Automatic\" uses the events of a week with a linked calendar, else the chosen weekdays. Miss the goal by Sunday and one freeze covers each missing check-off; with too few freezes the streak drops to 0. Example: goal 3, streak 3, one training this week: on Sunday night that costs two freezes and the streak shows 4; with only one freeze it drops to 0.";
 "theChallengeWasSavedLocallyBut" = "The challenge was saved locally but could not be synced with Apple Reminders.";
 "anyChallengeCanJoinThisGroup" = "Any challenge can join this group.";
 "minutesStillFreeChallengesWithA" = "%1$@ minutes still free. Challenges with a duration fit only while that time lasts.";
@@ -148,7 +148,6 @@
 "streakFreezes" = "Streak freezes";
 "aFreezeSavesAChallengeS" = "A freeze saves a challenge's streak across a missed day. Each challenge with streaks starts with two freezes. Another one costs %1$@ times its base coins and applies only to that challenge. Set the factor under Settings › Achievements › Rewards.";
 "streakFreezePurchased" = "Streak freeze purchased.";
-"exceptionSLeft" = "%1$@ exception(s) left";
 "rewardPurchased" = "Reward purchased.";
 "usedUpForNow" = "Used up for now";
 "redeem" = "Redeem";
@@ -358,3 +357,5 @@
 "badge.total-53400000.detail" = "Once around the equator (≈ 40,075 km).";
 "badge.total-512000000.name" = "To the Moon";
 "badge.total-512000000.detail" = "All the way to the Moon (≈ 384,400 km).";
+"exceptionsLeftThisWeek" = "%1$@ of %2$@ left this week";
+"exceptionsLeftThisMonth" = "%1$@ of %2$@ left this month";

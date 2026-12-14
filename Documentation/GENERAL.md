@@ -107,12 +107,14 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   background. Tiles that start something (create a workout, the evening
   wrap-up, the meal plan, the depot and level links, badges) are action tiles:
   a gradient and outline in the style color, the symbol in a filled circle,
-  and a springy press. Home notices that ask for something (check off
-  today, buy a streak freeze) look the same.
+  and a springy press.
 - Home notices (check off today, reward reminders, streak at risk, reached
-  abstinence steps) sit right under the welcome, under the heading
-  "Notices" with their count, even when there is only one; from three on
-  they are rows in one card. Each has an x in its top right corner. A closed
+  abstinence steps, the evening wrap-up) sit inside the welcome box, below
+  the greeting and a line, under the heading "Notices" with their count, even
+  when there is only one. Each is a tile tinted in the style color, stronger
+  when it asks for something. "Streak at risk" names the challenges and is
+  one button to the shop as a whole. Each notice has an x in the style color
+  in its top right corner. A closed
   notice stays closed after a restart; one that returns each day (check-off,
   reward reminder, streak warning) is back the next day, reached steps stay
   closed (`NoticeDismissals`, link kind `dismissedNotice`, in the challenge
@@ -303,13 +305,14 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Schein im Hintergrund. Kacheln, die etwas starten (Training anlegen,
   Tagesabschluss, Wochenplan, die Links im Depot und zur Level-Seite,
   Abzeichen), sind Aktionskacheln: Verlauf und Rand in der Stilfarbe, das
-  Symbol in einem gefüllten Kreis und ein federnder Druck. Hinweise auf Home,
-  die etwas verlangen (heute abhaken, Streak-Freeze kaufen), sehen genauso
-  aus.
+  Symbol in einem gefüllten Kreis und ein federnder Druck.
 - Mitteilungen auf Home (heute abhaken, Belohnungs-Erinnerungen, Streak in
-  Gefahr, erreichte Abstinenz-Stufen) stehen direkt unter der Begrüßung,
-  unter der Überschrift „Mitteilungen“ mit ihrer Zahl, auch wenn es nur eine
-  ist; ab drei sind sie Zeilen einer Karte. Jede hat oben rechts ein x. Eine
+  Gefahr, erreichte Abstinenz-Stufen, der Tagesabschluss) stehen in der
+  Willkommens-Box, unter der Begrüßung und einer Linie, unter der Überschrift
+  „Mitteilungen“ mit ihrer Zahl, auch wenn es nur eine ist. Jede ist eine
+  Kachel in der Stilfarbe, kräftiger, wenn sie etwas verlangt. „Streak in
+  Gefahr“ nennt die Challenges und ist als Ganzes ein Knopf in den Shop.
+  Jede Mitteilung hat oben rechts ein x in der Stilfarbe. Eine
   geschlossene Mitteilung bleibt auch nach einem Neustart zu; eine, die jeden
   Tag kommt (Abhaken, Belohnungs-Erinnerung, Streak-Warnung), ist am nächsten
   Tag wieder da, erreichte Stufen bleiben zu (`NoticeDismissals`,

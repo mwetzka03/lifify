@@ -67,7 +67,7 @@
 "thisChallengeComesFromReminders" = "Diese Challenge stammt aus Erinnerungen.";
 "recurrence" = "Wiederholung";
 "goalPerWeek" = "Ziel pro Woche";
-"thisManyCheckOffsAWeek" = "So oft pro Woche muss die Challenge erledigt sein, damit die Streak hält. „Automatisch“ nimmt mit verknüpftem Kalender die Termine einer Woche, sonst die gewählten Wochentage. Erreichst du das Ziel bis Sonntag nicht, fällt die Streak auf 0, außer ein Freeze deckt die Woche. Beispiel: Ziel 3, Streak 3, diese Woche ein Training: Die Streak zeigt 4, am Sonntagabend ohne Freeze aber 0.";
+"thisManyCheckOffsAWeek" = "So oft pro Woche muss die Challenge erledigt sein, damit die Streak hält. „Automatisch“ nimmt mit verknüpftem Kalender die Termine einer Woche, sonst die gewählten Wochentage. Erreichst du das Ziel bis Sonntag nicht, deckt je fehlendem Haken ein Freeze die Lücke; reichen die Freezes nicht, fällt die Streak auf 0. Beispiel: Ziel 3, Streak 3, diese Woche ein Training: Am Sonntagabend kostet das zwei Freezes, die Streak zeigt dann 4; mit nur einem Freeze fällt sie auf 0.";
 "theChallengeWasSavedLocallyBut" = "Die Challenge wurde lokal gespeichert, konnte aber nicht mit Apple Erinnerungen synchronisiert werden.";
 "anyChallengeCanJoinThisGroup" = "Jede Challenge kann in diese Gruppe.";
 "minutesStillFreeChallengesWithA" = "Noch %1$@ Minuten frei. Challenges mit Dauer passen nur, solange diese Zeit reicht.";
@@ -148,7 +148,6 @@
 "streakFreezes" = "Streak-Freezes";
 "aFreezeSavesAChallengeS" = "Ein Freeze rettet die Streak einer Challenge über einen verpassten Tag. Jede Challenge mit Streaks startet mit zwei Freezes. Ein weiterer kostet das %1$@-Fache ihrer Basis-Coins und gilt nur für diese Challenge. Den Faktor stellst du unter Einstellungen › Erfolge › Belohnungen ein.";
 "streakFreezePurchased" = "Streak-Freeze gekauft.";
-"exceptionSLeft" = "Noch %1$@ Ausnahme(n) erlaubt";
 "rewardPurchased" = "Belohnung gekauft.";
 "usedUpForNow" = "Für jetzt aufgebraucht";
 "redeem" = "Einlösen";
@@ -358,3 +357,5 @@
 "badge.total-53400000.detail" = "Einmal um den Äquator (≈ 40.075 km).";
 "badge.total-512000000.name" = "Bis zum Mond";
 "badge.total-512000000.detail" = "Bis zum Mond (≈ 384.400 km).";
+"exceptionsLeftThisWeek" = "Noch %1$@ von %2$@ diese Woche";
+"exceptionsLeftThisMonth" = "Noch %1$@ von %2$@ diesen Monat";

@@ -155,7 +155,6 @@ public extension Strings {
         public static var streakFreezes: String { Localizer.text("Challenges", "streakFreezes") }
         public static func aFreezeSavesAChallengeS(_ v1: Any) -> String { Localizer.format("Challenges", "aFreezeSavesAChallengeS", v1) }
         public static var streakFreezePurchased: String { Localizer.text("Challenges", "streakFreezePurchased") }
-        public static func exceptionSLeft(_ v1: Any) -> String { Localizer.format("Challenges", "exceptionSLeft", v1) }
         public static var rewardPurchased: String { Localizer.text("Challenges", "rewardPurchased") }
         public static var usedUpForNow: String { Localizer.text("Challenges", "usedUpForNow") }
         public static var redeem: String { Localizer.text("Challenges", "redeem") }
@@ -285,5 +284,7 @@ public extension Strings {
         public static var inAMonth: String { Localizer.text("Challenges", "inAMonth") }
         public static var inAYear: String { Localizer.text("Challenges", "inAYear") }
         public static var inTotal: String { Localizer.text("Challenges", "inTotal") }
+        public static func exceptionsLeftThisWeek(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "exceptionsLeftThisWeek", v1, v2) }
+        public static func exceptionsLeftThisMonth(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "exceptionsLeftThisMonth", v1, v2) }
     }
 }

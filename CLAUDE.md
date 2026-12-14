@@ -158,9 +158,9 @@ Apple developer account are described to the owner, never guessed.
   apps (see Plan for 0.7.0).
 - **Proposals first:** more automatic challenges from Health values beyond
   steps, a desktop version, a local dashboard over localhost.
-- **Open work:** rebuild `DashboardView` and `TransactionsView` into screen
-  models and split the remaining long methods (code rules). The 0.6.0 store
-  and backup are test fixtures in `LififyTests/Fixtures` (done in 0.7.0).
+- **Open work:** none from 0.6.0. `DashboardView` and `TransactionsView` read
+  screen models, and the 0.6.0 store and backup are test fixtures in
+  `LififyTests/Fixtures` (both done in 0.7.0).
 
 ### Plan for 0.7.0
 
@@ -560,10 +560,9 @@ geraten.
   Apple Health und Rezepte mit Import aus anderen Apps (siehe Plan für 0.7.0).
 - **Erst vorschlagen:** weitere automatische Challenges aus Health-Werten über
   Schritte hinaus, eine Desktop-Version, ein lokales Dashboard über localhost.
-- **Offene Arbeit:** `DashboardView` und `TransactionsView` auf Screen-Modelle
-  umbauen und die übrigen langen Methoden zerlegen (Code-Regeln). Store und
-  Backup von 0.6.0 liegen als Test-Fixtures in `LififyTests/Fixtures`
-  (erledigt in 0.7.0).
+- **Offene Arbeit:** keine aus 0.6.0. `DashboardView` und `TransactionsView`
+  lesen Screen-Modelle, und Store und Backup von 0.6.0 liegen als
+  Test-Fixtures in `LififyTests/Fixtures` (beides erledigt in 0.7.0).
 
 ### Plan für 0.7.0
 

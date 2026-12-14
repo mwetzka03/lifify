@@ -40,17 +40,28 @@ struct ChallengesView: View {
     @AppStyle private var style
 
     var body: some View {
-        ScrollView {
-            boardContent
-                .padding(16)
+        VStack(spacing: 0) {
+            CapsuleSwitch(
+                items: [(Strings.General.challenges, "target"), (Strings.Challenges.milestones, "flag.checkered")],
+                selection: pageSelection
+            )
+            .padding([.horizontal, .top], 16)
+            .padding(.bottom, 8)
+            // A sideways swipe turns between challenges and milestones, like the switch above.
+            TabView(selection: pageSelection) {
+                page { challengeBoard }
+                    .overlay {
+                        if visibleChallengesEmpty {
+                            ContentUnavailableView(Strings.Challenges.noChallenges, systemImage: "target")
+                        }
+                    }
+                    .tag(0)
+                page { milestoneBoard }.tag(1)
+            }
+            .swipePages()
         }
         .onChange(of: completions.count) {
             ProgressionService.settle(context: context, sessions: workouts.sessions)
-        }
-        .overlay {
-            if !showsMilestones && visibleChallengesEmpty {
-                ContentUnavailableView(Strings.Challenges.noChallenges, systemImage: "target")
-            }
         }
         .toolbar {
             leadingChallengeLinks
@@ -66,30 +77,36 @@ struct ChallengesView: View {
         .onChange(of: developerMode) { commitSimulatedDay() }
     }
 
-    /// The switch, the level card, and either the milestones or the challenge sections.
-    private var boardContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            CapsuleSwitch(
-                items: [(Strings.General.challenges, "target"), (Strings.Challenges.milestones, "flag.checkered")],
-                selection: Binding(get: { showsMilestones ? 1 : 0 }, set: { showsMilestones = $0 == 1 })
-            )
-            LevelCard(
-                progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)),
-                challenges: challenges,
-                completions: completions,
-                onLevels: { showingLevels = true }
-            )
-            if showsMilestones {
-                MilestoneBoard(
-                    values: ProgressionService.values(context: context, sessions: workouts.sessions),
-                    available: ProgressionService.availableKinds(context: context),
-                    abstinence: challenges.filter { $0.category == .abstinence && !$0.isArchived }
+    /// The page on screen for the switch and the swipe: 0 challenges, 1 milestones.
+    private var pageSelection: Binding<Int> {
+        Binding(get: { showsMilestones ? 1 : 0 }, set: { showsMilestones = $0 == 1 })
+    }
+
+    /// One page in its own scroll view, with the level card on top.
+    private func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                LevelCard(
+                    progress: LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions)),
+                    challenges: challenges,
+                    completions: completions,
+                    onLevels: { showingLevels = true }
                 )
-                .id(ladderRevision)
-            } else {
-                challengeBoard
+                content()
             }
+            .padding([.horizontal, .bottom], 16)
+            .padding(.top, 8)
         }
+    }
+
+    /// The milestone ladders and abstinence runs.
+    private var milestoneBoard: some View {
+        MilestoneBoard(
+            values: ProgressionService.values(context: context, sessions: workouts.sessions),
+            available: ProgressionService.availableKinds(context: context),
+            abstinence: challenges.filter { $0.category == .abstinence && !$0.isArchived }
+        )
+        .id(ladderRevision)
     }
 
     /// The pinned board, the category sections, and the loose groups.

@@ -149,7 +149,8 @@
   limit starts again each Monday, a monthly one on the first of the month;
   10 per month does not reset after a week. When the span's exceptions are
   used, the shop shows the reward as used up and buying it does nothing.
-  "Unlimited" (0) allows any number.
+  "Unlimited" (0) allows any number. The shop tile names the abstinence under
+  an "Exception" tag and shows what is left, such as "2 of 3 left this week".
 
 ### Levels, ranks, and milestones
 
@@ -202,8 +203,9 @@
   coins, and for a repeating challenge the streak switch. "More settings"
   holds description, start and end, "Add as milestone", category, duration and
   event, Reminders, group, and "Suggest for events".
-- **Milestones:** a capsule switch at the top, like in Health, changes between
-  "Challenges" and "Milestones"; the level card sits below it. Milestones fill
+- **Milestones:** a capsule switch at the top, like in Health, or a sideways
+  swipe changes between "Challenges" and "Milestones"; the level card sits
+  below it. Milestones fill
   themselves and are never checked off by hand. They sit in folding boxes by
   area: General (checked challenges, longest streak, own milestones, recurring
   challenges), Abstinence (each abstinence challenge's steps), Finance (depot
@@ -429,7 +431,9 @@
   Monatsgrenze am Monatsersten; 10 pro Monat setzt sich nicht nach einer
   Woche zurück. Sind die Ausnahmen des Zeitraums verbraucht, zeigt der Shop
   die Belohnung als aufgebraucht, und ein Kauf bewirkt nichts. „Unbegrenzt“
-  (0) erlaubt beliebig viele.
+  (0) erlaubt beliebig viele. Die Shop-Kachel nennt die Abstinenz unter einem
+  Etikett „Ausnahme“ und zeigt, was übrig ist, etwa „Noch 2 von 3 diese
+  Woche“.
 
 ### Level, Ränge und Meilensteine
 
@@ -488,8 +492,9 @@
   Streak-Schalter. „Weitere Einstellungen“ enthält Beschreibung, Start und
   Ende, „Als Meilenstein anlegen“, Kategorie, Dauer und Termin, Erinnerungen,
   Gruppe und „Für Termine vorschlagen“.
-- **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, wechselt
-  zwischen „Challenges“ und „Meilensteine“; die Level-Karte steht darunter.
+- **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, oder ein
+  Wischen zur Seite wechselt zwischen „Challenges“ und „Meilensteine“; die
+  Level-Karte steht darunter.
   Meilensteine erfüllen sich selbst und werden nie von Hand abgehakt. Sie
   stehen in einklappbaren Boxen nach Bereich: Allgemein (erledigte Challenges,
   längste Streak, eigene Meilensteine, wiederkehrende Challenges), Abstinenz

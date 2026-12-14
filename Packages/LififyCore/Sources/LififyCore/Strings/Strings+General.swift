@@ -161,12 +161,8 @@ public extension Strings {
         public static var checkOffToday: String { Localizer.text("General", "checkOffToday") }
         public static var streakAtRisk: String { Localizer.text("General", "streakAtRisk") }
         public static var youDidIt: String { Localizer.text("General", "youDidIt") }
-        public static var today2: String { Localizer.text("General", "today2") }
-        public static var thisWeek: String { Localizer.text("General", "thisWeek") }
         public static var thisMonth: String { Localizer.text("General", "thisMonth") }
         public static var thisYear: String { Localizer.text("General", "thisYear") }
-        public static var thisPeriod: String { Localizer.text("General", "thisPeriod") }
-        public static var noFreeze: String { Localizer.text("General", "noFreeze") }
         public static var in1Day: String { Localizer.text("General", "in1Day") }
         public static var inText: String { Localizer.text("General", "inText") }
         public static var days4: String { Localizer.text("General", "days4") }

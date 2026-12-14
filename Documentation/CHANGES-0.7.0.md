@@ -9,7 +9,14 @@
 Version 0.7.0 gives records with their own life real database models,
 removes links of deleted records, and makes the data of 0.6.0 safe for every
 later version: a store and a backup written by 0.6.0 are test fixtures that
-must open with all their data. The list below runs from the largest change to the smallest. Each entry
+must open with all their data. Beside that it brings new finance tools
+(fixed costs per year, emergency fund in months, contract terms, a spending
+calendar, split expenses), deeper depot analysis (countries and sectors, ETF
+overlap, cost ratio, rebalancing through savings, what-if, benchmark), a
+holiday and sick mode for streaks, training and nutrition additions (deload,
+muscle volume, reps in reserve, barcode scanner, meal plan), an evening
+wrap-up with mood and energy, insights, Control Center controls, eight
+styles, and every shown text in language files. The list below runs from the largest change to the smallest. Each entry
 says what changed, why, and what it does; changes to storage or backup name
 their migration and test.
 
@@ -615,12 +622,12 @@ their migration and test.
   - Why: The cost ratio page stayed empty because nothing filled it; the shop exception was only reachable from the reward form; the depot list was plain text.
   - Effect: Most broad index funds get their ratio on opening; small thematic and Xtrackers funds stay open for manual entry. Storage: one new link kind `abstinenceExceptionOffer` in the challenge backup (no schema change); the style value "random" is stored in the existing key, and older versions read it as green. Tests: `anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree`, `theCostRatioIsReadFromYahoosFundProfile`, `positionsAreSortedIntoTheirKinds`, `randomShowsOneRealPaletteForTheWholeRun`.
 - **Weekly streaks keep a fixed goal, and the depot's "today" shows today's move.**
-  - What: A weekly challenge has a goal per week, typed by hand or read from its weekdays or linked events; a week below it spends a freeze or breaks the streak. The finance overview values the running period today for the depot change.
+  - What: A weekly challenge has a goal per week, typed by hand or read from its weekdays or linked events; a week below it spends one freeze per missing check-off (one of three done: two freezes) or, with too few freezes, breaks the streak. Freezes can be bought without limit. The finance overview values the running period today for the depot change.
   - Why: The goal came from a past week's calendar events, which are deleted when no training happened, so a missed week had no goal and the GYM streak never broke. The depot change used the period's end, a future day, where prices do not move without the return scenario, so it showed 0 %.
-  - Effect: Streaks are recalculated from the start, so missed weeks now spend freezes or reset the streak. Storage: new link kind `weeklyTarget` in the challenge backup (no schema change). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
+  - Effect: Streaks are recalculated from the start, so missed weeks now spend freezes or reset the streak. Storage: new link kind `weeklyTarget` in the challenge backup (no schema change). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `weeklyQuotaResetsAfterFreezes`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
 - **Home notices read as notifications and can be closed; abstinence exceptions have a limit.**
-  - What: Notices sit right under the welcome under "Notices" with a count, each with an x; a closed notice stays closed after a restart, and one that returns daily is back the next day. An abstinence's shop exception can be limited to a number per week or per month.
-  - Why: A single notice did not look like a notification and could not be put away; exceptions could be bought without end.
+  - What: Notices and the evening wrap-up sit inside the welcome box under "Notices" with a count, each a tile in the style color with an x in the style color; a closed notice stays closed after a restart, and one that returns daily is back the next day. "Streak at risk" names the challenges and is one button to the shop, without its own buy button or check-off count. An abstinence's shop exception can be limited to a number per week or per month; its shop tile names the abstinence under an "Exception" tag and shows what is left, such as "2 of 3 left this week".
+  - Why: A single notice did not look like a notification and could not be put away; exceptions could be bought without end, and their tile cut the name after "Exception:".
   - Effect: Storage: link kinds `dismissedNotice` and `abstinenceExceptionLimit` in the challenge backup (no schema change). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
 - **Eight styles.**
   - What: Green, Blue, and Violet are now called Jade, Ocean, and Amethyst; Polar light (midnight, mint, ice blue), Sunset (coral, peach, sand), and Aurora (violet, pink, teal) are new, each with its own light and dark look and widget accent.
@@ -630,6 +637,10 @@ their migration and test.
   - What: The 1,670 texts of the app, the packages, and the widgets moved out of the code into `de.lproj` and `en.lproj` in LififyCore, one file per area (General, Finance, Challenges, Health). The code reads them through constants such as `Strings.Finance.costRatio`; texts with values are functions with numbered placeholders. Badge, weekday, muscle, and widget texts are keyed by their data. The language setting picks the folder; the widgets get it from their snapshot.
   - Why: Texts in the middle of the code were hard to find and change, and a further language needed edits everywhere.
   - Effect: Every screen shows the same texts as before. A text missing in a file shows marked with ⚠︎. No storage or backup change. Tests: `bothLanguagesHoldTheSameKeysAndPlaceholders`, `dataKeysFindTheirTexts`, `valuesFillTheirPlaceholdersInOrder`; the existing tests that compare texts pass unchanged.
+- **Swipe between the pages of Health and Challenges, and no duplicate automatic challenges.**
+  - What: A sideways swipe turns between Training and Nutrition in Health and between Challenges and Milestones; the switch stays on top and the pages scroll on their own. Automatic challenges (steps, calories) no longer offer "Save to Apple Reminders"; a copy that arose when that switch replaced their mark is merged back into the original on launch (`AutomaticChallengeRepair`): the original gets its mark back and the copy's check-offs, and the copy is deleted.
+  - Why: Switching needed a tap at the top. Saving an automatic challenge with Reminders on gave it a reminder ID, so Lifify no longer found it and made a second "5,000 steps" and "Calorie deficit" with their own freezes.
+  - Effect: One page per swipe, without tapping the tile under the finger. The duplicates in the shop and lists disappear on the next launch; history stays on the original. No schema or backup change. Test: `theOriginalGetsItsMarkBackAndTheCopyGoes`.
 
 ## Deutsch
 
@@ -638,7 +649,16 @@ their migration and test.
 Version 0.7.0 gibt Datensätzen mit eigenem Lebenszyklus echte
 Datenbank-Modelle, entfernt Verknüpfungen gelöschter Datensätze und sichert die
 Daten von 0.6.0 für jede spätere Version ab: Ein Store und ein Backup aus 0.6.0
-sind Test-Fixtures, die mit allen Daten öffnen müssen. Die Liste unten beginnt mit der größten Änderung. Jeder Eintrag sagt,
+sind Test-Fixtures, die mit allen Daten öffnen müssen. Daneben bringt sie
+neue Finanz-Werkzeuge (Fixkosten pro Jahr, Notgroschen in Monaten,
+Vertragsfristen, Ausgaben-Kalender, Ausgaben teilen), eine tiefere
+Depot-Analyse (Länder und Sektoren, ETF-Überschneidung, Kostenquote,
+Rebalancing über Sparraten, Was wäre wenn, Vergleich mit dem Index), einen
+Urlaubs- und Krankheitsmodus für Streaks, Neues bei Training und Ernährung
+(Deload, Muskelvolumen, Wiederholungen in Reserve, Barcode-Scanner,
+Wochenplan), einen Tagesabschluss mit Stimmung und Energie, Erkenntnisse,
+Steuerelemente im Kontrollzentrum, acht Stile und jeden angezeigten Text in
+Sprachdateien. Die Liste unten beginnt mit der größten Änderung. Jeder Eintrag sagt,
 was sich geändert hat, warum und was es bewirkt; Änderungen an Speicher oder
 Backup nennen ihre Migration und ihren Test.
 
@@ -1306,12 +1326,12 @@ Backup nennen ihre Migration und ihren Test.
   - Warum: Die Kostenquote blieb leer, weil nichts sie füllte; die Shop-Ausnahme war nur über das Belohnungsformular erreichbar; die Depotliste war reiner Text.
   - Auswirkung: Die meisten breiten Indexfonds bekommen ihre Quote beim Öffnen; kleine Themen- und Xtrackers-Fonds bleiben zum Eintragen offen. Speicher: eine neue Verknüpfungsart `abstinenceExceptionOffer` im Challenge-Backup (keine Schemaänderung); der Stilwert „random“ steht im bestehenden Schlüssel, ältere Versionen lesen ihn als Grün. Tests: `anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree`, `theCostRatioIsReadFromYahoosFundProfile`, `positionsAreSortedIntoTheirKinds`, `randomShowsOneRealPaletteForTheWholeRun`.
 - **Wöchentliche Streaks haben ein festes Ziel, und „Heute“ im Depot zeigt die heutige Bewegung.**
-  - Was: Eine wöchentliche Challenge hat ein Ziel pro Woche, von Hand gesetzt oder aus Wochentagen oder verknüpften Terminen gelesen; eine Woche darunter verbraucht einen Freeze oder bricht die Streak. Die Finanzübersicht bewertet die laufende Periode für die Depot-Änderung mit heute.
+  - Was: Eine wöchentliche Challenge hat ein Ziel pro Woche, von Hand gesetzt oder aus Wochentagen oder verknüpften Terminen gelesen; eine Woche darunter verbraucht je fehlendem Haken einen Freeze (einer von drei erledigt: zwei Freezes) oder bricht, wenn die Freezes nicht reichen, die Streak. Freezes lassen sich ohne Grenze kaufen. Die Finanzübersicht bewertet die laufende Periode für die Depot-Änderung mit heute.
   - Warum: Das Ziel kam aus den Kalenderterminen einer vergangenen Woche, die ohne Training gelöscht werden; eine verpasste Woche hatte so kein Ziel, und die GYM-Streak brach nie. Die Depot-Änderung nutzte das Periodenende, einen künftigen Tag, an dem sich ohne Renditeszenario kein Kurs bewegt, und zeigte 0 %.
-  - Auswirkung: Streaks werden von Beginn an neu berechnet, verpasste Wochen verbrauchen jetzt Freezes oder setzen die Streak zurück. Speicher: neue Verknüpfungsart `weeklyTarget` im Challenge-Backup (keine Schemaänderung). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
+  - Auswirkung: Streaks werden von Beginn an neu berechnet, verpasste Wochen verbrauchen jetzt Freezes oder setzen die Streak zurück. Speicher: neue Verknüpfungsart `weeklyTarget` im Challenge-Backup (keine Schemaänderung). Tests: `missedWeeksSpendFreezesThenBreakTheStreak`, `weeklyQuotaResetsAfterFreezes`, `aGoalTypedByHandCountsAnyDay`, `theAutomaticGoalReadsWeekdaysOrTheBusiestWeek`, `theRunningPeriodShowsTodaysMoveNotZero`.
 - **Home-Mitteilungen sind als Mitteilungen erkennbar und schließbar; Abstinenz-Ausnahmen haben eine Grenze.**
-  - Was: Mitteilungen stehen direkt unter der Begrüßung unter „Mitteilungen“ mit Zahl, jede mit einem x; eine geschlossene bleibt nach einem Neustart zu, eine tägliche ist am nächsten Tag wieder da. Die Shop-Ausnahme einer Abstinenz lässt sich auf eine Zahl pro Woche oder pro Monat begrenzen.
-  - Warum: Eine einzelne Mitteilung sah nicht wie eine Mitteilung aus und ließ sich nicht wegräumen; Ausnahmen ließen sich ohne Ende kaufen.
+  - Was: Mitteilungen und der Tagesabschluss stehen in der Willkommens-Box unter „Mitteilungen“ mit Zahl, jede als Kachel in der Stilfarbe mit einem x in der Stilfarbe; eine geschlossene bleibt nach einem Neustart zu, eine tägliche ist am nächsten Tag wieder da. „Streak in Gefahr“ nennt die Challenges und ist als Ganzes ein Knopf in den Shop, ohne eigenen Kaufknopf und ohne Hakenzahl. Die Shop-Ausnahme einer Abstinenz lässt sich auf eine Zahl pro Woche oder pro Monat begrenzen; ihre Shop-Kachel nennt die Abstinenz unter einem Etikett „Ausnahme“ und zeigt, was übrig ist, etwa „Noch 2 von 3 diese Woche“.
+  - Warum: Eine einzelne Mitteilung sah nicht wie eine Mitteilung aus und ließ sich nicht wegräumen; Ausnahmen ließen sich ohne Ende kaufen, und ihre Kachel schnitt den Namen nach „Ausnahme:“ ab.
   - Auswirkung: Speicher: Verknüpfungsarten `dismissedNotice` und `abstinenceExceptionLimit` im Challenge-Backup (keine Schemaänderung). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
 - **Acht Stile.**
   - Was: Grün, Blau und Violett heißen jetzt Jade, Ozean und Amethyst; neu sind Polarlicht (Mitternacht, Mint, Eisblau), Sunset (Koralle, Pfirsich, Sand) und Aurora (Violett, Pink, Türkis), jeweils mit eigenem hellen und dunklen Aussehen und Widget-Akzent.
@@ -1321,3 +1341,7 @@ Backup nennen ihre Migration und ihren Test.
   - Was: Die 1.670 Texte der App, der Packages und der Widgets sind aus dem Code in `de.lproj` und `en.lproj` in LififyCore gezogen, je Bereich eine Datei (General, Finance, Challenges, Health). Der Code liest sie über Konstanten wie `Strings.Finance.costRatio`; Texte mit Werten sind Funktionen mit nummerierten Platzhaltern. Texte von Abzeichen, Wochentagen, Muskeln und Widgets haben Schlüssel aus ihren Daten. Die Spracheinstellung wählt den Ordner; die Widgets bekommen sie aus ihrem Schnappschuss.
   - Warum: Texte mitten im Code waren schwer zu finden und zu ändern, und eine weitere Sprache hätte Änderungen überall gebraucht.
   - Auswirkung: Jede Ansicht zeigt dieselben Texte wie vorher. Ein Text, der in einer Datei fehlt, erscheint mit ⚠︎ markiert. Keine Änderung an Speicher oder Backup. Tests: `bothLanguagesHoldTheSameKeysAndPlaceholders`, `dataKeysFindTheirTexts`, `valuesFillTheirPlaceholdersInOrder`; die bestehenden Tests, die Texte vergleichen, laufen unverändert.
+- **Wischen zwischen den Seiten von Gesundheit und Challenges, und keine doppelten automatischen Challenges.**
+  - Was: Ein Wischen zur Seite blättert bei Gesundheit zwischen Training und Ernährung und bei Challenges zwischen Challenges und Meilensteinen; der Umschalter bleibt oben, die Seiten scrollen für sich. Automatische Challenges (Schritte, Kalorien) bieten „In Apple Erinnerungen speichern“ nicht mehr an; eine Kopie, die entstand, als dieser Schalter ihre Kennung ersetzte, wird beim Start ins Original zurückgeführt (`AutomaticChallengeRepair`): Das Original bekommt seine Kennung und die Haken der Kopie zurück, die Kopie wird gelöscht.
+  - Warum: Zum Wechseln war ein Tipp oben nötig. Speichern einer automatischen Challenge mit eingeschalteten Erinnerungen gab ihr eine Erinnerungs-Kennung, Lifify fand sie nicht mehr und legte ein zweites „5.000 Schritte“ und „Kaloriendefizit“ mit eigenen Freezes an.
+  - Auswirkung: Eine Seite je Wischen, ohne dass die Kachel unter dem Finger angetippt wird. Die Doppelten im Shop und in den Listen verschwinden beim nächsten Start; der Verlauf bleibt beim Original. Keine Schema- oder Backup-Änderung. Test: `theOriginalGetsItsMarkBackAndTheCopyGoes`.
