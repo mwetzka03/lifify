@@ -842,6 +842,7 @@ struct ChallengesView: View {
         }
         ReminderLinkStore.remove(for: challenge.externalIdentifier)
         StreakSettings.remove(for: challenge.id)
+        AbstinenceExceptionOffer.set(false, for: challenge, context: context)
         AbstinenceSettings.remove(for: challenge.id)
         ChallengeTimeStore.removeChallenge(challenge.id)
         MilestoneStore.syncChallengeLadder(challengeID: challenge.id, title: challenge.title, enabled: false)

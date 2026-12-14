@@ -57,9 +57,16 @@ enum AppPalette: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Reads a stored palette.
+    /// The stored value of the "Random" choice; it is no palette itself.
+    static let randomRaw = "random"
+
+    /// The palette "Random" shows during this app run, picked once at launch.
+    static let launchPick: AppPalette = allCases.randomElement() ?? .green
+
+    /// Reads a stored palette; "Random" gives this run's pick, an unknown value the green one.
     static func resolved(_ raw: String) -> AppPalette {
-        AppPalette(rawValue: raw) ?? .green
+        if raw == randomRaw { return launchPick }
+        return AppPalette(rawValue: raw) ?? .green
     }
 }
 

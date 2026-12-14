@@ -82,6 +82,8 @@ public enum AbstinenceService {
                 changed = true
             }
             if reconcileStepCoins(challenge, context: context, now: now) != 0 { changed = true }
+            AbstinenceExceptionOffer.refresh(challenge, context: context)
+            if context.hasChanges { changed = true }
         }
         if changed { try? context.save() }
     }

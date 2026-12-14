@@ -610,6 +610,10 @@ their migration and test.
   without it leaves savings off; no schema change. *Tests:*
   `AbstinenceSavingsTests` (amounts, total with relapses, backup round trip
   and removal, every wallet kind).
+- **Cost ratios fill themselves in, depot rows show their kind, abstinence exceptions are back, and a random style.**
+  - What: The cost ratio page fetches the TER of every fund without one from Yahoo Finance's fund profile; typed values are never overwritten. Depot position rows show a round symbol for ETF, stock, derivative, or crypto, the shares × price, and the average cost per share. An abstinence can again offer an exception in the shop through a switch in its form; Lifify creates and prices the reward at the bonuses of the last three reached steps, at least the first three. The style picker gains "Random", one style per launch. The Home freeze notice is one tappable tile with a short line per challenge.
+  - Why: The cost ratio page stayed empty because nothing filled it; the shop exception was only reachable from the reward form; the depot list was plain text.
+  - Effect: Most broad index funds get their ratio on opening; small thematic and Xtrackers funds stay open for manual entry. Storage: one new link kind `abstinenceExceptionOffer` in the challenge backup (no schema change); the style value "random" is stored in the existing key, and older versions read it as green. Tests: `anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree`, `theCostRatioIsReadFromYahoosFundProfile`, `positionsAreSortedIntoTheirKinds`, `randomShowsOneRealPaletteForTheWholeRun`.
 
 ## Deutsch
 
@@ -1281,3 +1285,7 @@ Backup nennen ihre Migration und ihren Test.
   Backup mitreist; ein altes Backup ohne sie lässt die Ersparnis aus; keine
   Schemaänderung. *Tests:* `AbstinenceSavingsTests` (Beträge, Summe mit
   Rückfällen, Backup-Kreislauf und Entfernen, jede Wallet-Art).
+- **Kostenquoten füllen sich selbst, Depotzeilen zeigen ihre Art, Abstinenz-Ausnahmen sind zurück, und ein zufälliger Stil.**
+  - Was: Die Kostenquote holt die TER jedes Fonds ohne Wert aus dem Fondsprofil von Yahoo Finance; eingetippte Werte werden nie überschrieben. Depotzeilen zeigen ein rundes Symbol für ETF, Aktie, Derivat oder Krypto, Stücke × Kurs und den Einstand Ø je Stück. Eine Abstinenz kann wieder eine Ausnahme im Shop anbieten, über einen Schalter im Formular; Lifify legt die Belohnung an und bepreist sie mit den Boni der letzten drei geschafften Stufen, mindestens der ersten drei. Die Stilwahl bekommt „Zufällig“, ein Stil je Start. Der Freeze-Hinweis auf Home ist eine einzige antippbare Kachel mit einer kurzen Zeile je Challenge.
+  - Warum: Die Kostenquote blieb leer, weil nichts sie füllte; die Shop-Ausnahme war nur über das Belohnungsformular erreichbar; die Depotliste war reiner Text.
+  - Auswirkung: Die meisten breiten Indexfonds bekommen ihre Quote beim Öffnen; kleine Themen- und Xtrackers-Fonds bleiben zum Eintragen offen. Speicher: eine neue Verknüpfungsart `abstinenceExceptionOffer` im Challenge-Backup (keine Schemaänderung); der Stilwert „random“ steht im bestehenden Schlüssel, ältere Versionen lesen ihn als Grün. Tests: `anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree`, `theCostRatioIsReadFromYahoosFundProfile`, `positionsAreSortedIntoTheirKinds`, `randomShowsOneRealPaletteForTheWholeRun`.

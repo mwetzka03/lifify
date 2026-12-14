@@ -30,6 +30,7 @@ struct ChallengeForm: View {
     @State private var streaksEnabled: Bool
     @State private var difficulty: AbstinenceDifficulty
     @State private var savings: AbstinenceSavingsDraft
+    @State private var offersException: Bool
     @State private var challengeDifficulty: ChallengeDifficulty
     @State private var createsMilestone: Bool
     @State private var durationText: String
@@ -66,6 +67,7 @@ struct ChallengeForm: View {
         _streaksEnabled = State(initialValue: challenge.map { StreakSettings.isEnabled(for: $0.id) } ?? false)
         _difficulty = State(initialValue: challenge.map { AbstinenceSettings.difficulty(for: $0.id) } ?? .medium)
         _savings = State(initialValue: AbstinenceSavingsDraft(challenge.flatMap { AbstinenceSavingsStore.savings(for: $0.id) }))
+        _offersException = State(initialValue: challenge.map { AbstinenceExceptionOffer.rewardID(for: $0.id) != nil } ?? false)
         _durationText = State(initialValue: challenge.flatMap { ChallengeTimeStore.minutes(for: $0.id).map(String.init) } ?? "")
         _linkedEventID = State(initialValue: challenge.flatMap { ChallengeTimeStore.eventID(containing: $0.id) })
         _groupID = State(initialValue: challenge?.groupIDs.first)
@@ -249,10 +251,21 @@ struct ChallengeForm: View {
             Toggle(L("Als Meilenstein anlegen", "Add as milestone"), isOn: $createsMilestone)
         }
         categoryFields
+        if isAbstinence { exceptionToggle }
         if !isAbstinence && categoryKey != ChallengeCategory.sport.rawValue {
             timeFields
         }
         linkFields
+    }
+
+    /// The switch that keeps an exception for this abstinence in the shop.
+    private var exceptionToggle: some View {
+        Toggle(isOn: $offersException) {
+            SettingLabel(title: L("Ausnahme im Shop", "Exception in the shop"), detail: L(
+                "Legt im Shop die Belohnung „Ausnahme: …“ an. Kaufst du sie, darfst du einmal, etwa ein Bier, ohne dass der Timer neu startet; der Kauf steht unter der Abstinenz als Ausnahme. Sie kostet so viel wie die Boni der letzten drei geschafften Stufen, mindestens aber wie die ersten drei Stufen; der Preis wächst mit dem Lauf mit. Beispiel: Bei erreichten 4, 8 und 24 Stunden kostet sie 18 + 27 + 45 = 90 Coins. Ausschalten entfernt sie aus dem Shop.",
+                "Adds the reward \"Exception: …\" to the shop. Buying it lets you have one, such as a beer, without restarting the timer; the purchase is listed on the abstinence as an exception. It costs the bonuses of the last three reached steps, but at least the first three steps; the price grows with the run. Example: with 4, 8, and 24 hours reached it costs 18 + 27 + 45 = 90 coins. Turning it off removes it from the shop."
+            ))
+        }
     }
 
     /// The category picker with the button for an own category.
@@ -576,6 +589,7 @@ struct ChallengeForm: View {
             StreakSettings.setEnabled(false, for: challenge.id)
             AbstinenceService.changeDifficulty(challenge, to: difficulty, context: context)
             AbstinenceSavingsStore.set(savings.stored, for: challenge.id)
+            AbstinenceExceptionOffer.set(offersException, for: challenge, context: context)
         } else {
             StreakSettings.setEnabled(streaksEnabled, for: challenge.id)
             AbstinenceSettings.remove(for: challenge.id)

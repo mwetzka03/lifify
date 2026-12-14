@@ -110,7 +110,8 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   and a springy press. Home notices that ask for something (check off
   today, buy a streak freeze) look the same.
 - Language (German, English), appearance (system, light, dark), and style
-  (green, blue, bordeaux, violet, brass).
+  (green, blue, bordeaux, violet, brass, or random: one of them picked at each
+  launch and kept until the app quits; widgets get the same pick).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
   or remove), the name edited in place, rank with tier and level, and a level
   bar. Below it a statistics grid (XP, coins, longest streak, trainings,
@@ -293,7 +294,9 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   die etwas verlangen (heute abhaken, Streak-Freeze kaufen), sehen genauso
   aus.
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
-  (Grün, Blau, Bordeaux, Violett, Messing).
+  (Grün, Blau, Bordeaux, Violett, Messing oder Zufällig: einer davon, bei jedem
+  Start gewählt und bis zum Beenden der App beibehalten; die Widgets bekommen
+  dieselbe Wahl).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für
   Kamera, Galerie oder Entfernen), der Name direkt änderbar, Rang mit Stufe und
   Level sowie ein Level-Balken. Darunter ein Statistik-Raster (XP, Coins,

@@ -8,6 +8,8 @@ struct FundCostView: View {
     @Query(sort: \PortfolioHolding.name) private var holdings: [PortfolioHolding]
     /// Bumped after each change, so the summary is built again.
     @State private var revision = 0
+    /// Whether the missing ratios are being looked up.
+    @State private var loading = false
 
     var body: some View {
         let _ = revision
@@ -28,13 +30,24 @@ struct FundCostView: View {
                 ForEach(summary.lines) { line($0) }
             } header: {
                 InfoHeader(L("Fonds", "Funds"), info: L(
-                    "Tipp rechts auf das Feld und trag die laufenden Kosten (TER) ein, z. B. 0,2. Sie stehen im Factsheet oder Basisinformationsblatt des Fonds und bei Trade Republic in der Fondsansicht. Sie werden täglich aus dem Fondsvermögen bezahlt, nicht gebucht. Werte von heute.",
-                    "Tap the field on the right and enter the ongoing charges (TER), such as 0.2. They are in the fund's factsheet or key information document and in Trade Republic's fund view. They are paid daily out of the fund, not booked. Today's values."
+                    "Beim Öffnen holt Lifify die laufenden Kosten (TER) jedes Fonds ohne Wert von Yahoo Finance, so wie der Anbieter sie meldet. Fehlt einer oder stimmt er nicht, tipp rechts auf das Feld und trag ihn ein, z. B. 0,2; dein Wert wird nie überschrieben. Die Kosten werden täglich aus dem Fondsvermögen bezahlt, nicht gebucht. Beispiel: 10.000 € zu 0,2 % kosten 20 € im Jahr.",
+                    "On opening, Lifify fetches the ongoing charges (TER) of each fund without one from Yahoo Finance, as the issuer reports them. If one is missing or wrong, tap the field on the right and enter it, such as 0.2; your value is never overwritten. The costs are paid daily out of the fund, not booked. Example: 10,000 € at 0.2 % cost 20 € a year."
                 ))
             }
         }
         .navigationTitle(L("Kostenquote", "Cost ratio"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if loading { ProgressView() }
+        }
+        .task { await lookUpMissing() }
+    }
+
+    /// Fills in the ratios Yahoo Finance knows for funds that have none yet.
+    private func lookUpMissing() async {
+        loading = true
+        if await FundCostFetcher.fillMissing(holdings: holdings) > 0 { revision += 1 }
+        loading = false
     }
 
     /// One fund with its value, yearly cost, and a percent field for its ratio.

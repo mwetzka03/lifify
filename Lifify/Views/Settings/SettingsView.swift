@@ -177,11 +177,12 @@ private struct GeneralSettingsView: View {
                 }
                 Picker(L("Stil", "Style"), selection: $palette) {
                     ForEach(AppPalette.allCases) { Text($0.label).tag($0.rawValue) }
+                    Text(L("Zufällig", "Random")).tag(AppPalette.randomRaw)
                 }
             } header: {
                 InfoHeader(L("Darstellung", "Appearance"), info: L(
-                    "Sprache stellt alle Texte der App um. Erscheinungsbild „System“ folgt dem Hell- oder Dunkelmodus des iPhones, „Hell“ und „Dunkel“ legen ihn fest. Der Stil färbt Hintergrund, Karten, Tableiste, Links und Schalter, im hellen und im dunklen Modus je eigen; Einnahmen bleiben grün und Ausgaben rot. Alle Einstellungen und Daten bleiben auf diesem Gerät, es gibt kein Konto in der Cloud.",
-                    "Language switches every text of the app. Appearance \"System\" follows the iPhone's light or dark mode, \"Light\" and \"Dark\" fix it. The style colors the background, cards, tab bar, links, and switches, each with its own light and dark look; income stays green and expenses red. All settings and data stay on this device; there is no cloud account."
+                    "Sprache stellt alle Texte der App um. Erscheinungsbild „System“ folgt dem Hell- oder Dunkelmodus des iPhones, „Hell“ und „Dunkel“ legen ihn fest. Der Stil färbt Hintergrund, Karten, Tableiste, Links und Schalter, im hellen und im dunklen Modus je eigen; Einnahmen bleiben grün und Ausgaben rot. „Zufällig“ wählt bei jedem Start einen der Stile, der bis zum Beenden der App bleibt. Alle Einstellungen und Daten bleiben auf diesem Gerät, es gibt kein Konto in der Cloud.",
+                    "Language switches every text of the app. Appearance \"System\" follows the iPhone's light or dark mode, \"Light\" and \"Dark\" fix it. The style colors the background, cards, tab bar, links, and switches, each with its own light and dark look; income stays green and expenses red. \"Random\" picks one of the styles at each launch, kept until the app quits. All settings and data stay on this device; there is no cloud account."
                 ))
             }
             .appGlassRow()

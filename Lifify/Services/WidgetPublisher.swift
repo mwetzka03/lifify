@@ -90,7 +90,8 @@ enum WidgetPublisher {
         return WidgetSnapshot(
             generatedAt: now,
             isGerman: AppDefaults.store.string(forKey: "appLanguage") != "en",
-            paletteRaw: AppDefaults.store.string(forKey: AppPalette.storageKey) ?? AppPalette.green.rawValue,
+            // The widgets get the palette the app shows, so "Random" matches this run's pick.
+            paletteRaw: AppPalette.resolved(AppDefaults.store.string(forKey: AppPalette.storageKey) ?? "").rawValue,
             finance: FinanceLockSettings.widgetsMayShowAmounts ? finance(context: context, now: now) : nil,
             hasFinanceLock: FinanceLockSettings.isEnabled,
             challengesByDay: [

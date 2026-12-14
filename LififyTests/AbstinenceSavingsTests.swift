@@ -1,6 +1,8 @@
 import Foundation
+@testable import Lifify
 import LififyChallenges
 import LififyCore
+import LififyFinance
 import SwiftData
 import Testing
 
@@ -45,6 +47,28 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree() async throws {
+            try await withTestStore { store in
+                let quit = ChallengeItem(title: "Bier", category: .abstinence, startDate: date(2026, 3, 1, 12), rewardCoins: 9)
+                store.context.insert(quit)
+                AbstinenceSettings.setDifficulty(.medium, for: quit.id)
+                let coins = { (steps: [AbstinenceMilestone]) in steps.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .medium) } }
+                let firstThree = coins(Array(AbstinenceMilestone.allCases.prefix(3)))
+                #expect(AbstinenceExceptionOffer.price(for: quit) == firstThree)
+                AbstinenceExceptionOffer.set(true, for: quit, context: store.context)
+                let reward = try #require(store.context.fetch(FetchDescriptor<RewardItem>()).first)
+                #expect(reward.price == firstThree)
+                #expect(AbstinenceSettings.rewardLink(for: reward.id) == quit.id)
+                // Five steps reached: the last three of them.
+                let reached = Array(AbstinenceMilestone.allCases.prefix(5))
+                AbstinenceSettings.setAwarded(Set(reached.map(\.rawValue)), for: quit.id)
+                AbstinenceExceptionOffer.refresh(quit, context: store.context)
+                #expect(reward.price == coins(Array(reached.suffix(3))))
+                AbstinenceExceptionOffer.set(false, for: quit, context: store.context)
+                try #expect(store.context.fetch(FetchDescriptor<RewardItem>()).isEmpty)
+            }
+        }
+
         @Test func everyWalletBookingNamesItsKind() async throws {
             try await withTestStore { _ in
                 let quit = ChallengeItem(title: "Zigaretten", category: .abstinence)
@@ -64,6 +88,43 @@ extension LififyRuleTests {
                 #expect(line("GYM", 50, check.id) == CoinBookingLine(kind: .challenge, message: "GYM"))
                 #expect(line("Kino", -100, purchase).kind == .shop)
                 #expect(line("Streak-Freeze: GYM", -30, gym.id).kind == .shop)
+            }
+        }
+    }
+}
+
+extension LififyRuleTests {
+    /// The "Random" style choice.
+    @MainActor
+    @Suite struct RandomStyleTests {
+        @Test func randomShowsOneRealPaletteForTheWholeRun() {
+            let first = AppPalette.resolved(AppPalette.randomRaw)
+            #expect(AppPalette.allCases.contains(first))
+            #expect(AppPalette.resolved(AppPalette.randomRaw) == first)
+            #expect(AppPalette.resolved("brass") == .brass)
+            #expect(AppPalette.resolved("unknown") == .green)
+        }
+
+        @Test func theCostRatioIsReadFromYahoosFundProfile() {
+            let reported = Data(#"{"quoteSummary":{"result":[{"fundProfile":{"feesExpensesInvestment":{"annualReportExpenseRatio":{"raw":0.0022,"fmt":"0.22%"},"netExpRatio":{}}},"defaultKeyStatistics":{}}]}}"#.utf8)
+            #expect(FundCostFetcher.parseRatio(reported) == 0.22)
+            let fallback = Data(#"{"quoteSummary":{"result":[{"fundProfile":{"feesExpensesInvestment":{"annualReportExpenseRatio":{}}},"defaultKeyStatistics":{"annualReportExpenseRatio":{"raw":0.0012}}}]}}"#.utf8)
+            #expect(FundCostFetcher.parseRatio(fallback) == 0.12)
+            let none = Data(#"{"quoteSummary":{"result":[{"fundProfile":{"feesExpensesInvestment":{"annualReportExpenseRatio":{}}}}]}}"#.utf8)
+            #expect(FundCostFetcher.parseRatio(none) == nil)
+        }
+
+        @Test func positionsAreSortedIntoTheirKinds() async throws {
+            try await withTestStore { store in
+                let etf = PortfolioHolding(name: "MSCI World USD (Acc)", symbol: "IE00BJ0KDQ92", quantity: 1, purchasePriceCents: 100, currentPriceCents: 100)
+                let ko = PortfolioHolding(name: "Long 25.408,5729 Pt.", symbol: "DE000FB11UJ8", quantity: 1, purchasePriceCents: 100, currentPriceCents: 100)
+                let btc = PortfolioHolding(name: "Bitcoin", symbol: "XF000BTC0017", quantity: 1, purchasePriceCents: 100, currentPriceCents: 100)
+                let stock = PortfolioHolding(name: "Apple", symbol: "US0378331005", quantity: 1, purchasePriceCents: 100, currentPriceCents: 100)
+                #expect(SecurityKind.of(etf) == .fund)
+                #expect(SecurityKind.of(ko) == .derivative)
+                #expect(SecurityKind.of(btc) == .crypto)
+                #expect(SecurityKind.of(stock) == .stock)
+                _ = store
             }
         }
     }

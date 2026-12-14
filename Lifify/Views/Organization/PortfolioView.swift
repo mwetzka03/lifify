@@ -202,21 +202,46 @@ struct PortfolioRowContent: View {
     let basis: String
     let unit: String
 
+    @AppStyle private var style
+
     var body: some View {
-        HStack(alignment: .top) {
+        let kind = SecurityKind.of(row.holding)
+        HStack(spacing: 12) {
+            kindBadge(kind)
             VStack(alignment: .leading, spacing: 3) {
-                Text(row.holding.name).foregroundStyle(.primary)
-                Text("\(row.quantity.formatted()) × \(Money.string(cents: row.shownPriceCents))\(ReturnScenario.isEnabled && ReturnScenario.isETF(row.holding) ? " · ETF" : "")")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(row.holding.name).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
+                Text("\(kind.label) · \(row.quantity.formatted()) × \(Money.string(cents: row.shownPriceCents))")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if let cost = averageCostCents {
+                    Text(L("Einstand Ø \(Money.string(cents: cost))", "Cost Ø \(Money.string(cents: cost))"))
+                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
-            Spacer(minLength: 12)
-            VStack(alignment: .trailing, spacing: 2) {
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 3) {
                 Text(Money.string(cents: row.valueCents))
-                    .foregroundStyle(.primary)
+                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.primary)
                 PortfolioPerformanceLabel(performance: row.performance, basis: basis, unit: unit)
             }
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The round type symbol on the left, like a broker's logo spot.
+    private func kindBadge(_ kind: SecurityKind) -> some View {
+        Image(systemName: kind.symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(style.accent)
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(style.accent.opacity(0.15)))
+            .overlay(Circle().strokeBorder(style.accent.opacity(0.25), lineWidth: 1))
+    }
+
+    /// The average price paid per share still held, if a purchase is known.
+    private var averageCostCents: Int? {
+        let base = row.performance.purchaseBase
+        guard base > 0, row.quantity > 0 else { return nil }
+        return Int((Double(base) / row.quantity).rounded())
     }
 }
 

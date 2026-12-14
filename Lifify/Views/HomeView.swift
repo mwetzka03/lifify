@@ -450,7 +450,17 @@ struct HomeView: View {
             Label(L("Hinweise", "Notices"), systemImage: "bell.fill")
                 .font(.headline)
             ForEach(popups) { popup in
-                popupRows(popup)
+                if case .freeze = popup.kind {
+                    NavigationLink { ShopView() } label: {
+                        HStack(alignment: .center) {
+                            popupRows(popup)
+                            Text(L("Freeze kaufen", "Buy freeze")).appActionCapsule()
+                        }
+                    }
+                    .buttonStyle(.bouncy)
+                } else {
+                    popupRows(popup)
+                }
             }
         }
         .padding()
@@ -458,7 +468,19 @@ struct HomeView: View {
     }
 
     /// The popup card.
+    @ViewBuilder
     private func popupCard(_ popup: HomePopup) -> some View {
+        if case .freeze = popup.kind {
+            // The whole tile is the way to the shop, so it is one button rather than a link inside.
+            NavigationLink { ShopView() } label: { popupCardBody(popup) }
+                .buttonStyle(.bouncy)
+        } else {
+            popupCardBody(popup)
+        }
+    }
+
+    /// The popup card's look: its title, its rows, and the surface for its kind.
+    private func popupCardBody(_ popup: HomePopup) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             switch popup.kind {
             case .morning:
@@ -468,8 +490,13 @@ struct HomeView: View {
                 Label(L("Belohnung", "Reward"), systemImage: "gift.fill")
                     .font(.headline)
             case .freeze:
-                Label(L("Streak-Freeze", "Streak freeze"), systemImage: "snowflake")
-                    .font(.headline)
+                HStack {
+                    Label(L("Streak in Gefahr", "Streak at risk"), systemImage: "snowflake")
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    Text(L("Freeze kaufen", "Buy freeze"))
+                        .appActionCapsule()
+                }
             case .abstinence:
                 Label(L("Geschafft!", "You did it!"), systemImage: "lungs.fill")
                     .font(.headline)
@@ -544,23 +571,16 @@ struct HomeView: View {
                     .font(.caption)
             }
         case .freeze(let items):
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 ForEach(items, id: \.challenge.id) { item in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.challenge.title)
+                    HStack {
+                        Text(item.challenge.title).foregroundStyle(.primary)
+                        Spacer(minLength: 8)
                         Text(freezeWarning(done: item.done, required: item.required, recurrence: item.challenge.recurrence))
-                            .font(.caption)
+                            .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
                 }
-                NavigationLink {
-                    ShopView()
-                } label: {
-                    Label(L("Im Shop kaufen", "Buy in the shop"), systemImage: "cart.fill")
-                        .labelStyle(.titleAndIcon)
-                        .appActionCapsule()
-                }
-                .buttonStyle(.bouncy)
             }
         case .abstinence(let notices):
             VStack(alignment: .leading, spacing: 8) {
@@ -614,7 +634,7 @@ struct HomeView: View {
         case .yearly: when = L("dieses Jahr", "this year")
         case .none, .irregular: when = L("in diesem Zeitraum", "this period")
         }
-        return "\(done)/\(required) \(when). \(L("Keine Streak-Freeze mehr. Kauf eine im Shop, sonst fällt die Serie am Ende auf 0.", "No streak freeze left. Buy one in the shop, or the streak drops to 0 at the end."))"
+        return "\(done)/\(required) \(when) · \(L("kein Freeze", "no freeze"))"
     }
 
     /// Describes a challenge's linked events.

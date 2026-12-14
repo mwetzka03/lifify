@@ -117,6 +117,15 @@
   locked until the balance is back at zero or above. The automatic fast-food
   purchase books even while the shop is locked.
 - The birthday pays 500 coins once a year.
+- An abstinence can offer an exception in the shop (form › More › "Exception
+  in the shop"). Lifify then keeps a reward "Exception: <title>" linked to it
+  (link kind `abstinenceExceptionOffer`, in the challenge backup); buying it
+  is stored on the abstinence as an exception and keeps the timer running.
+  Price = the step bonuses of the last three reached steps at today's
+  difficulty, but at least the bonuses of the first three steps
+  (`AbstinenceExceptionOffer.price`); it is updated as the run grows.
+  Turning the switch off, or deleting the abstinence, removes the reward; a
+  reward deleted in the shop turns the switch off.
 
 ### Levels, ranks, and milestones
 
@@ -363,6 +372,15 @@
   gesperrt, bis es wieder bei null oder darüber liegt. Der automatische
   Fast-Food-Kauf bucht auch bei gesperrtem Shop.
 - Der Geburtstag zahlt einmal im Jahr 500 Coins.
+- Eine Abstinenz kann eine Ausnahme im Shop anbieten (Formular › Weitere ›
+  „Ausnahme im Shop“). Lifify führt dann eine verknüpfte Belohnung „Ausnahme:
+  <Titel>“ (Verknüpfungsart `abstinenceExceptionOffer`, im Challenge-Backup);
+  ihr Kauf wird unter der Abstinenz als Ausnahme gespeichert, der Timer läuft
+  weiter. Preis = die Stufenboni der letzten drei geschafften Stufen bei
+  heutiger Schwierigkeit, mindestens aber die Boni der ersten drei Stufen
+  (`AbstinenceExceptionOffer.price`); er wächst mit dem Lauf mit. Ausschalten
+  oder Löschen der Abstinenz entfernt die Belohnung; eine im Shop gelöschte
+  Belohnung schaltet den Schalter aus.
 
 ### Level, Ränge und Meilensteine
 

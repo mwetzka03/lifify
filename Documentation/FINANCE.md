@@ -273,6 +273,12 @@ another checking account do not appear.
 
 ### Portfolio and individual positions
 
+- Each position row shows a round symbol for its kind on the left (ETF,
+  stock, derivative, crypto; `SecurityKind`), the name, the kind with
+  shares × price, the average cost per share held ("Cost Ø", paid ÷ shares),
+  and on the right the value and gain. Crypto is known by its pseudo ISIN,
+  derivatives by their knock-out terms or title, funds by the fund rules or a
+  share class such as "(Acc)" in the name.
 - Each buy of the same ISIN stays its own position, with date, share count,
   and price.
 - In the holding's details each buy shows its gain: shares × today's price
@@ -1099,7 +1105,12 @@ full to be right, the statement has to be imported again after a rule change.
 ### Cost ratio
 
 - Depot › Cost ratio lists the funds (found like in the deep analysis) with a
-  percent field for their yearly cost ratio (TER) from the factsheet. It is
+  percent field for their yearly cost ratio (TER). On opening, Lifify asks
+  Yahoo Finance's fund profile for every fund without a ratio (the issuer's
+  reported expense ratio, then the net ratio, then the key statistics; up to
+  four listings of the ISIN) and stores what it finds (`FundCostFetcher`).
+  A typed ratio is never overwritten; Yahoo knows no ratio for many smaller
+  thematic and Xtrackers funds, which stay open for manual entry. It is
   stored per ISIN (link kind `fundCostRatio`, in the finance backup); values
   outside 0–10 % are not stored.
 - Yearly cost of a fund = today's value × ratio. Weighted ratio = Σ value ×
@@ -1456,6 +1467,12 @@ anderen Girokontos erscheinen nicht.
 
 ### Depot und Einzelpositionen
 
+- Jede Positionszeile zeigt links ein rundes Symbol ihrer Art (ETF, Aktie,
+  Derivat, Krypto; `SecurityKind`), den Namen, die Art mit Stücke × Kurs, den
+  Einstand Ø je gehaltenem Stück (gezahlt ÷ Stücke) und rechts Wert und
+  Gewinn. Krypto erkennt Lifify an der Pseudo-ISIN, Derivate an ihren
+  Knock-out-Daten oder dem Titel, Fonds an den Fondsregeln oder einer
+  Anteilsklasse wie „(Acc)“ im Namen.
 - Jeder Kauf derselben ISIN bleibt eine eigene Position mit Datum, Stückzahl
   und Kurs.
 - In der Detailansicht der Position zeigt jeder Kauf seinen Gewinn: Stücke ×
@@ -2324,8 +2341,13 @@ Auszug nach einer Regeländerung neu importiert werden.
 ### Kostenquote
 
 - Depot › Kostenquote listet die Fonds (erkannt wie in der Tiefenanalyse) mit
-  einem Prozentfeld für ihre laufenden Kosten (TER) aus dem Factsheet. Sie
-  wird je ISIN gespeichert (Verknüpfungsart `fundCostRatio`, im
+  einem Prozentfeld für ihre laufenden Kosten (TER). Beim Öffnen fragt Lifify
+  für jeden Fonds ohne Quote das Fondsprofil von Yahoo Finance ab (die vom
+  Anbieter gemeldete Quote, dann die Netto-Quote, dann die Kennzahlen; bis zu
+  vier Börsenplätze der ISIN) und speichert, was es findet
+  (`FundCostFetcher`). Eine eingetippte Quote wird nie überschrieben; für
+  viele kleinere Themen- und Xtrackers-Fonds kennt Yahoo keine Quote, sie
+  bleiben zum Eintragen offen. Sie wird je ISIN gespeichert (Verknüpfungsart `fundCostRatio`, im
   Finanz-Backup); Werte außerhalb von 0–10 % werden nicht gespeichert.
 - Jahreskosten eines Fonds = heutiger Wert × Quote. Gewichtete Quote = Σ Wert ×
   Quote ÷ Σ Wert über die Fonds mit Quote; Fonds ohne Quote werden genannt und
