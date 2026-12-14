@@ -622,6 +622,10 @@ their migration and test.
   - What: Notices sit right under the welcome under "Notices" with a count, each with an x; a closed notice stays closed after a restart, and one that returns daily is back the next day. An abstinence's shop exception can be limited to a number per week or per month.
   - Why: A single notice did not look like a notification and could not be put away; exceptions could be bought without end.
   - Effect: Storage: link kinds `dismissedNotice` and `abstinenceExceptionLimit` in the challenge backup (no schema change). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
+- **Eight styles.**
+  - What: Green, Blue, and Violet are now called Jade, Ocean, and Amethyst; Polar light (midnight, mint, ice blue), Sunset (coral, peach, sand), and Aurora (violet, pink, teal) are new, each with its own light and dark look and widget accent.
+  - Why: More choice and names with more character.
+  - Effect: The stored values "green", "blue", and "violet" stay, so saved choices and backups keep their style; older versions read the three new values as green.
 
 ## Deutsch
 
@@ -1305,3 +1309,7 @@ Backup nennen ihre Migration und ihren Test.
   - Was: Mitteilungen stehen direkt unter der Begrüßung unter „Mitteilungen“ mit Zahl, jede mit einem x; eine geschlossene bleibt nach einem Neustart zu, eine tägliche ist am nächsten Tag wieder da. Die Shop-Ausnahme einer Abstinenz lässt sich auf eine Zahl pro Woche oder pro Monat begrenzen.
   - Warum: Eine einzelne Mitteilung sah nicht wie eine Mitteilung aus und ließ sich nicht wegräumen; Ausnahmen ließen sich ohne Ende kaufen.
   - Auswirkung: Speicher: Verknüpfungsarten `dismissedNotice` und `abstinenceExceptionLimit` im Challenge-Backup (keine Schemaänderung). Tests: `aClosedDailyNoticeIsBackTheNextDay`, `aOneTimeNoticeStaysClosedAndOldOnesAreForgotten`, `aWeeklyLimitStartsAgainOnMonday`, `aMonthlyLimitDoesNotResetAfterAWeek`, `aUsedUpExceptionCannotBeBought`.
+- **Acht Stile.**
+  - Was: Grün, Blau und Violett heißen jetzt Jade, Ozean und Amethyst; neu sind Polarlicht (Mitternacht, Mint, Eisblau), Sunset (Koralle, Pfirsich, Sand) und Aurora (Violett, Pink, Türkis), jeweils mit eigenem hellen und dunklen Aussehen und Widget-Akzent.
+  - Warum: Mehr Auswahl und Namen mit mehr Charakter.
+  - Auswirkung: Die gespeicherten Werte „green“, „blue“ und „violet“ bleiben, gewählte Stile und Backups behalten ihren Stil; ältere Versionen lesen die drei neuen Werte als Grün.

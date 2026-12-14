@@ -118,7 +118,7 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   closed (`NoticeDismissals`, link kind `dismissedNotice`, in the challenge
   backup; closings older than 60 days are dropped).
 - Language (German, English), appearance (system, light, dark), and style
-  (green, blue, bordeaux, violet, brass, or random: one of them picked at each
+  (Jade, Ocean, Amethyst, Bordeaux, Brass, Polar light, Sunset, Aurora, or random: one of them picked at each
   launch and kept until the app quits; widgets get the same pick).
 - Profile (Settings › User settings): a large photo (tap for camera, library,
   or remove), the name edited in place, rank with tier and level, and a level
@@ -311,7 +311,7 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Verknüpfungsart `dismissedNotice`, im Challenge-Backup; Schließungen älter
   als 60 Tage entfallen).
 - Sprache (Deutsch, Englisch), Erscheinungsbild (System, Hell, Dunkel) und Stil
-  (Grün, Blau, Bordeaux, Violett, Messing oder Zufällig: einer davon, bei jedem
+  (Jade, Ozean, Amethyst, Bordeaux, Messing, Polarlicht, Sunset, Aurora oder Zufällig: einer davon, bei jedem
   Start gewählt und bis zum Beenden der App beibehalten; die Widgets bekommen
   dieselbe Wahl).
 - Profil (Einstellungen › Nutzereinstellungen): ein großes Foto (Tippen für

@@ -43,17 +43,27 @@ enum AppPalette: String, CaseIterable, Identifiable {
     case violet
     /// Obsidian ash, antique brass, and ivory vapor.
     case brass
+    /// Midnight, mint, and ice blue.
+    case polar
+    /// Coral, peach, and warm sand.
+    case sunset
+    /// Violet, pink, and teal, like the northern lights in a gradient.
+    case aurora
 
     static let storageKey = "appPalette"
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .green: L("Grün", "Green")
-        case .blue: L("Blau", "Blue")
+        // The stored values stay "green", "blue", and "violet", so saved choices and backups keep working.
+        case .green: L("Jade", "Jade")
+        case .blue: L("Ozean", "Ocean")
         case .bordeaux: L("Bordeaux", "Bordeaux")
-        case .violet: L("Violett", "Violet")
+        case .violet: L("Amethyst", "Amethyst")
         case .brass: L("Messing", "Brass")
+        case .polar: L("Polarlicht", "Polar light")
+        case .sunset: L("Sunset", "Sunset")
+        case .aurora: L("Aurora", "Aurora")
         }
     }
 
@@ -126,6 +136,9 @@ enum AppLook {
         case .bordeaux: .bordeaux
         case .violet: .violet
         case .brass: .brass
+        case .polar: .polar
+        case .sunset: .sunset
+        case .aurora: .aurora
         }
     }
 }
@@ -266,6 +279,62 @@ private struct PalettePaint {
         darkStroke: AppColor(red: 0.79, green: 0.77, blue: 0.15, opacity: 0.30),
         lightAccent: AppColor(red: 0.50, green: 0.48, blue: 0.06, opacity: 1),
         darkAccent: AppColor(red: 0.79, green: 0.77, blue: 0.15, opacity: 1)
+    )
+
+    /// Midnight blue, mint, and ice blue: icy light surfaces with a deep teal accent, a midnight
+    /// night sky with a mint glow in dark mode.
+    static let polar = PalettePaint(
+        lightTop: AppColor(red: 0.86, green: 0.95, blue: 0.98, opacity: 1),
+        darkTop: AppColor(red: 0.03, green: 0.06, blue: 0.13, opacity: 1),
+        lightBottom: AppColor(red: 0.90, green: 0.98, blue: 0.95, opacity: 1),
+        darkBottom: AppColor(red: 0.02, green: 0.09, blue: 0.12, opacity: 1),
+        lightOrb: AppColor(red: 0.42, green: 0.88, blue: 0.76, opacity: 0.45),
+        lightOrbAlt: AppColor(red: 0.55, green: 0.78, blue: 0.95, opacity: 0.40),
+        darkOrb: AppColor(red: 0.12, green: 0.60, blue: 0.50, opacity: 0.65),
+        darkOrbAlt: AppColor(red: 0.10, green: 0.25, blue: 0.55, opacity: 0.55),
+        lightCard: AppColor(red: 0.97, green: 0.99, blue: 1.0, opacity: 0.94),
+        darkCard: AppColor(red: 0.10, green: 0.16, blue: 0.22, opacity: 0.94),
+        lightStroke: AppColor(red: 1, green: 1, blue: 1, opacity: 0.85),
+        darkStroke: AppColor(red: 0.55, green: 0.95, blue: 0.82, opacity: 0.26),
+        lightAccent: AppColor(red: 0.04, green: 0.50, blue: 0.48, opacity: 1),
+        darkAccent: AppColor(red: 0.48, green: 0.94, blue: 0.80, opacity: 1)
+    )
+
+    /// Coral, peach, and warm sand: a warm evening light; dark mode is a deep dusk with a coral glow.
+    static let sunset = PalettePaint(
+        lightTop: AppColor(red: 1.0, green: 0.86, blue: 0.78, opacity: 1),
+        darkTop: AppColor(red: 0.14, green: 0.06, blue: 0.08, opacity: 1),
+        lightBottom: AppColor(red: 0.99, green: 0.94, blue: 0.84, opacity: 1),
+        darkBottom: AppColor(red: 0.08, green: 0.05, blue: 0.10, opacity: 1),
+        lightOrb: AppColor(red: 1.0, green: 0.50, blue: 0.42, opacity: 0.42),
+        lightOrbAlt: AppColor(red: 1.0, green: 0.74, blue: 0.45, opacity: 0.40),
+        darkOrb: AppColor(red: 0.75, green: 0.26, blue: 0.22, opacity: 0.62),
+        darkOrbAlt: AppColor(red: 0.62, green: 0.38, blue: 0.12, opacity: 0.50),
+        lightCard: AppColor(red: 1.0, green: 0.98, blue: 0.96, opacity: 0.94),
+        darkCard: AppColor(red: 0.22, green: 0.13, blue: 0.14, opacity: 0.94),
+        lightStroke: AppColor(red: 1, green: 1, blue: 1, opacity: 0.85),
+        darkStroke: AppColor(red: 1.0, green: 0.62, blue: 0.52, opacity: 0.26),
+        lightAccent: AppColor(red: 0.80, green: 0.30, blue: 0.22, opacity: 1),
+        darkAccent: AppColor(red: 1.0, green: 0.56, blue: 0.46, opacity: 1)
+    )
+
+    /// The aurora gradient: violet and pink over teal, on lavender in light mode and deep indigo in
+    /// dark mode; the accent is a pink violet that reads on both.
+    static let aurora = PalettePaint(
+        lightTop: AppColor(red: 0.93, green: 0.86, blue: 0.99, opacity: 1),
+        darkTop: AppColor(red: 0.07, green: 0.04, blue: 0.16, opacity: 1),
+        lightBottom: AppColor(red: 0.84, green: 0.96, blue: 0.97, opacity: 1),
+        darkBottom: AppColor(red: 0.02, green: 0.09, blue: 0.13, opacity: 1),
+        lightOrb: AppColor(red: 0.95, green: 0.48, blue: 0.80, opacity: 0.40),
+        lightOrbAlt: AppColor(red: 0.30, green: 0.85, blue: 0.85, opacity: 0.40),
+        darkOrb: AppColor(red: 0.55, green: 0.20, blue: 0.70, opacity: 0.68),
+        darkOrbAlt: AppColor(red: 0.05, green: 0.55, blue: 0.58, opacity: 0.55),
+        lightCard: AppColor(red: 0.99, green: 0.97, blue: 1.0, opacity: 0.94),
+        darkCard: AppColor(red: 0.15, green: 0.12, blue: 0.25, opacity: 0.94),
+        lightStroke: AppColor(red: 1, green: 1, blue: 1, opacity: 0.85),
+        darkStroke: AppColor(red: 0.85, green: 0.62, blue: 0.98, opacity: 0.26),
+        lightAccent: AppColor(red: 0.62, green: 0.20, blue: 0.68, opacity: 1),
+        darkAccent: AppColor(red: 0.90, green: 0.58, blue: 0.98, opacity: 1)
     )
 }
 
