@@ -1,10 +1,45 @@
-# Changes in 0.7.0
+# Changes in 0.7.x
 
 [English](#english) · [Deutsch](#deutsch)
 
 ## English
 
-### Overview
+### 0.7.1
+
+#### Overview
+
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, and shop rewards can be bought by time.
+
+#### All changes
+
+- **Rewards bought by time.** A reward can be set to "Buy by time" in its
+  form. Its price then counts per hour, and redeeming it opens a card with a
+  slider from 5 minutes to 8 hours in 15-minute steps (5, 15, 30 … 480) that
+  shows the cost live. The price curve is chosen per reward: linear (default,
+  price × minutes ÷ 60, rounded up, at least 1 coin), discount (from 2 hours
+  90 %, from 4 hours 80 % of the hourly price), or surcharge (from 2 hours
+  125 %, from 4 hours 150 %). The purchase keeps the chosen time in its title,
+  such as "Gaming · 1 h 30 min". *Why:* a reward like gaming should cost by how
+  long it lasts. *Effect:* fixed-price rewards behave as before.
+  *Storage:* a new link kind `rewardTiming` (reward → curve), no schema change;
+  it is part of the challenge backup and removed with its reward by
+  `LinkCleanup`. Test: `TimedRewardTests` (pricing, purchase, backup round
+  trip, clean-up).
+- **The rest timer is heard over music and with a locked phone.** The chime
+  used a system sound, which plays on the ringer channel: it did not reach
+  Bluetooth headphones while music played, and a suspended app rang only when
+  it was opened again. Now the chime plays through an audio session that ducks
+  other audio for the moment of the tone (`RestChimePlayer`), and each rest
+  hands its end to the system as a time-sensitive notification with the chosen
+  tone (`RestTimerAlert`). In the open app the notification stays silent and
+  the app plays the chime itself; a new rest, undoing the set, or leaving the
+  session removes it. *Effect:* the tone is heard in headphones and with the
+  app closed. *Side effect:* notifications must be allowed; with the mute
+  switch on, the notification vibrates instead of ringing.
+
+### 0.7.0
+
+#### Overview
 
 Version 0.7.0 gives records with their own life real database models,
 removes links of deleted records, and makes the data of 0.6.0 safe for every
@@ -20,7 +55,7 @@ styles, and every shown text in language files. The list below runs from the lar
 says what changed, why, and what it does; changes to storage or backup name
 their migration and test.
 
-### All changes
+#### All changes
 
 - **Records with their own life are real models (schema version 5).** Ten link
   kinds whose value was a whole record in JSON or text now have their own
@@ -648,7 +683,43 @@ their migration and test.
 
 ## Deutsch
 
-### Überblick
+### 0.7.1
+
+#### Überblick
+
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, und Shop-Belohnungen lassen sich nach Zeit kaufen.
+
+#### Alle Änderungen
+
+- **Belohnungen nach Zeit kaufen.** Eine Belohnung lässt sich in ihrem
+  Formular auf „Nach Zeit kaufen“ stellen. Ihr Preis gilt dann pro Stunde, und
+  Einlösen öffnet eine Karte mit einem Regler von 5 Minuten bis 8 Stunden in
+  15-Minuten-Schritten (5, 15, 30 … 480), die die Kosten sofort zeigt. Der
+  Preisverlauf wird je Belohnung gewählt: linear (Standard, Preis × Minuten ÷
+  60, aufgerundet, mindestens 1 Coin), Rabatt (ab 2 Stunden 90 %, ab 4 Stunden
+  80 % des Stundenpreises) oder Aufschlag (ab 2 Stunden 125 %, ab 4 Stunden
+  150 %). Der Kauf trägt die gewählte Zeit im Titel, etwa „Gaming · 1 h 30
+  min“. *Warum:* Eine Belohnung wie Gaming soll nach ihrer Dauer kosten.
+  *Auswirkung:* Belohnungen mit festem Preis bleiben wie bisher.
+  *Speicher:* eine neue Link-Art `rewardTiming` (Belohnung → Verlauf), kein
+  Schemawechsel; sie gehört zum Challenge-Backup und wird mit ihrer Belohnung
+  von `LinkCleanup` entfernt. Test: `TimedRewardTests` (Preis, Kauf,
+  Backup-Kreislauf, Aufräumen).
+- **Der Pausen-Timer ist über Musik und bei gesperrtem iPhone zu hören.** Der
+  Ton war ein Systemklang auf dem Klingelkanal: Er kam bei laufender Musik
+  nicht in Bluetooth-Kopfhörern an, und eine pausierte App klingelte erst beim
+  Öffnen. Jetzt spielt der Ton über eine Audio-Sitzung, die andere Audio für
+  den Moment des Tons leiser macht (`RestChimePlayer`), und jede Pause gibt
+  ihr Ende als zeitkritische Mitteilung mit dem gewählten Ton an das System
+  (`RestTimerAlert`). In der offenen App bleibt die Mitteilung stumm, und die
+  App spielt den Ton selbst; eine neue Pause, ein zurückgenommener Satz oder
+  das Verlassen der Session entfernt sie. *Auswirkung:* Der Ton ist im
+  Kopfhörer und bei geschlossener App zu hören. *Nebenwirkung:* Mitteilungen
+  müssen erlaubt sein; mit Stummschalter vibriert die Mitteilung nur.
+
+### 0.7.0
+
+#### Überblick
 
 Version 0.7.0 gibt Datensätzen mit eigenem Lebenszyklus echte
 Datenbank-Modelle, entfernt Verknüpfungen gelöschter Datensätze und sichert die
@@ -666,7 +737,7 @@ Sprachdateien. Die Liste unten beginnt mit der größten Änderung. Jeder Eintra
 was sich geändert hat, warum und was es bewirkt; Änderungen an Speicher oder
 Backup nennen ihre Migration und ihren Test.
 
-### Alle Änderungen
+#### Alle Änderungen
 
 - **Datensätze mit eigenem Lebenszyklus sind echte Modelle (Schema-Version 5).**
   Zehn Verknüpfungsarten, deren Wert ein ganzer Datensatz als JSON oder Text

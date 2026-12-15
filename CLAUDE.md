@@ -4,8 +4,8 @@
 
 These rules apply to every change in Lifify. Claude Code reads this file at the start of every session.
 
-Current work: version 0.7.0 on the branch `version0.7.0` (see Plan for 0.7.0).
-Aktuelle Arbeit: Version 0.7.0 auf dem Branch `version0.7.0` (siehe Plan für 0.7.0).
+Current work: version 0.7.1 on the branch `version0.7.1` (small fixes after 0.7.0; changelog in CHANGES-0.7.x.md).
+Aktuelle Arbeit: Version 0.7.1 auf dem Branch `version0.7.1` (kleine Verbesserungen nach 0.7.0; Changelog in CHANGES-0.7.x.md).
 
 ## English
 
@@ -290,7 +290,8 @@ the proposal list.
 
 Document a change in English and in German. English comes first. Each version
 has its own changelog, as [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md) does for 0.6.0.
-Only README.md and CLAUDE.md stay at the top. Every other document lives in
+Patch versions of one minor version share one file, such as CHANGES-0.7.x.md,
+with one section per patch version, newest first. Only README.md and CLAUDE.md stay at the top. Every other document lives in
 the Documentation folder and has an English name: the changelogs, and one file
 per area that explains what it can do and how it works: FINANCE.md,
 CHALLENGES.md, HEALTH.md (training, steps, and nutrition), and GENERAL.md (home,
@@ -701,8 +702,9 @@ sind die Nummern des Eigentümers aus der Vorschlagsliste.
 
 Eine Änderung wird auf Englisch und auf Deutsch dokumentiert. Englisch steht
 zuerst. Jede Version hat ihr eigenes Änderungsprotokoll, so wie
-[CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md) für 0.6.0. Nur README.md und
-CLAUDE.md bleiben oben. Alle übrigen Dokumente liegen im Ordner Documentation
+[CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md) für 0.6.0. Patch-Versionen einer Minor-Version teilen sich eine Datei, etwa
+CHANGES-0.7.x.md, mit einem Abschnitt je Patch-Version, die neueste zuerst. Nur
+README.md und CLAUDE.md bleiben oben. Alle übrigen Dokumente liegen im Ordner Documentation
 und haben englische Namen: die Changelogs und je Bereich eine Datei, die
 erklärt, was er kann und wie er funktioniert: FINANCE.md, CHALLENGES.md,
 HEALTH.md (Training, Schritte und Ernährung) und GENERAL.md (Home, Widgets,
