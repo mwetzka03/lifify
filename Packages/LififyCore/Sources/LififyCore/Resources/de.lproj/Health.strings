@@ -242,3 +242,7 @@
 "muscle.serratus anterior" = "Sägemuskel";
 "muscle.adductors" = "Adduktoren";
 "muscle.levator scapulae" = "Schulterblattheber";
+"restOverTitle1" = "Pause vorbei! 💪";
+"restOverTitle2" = "Genug verschnauft 😤";
+"restOverTitle3" = "Die Hantel ruft 🏋️";
+"restOverBody" = "Weiter geht's mit %1$@: dein nächster Satz wartet.";

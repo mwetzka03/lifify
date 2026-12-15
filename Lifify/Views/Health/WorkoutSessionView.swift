@@ -10,6 +10,7 @@ import UIKit
 struct WorkoutSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var store: WorkoutStore
     let plan: WorkoutPlan
     @State private var draft: WorkoutSession
@@ -129,6 +130,11 @@ struct WorkoutSessionView: View {
             WorkoutRunState.isRunning = false
             UIApplication.shared.isIdleTimerDisabled = false
             if finishSummary == nil { liveActivity.end() }
+            RestTimerAlert.cancel()
+        }
+        .onChange(of: restEndsAt) {
+            // Every path that clears the rest only sets it to nil; the notice follows here.
+            if restEndsAt == nil { RestTimerAlert.cancel() }
         }
         .onChange(of: activityState) {
             ExerciseActivityImage.prepare(code: activityState.exerciseCode)
@@ -449,15 +455,20 @@ struct WorkoutSessionView: View {
         draft.exercises[exerciseIndex].sets[setIndex].completed.toggle()
         let set = draft.exercises[exerciseIndex].sets[setIndex]
         if set.completed {
-            startRest(setID: set.id, seconds: draft.exercises[exerciseIndex].restSeconds)
+            startRest(setID: set.id, seconds: draft.exercises[exerciseIndex].restSeconds, exercise: draft.exercises[exerciseIndex].name)
         } else if restSetID == set.id {
             restEndsAt = nil
             restSetID = nil
         }
     }
 
-    /// Starts the rest timer.
-    private func startRest(setID: UUID, seconds: Int) {
+    /// Starts the rest timer and hands its end to the system, so it rings in the background too.
+    ///
+    /// - Parameters:
+    ///   - setID: The set whose rest runs.
+    ///   - seconds: The rest length; zero clears the timer.
+    ///   - exercise: The exercise named in the notice.
+    private func startRest(setID: UUID, seconds: Int, exercise: String) {
         guard seconds > 0 else {
             restEndsAt = nil
             restSetID = nil
@@ -465,11 +476,16 @@ struct WorkoutSessionView: View {
         }
         restTotal = seconds
         restSetID = setID
-        restEndsAt = Date.now.addingTimeInterval(TimeInterval(seconds))
+        let end = Date.now.addingTimeInterval(TimeInterval(seconds))
+        restEndsAt = end
         restToken = UUID()
+        RestTimerAlert.schedule(endsAt: end, exercise: exercise)
     }
 
-    /// Plays the chime when the rest ends.
+    /// Plays the chime when the rest ends while the app is open.
+    ///
+    /// In the background the task is suspended and would ring late on return; there the
+    /// notification from `RestTimerAlert` has already rung, so a late chime is skipped.
     private func chimeWhenRestEnds() async {
         guard let end = restEndsAt else { return }
         let delay = end.timeIntervalSinceNow
@@ -477,6 +493,7 @@ struct WorkoutSessionView: View {
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
         }
         guard !Task.isCancelled, restEndsAt == end else { return }
+        guard scenePhase == .active, RestTimerAlert.shouldChimeInApp(end: end) else { return }
         RestChime.play()
     }
 

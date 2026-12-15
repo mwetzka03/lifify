@@ -9,8 +9,10 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 ### What you can do
 
 - **Training:** plans from a local exercise database, plus your own
-  exercises. A session runs a timer with sets and rest. A weight suggestion
-  rises by a set step after all target reps were reached. History, records, and
+  exercises. A session runs a timer with sets and rest. The end of a rest
+  rings over music (other audio is ducked for the tone) and, with the app in
+  the background or the phone locked, as a notification with the chosen tone.
+  A weight suggestion rises by a set step after all target reps were reached. History, records, and
   volume per exercise.
 - **Reps in reserve:** a checked set can carry how many reps were still left
   (0 to 5+, optional, stored in the training file). With a value on every set
@@ -224,8 +226,10 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 ### Was möglich ist
 
 - **Training:** Pläne aus einer lokalen Übungsdatenbank, dazu eigene Übungen.
-  Eine Session läuft mit Timer, Sätzen und Pausen. Ein Gewichtsvorschlag steigt
-  um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
+  Eine Session läuft mit Timer, Sätzen und Pausen. Das Ende einer Pause
+  klingt über Musik (andere Audio wird für den Ton leiser) und, mit App im
+  Hintergrund oder gesperrtem iPhone, als Mitteilung mit dem gewählten Ton.
+  Ein Gewichtsvorschlag steigt um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
   Verlauf, Bestleistungen und Volumen je Übung.
 - **Wiederholungen in Reserve:** Ein abgehakter Satz kann tragen, wie viele
   Wiederholungen noch gegangen wären (0 bis 5+, freiwillig, in der

@@ -231,5 +231,8 @@ public extension Strings {
         public static var machineKeepGoing: String { Localizer.text("Health", "machineKeepGoing") }
         public static var strongNowOneMore: String { Localizer.text("Health", "strongNowOneMore") }
         public static var thatSHowItSDone: String { Localizer.text("Health", "thatSHowItSDone") }
+        /// The playful titles of the rest-over notice; `NoticeVoice.pick` rotates them.
+        public static var restOverTitles: [String] { [1, 2, 3].map { Localizer.text("Health", "restOverTitle\($0)") } }
+        public static func restOverBody(_ v1: Any) -> String { Localizer.format("Health", "restOverBody", v1) }
     }
 }

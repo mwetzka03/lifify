@@ -242,3 +242,7 @@
 "muscle.serratus anterior" = "Serratus anterior";
 "muscle.adductors" = "Adductors";
 "muscle.levator scapulae" = "Levator scapulae";
+"restOverTitle1" = "Rest's over! 💪";
+"restOverTitle2" = "Breather done 😤";
+"restOverTitle3" = "The bar is calling 🏋️";
+"restOverBody" = "Back to %1$@: your next set is waiting.";
