@@ -370,3 +370,15 @@
 "streakMoves" = "Streak: %1$@ → %2$@";
 "checkOff" = "Abhaken";
 "takeBack" = "Zurücknehmen";
+"timedRewardTitle" = "%1$@ · %2$@";
+"buyByTime" = "Nach Zeit kaufen";
+"buyByTimeInfo" = "Beim Einlösen wählst du mit einem Regler die Zeit, von 5 Minuten bis 8 Stunden in 15-Minuten-Schritten. Der Preis gilt dann pro Stunde und wird für die gewählte Zeit berechnet. Beispiel: 60 Coins pro Stunde, 45 Minuten kosten 45 Coins.";
+"pricePerHour" = "Preis pro Stunde";
+"priceCurve" = "Preisverlauf";
+"priceCurveInfo" = "Linear: jede Minute kostet gleich viel. Rabatt: ab 2 Stunden 90 %, ab 4 Stunden 80 % des Stundenpreises. Aufschlag: ab 2 Stunden 125 %, ab 4 Stunden 150 %. Beispiel bei 60 Coins pro Stunde und 3 Stunden: linear 180, Rabatt 174, Aufschlag 195 Coins.";
+"priceCurveLinear" = "Linear";
+"priceCurveDiscount" = "Rabatt";
+"priceCurveSurcharge" = "Aufschlag";
+"chooseTime" = "Zeit wählen";
+"coinsPerHour" = "%1$@ / Std.";
+"redeemFor" = "%1$@ für %2$@ einlösen?";

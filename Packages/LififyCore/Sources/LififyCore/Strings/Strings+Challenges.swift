@@ -297,5 +297,18 @@ public extension Strings {
         public static func streakMoves(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "streakMoves", v1, v2) }
         public static var checkOff: String { Localizer.text("Challenges", "checkOff") }
         public static var takeBack: String { Localizer.text("Challenges", "takeBack") }
+        /// The title of a purchase bought by time, such as "Gaming · 1 h 30 min".
+        public static func timedRewardTitle(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "timedRewardTitle", v1, v2) }
+        public static var buyByTime: String { Localizer.text("Challenges", "buyByTime") }
+        public static var buyByTimeInfo: String { Localizer.text("Challenges", "buyByTimeInfo") }
+        public static var pricePerHour: String { Localizer.text("Challenges", "pricePerHour") }
+        public static var priceCurve: String { Localizer.text("Challenges", "priceCurve") }
+        public static var priceCurveInfo: String { Localizer.text("Challenges", "priceCurveInfo") }
+        public static var priceCurveLinear: String { Localizer.text("Challenges", "priceCurveLinear") }
+        public static var priceCurveDiscount: String { Localizer.text("Challenges", "priceCurveDiscount") }
+        public static var priceCurveSurcharge: String { Localizer.text("Challenges", "priceCurveSurcharge") }
+        public static var chooseTime: String { Localizer.text("Challenges", "chooseTime") }
+        public static func coinsPerHour(_ v1: Any) -> String { Localizer.format("Challenges", "coinsPerHour", v1) }
+        public static func redeemFor(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "redeemFor", v1, v2) }
     }
 }

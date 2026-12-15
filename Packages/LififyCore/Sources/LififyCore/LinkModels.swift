@@ -44,6 +44,9 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case abstinenceExceptions
     case abstinenceRewardLink
     case rewardPolicy
+    /// A shop reward bought by time: the price curve ("linear", "discount", "surcharge"), keyed by reward.
+    /// No entry means the reward has a fixed price.
+    case rewardTiming
     case reminderSync
     case reminderRecurrence
     case eventRecurrence
@@ -121,7 +124,8 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges,
-        .abstinenceSavings, .abstinenceExceptionOffer, .weeklyTarget, .abstinenceExceptionLimit, .dismissedNotice]
+        .abstinenceSavings, .abstinenceExceptionOffer, .weeklyTarget, .abstinenceExceptionLimit, .dismissedNotice,
+        .rewardTiming]
     /// Temporary developer data that a backup must never carry.
     public static let neverBackedUp: Set<LinkKind> = [.simulatedEffects, .etfReturn, .assignmentInbox]
 }

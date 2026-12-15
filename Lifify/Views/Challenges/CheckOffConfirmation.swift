@@ -82,18 +82,11 @@ private struct CheckOffCard: View {
             HStack(spacing: 10) {
                 Button(action: onCancel) {
                     Text(Strings.General.cancel)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .foregroundStyle(.primary)
-                        .background(Color.secondary.opacity(0.16), in: Capsule())
+                        .dialogCancelPlate()
                 }
                 Button(action: onConfirm) {
                     Text(request.preview.isUndo ? Strings.Challenges.takeBack : Strings.Challenges.checkOff)
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .foregroundStyle(.white)
-                        .background(request.preview.isUndo ? Color.red : style.accent, in: Capsule())
+                        .dialogActionPlate(request.preview.isUndo ? Color.red : style.accent)
                 }
             }
             .buttonStyle(.bouncy)

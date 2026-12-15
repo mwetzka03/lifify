@@ -19,7 +19,7 @@ enum LinkCleanup {
         ([.challengeDifficulty, .eventOffer, .reminderSync, .challengeDuration, .challengeActual,
           .abstinenceDifficulty, .abstinenceAwarded], { try ids(ChallengeItem.self, \.id, in: $0) }),
         ([.challengeMembers, .challengePlanned], { try ids(ChallengeCalendarEvent.self, \.id, in: $0) }),
-        ([.rewardPolicy, .abstinenceRewardLink], { try ids(RewardItem.self, \.id, in: $0) }),
+        ([.rewardPolicy, .rewardTiming, .abstinenceRewardLink], { try ids(RewardItem.self, \.id, in: $0) }),
         ([.priceIncreaseNotice], { try ids(FixedCost.self, \.id, in: $0) })
     ]
 

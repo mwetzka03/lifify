@@ -47,6 +47,11 @@
   or Other, such as "Abstinence: cigarettes · 24 hours (bonus)". The wallet lists bookings newest first; ones of
   the same moment go from the highest level or step down. The wallet may go
   below zero; the shop is then locked. Rewards can be one-time or repeatable.
+  A reward can be bought by time: its price counts per hour, and redeeming it
+  asks for 5 minutes to 8 hours in 15-minute steps with a slider. The curve is
+  linear (default), discount (from 2 h 90 %, from 4 h 80 %), or surcharge
+  (from 2 h 125 %, from 4 h 150 %); `TimedRewardPricing` rounds up, at least
+  1 coin.
 - iPhone reminders appear as suggestions and become challenges only when you
   take them; their done state is written back.
 - Up to four challenges can be pinned. Symbols can be chosen freely.
@@ -338,6 +343,11 @@
   (Bonus)“. Das Wallet listet die neuesten Buchungen zuerst;
   gleichzeitige stehen vom höchsten Level oder der höchsten Stufe abwärts.
   Das Wallet darf ins Minus; dann ist der Shop gesperrt. Belohnungen sind einmalig oder mehrfach einlösbar.
+  Eine Belohnung lässt sich nach Zeit kaufen: Ihr Preis gilt pro Stunde, und
+  Einlösen fragt per Regler 5 Minuten bis 8 Stunden in 15-Minuten-Schritten
+  ab. Der Verlauf ist linear (Standard), Rabatt (ab 2 h 90 %, ab 4 h 80 %)
+  oder Aufschlag (ab 2 h 125 %, ab 4 h 150 %); `TimedRewardPricing` rundet
+  auf, mindestens 1 Coin.
 - iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch
   Übernahme zu Challenges; ihr Erledigt-Status wird zurückgeschrieben.
 - Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.

@@ -370,3 +370,15 @@
 "streakMoves" = "Streak: %1$@ → %2$@";
 "checkOff" = "Check off";
 "takeBack" = "Take back";
+"timedRewardTitle" = "%1$@ · %2$@";
+"buyByTime" = "Buy by time";
+"buyByTimeInfo" = "When you redeem it, you pick the time with a slider, from 5 minutes to 8 hours in 15-minute steps. The price then counts per hour and is worked out for the chosen time. Example: 60 coins per hour, 45 minutes cost 45 coins.";
+"pricePerHour" = "Price per hour";
+"priceCurve" = "Price curve";
+"priceCurveInfo" = "Linear: every minute costs the same. Discount: from 2 hours 90 %, from 4 hours 80 % of the hourly price. Surcharge: from 2 hours 125 %, from 4 hours 150 %. Example at 60 coins per hour and 3 hours: linear 180, discount 174, surcharge 195 coins.";
+"priceCurveLinear" = "Linear";
+"priceCurveDiscount" = "Discount";
+"priceCurveSurcharge" = "Surcharge";
+"chooseTime" = "Choose time";
+"coinsPerHour" = "%1$@ / h";
+"redeemFor" = "Redeem %1$@ for %2$@?";

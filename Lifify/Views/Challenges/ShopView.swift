@@ -51,6 +51,7 @@ struct ShopView: View {
     @State private var showingNew = false
     @State private var edited: RewardItem?
     @State private var message: String?
+    @State private var timedReward: RewardItem?
 
     private var activeRewards: [RewardItem] {
         rewards.filter(\.isActive)
@@ -130,6 +131,13 @@ struct ShopView: View {
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { RewardForm(reward: nil) }
         .sheet(item: $edited) { RewardForm(reward: $0) }
+        .sheet(item: $timedReward) { reward in
+            TimedRewardSheet(reward: reward, balance: balance) { minutes in
+                message = ChallengeService.purchase(reward: reward, minutes: minutes, transactions: transactions, context: context)
+                    ? Strings.Challenges.rewardPurchased
+                    : ShopCopy.notEnough
+            }
+        }
         .alert(Strings.Challenges.shop, isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
@@ -316,12 +324,17 @@ struct ShopView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            CoinAmountView(amount: reward.price, tint: .white)
+            rewardPriceLabel(reward)
                 .font(.subheadline.weight(.semibold))
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(accent)
+    }
+
+    /// The price of a reward; coins per hour when it is bought by time.
+    private func rewardPriceLabel(_ reward: RewardItem) -> some View {
+        CoinAmountView(amount: reward.price, tint: .white, perHour: TimedRewardStore.curve(for: reward.id) != nil)
     }
 
     /// What the reward is, how often it was bought, how many exceptions are left, and its link.
@@ -363,9 +376,13 @@ struct ShopView: View {
     private func rewardBuyButton(_ reward: RewardItem, accent: Color) -> some View {
         let usedUp = AbstinenceExceptionLimit.remaining(forReward: reward.id) == 0
         return Button {
-            message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
-                ? Strings.Challenges.rewardPurchased
-                : ShopCopy.notEnough
+            if TimedRewardStore.curve(for: reward.id) != nil {
+                timedReward = reward
+            } else {
+                message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
+                    ? Strings.Challenges.rewardPurchased
+                    : ShopCopy.notEnough
+            }
         } label: {
             Label {
                 Text(isLocked ? ShopCopy.locked : (usedUp ? Strings.Challenges.usedUpForNow : Strings.Challenges.redeem))
@@ -432,6 +449,8 @@ private struct RewardForm: View {
     @State private var icon: String
     @State private var colorHex: String
     @State private var allowsMultiple: Bool
+    @State private var buysByTime: Bool
+    @State private var curve: TimedRewardCurve
     @State private var abstinenceID: UUID?
     @State private var confirmDelete = false
 
@@ -445,6 +464,9 @@ private struct RewardForm: View {
         _icon = State(initialValue: reward?.icon ?? "gift")
         _colorHex = State(initialValue: reward?.colorHex ?? rewardPalette[0])
         _allowsMultiple = State(initialValue: reward.map { RewardPolicyStore.allowsMultiplePurchases(for: $0.id) } ?? true)
+        let storedCurve = reward.flatMap { TimedRewardStore.curve(for: $0.id) }
+        _buysByTime = State(initialValue: storedCurve != nil)
+        _curve = State(initialValue: storedCurve ?? .linear)
         _abstinenceID = State(initialValue: reward.flatMap { AbstinenceSettings.rewardLink(for: $0.id) })
     }
 
@@ -453,10 +475,22 @@ private struct RewardForm: View {
             AppForm {
                 TextField(Strings.General.title, text: $title)
                 TextField(Strings.General.description, text: $details, axis: .vertical)
-                LabeledContent(Strings.Challenges.price) {
+                Toggle(isOn: $buysByTime) {
+                    SettingLabel(title: Strings.Challenges.buyByTime, detail: Strings.Challenges.buyByTimeInfo)
+                }
+                LabeledContent(buysByTime ? Strings.Challenges.pricePerHour : Strings.Challenges.price) {
                     TextField("0", value: $price, format: .number)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
+                }
+                if buysByTime {
+                    Picker(selection: $curve) {
+                        Text(Strings.Challenges.priceCurveLinear).tag(TimedRewardCurve.linear)
+                        Text(Strings.Challenges.priceCurveDiscount).tag(TimedRewardCurve.discount)
+                        Text(Strings.Challenges.priceCurveSurcharge).tag(TimedRewardCurve.surcharge)
+                    } label: {
+                        SettingLabel(title: Strings.Challenges.priceCurve, detail: Strings.Challenges.priceCurveInfo)
+                    }
                 }
                 Picker(ShopCopy.redemption, selection: $allowsMultiple) {
                     Text(ShopCopy.oneTime).tag(false)
@@ -513,6 +547,7 @@ private struct RewardForm: View {
                 Button(Strings.General.delete, role: .destructive) {
                     guard let existing else { return }
                     RewardPolicyStore.remove(for: existing.id)
+                    TimedRewardStore.setCurve(nil, for: existing.id)
                     AbstinenceSettings.setRewardLink(nil, for: existing.id)
                     context.delete(existing)
                     try? context.save()
@@ -536,6 +571,7 @@ private struct RewardForm: View {
                         reward.colorHex = colorHex
                         if existing == nil { context.insert(reward) }
                         RewardPolicyStore.setAllowsMultiplePurchases(allowsMultiple, for: reward.id)
+                        TimedRewardStore.setCurve(buysByTime ? curve : nil, for: reward.id)
                         AbstinenceSettings.setRewardLink(abstinenceID, for: reward.id)
                         try? context.save()
                         dismiss()
