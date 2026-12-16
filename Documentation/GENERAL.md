@@ -13,15 +13,20 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   two symbols for its Achievements and Health entries. Finance is built only while its tab is open, so it does no work in
   the background.
 - Home shows, from top to bottom: the title "Overview", the notices, the
-  greeting "Welcome back, <first name>" with the level, the shown month and
-  year, the week strip or the month grid, the card of the selected day, the
+  greeting "Welcome back, <first name>" with the level, the Home period, the
+  day / week / month switch, the week strip or the month grid, the card of the selected day, the
   budget card, the steps and planned workouts, and the bookings.
-- **Week strip and month grid:** the week view is a strip of Monday-to-Sunday
+- **Day mode (default), week strip, and month grid:** Home opens in day mode:
+  the card of one day, with the arrows moving by day. The large period under
+  the greeting is the Home period chosen in setup: the date range of the
+  salary period that holds the selected day with salary periods, month and year
+  with calendar months. Browsing to another day, week, or month shows the
+  period of that day. The week view is a strip of Monday-to-Sunday
   day pills, with a dot under days that have entries; swiping the strip changes
   the week. The month view is a grid of day tiles: a filled dot marks events, a
-  hollow dot marks challenges. A tap selects a day, the arrows move by week or
-  month, tapping the month returns to today, and a switch chooses week or
-  month. The card of the selected day (events, then challenges) slides to the
+  hollow dot marks challenges. A tap selects a day, the arrows move by day, week, or
+  month, tapping the period returns to today, and a switch chooses day, week,
+  or month. The card of the selected day (events, then challenges) slides to the
   new day; with Reduce Motion it only fades. In the month view the card below
   opens the full calendar. Linked events can be checked off in the morning.
   Challenge rows show no calendar-link text, because the event rows already
@@ -235,16 +240,22 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Einstellungen nutzen dieselben beiden Symbole für Erfolge und Gesundheit. Finanzen entsteht nur, solange sein Tab offen ist, und
   arbeitet daher nicht im Hintergrund.
 - Home zeigt von oben nach unten: Titel „Übersicht“, die Mitteilungen,
-  die Begrüßung „Willkommen zurück, <Vorname>“ mit dem Level, den gezeigten
-  Monat und das Jahr, die Wochenleiste oder das Monatsraster, die Karte des
+  die Begrüßung „Willkommen zurück, <Vorname>“ mit dem Level, den Home-Zeitraum,
+  den Umschalter Tag / Woche / Monat, die Wochenleiste oder das Monatsraster, die Karte des
   gewählten Tags, die Budgetkarte, die Schritte und geplanten Trainings und die
   Buchungen.
-- **Wochenleiste und Monatsraster:** Die Wochenansicht ist eine Leiste mit
+- **Tagesansicht (Standard), Wochenleiste und Monatsraster:** Home öffnet in
+  der Tagesansicht: die Karte eines Tags, die Pfeile wechseln um einen Tag. Der
+  große Zeitraum unter der Begrüßung ist der in der Einrichtung gewählte
+  Home-Zeitraum: mit Gehaltsperioden der Datumsbereich der Gehaltsperiode, die
+  den gewählten Tag enthält, mit Kalendermonaten Monat und Jahr. Wer zu einem
+  anderen Tag, einer anderen Woche oder einem anderen Monat blättert, sieht den
+  Zeitraum dieses Tags. Die Wochenansicht ist eine Leiste mit
   Tages-Pillen von Montag bis Sonntag, unter Tagen mit Einträgen ein Punkt;
   Wischen über die Leiste wechselt die Woche. Die Monatsansicht ist ein Raster
   aus Tageskacheln: ein voller Punkt markiert Termine, ein hohler Challenges.
-  Ein Tipp wählt einen Tag, die Pfeile wechseln Woche bzw. Monat, ein Tipp auf
-  den Monat führt zu heute, und ein Umschalter wählt Woche oder Monat. Die
+  Ein Tipp wählt einen Tag, die Pfeile wechseln Tag, Woche bzw. Monat, ein Tipp auf
+  den Zeitraum führt zu heute, und ein Umschalter wählt Tag, Woche oder Monat. Die
   Karte des gewählten Tags (Termine, dann Challenges) gleitet zum neuen Tag;
   mit „Bewegung reduzieren“ blendet sie nur ein. In der Monatsansicht öffnet die
   Karte darunter den vollen Kalender. Verknüpfte Termine lassen sich morgens

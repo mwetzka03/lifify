@@ -1,5 +1,6 @@
 import Foundation
 import LififyCore
+import LififyFinance
 import Testing
 @testable import Lifify
 
@@ -54,6 +55,33 @@ extension LififyRuleTests {
             #expect(HomeCalendar.move(day(2026, 12, 16), mode: .week, by: 1) == day(2026, 12, 23))
             #expect(HomeCalendar.move(day(2026, 12, 16), mode: .week, by: -1) == day(2026, 12, 9))
             #expect(HomeCalendar.move(day(2026, 12, 31), mode: .month, by: 2) == day(2027, 2, 28))
+        }
+
+        @Test func homeOpensInDayMode() {
+            #expect(HomeCalendarMode.default == .day)
+            #expect(HomeCalendarMode.allCases == [.day, .week, .month])
+        }
+
+        @Test func movingInDayModeGoesByOneDay() {
+            #expect(HomeCalendar.move(day(2026, 12, 16), mode: .day, by: 1) == day(2026, 12, 17))
+            #expect(HomeCalendar.move(day(2026, 12, 1), mode: .day, by: -1) == day(2026, 11, 30))
+        }
+
+        @Test func theHomePeriodLabelFollowsTheChosenPeriodType() {
+            let periods = [
+                ForecastPeriod(start: day(2026, 11, 28), end: day(2026, 12, 27)),
+                ForecastPeriod(start: day(2026, 12, 28), end: day(2027, 1, 27))
+            ]
+            let salary = DashboardPeriodMode.salaryPeriod.rawValue
+            let month = DashboardPeriodMode.calendarMonth.rawValue
+            // Salary periods: the period that holds the selected day, also when browsing.
+            #expect(HomePeriodTitle.label(for: day(2026, 12, 16), mode: salary, periods: periods)
+                == AppDate.range(from: day(2026, 11, 28), to: day(2026, 12, 27)))
+            #expect(HomePeriodTitle.label(for: day(2026, 12, 30), mode: salary, periods: periods)
+                == AppDate.range(from: day(2026, 12, 28), to: day(2027, 1, 27)))
+            // Calendar months, or no period for the day: month and year.
+            #expect(HomePeriodTitle.label(for: day(2026, 12, 16), mode: month, periods: periods) == AppDate.monthYear(day(2026, 12, 16)))
+            #expect(HomePeriodTitle.label(for: day(2025, 3, 3), mode: salary, periods: periods) == AppDate.monthYear(day(2025, 3, 3)))
         }
 
         @Test func marksShowEventsAndChallengesPerDay() {

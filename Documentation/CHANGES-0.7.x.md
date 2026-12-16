@@ -14,24 +14,27 @@ Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confi
 
 - **Home calendar redesigned: week strip, month grid, animated day.** Home
   now starts with the large title "Overview", then the notices, then "Welcome
-  back, <first name>" with the level, then the shown month and year in large
-  type (tap for today, arrows for the previous or next week or month) and a
-  week/month switch. The week view is a strip of Monday-to-Sunday day pills
+  back, <first name>" with the level, then the Home period in large type
+  (tap for today, arrows for the previous or next day, week, or month) and a
+  day/week/month switch. Day mode is the default and shows the card of one day
+  as before. The large period is the Home period chosen in setup: the date
+  range of the salary period that holds the selected day with salary periods,
+  month and year with calendar months; browsing shows the period of the
+  selected day (`HomePeriodTitle`, LififyFinance). The week view is a strip of Monday-to-Sunday day pills
   (weekday, number, a dot under days with entries, the selected day filled in
   the style colour); swiping the strip changes the week. The month view is a
   grid of day tiles filled up to whole weeks: today is outlined, the selected
   day is filled, a filled dot marks events and a hollow dot marks challenges.
   The card of the selected day (events and challenges, then steps and
   bookings) slides and fades to the new day, with a sliding selection pill;
-  with Reduce Motion it only fades. The old day/week/month switch is now
-  week/month, and the week board of seven folded cards is gone. The budget card
+  with Reduce Motion it only fades. The day/week/month switch stays; the week board of seven folded cards is gone. The budget card
   moved below the day card. *Why:* the owner wanted a week strip and a month
   grid whose selection steers the day's content. *Effect:* in the month view a
   tap selects a day (the card below opens the full calendar); bookings and
-  activity below follow the selected day in the week view and the whole month
+  activity below follow the selected day in the day and week views and the whole month
   in the month view. Date logic: `HomeCalendar` (LififyCore). Tests:
   `HomeCalendarTests` (week from Monday to Sunday, year end, month grid with
-  leading and trailing days, moves by week and month, dots per day, slide
+  leading and trailing days, moves by day, week, and month, day mode as default, the period label by period type, dots per day, slide
   direction). No storage change.
 
 - **Purchased rewards can be given back in the Wallet.** In Wallet >
@@ -952,9 +955,14 @@ Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setz
 
 - **Home-Kalender neu gestaltet: Wochenleiste, Monatsraster, animierter Tag.**
   Home beginnt jetzt mit dem großen Titel „Übersicht“, dann den Mitteilungen,
-  dann „Willkommen zurück, <Vorname>“ mit dem Level, darunter groß Monat und
-  Jahr (Tipp = heute, Pfeile = vorherige oder nächste Woche bzw. Monat) und ein
-  Umschalter Woche/Monat. Die Wochenansicht ist eine Leiste mit Tages-Pillen
+  dann „Willkommen zurück, <Vorname>“ mit dem Level, darunter groß der
+  Home-Zeitraum (Tipp = heute, Pfeile = vorheriger oder nächster Tag, Woche
+  bzw. Monat) und ein Umschalter Tag/Woche/Monat. Die Tagesansicht ist der
+  Standard und zeigt die Karte eines Tags wie bisher. Der große Zeitraum ist der
+  in der Einrichtung gewählte: mit Gehaltsperioden der Datumsbereich der
+  Gehaltsperiode, die den gewählten Tag enthält, mit Kalendermonaten Monat und
+  Jahr; beim Blättern gilt der Zeitraum des gewählten Tags
+  (`HomePeriodTitle`, LififyFinance). Die Wochenansicht ist eine Leiste mit Tages-Pillen
   von Montag bis Sonntag (Wochentag, Zahl, ein Punkt unter Tagen mit
   Einträgen, der gewählte Tag in der Stilfarbe gefüllt); Wischen über die
   Leiste wechselt die Woche. Die Monatsansicht ist ein Raster aus Tageskacheln,
@@ -962,16 +970,15 @@ Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setz
   gefüllt, ein voller Punkt markiert Termine, ein hohler Challenges. Die Karte
   des gewählten Tags (Termine und Challenges, darunter Schritte und Buchungen)
   gleitet und blendet zum neuen Tag um, mit einer wandernden Auswahl-Pille; mit
-  „Bewegung reduzieren“ blendet sie nur ein. Der alte Umschalter Tag/Woche/Monat
-  ist jetzt Woche/Monat, und die Wochentafel aus sieben eingeklappten Karten
+  „Bewegung reduzieren“ blendet sie nur ein. Der Umschalter Tag/Woche/Monat bleibt, die Wochentafel aus sieben eingeklappten Karten
   entfällt. Die Budgetkarte steht jetzt unter der Tageskarte. *Warum:* Der
   Wunsch nach einer Wochenleiste und einem Monatsraster, deren Auswahl den
   Tagesinhalt steuert. *Auswirkung:* In der Monatsansicht wählt ein Tipp den
   Tag (die Karte darunter öffnet den vollen Kalender); Buchungen und Aktivität
-  darunter folgen in der Wochenansicht dem gewählten Tag, in der Monatsansicht
+  darunter folgen in der Tages- und Wochenansicht dem gewählten Tag, in der Monatsansicht
   dem ganzen Monat. Datumslogik: `HomeCalendar` (LififyCore). Tests:
   `HomeCalendarTests` (Woche von Montag bis Sonntag, Jahresende, Monatsraster
-  mit Tagen davor und danach, Wechsel um Woche und Monat, Punkte je Tag,
+  mit Tagen davor und danach, Wechsel um Tag, Woche und Monat, Tagesansicht als Standard, Zeitraum-Text je Zeitraumart, Punkte je Tag,
   Gleitrichtung). Keine Speicheränderung.
 
 - **Gekaufte Belohnungen lassen sich im Wallet zurückgeben.** Unter Wallet >

@@ -20,7 +20,7 @@ struct HomeView: View {
     @Query private var completions: [ChallengeCompletion]
     @Query private var transactions: [CoinTransaction]
     @Query private var rewards: [RewardItem]
-    @State private var mode = HomeCalendarMode.week
+    @State private var mode = HomeCalendarMode.default
     /// Whether the last day change went to a later day, so the day content slides in from the right.
     @State private var slidesForward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -107,7 +107,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
 
-                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode == .week, showsTrainings: mode != .month)
+                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode != .month, showsTrainings: mode != .month)
 
                 periodBookings
             }
@@ -281,9 +281,11 @@ struct HomeView: View {
 
     /// The visible days of the calendar view: the week, or the whole month grid.
     private var visibleDays: [Date] {
-        mode == .week
-            ? HomeCalendar.week(around: selectedDate)
-            : HomeCalendar.monthGrid(around: selectedDate).map(\.date)
+        switch mode {
+        case .day: [selectedDate]
+        case .week: HomeCalendar.week(around: selectedDate)
+        case .month: HomeCalendar.monthGrid(around: selectedDate).map(\.date)
+        }
     }
 
     /// The dots of the visible days, read once per drawing.
@@ -295,12 +297,13 @@ struct HomeView: View {
         )
     }
 
-    /// The period shown large, with the way to today and to the previous and next week or month.
+    /// The Home period (salary period or calendar month, as set up) shown large, with
+    /// the way to today and to the previous and next day, week, or month.
     private var calendarHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Button { select(AppClock.now) } label: {
-                    Text(HomeCalendar.title(for: selectedDate))
+                    Text(HomePeriodTitle.label(for: selectedDate, mode: dashboardPeriod, periods: FinancePeriods.all(entries: entries, forecasts: forecasts, accounts: accounts)))
                         .font(.largeTitle.weight(.bold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
@@ -320,11 +323,13 @@ struct HomeView: View {
         }
     }
 
-    /// The week strip or the month grid.
+    /// The week strip or the month grid; day mode has neither.
     @ViewBuilder
     private var calendarPicker: some View {
         let marks = dayMarks
         switch mode {
+        case .day:
+            EmptyView()
         case .week:
             HomeWeekStrip(
                 days: HomeCalendar.week(around: selectedDate), selected: $selectedDate, marks: marks,
@@ -848,12 +853,12 @@ struct HomeView: View {
             .sorted { $0.date > $1.date }
     }
 
-    /// The span of the bookings and the activity below: the selected day in the week view, the
+    /// The span of the bookings and the activity below: the selected day in the day and week views, the
     /// whole month in the month view.
     private var periodRange: (start: Date, end: Date) {
         let calendar = Calendar.current
         switch mode {
-        case .week:
+        case .day, .week:
             let start = calendar.startOfDay(for: selectedDate)
             return (start, calendar.date(byAdding: .day, value: 1, to: start)!)
         case .month:
@@ -864,7 +869,7 @@ struct HomeView: View {
     }
 
     private var periodTitle: String {
-        mode == .week ? AppDate.weekdayAndNumeric(selectedDate) : AppDate.monthYear(selectedDate)
+        mode == .month ? AppDate.monthYear(selectedDate) : AppDate.weekdayAndNumeric(selectedDate)
     }
 
     /// One titled agenda section.
@@ -904,7 +909,7 @@ struct HomeView: View {
         ChallengeService.agenda(challenges, on: day, completions: completions)
     }
 
-    /// Moves the shown week or month.
+    /// Moves the shown day, week, or month.
     private func move(by value: Int) {
         select(HomeCalendar.move(selectedDate, mode: mode, by: value))
     }

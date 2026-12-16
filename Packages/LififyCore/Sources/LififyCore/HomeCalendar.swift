@@ -1,16 +1,21 @@
 import Foundation
 
-/// The two views of the Home calendar: a week strip or a month grid. The selected day's
-/// content shows below either of them.
+/// The views of the Home calendar: a single day (the default), a week strip, or a month grid.
+/// The selected day's content shows below the strip or the grid, and alone in day mode.
 public enum HomeCalendarMode: String, CaseIterable, Identifiable, Sendable {
+    case day
     case week
     case month
 
     public var id: String { rawValue }
 
+    /// The mode Home opens in.
+    public static let `default`: HomeCalendarMode = .day
+
     /// The picker label.
     public var label: String {
         switch self {
+        case .day: Strings.General.day
         case .week: Strings.General.week
         case .month: Strings.General.month
         }
@@ -81,10 +86,15 @@ public enum HomeCalendar {
         return days
     }
 
-    /// The selected day after a step: the same weekday a week later or earlier, or the same day
+    /// The selected day after a step: a day, the same weekday a week later or earlier, or the same day
     /// of the month (clamped to the month's length) a month later or earlier.
     public static func move(_ date: Date, mode: HomeCalendarMode, by steps: Int, calendar: Calendar = mondayCalendar) -> Date {
-        let component: Calendar.Component = mode == .week ? .weekOfYear : .month
+        let component: Calendar.Component
+        switch mode {
+        case .day: component = .day
+        case .week: component = .weekOfYear
+        case .month: component = .month
+        }
         return calendar.date(byAdding: component, value: steps, to: date) ?? date
     }
 
@@ -111,6 +121,4 @@ public enum HomeCalendar {
     /// Whether the day content slides in from the right: true when the new day is later.
     public static func slidesForward(from old: Date, to new: Date) -> Bool { new >= old }
 
-    /// The period shown large under the greeting: month and year of the selected day.
-    public static func title(for date: Date) -> String { AppDate.monthYear(date) }
 }
