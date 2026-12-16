@@ -71,8 +71,8 @@ public enum MuscleVolume {
         return Localizer.text("Health", "muscle.\(muscle)", fallback: english)
     }
 
-    /// The last day each muscle had a completed set.
-    private static func lastTrained(sessions: [WorkoutSession], muscles: (String) -> [String]) -> [String: Date] {
+    /// The last moment each muscle had a completed set; the training agenda ranks plans with it too.
+    static func lastTrained(sessions: [WorkoutSession], muscles: (String) -> [String]) -> [String: Date] {
         var last: [String: Date] = [:]
         for session in sessions {
             for exercise in session.exercises where exercise.sets.contains(where: \.completed) {
@@ -85,7 +85,7 @@ public enum MuscleVolume {
     }
 
     /// The muscles that count, without cardio and duplicates.
-    private static func trained(_ muscles: [String]) -> [String] {
+    static func trained(_ muscles: [String]) -> [String] {
         Array(Set(muscles.filter { !ignored.contains($0) }))
     }
 }
