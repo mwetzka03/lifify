@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, Home asks for an import after bank notices, challenges have a priority that orders the list, and the shop shows exceptions and streak freezes in their own collapsed sections with gradient reward colours.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, Home asks for an import after bank notices, challenges have a priority that orders the list, and the shop shows exceptions and streak freezes in their own collapsed sections with gradient reward colours, and the info bubbles read in lines with bold key words.
 
 #### All changes
 
@@ -180,6 +180,15 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   store opens with medium, backup round trip, 0.6.0 backup gives medium),
   `ReleaseFixtureTests`, `SchemaMigrationTests`, `DataMigrationTests`,
   `BackupCompletenessTests`.
+
+- **Info bubbles in lines, with bold key words.** Every text behind an "i"
+  is split into lines (what it does, its rule, an example) and marks a few
+  key words bold. `InfoButton` now reads the inline Markdown of the language
+  files (`InfoText`, `**…**` for bold, `\n` for a line, whitespace kept);
+  VoiceOver reads the text without the marks. *Why:* the long one-block
+  explanations were hard to scan. *Effect:* only the look of the bubbles
+  changes; no stored data. Test: `InfoTextTests` (bold, line breaks, escaped
+  star, plain text unchanged).
 
 ### 0.7.0
 
@@ -831,7 +840,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, Home fordert nach Bankmitteilungen zum Import auf, Challenges haben eine Priorität, die die Liste ordnet, und der Shop zeigt Ausnahmen und Streak-Freezes in eigenen, zugeklappten Abschnitten mit Verlaufsfarben für Belohnungen.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, Home fordert nach Bankmitteilungen zum Import auf, Challenges haben eine Priorität, die die Liste ordnet, und der Shop zeigt Ausnahmen und Streak-Freezes in eigenen, zugeklappten Abschnitten mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
 
 #### Alle Änderungen
 
@@ -1017,6 +1026,16 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   unberührt, 0.6.0-Store öffnet mit Mittel, Backup-Kreislauf, 0.6.0-Backup
   ergibt Mittel), `ReleaseFixtureTests`, `SchemaMigrationTests`,
   `DataMigrationTests`, `BackupCompletenessTests`.
+
+- **Infoblasen in Zeilen, mit fetten Stichworten.** Jeder Text hinter einem
+  „i“ ist in Zeilen geteilt (was es tut, die Regel, ein Beispiel) und setzt
+  einige Stichworte fett. `InfoButton` liest dafür das Inline-Markdown der
+  Sprachdateien (`InfoText`, `**…**` für fett, `\n` für eine Zeile,
+  Leerraum bleibt); VoiceOver liest den Text ohne die Zeichen. *Warum:* Die
+  langen Erklärungen in einem Block waren schwer zu überfliegen.
+  *Auswirkung:* Nur das Aussehen der Blasen ändert sich; nichts wird
+  gespeichert. Test: `InfoTextTests` (fett, Zeilenumbrüche, maskierter Stern,
+  Klartext unverändert).
 
 ### 0.7.0
 

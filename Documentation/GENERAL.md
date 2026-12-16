@@ -112,7 +112,9 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   has its symbol in a tinted circle, and the links of one level sit together
   in one table, like the first settings page. Every section has a title, and
   its explanation sits behind an "i" next to the title or at the end of the
-  row it explains, never in a row of its own.
+  row it explains, never in a row of its own. The bubble splits its text
+  into lines (what it does, its rule, an example) and sets a few key words
+  bold.
 - The look is playful rather than cool: rounded type throughout, cards with a
   faint wash and glow of the style color, and a third soft glow on the
   background. Tiles that start something (create a workout, the evening
@@ -326,7 +328,8 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   einer Ebene stehen zusammen in einer Tabelle wie auf der ersten
   Einstellungsseite. Jeder Abschnitt hat eine Überschrift, und seine Erklärung
   liegt hinter einem „i“ neben der Überschrift oder am Ende der Zeile, die es
-  erklärt, nie in einer eigenen Zeile.
+  erklärt, nie in einer eigenen Zeile. Die Blase teilt ihren Text in Zeilen
+  (was es tut, die Regel, ein Beispiel) und setzt einige Stichworte fett.
 - Der Look ist verspielt statt kühl: runde Schrift überall, Karten mit einem
   leichten Schimmer und Schein in der Stilfarbe und ein dritter weicher
   Schein im Hintergrund. Kacheln, die etwas starten (Training anlegen,

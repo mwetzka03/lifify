@@ -20,10 +20,10 @@ struct InfoButton: View {
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(Strings.General.info)
-        .accessibilityHint(text)
+        .accessibilityHint(InfoText.plain(text))
         .popover(isPresented: $isShown, arrowEdge: .top) {
             // Explicit colors: a section header would otherwise pass its gray into the bubble.
-            Text(text)
+            Text(InfoText.attributed(text))
                 .font(.callout)
                 .foregroundStyle(Color.primary)
                 .textCase(nil)
@@ -33,6 +33,21 @@ struct InfoButton: View {
                 .frame(width: 300, alignment: .leading)
                 .presentationCompactAdaptation(.popover)
         }
+    }
+}
+
+/// Reads the text of an info bubble. The language files break it into lines with `\n` and mark a
+/// few words bold with `**…**`; only that inline Markdown is read, line breaks stay as written.
+enum InfoText {
+    /// The text with bold marks applied and line breaks kept; an unreadable text stays as written.
+    static func attributed(_ text: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    }
+
+    /// The text without its marks, for VoiceOver.
+    static func plain(_ text: String) -> String {
+        String(attributed(text).characters)
     }
 }
 

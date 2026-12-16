@@ -401,7 +401,9 @@ sit behind an "i" at the right edge of the section title (`InfoHeader`),
 right after a row's title (`SettingLabel`, `InfoButton`), or at the end of
 a field's row (`infoAccessory`), and open in a small bubble. An "i" never
 takes a row of its own, and a section with an "i" always has a title. The
-bubble explains in full: what the setting does, its rule, and an example.
+bubble explains in full: what the setting does, its rule, and an example,
+each on its own line (`\n` in the language file), with a few key words in
+`**bold**` (inline Markdown, read by `InfoText`).
 Status, errors, and figures stay visible. Every link to a settings page shows its symbol in a
 tinted circle (`SettingsCategoryLabel`), and the links of one page sit
 together in one section.
@@ -816,6 +818,7 @@ Abschnittsüberschrift (`InfoHeader`), direkt nach dem Titel einer Zeile
 (`infoAccessory`) und öffnen sich in einer kleinen Blase. Ein „i“ belegt nie
 eine eigene Zeile, und ein Abschnitt mit „i“ hat immer eine Überschrift. Die
 Blase erklärt vollständig: was die Einstellung tut, ihre Regel und ein
-Beispiel. Status, Fehler und Zahlen bleiben sichtbar. Jeder Link auf eine Einstellungsseite zeigt sein Symbol in
+Beispiel, jeweils in einer eigenen Zeile (`\n` in der Sprachdatei), mit
+einigen Stichworten in `**fett**` (Inline-Markdown, gelesen von `InfoText`). Status, Fehler und Zahlen bleiben sichtbar. Jeder Link auf eine Einstellungsseite zeigt sein Symbol in
 einem getönten Kreis (`SettingsCategoryLabel`), und die Links einer Seite
 stehen zusammen in einem Abschnitt.
