@@ -354,6 +354,24 @@ another checking account do not appear.
   and 25%. A tap on a slice shows the position name, the euro amount, and
   the percent.
 
+### Derivative sales
+
+Knock-outs and other derivatives have no ISIN of their own and no lots, so
+Lifify reads them from their bookings (`DerivativeTrades`). A booking counts
+when its title, without "Kauf:"/"Verkauf:" (or "Buy:"/"Sale:"), is a
+derivative title. Money out is a buy and money in is a sale; a depot transfer
+from a bank notice tells by its prefix. Buys and sales of one product are
+paired by the title (case, accents, and spacing ignored) and settled in date
+order, buys first at the same moment. A sale removes the average cost: by
+units (cost × sold ÷ open units) when every buy of the open position and the
+sale carry a "Stück"/"Quantity" line, otherwise the sale closes the whole open
+position. Result = sale amount − removed cost, fees included in both amounts.
+When nothing is left open, the round is closed and listed under "Closed
+derivatives"; the next buy starts a new round. Example: buy 100 €, buy 50 €,
+sale 180 € → +30 €. A sale with no earlier buy shows no result. Stock lots
+take priority, and the depot's time-weighted return does not include
+derivatives.
+
 ### Savings plans
 
 - A savings plan comes from the executions in the statement.
@@ -1568,6 +1586,25 @@ anderen Girokontos erscheinen nicht.
     Depotliste.
   - 1.000 € ETF, 500 € Tesla und 500 € Amazon sind 50 %, 25 % und 25 %.
   - Ein Tipp auf ein Stück zeigt den Namen, den Eurobetrag und den Prozentwert.
+
+### Derivate-Verkäufe
+
+Knock-outs und andere Derivate haben keine eigene ISIN und keine Lots. Lifify
+liest sie deshalb aus ihren Buchungen (`DerivativeTrades`). Eine Buchung zählt,
+wenn ihr Titel ohne „Kauf:“/„Verkauf:“ (oder „Buy:“/„Sale:“) ein Derivat-Titel
+ist. Geld hinaus ist ein Kauf, Geld herein ein Verkauf; eine Depot-Umbuchung
+aus einer Bankmitteilung erkennt Lifify am Präfix. Kauf und Verkauf eines
+Produkts werden über den Titel gepaart (Groß-/Kleinschreibung, Akzente und
+Leerzeichen egal) und nach Datum verrechnet, bei gleichem Zeitpunkt Käufe
+zuerst. Ein Verkauf zieht den Durchschnittspreis ab: nach Stück (Kosten ×
+verkauft ÷ offene Stück), wenn alle Käufe der offenen Position und der Verkauf
+eine Zeile „Stück“/„Quantity“ haben, sonst schließt der Verkauf die ganze
+offene Position. Ergebnis = Verkaufsbetrag − abgezogene Kosten, Gebühren in
+beiden Beträgen enthalten. Ist nichts mehr offen, ist die Runde geschlossen und
+steht unter „Geschlossene Derivate“; der nächste Kauf beginnt eine neue.
+Beispiel: Kauf 100 €, Kauf 50 €, Verkauf 180 € → +30 €. Ein Verkauf ohne
+früheren Kauf zeigt kein Ergebnis. Aktien-Lots haben Vorrang, und die
+zeitgewichtete Depotrendite enthält keine Derivate.
 
 ### Sparpläne
 

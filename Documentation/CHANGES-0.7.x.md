@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, and the abstinence exception is priced by the whole run.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, and derivative sales show their result.
 
 #### All changes
 
@@ -107,6 +107,19 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   trained twice in a row. *Effect:* Home and the widget's next training
   alternate muscle groups, e.g. Upper A, Legs, Upper B. No storage or backup
   change. Test: `TrainingRotationTests`, `TrainingAgendaTests`.
+- **Realized result of derivative sales.** A sale of a knock-out or other
+  derivative now shows its realized result on the booking (row, detail with
+  purchase price, sale price and difference, and the price-difference line in
+  the combined finance view), as stock sales do. The depot lists fully sold
+  products under "Closed derivatives" with the result of each round. *Why:*
+  derivatives reuse the underlying's ISIN and have no lots, so their sales
+  showed only the cash received. *Effect:* Lifify pairs buys and sales by
+  product title, e.g. "Long 126,39 $", and uses the average cost (rule in
+  FINANCE.md). *Side effect:* if buy and sale of one product carry different
+  titles, or the buy lies outside the imported period, no result is shown.
+  Nothing new is stored, so no migration and no backup change; stock sales
+  and the depot's time-weighted return are unchanged. Test:
+  `DerivativeSaleResultTests`.
 
 ### 0.7.0
 
@@ -758,7 +771,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, und die Abstinenz-Ausnahme kostet nach dem ganzen Lauf.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, und Derivate-Verkäufe zeigen ihr Ergebnis.
 
 #### Alle Änderungen
 
@@ -864,6 +877,20 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   das nächste Training im Widget wechseln die Muskelgruppen, z. B.
   Oberkörper A, Beine, Oberkörper B. Keine Änderung an Speicher oder Backup.
   Test: `TrainingRotationTests`, `TrainingAgendaTests`.
+- **Realisiertes Ergebnis bei Derivate-Verkäufen.** Der Verkauf eines
+  Knock-outs oder anderen Derivats zeigt jetzt sein realisiertes Ergebnis an
+  der Buchung (Zeile, Detail mit Kaufpreis, Verkaufspreis und Differenz,
+  Kursdifferenz in der Gesamtansicht der Finanzen), wie bei Aktien. Das Depot
+  listet komplett verkaufte Produkte unter „Geschlossene Derivate“ mit dem
+  Ergebnis jeder Runde. *Warum:* Derivate nutzen die ISIN des Basiswerts und
+  haben keine Lots, ihre Verkäufe zeigten nur den Geldeingang. *Auswirkung:*
+  Lifify paart Kauf und Verkauf über den Produktnamen, z. B. „Long 126,39 $“,
+  und rechnet mit dem Durchschnittspreis (Regel in FINANCE.md).
+  *Nebenwirkung:* Tragen Kauf und Verkauf eines Produkts verschiedene Titel
+  oder liegt der Kauf vor dem importierten Zeitraum, erscheint kein Ergebnis.
+  Es wird nichts Neues gespeichert, also keine Migration und keine
+  Backup-Änderung; Aktienverkäufe und die zeitgewichtete Depotrendite bleiben
+  unverändert. Test: `DerivativeSaleResultTests`.
 
 ### 0.7.0
 
