@@ -154,8 +154,6 @@
 "redeemedOnce" = "Redeemed once";
 "redeemed" = "redeemed";
 "price" = "Price";
-"abstinenceException" = "Abstinence exception";
-"forRewardsLikeOneBeerAt" = "For rewards like \"one beer at the weekend\": redeeming it keeps the chosen abstinence's timer running, so it does not count as a relapse. The purchase is stored on the abstinence as an exception with its time.";
 "color" = "Color";
 "deleteReward" = "Delete reward";
 "deleteReward2" = "Delete reward?";
@@ -196,6 +194,7 @@
 "perWeek" = "per week";
 "perMonth" = "per month";
 "exception" = "Exception";
+"shopExceptions" = "Exceptions";
 "allowedOnceWithoutRestartingTheAbstinence" = "Allowed once without restarting the abstinence. Costs the average of the reached steps, times a factor that falls as the run grows.";
 "easy" = "Easy";
 "medium" = "Medium";

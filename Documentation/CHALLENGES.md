@@ -181,6 +181,22 @@
   used, the shop shows the reward as used up and buying it does nothing.
   "Unlimited" (0) allows any number. The shop tile names the abstinence under
   an "Exception" tag and shows what is left, such as "2 of 3 left this week".
+- Exceptions come only from this switch: the reward form has no abstinence
+  picker any more. Rewards that were linked through that picker became the
+  abstinence's kept offer once at launch (`AbstinenceExceptionOffer.adoptLegacyLinks`,
+  marker `exceptionOffers.v7a`; first by title when several, and an
+  abstinence that already keeps an offer leaves the extra reward linked as it
+  was). Saving a reward never changes its link; deleting it clears the link.
+- The shop has three parts. Streak freezes and exceptions (active rewards with
+  an abstinence link) each have their own section, closed until a tap on the
+  header with its chevron. All other rewards stay in the grid. A shop with
+  only exceptions is not empty.
+- A reward's colour is a two-colour gradient. The form lists title, symbol,
+  colour, then description, buy by time, price, curve, redemption, and URL.
+  The colour is stored in `colorHex` as `#RRGGBB,#RRGGBB` (`RewardColor`); the
+  eight former single colours map to the gradient of the same place, another
+  single colour becomes a gradient to a darker shade, and the old default
+  `#C78335` still picks by the reward's id.
 
 ### Levels, ranks, and milestones
 
@@ -501,6 +517,24 @@
   (0) erlaubt beliebig viele. Die Shop-Kachel nennt die Abstinenz unter einem
   Etikett „Ausnahme“ und zeigt, was übrig ist, etwa „Noch 2 von 3 diese
   Woche“.
+- Ausnahmen entstehen nur über diesen Schalter: Das Belohnungsformular hat
+  keine Abstinenz-Auswahl mehr. Belohnungen, die darüber verknüpft waren,
+  wurden beim Start einmalig zum geführten Angebot der Abstinenz
+  (`AbstinenceExceptionOffer.adoptLegacyLinks`, Marker `exceptionOffers.v7a`;
+  bei mehreren die erste nach Titel; führt eine Abstinenz schon ein Angebot,
+  bleibt die weitere Belohnung wie bisher verknüpft). Speichern ändert die
+  Verknüpfung einer Belohnung nie; Löschen entfernt sie.
+- Der Shop hat drei Teile. Streak-Freezes und Ausnahmen (aktive Belohnungen mit
+  Abstinenz-Verknüpfung) haben je einen eigenen Abschnitt, geschlossen bis zum Tippen
+  auf die Überschrift mit ihrem Pfeil. Alle anderen Belohnungen bleiben im
+  Raster. Ein Shop nur mit Ausnahmen ist nicht leer.
+- Die Farbe einer Belohnung ist ein Verlauf aus zwei Farben. Das Formular
+  nennt Titel, Symbol, Farbe, dann Beschreibung, Kauf nach Zeit, Preis,
+  Verlauf, Einlösung und URL. Die Farbe steht in `colorHex` als
+  `#RRGGBB,#RRGGBB` (`RewardColor`); die acht früheren Einzelfarben ergeben
+  den Verlauf an gleicher Stelle, eine andere Einzelfarbe einen Verlauf zu
+  einem dunkleren Ton, und der alte Standard `#C78335` wählt weiter nach der ID
+  der Belohnung.
 
 ### Level, Ränge und Meilensteine
 

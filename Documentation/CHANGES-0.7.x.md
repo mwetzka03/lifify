@@ -8,10 +8,29 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, Home asks for an import after bank notices, and challenges have a priority that orders the list.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, Home asks for an import after bank notices, challenges have a priority that orders the list, and the shop shows exceptions and streak freezes in their own collapsed sections with gradient reward colours.
 
 #### All changes
 
+- **Shop: exceptions, freezes, and gradient colours.** Streak freezes and
+  abstinence exceptions each get their own section in the shop, closed until
+  the header is tapped; only the other rewards stay in the grid, and a shop
+  with only exceptions is not empty. Exceptions now come only from the
+  abstinence switch "Exception in the shop": the picker in the reward form is
+  gone, saving a reward no longer touches its link, deleting it still clears
+  it. Rewards that were linked through the old picker become that abstinence's
+  kept offer once at launch (Lifify sets title and price); an abstinence that
+  already keeps an offer leaves the extra reward linked as before. Reward
+  colours are two-colour gradients (eight, like the app themes) instead of
+  single colours, and the form is ordered like the challenge form: title,
+  symbol, colour, then the rest; the form moved to its own file.
+  *Why:* the shop was long, and an exception was set up in two places.
+  *Effect:* old colours map to the gradient of the same place; the old default
+  still picks by id. *Storage:* no schema change; `RewardItem.colorHex` holds
+  `#RRGGBB,#RRGGBB` and still reads a single hex (`RewardColor`). The one-time
+  hand-over runs through `DataMigrationRecord` area `exceptionOffers.v7a`
+  (`LegacyDataMigration.adoptExceptionOffers`). Tests: `RewardExceptionTests`
+  (colour mapping, adoption, existing offer, twice, archived challenge, once).
 - **Rewards bought by time.** A reward can be set to "Buy by time" in its
   form. Its price then counts per hour, and redeeming it opens a card with a
   slider from 5 minutes to 8 hours in 15-minute steps (5, 15, 30 … 480) that
@@ -812,10 +831,32 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, Home fordert nach Bankmitteilungen zum Import auf, und Challenges haben eine Priorität, die die Liste ordnet.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, Home fordert nach Bankmitteilungen zum Import auf, Challenges haben eine Priorität, die die Liste ordnet, und der Shop zeigt Ausnahmen und Streak-Freezes in eigenen, zugeklappten Abschnitten mit Verlaufsfarben für Belohnungen.
 
 #### Alle Änderungen
 
+- **Shop: Ausnahmen, Freezes und Verlaufsfarben.** Streak-Freezes und
+  Abstinenz-Ausnahmen haben je einen eigenen Abschnitt im Shop, zu bis zum
+  Tippen auf die Überschrift; nur die übrigen Belohnungen bleiben im Raster,
+  und ein Shop nur mit Ausnahmen ist nicht leer. Ausnahmen entstehen nur noch
+  über den Abstinenz-Schalter „Ausnahme im Shop“: Die Auswahl im
+  Belohnungsformular entfällt, Speichern rührt die Verknüpfung nicht mehr an,
+  Löschen entfernt sie weiter. Belohnungen, die über die alte Auswahl
+  verknüpft waren, werden beim Start einmalig zum geführten Angebot ihrer
+  Abstinenz (Lifify setzt Titel und Preis); führt eine Abstinenz schon ein
+  Angebot, bleibt die weitere Belohnung wie bisher verknüpft. Belohnungsfarben
+  sind Verläufe aus zwei Farben (acht, wie die App-Themes) statt
+  Einzelfarben, und das Formular ist wie das Challenge-Formular geordnet:
+  Titel, Symbol, Farbe, dann der Rest; das Formular liegt in einer eigenen
+  Datei. *Warum:* Der Shop war lang, und eine Ausnahme ließ sich an zwei
+  Stellen anlegen. *Auswirkung:* Alte Farben ergeben den Verlauf an gleicher
+  Stelle; der alte Standard wählt weiter nach ID. *Speicher:* kein
+  Schemawechsel; `RewardItem.colorHex` enthält `#RRGGBB,#RRGGBB` und liest
+  weiter eine einzelne Farbe (`RewardColor`). Die einmalige Übergabe läuft über
+  `DataMigrationRecord` mit dem Bereich `exceptionOffers.v7a`
+  (`LegacyDataMigration.adoptExceptionOffers`). Tests: `RewardExceptionTests`
+  (Farbzuordnung, Übernahme, vorhandenes Angebot, zweimal, archivierte
+  Challenge, einmalig).
 - **Belohnungen nach Zeit kaufen.** Eine Belohnung lässt sich in ihrem
   Formular auf „Nach Zeit kaufen“ stellen. Ihr Preis gilt dann pro Stunde, und
   Einlösen öffnet eine Karte mit einem Regler von 5 Minuten bis 8 Stunden in

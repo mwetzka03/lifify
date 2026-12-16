@@ -84,6 +84,32 @@ public enum AbstinenceExceptionOffer {
         if reward.title != title(for: challenge) { reward.title = title(for: challenge) }
     }
 
+    /// Makes a reward that was linked as an exception through the old picker in the reward form the
+    /// kept offer of its abstinence, so that the abstinence switch manages it (title and price).
+    /// An abstinence that already keeps an offer is left alone: its extra linked rewards keep
+    /// working as exceptions. Several candidates give the first by title. Links to archived,
+    /// deleted, or non-abstinence challenges and to inactive or missing rewards are ignored.
+    /// Running it again changes nothing.
+    ///
+    /// - Parameter context: The database context.
+    public static func adoptLegacyLinks(context: ModelContext) {
+        let links = LinkTable.map(.abstinenceRewardLink)
+        guard !links.isEmpty else { return }
+        let rewards = ((try? context.fetch(FetchDescriptor<RewardItem>())) ?? []).filter(\.isActive)
+        let challenges = ((try? context.fetch(FetchDescriptor<ChallengeItem>())) ?? [])
+            .filter { $0.category == .abstinence && !$0.isArchived }
+        for challenge in challenges where reward(for: challenge.id, context: context) == nil {
+            let linked = rewards.filter { links[$0.id.uuidString] == challenge.id.uuidString }
+            guard let first = linked.min(by: { lhs, rhs in
+                let order = lhs.title.localizedStandardCompare(rhs.title)
+                return order == .orderedSame ? lhs.id.uuidString < rhs.id.uuidString : order == .orderedAscending
+            }) else { continue }
+            LinkTable.set(.abstinenceExceptionOffer, key: challenge.id.uuidString, value: first.id.uuidString)
+            refresh(challenge, context: context)
+        }
+        try? context.save()
+    }
+
     /// The kept reward of an abstinence, if it still exists.
     static func reward(for challengeID: UUID, context: ModelContext) -> RewardItem? {
         guard let id = rewardID(for: challengeID) else { return nil }

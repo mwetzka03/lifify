@@ -154,8 +154,6 @@
 "redeemedOnce" = "1× eingelöst";
 "redeemed" = "eingelöst";
 "price" = "Preis";
-"abstinenceException" = "Abstinenz-Ausnahme";
-"forRewardsLikeOneBeerAt" = "Für Belohnungen wie „ein Bier am Wochenende“: Wird sie eingelöst, läuft der Timer der gewählten Abstinenz weiter, es zählt also nicht als Rückfall. Der Kauf wird unter der Abstinenz als Ausnahme mit Zeitpunkt gespeichert.";
 "color" = "Farbe";
 "deleteReward" = "Belohnung löschen";
 "deleteReward2" = "Belohnung löschen?";
@@ -196,6 +194,7 @@
 "perWeek" = "pro Woche";
 "perMonth" = "pro Monat";
 "exception" = "Ausnahme";
+"shopExceptions" = "Ausnahmen";
 "allowedOnceWithoutRestartingTheAbstinence" = "Einmal erlaubt, ohne dass die Abstinenz neu startet. Kostet den Durchschnitt der geschafften Stufen mal einen Faktor, der mit dem Lauf sinkt.";
 "easy" = "Leicht";
 "medium" = "Mittel";

@@ -15,6 +15,34 @@ enum ShopRows {
     }
 }
 
+/// The header of a collapsible shop section: its title with a chevron that opens or closes it, and
+/// an optional info bubble.
+struct ShopSectionHeader: View {
+    let title: String
+    let systemImage: String
+    @Binding var isExpanded: Bool
+    var info: String?
+
+    var body: some View {
+        HStack {
+            Button { withAnimation { isExpanded.toggle() } } label: {
+                HStack(spacing: 8) {
+                    Label(title, systemImage: systemImage)
+                        .font(.headline)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if let info { InfoButton(text: info) }
+        }
+    }
+}
+
 /// Lays out tiles two per row, leaving the second place of an odd last row empty.
 struct ShopTileGrid<Item: Identifiable, Tile: View>: View {
     let items: [Item]
@@ -52,9 +80,21 @@ struct ShopView: View {
     @State private var edited: RewardItem?
     @State private var message: String?
     @State private var timedReward: RewardItem?
+    @State private var freezesExpanded = false
+    @State private var exceptionsExpanded = false
 
     private var activeRewards: [RewardItem] {
         rewards.filter(\.isActive)
+    }
+
+    /// The active rewards that are the exception of an abstinence; they have their own section.
+    private var exceptionRewards: [RewardItem] {
+        activeRewards.filter { AbstinenceSettings.rewardLink(for: $0.id) != nil }
+    }
+
+    /// The active rewards that are no exception: the grid of the shop.
+    private var normalRewards: [RewardItem] {
+        activeRewards.filter { AbstinenceSettings.rewardLink(for: $0.id) == nil }
     }
 
     private var streakChallenges: [ChallengeItem] {
@@ -111,15 +151,20 @@ struct ShopView: View {
                     if !streakChallenges.isEmpty {
                         freezeSection
                     }
-                    if activeRewards.isEmpty {
-                        ContentUnavailableView(Strings.Challenges.noRewards, systemImage: "gift")
-                            .padding(.top, 12)
+                    if !exceptionRewards.isEmpty {
+                        exceptionSection
+                    }
+                    if normalRewards.isEmpty {
+                        if exceptionRewards.isEmpty {
+                            ContentUnavailableView(Strings.Challenges.noRewards, systemImage: "gift")
+                                .padding(.top, 12)
+                        }
                     } else {
                         Text(Strings.General.rewards)
                             .font(.headline)
                             .padding(.horizontal, 16)
                             .padding(.top, 16)
-                        ShopTileGrid(items: activeRewards) { rewardTile($0) }
+                        ShopTileGrid(items: normalRewards) { rewardTile($0) }
                             .padding(.horizontal, 16)
                             .padding(.bottom, 16)
                     }
@@ -151,13 +196,27 @@ struct ShopView: View {
     private var freezeSection: some View {
         let _ = freezeFactor
         return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label(Strings.Challenges.streakFreezes, systemImage: "snowflake")
-                    .font(.headline)
-                Spacer()
-                InfoButton(text: Strings.Challenges.aFreezeSavesAChallengeS(StreakSettings.freezeFactor))
+            ShopSectionHeader(
+                title: Strings.Challenges.streakFreezes,
+                systemImage: "snowflake",
+                isExpanded: $freezesExpanded,
+                info: Strings.Challenges.aFreezeSavesAChallengeS(StreakSettings.freezeFactor)
+            )
+            if freezesExpanded {
+                ShopTileGrid(items: streakChallenges) { freezeTile($0) }
             }
-            ShopTileGrid(items: streakChallenges) { freezeTile($0) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+    }
+
+    /// The abstinence exceptions, collapsed until opened.
+    private var exceptionSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ShopSectionHeader(title: Strings.Challenges.shopExceptions, systemImage: "hourglass", isExpanded: $exceptionsExpanded)
+            if exceptionsExpanded {
+                ShopTileGrid(items: exceptionRewards) { rewardTile($0) }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
@@ -237,20 +296,20 @@ struct ShopView: View {
 
     /// One reward tile: the coloured head with name and price, what it is, and the buy button.
     private func rewardTile(_ reward: RewardItem) -> some View {
-        let accent = rewardAccent(reward)
+        let accent = RewardColor.resolve(reward.colorHex, rewardID: reward.id)
         return VStack(alignment: .leading, spacing: 0) {
-            Button { edited = reward } label: { rewardHead(reward, accent: accent) }
+            Button { edited = reward } label: { rewardHead(reward, color: accent) }
                 .buttonStyle(.plain)
             rewardInfo(reward)
             Spacer(minLength: 0)
-            rewardBuyButton(reward, accent: accent)
+            rewardBuyButton(reward, color: accent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .appGlassCard(radius: 20)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(accent.opacity(0.45), lineWidth: 1)
+                .stroke(accent.accent.opacity(0.45), lineWidth: 1)
         }
         .contextMenu {
             Button { edited = reward } label: {
@@ -297,7 +356,7 @@ struct ShopView: View {
 
     /// The tile's coloured head. An exception names its abstinence under an "Ausnahme" tag, so the
     /// name is never cut after the prefix.
-    private func rewardHead(_ reward: RewardItem, accent: Color) -> some View {
+    private func rewardHead(_ reward: RewardItem, color: RewardColor) -> some View {
         let abstinence = exceptionChallenge(of: reward)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
@@ -329,7 +388,7 @@ struct ShopView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(accent)
+        .background { color.gradient }
     }
 
     /// The price of a reward; coins per hour when it is bought by time.
@@ -373,7 +432,7 @@ struct ShopView: View {
     }
 
     /// The buy button; grey with a lock while the shop is locked or the exceptions are used up.
-    private func rewardBuyButton(_ reward: RewardItem, accent: Color) -> some View {
+    private func rewardBuyButton(_ reward: RewardItem, color: RewardColor) -> some View {
         let usedUp = AbstinenceExceptionLimit.remaining(forReward: reward.id) == 0
         return Button {
             if TimedRewardStore.curve(for: reward.id) != nil {
@@ -393,206 +452,13 @@ struct ShopView: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .background(isLocked || usedUp ? Color.gray : accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(isLocked || usedUp ? AnyShapeStyle(Color.gray) : AnyShapeStyle(color.gradient), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(isLocked || usedUp)
         .padding(.horizontal, 12)
         .padding(.top, 10)
         .padding(.bottom, 12)
-    }
-
-    /// Returns a reward's accent color.
-    private func rewardAccent(_ reward: RewardItem) -> Color {
-        let stored = reward.colorHex.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !stored.isEmpty, stored.caseInsensitiveCompare("#C78335") != .orderedSame, let custom = color(hex: stored) {
-            return custom
-        }
-        return color(hex: rewardPalette[paletteIndex(reward.id)]) ?? Color(red: 0.78, green: 0.51, blue: 0.21)
-    }
-
-    /// Picks a stable palette index.
-    private func paletteIndex(_ id: UUID) -> Int {
-        var total = 0
-        for scalar in id.uuidString.unicodeScalars {
-            total = (total + Int(scalar.value)) % rewardPalette.count
-        }
-        return total
-    }
-
-    /// Parses a hex color.
-    private func color(hex: String) -> Color? {
-        var text = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.hasPrefix("#") { text.removeFirst() }
-        guard text.count == 6, let value = UInt32(text, radix: 16) else { return nil }
-        return Color(
-            red: Double((value >> 16) & 0xFF) / 255,
-            green: Double((value >> 8) & 0xFF) / 255,
-            blue: Double(value & 0xFF) / 255
-        )
-    }
-}
-
-private let rewardPalette = [
-    "#C45C6A", "#4F7CAC", "#2F9E7A", "#E09A3E", "#7B61A8", "#3D8B8B", "#D4783A", "#5B6EAE"
-]
-/// Creates or edits a reward.
-private struct RewardForm: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-    @Query(sort: \ChallengeItem.title) private var challenges: [ChallengeItem]
-    private let existing: RewardItem?
-    @State private var title: String
-    @State private var details: String
-    @State private var price: Int
-    @State private var url: String
-    @State private var icon: String
-    @State private var colorHex: String
-    @State private var allowsMultiple: Bool
-    @State private var buysByTime: Bool
-    @State private var curve: TimedRewardCurve
-    @State private var abstinenceID: UUID?
-    @State private var confirmDelete = false
-
-    @MainActor
-    init(reward: RewardItem?) {
-        existing = reward
-        _title = State(initialValue: reward?.title ?? "")
-        _details = State(initialValue: reward?.details ?? "")
-        _price = State(initialValue: reward?.price ?? 100)
-        _url = State(initialValue: reward?.urlString ?? "")
-        _icon = State(initialValue: reward?.icon ?? "gift")
-        _colorHex = State(initialValue: reward?.colorHex ?? rewardPalette[0])
-        _allowsMultiple = State(initialValue: reward.map { RewardPolicyStore.allowsMultiplePurchases(for: $0.id) } ?? true)
-        let storedCurve = reward.flatMap { TimedRewardStore.curve(for: $0.id) }
-        _buysByTime = State(initialValue: storedCurve != nil)
-        _curve = State(initialValue: storedCurve ?? .linear)
-        _abstinenceID = State(initialValue: reward.flatMap { AbstinenceSettings.rewardLink(for: $0.id) })
-    }
-
-    var body: some View {
-        NavigationStack {
-            AppForm {
-                TextField(Strings.General.title, text: $title)
-                TextField(Strings.General.description, text: $details, axis: .vertical)
-                Toggle(isOn: $buysByTime) {
-                    SettingLabel(title: Strings.Challenges.buyByTime, detail: Strings.Challenges.buyByTimeInfo)
-                }
-                LabeledContent(buysByTime ? Strings.Challenges.pricePerHour : Strings.Challenges.price) {
-                    TextField("0", value: $price, format: .number)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.trailing)
-                }
-                if buysByTime {
-                    Picker(selection: $curve) {
-                        Text(Strings.Challenges.priceCurveLinear).tag(TimedRewardCurve.linear)
-                        Text(Strings.Challenges.priceCurveDiscount).tag(TimedRewardCurve.discount)
-                        Text(Strings.Challenges.priceCurveSurcharge).tag(TimedRewardCurve.surcharge)
-                    } label: {
-                        SettingLabel(title: Strings.Challenges.priceCurve, detail: Strings.Challenges.priceCurveInfo)
-                    }
-                }
-                Picker(ShopCopy.redemption, selection: $allowsMultiple) {
-                    Text(ShopCopy.oneTime).tag(false)
-                    Text(ShopCopy.repeatable).tag(true)
-                }
-                TextField("URL", text: $url).keyboardType(.URL).textInputAutocapitalization(.never)
-                Picker(selection: $abstinenceID) {
-                    Text(Strings.General.none).tag(Optional<UUID>.none)
-                    ForEach(challenges.filter { $0.category == .abstinence && !$0.isArchived }) { challenge in
-                        Text(challenge.title).tag(Optional(challenge.id))
-                    }
-                } label: {
-                    SettingLabel(title: Strings.Challenges.abstinenceException, detail: Strings.Challenges.forRewardsLikeOneBeerAt)
-                }
-                SymbolPicker(title: Strings.General.icon, selection: $icon)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(Strings.Challenges.color)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                        ForEach(rewardPalette, id: \.self) { hex in
-                            Button {
-                                colorHex = hex
-                            } label: {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .fill(rewardColor(hex))
-                                    .frame(height: 32)
-                                    .overlay {
-                                        if colorHex.caseInsensitiveCompare(hex) == .orderedSame {
-                                            Image(systemName: "checkmark")
-                                                .font(.caption.weight(.bold))
-                                                .foregroundStyle(.white)
-                                        }
-                                    }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                if existing != nil {
-                    Section {
-                        Button(Strings.Challenges.deleteReward, role: .destructive) {
-                            confirmDelete = true
-                        }
-                    }
-                    .appGlassRow()
-                }
-            }
-            .appGlassList()
-            .navigationTitle(Strings.General.reward)
-            .confirmationDialog(
-                Strings.Challenges.deleteReward2,
-                isPresented: $confirmDelete,
-                titleVisibility: .visible
-            ) {
-                Button(Strings.General.delete, role: .destructive) {
-                    guard let existing else { return }
-                    RewardPolicyStore.remove(for: existing.id)
-                    TimedRewardStore.setCurve(nil, for: existing.id)
-                    AbstinenceSettings.setRewardLink(nil, for: existing.id)
-                    context.delete(existing)
-                    try? context.save()
-                    dismiss()
-                }
-                Button(Strings.General.cancel, role: .cancel) {}
-            } message: {
-                Text(Strings.Challenges.theRewardLeavesTheShopCoins)
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(Strings.General.cancel) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(Strings.General.save2) {
-                        guard !title.isEmpty else { return }
-                        let reward = existing ?? RewardItem(title: title, price: price)
-                        reward.title = title
-                        reward.details = details
-                        reward.price = max(price, 0)
-                        reward.urlString = url
-                        reward.icon = icon
-                        reward.colorHex = colorHex
-                        if existing == nil { context.insert(reward) }
-                        RewardPolicyStore.setAllowsMultiplePurchases(allowsMultiple, for: reward.id)
-                        TimedRewardStore.setCurve(buysByTime ? curve : nil, for: reward.id)
-                        AbstinenceSettings.setRewardLink(abstinenceID, for: reward.id)
-                        try? context.save()
-                        dismiss()
-                    }
-                }
-            }
-        }
-    }
-
-    /// Parses a reward's color.
-    private func rewardColor(_ hex: String) -> Color {
-        var text = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.hasPrefix("#") { text.removeFirst() }
-        guard text.count == 6, let value = UInt32(text, radix: 16) else {
-            return Color(red: 0.78, green: 0.51, blue: 0.21)
-        }
-        return Color(
-            red: Double((value >> 16) & 0xFF) / 255,
-            green: Double((value >> 8) & 0xFF) / 255,
-            blue: Double(value & 0xFF) / 255
-        )
     }
 }
 

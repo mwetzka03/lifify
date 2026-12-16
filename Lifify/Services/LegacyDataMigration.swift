@@ -19,6 +19,7 @@ enum LegacyDataMigration {
         normalizeGroupMembership(context)
         tidyPriceHistory(context)
         RecordLinkMigration.run(context)
+        adoptExceptionOffers(context)
         removeRetiredKeys()
         AppDefaults.clearCaches()
     }
@@ -39,6 +40,18 @@ enum LegacyDataMigration {
         let ids = Set(holdings.map(\.id))
         HistoricalPriceStore.moveLegacyEntry(keeping: ids)
         HistoricalPriceStore.prune(keeping: ids)
+    }
+
+    /// The marker saved once rewards linked through the old exception picker became offers.
+    static let exceptionOfferArea = "exceptionOffers.v7a"
+
+    /// Hands rewards linked as exceptions through the former reward-form picker to their abstinence
+    /// switch, once (`AbstinenceExceptionOffer.adoptLegacyLinks`).
+    static func adoptExceptionOffers(_ context: ModelContext) {
+        guard !isFinished(exceptionOfferArea, context: context) else { return }
+        AbstinenceExceptionOffer.adoptLegacyLinks(context: context)
+        context.insert(DataMigrationRecord(area: exceptionOfferArea))
+        try? context.save()
     }
 
     /// Says whether an area was already moved.

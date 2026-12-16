@@ -161,8 +161,6 @@ public extension Strings {
         public static var redeemedOnce: String { Localizer.text("Challenges", "redeemedOnce") }
         public static var redeemed: String { Localizer.text("Challenges", "redeemed") }
         public static var price: String { Localizer.text("Challenges", "price") }
-        public static var abstinenceException: String { Localizer.text("Challenges", "abstinenceException") }
-        public static var forRewardsLikeOneBeerAt: String { Localizer.text("Challenges", "forRewardsLikeOneBeerAt") }
         public static var color: String { Localizer.text("Challenges", "color") }
         public static var deleteReward: String { Localizer.text("Challenges", "deleteReward") }
         public static var deleteReward2: String { Localizer.text("Challenges", "deleteReward2") }
@@ -203,6 +201,7 @@ public extension Strings {
         public static var perWeek: String { Localizer.text("Challenges", "perWeek") }
         public static var perMonth: String { Localizer.text("Challenges", "perMonth") }
         public static var exception: String { Localizer.text("Challenges", "exception") }
+        public static var shopExceptions: String { Localizer.text("Challenges", "shopExceptions") }
         public static var allowedOnceWithoutRestartingTheAbstinence: String { Localizer.text("Challenges", "allowedOnceWithoutRestartingTheAbstinence") }
         public static var easy: String { Localizer.text("Challenges", "easy") }
         public static var medium: String { Localizer.text("Challenges", "medium") }
