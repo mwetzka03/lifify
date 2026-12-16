@@ -155,9 +155,15 @@
   in the shop"). Lifify then keeps a reward "Exception: <title>" linked to it
   (link kind `abstinenceExceptionOffer`, in the challenge backup); buying it
   is stored on the abstinence as an exception and keeps the timer running.
-  Price = the step bonuses of the last three reached steps at today's
-  difficulty, but at least the bonuses of the first three steps
-  (`AbstinenceExceptionOffer.price`); it is updated as the run grows.
+  Price = the average step bonus of all steps reached in the running run at
+  today's difficulty × (5 − 4 × (n − 1) / 9) for n reached steps, rounded to
+  whole coins, but at least the bonuses of the first three steps, which is
+  also the price before any step (`AbstinenceExceptionOffer.price`). The
+  factor falls from 5 at one step to exactly 1 with all ten steps, so the
+  price grows with the run without shooting up at the long steps. Example at
+  medium: after 24 hours (6, 9, 18, 27, 45 coins) the average 21 × 3.22 = 68
+  coins; with all ten steps the plain average, 218. It is updated as the run
+  grows.
   Turning the switch off, or deleting the abstinence, removes the reward; a
   reward deleted in the shop turns the switch off.
 - With the switch on, "At most" limits the exceptions per week or per month
@@ -181,9 +187,13 @@
   check-offs, so a change of coins or difficulty applies to the past and the
   level may change. The form shows the XP before saving; each tile shows the
   XP of its next check-off under the coins.
-- **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
-  level 5 after about 180, level 10 after about 680, level 50 after about
-  10,100, level 100 after about 31,500. Each new level pays 2 coins per level. The level
+- **Levels:** up to level 50, level n needs 20 × (n − 1)^1.6 XP in all: level
+  2 after 20 XP, level 5 after about 180, level 10 after 673, level 50 after
+  10,124. From level 50 the exponent is 1.7, from 100 1.8, and from 150 1.9;
+  each stretch continues from the threshold where it starts, so the curve has
+  no jump and every level costs more than the one before
+  (`LevelRules.segments`). Level 75 needs 25,294 XP, level 100 44,570,
+  level 150 129,593, level 200 326,887. Each new level pays 2 coins per level. The level
   coins in the wallet always match the levels reached: amounts follow today's
   table, and if the level drops (XP are derived), the bookings of the lost
   levels go and pay again when reached again.
@@ -455,9 +465,15 @@
   „Ausnahme im Shop“). Lifify führt dann eine verknüpfte Belohnung „Ausnahme:
   <Titel>“ (Verknüpfungsart `abstinenceExceptionOffer`, im Challenge-Backup);
   ihr Kauf wird unter der Abstinenz als Ausnahme gespeichert, der Timer läuft
-  weiter. Preis = die Stufenboni der letzten drei geschafften Stufen bei
-  heutiger Schwierigkeit, mindestens aber die Boni der ersten drei Stufen
-  (`AbstinenceExceptionOffer.price`); er wächst mit dem Lauf mit. Ausschalten
+  weiter. Preis = der durchschnittliche Stufenbonus aller im laufenden Lauf
+  geschafften Stufen bei heutiger Schwierigkeit × (5 − 4 × (n − 1) / 9) bei
+  n geschafften Stufen, gerundet auf ganze Coins, mindestens aber die Boni der
+  ersten drei Stufen; das ist auch der Preis vor der ersten Stufe
+  (`AbstinenceExceptionOffer.price`). Der Faktor fällt von 5 bei einer Stufe
+  auf genau 1 bei allen zehn Stufen, so wächst der Preis mit dem Lauf, ohne
+  bei den langen Stufen hochzuschießen. Beispiel bei mittel: nach 24 Stunden
+  (6, 9, 18, 27, 45 Coins) im Schnitt 21 × 3,22 = 68 Coins; mit allen zehn
+  Stufen genau der Durchschnitt, 218. Er wächst mit dem Lauf mit. Ausschalten
   oder Löschen der Abstinenz entfernt die Belohnung; eine im Shop gelöschte
   Belohnung schaltet den Schalter aus.
 - Mit eingeschaltetem Schalter begrenzt „Höchstens“ die Ausnahmen pro Woche
@@ -485,9 +501,13 @@
   gilt also auch rückwirkend und das Level kann sich ändern. Das Formular zeigt
   die XP vor dem Speichern; jede Kachel zeigt unter den Coins die XP des
   nächsten Hakens.
-- **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
-  20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
-  10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 2 Coins je Level. Die
+- **Level:** Bis Level 50 braucht Level n insgesamt 20 × (n − 1)^1,6 XP:
+  Level 2 nach 20 XP, Level 5 nach etwa 180, Level 10 nach 673, Level 50 nach
+  10.124. Ab Level 50 ist der Exponent 1,7, ab 100 1,8 und ab 150 1,9; jeder
+  Abschnitt setzt an der Schwelle an, wo er beginnt, die Kurve springt also
+  nicht, und jedes Level kostet mehr als das vorige (`LevelRules.segments`).
+  Level 75 braucht 25.294 XP, Level 100 44.570, Level 150 129.593, Level 200
+  326.887. Jedes neue Level bringt 2 Coins je Level. Die
   Level-Coins im Wallet passen immer zu den erreichten Leveln: Die Beträge
   folgen der aktuellen Tabelle, und sinkt das Level (XP werden abgeleitet),
   entfallen die Buchungen der verlorenen Level und zahlen erneut, wenn sie

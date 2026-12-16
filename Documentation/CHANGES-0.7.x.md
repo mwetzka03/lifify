@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, and depot prices load again when the app returns.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, later levels take longer, and the abstinence exception is priced by the whole run.
 
 #### All changes
 
@@ -72,6 +72,29 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   to Yahoo Finance per return after 15 minutes. *Storage:* the time of the
   last refresh is a cache entry in `AppDefaults` and not in the backup. Test:
   `DepotBenchmarkTests` (previous close, staleness).
+- **Later levels take longer.** The XP curve stays 20 × (level − 1)^1.6 up
+  to level 50, so no level up to 50 changes. From level 50 the exponent rises
+  to 1.7, from 100 to 1.8, and from 150 to 1.9. Each stretch continues from
+  the threshold where it starts, so there is no jump, and every level costs
+  more than the one before. *Why:* the high levels came too quickly.
+  *Effect:* level 75 now needs 25,294 XP (before 19,579), level 100 44,570
+  (31,192), level 150 129,593 (59,997), and level 200 326,887 (95,322).
+  *Side effect:* XP are derived, so someone already above level 50 may drop
+  a few levels; `LevelRewards.settle` takes back the coins of levels no
+  longer reached and pays them again when the level is reached again. No
+  storage or backup change. Test: `ProgressionTests` (unchanged up to 50,
+  continuous at 50/100/150, more XP per level after each step, rising up to
+  999).
+- **Abstinence exception priced by the whole run.** The shop exception now
+  costs the average coins of all steps reached in the running run (at
+  today's difficulty) times a factor that falls in a straight line from 5
+  with one step to 1 with all ten steps, rounded to whole coins. It still
+  costs at least the coins of the first three steps, which is also the price
+  before any step. *Why:* the old price (the last three steps) shot up at the
+  long steps. *Effect at medium:* 33 coins at the start, 68 after 24 hours,
+  107 after 7 days, and 218 with all steps (before up to 1,854). Existing
+  offers adjust their price at the next refresh. No storage or backup
+  change. Test: `AbstinenceSavingsTests`.
 
 ### 0.7.0
 
@@ -723,7 +746,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, und Depotkurse laden bei der Rückkehr in die App neu.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, spätere Level dauern länger, und die Abstinenz-Ausnahme kostet nach dem ganzen Lauf.
 
 #### Alle Änderungen
 
@@ -791,6 +814,30 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   Rückkehr nach 15 Minuten. *Speicher:* die Zeit des letzten Abrufs ist ein
   Cache-Eintrag in `AppDefaults` und nicht im Backup. Test:
   `DepotBenchmarkTests` (Vortageskurs, Alter der Kurse).
+- **Spätere Level dauern länger.** Die XP-Kurve bleibt bis Level 50 bei
+  20 × (Level − 1)^1,6; kein Level bis 50 ändert sich. Ab Level 50 steigt der
+  Exponent auf 1,7, ab 100 auf 1,8 und ab 150 auf 1,9. Jeder Abschnitt setzt
+  an der Schwelle an, wo er beginnt, also ohne Sprung, und jedes Level kostet
+  mehr als das vorige. *Warum:* Die hohen Level kamen zu schnell.
+  *Auswirkung:* Level 75 braucht jetzt 25.294 XP (vorher 19.579), Level 100
+  44.570 (31.192), Level 150 129.593 (59.997) und Level 200 326.887 (95.322).
+  *Nebenwirkung:* Weil XP abgeleitet sind, kann jemand über Level 50 ein paar
+  Level verlieren; `LevelRewards.settle` nimmt die Coins nicht mehr
+  erreichter Level zurück und zahlt sie beim erneuten Erreichen wieder. Keine
+  Änderung an Speicher oder Backup. Test: `ProgressionTests` (bis 50
+  unverändert, stetig an 50/100/150, mehr XP je Level nach jeder Stufe,
+  steigend bis 999).
+- **Preis der Abstinenz-Ausnahme aus dem ganzen Lauf.** Die Ausnahme im Shop
+  kostet jetzt den Durchschnitt der Coins aller im laufenden Lauf
+  geschafften Stufen (zur heutigen Schwierigkeit) mal einen Faktor, der
+  gleichmäßig von 5 bei einer Stufe auf 1 bei allen zehn Stufen fällt,
+  gerundet auf ganze Coins. Sie kostet weiter mindestens die Coins der ersten
+  drei Stufen; das ist auch der Preis vor der ersten Stufe. *Warum:* Der alte
+  Preis (die letzten drei Stufen) schoss bei den langen Stufen hoch.
+  *Auswirkung bei mittel:* 33 Coins zu Beginn, 68 nach 24 Stunden, 107 nach
+  7 Tagen und 218 mit allen Stufen (vorher bis 1.854). Bestehende Angebote
+  passen ihren Preis beim nächsten Abgleich an. Keine Änderung an Speicher
+  oder Backup. Test: `AbstinenceSavingsTests`.
 
 ### 0.7.0
 
