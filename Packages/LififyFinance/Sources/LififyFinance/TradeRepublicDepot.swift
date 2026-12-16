@@ -44,6 +44,7 @@ public enum TradeRepublicDepotApplier {
             if try applyMove(move, run: run, known: &known, dropping: &dropping) { count += 1 }
         }
         try context.save()
+        ImportReminders.recordTradeRepublicSync()
         // Saveback arrives sized like a buy; it becomes cashback before the cash is reconciled.
         SavebackRepair.run(context: context)
         let fresh = try context.fetch(FetchDescriptor<PortfolioHolding>()).filter { $0.accountID == portfolio.id }

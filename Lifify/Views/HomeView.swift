@@ -36,6 +36,7 @@ struct HomeView: View {
     @AppStorage("dashboardPeriodMode") private var dashboardPeriod = DashboardPeriodMode.calendarMonth.rawValue
     @AppStorage(StreakSettings.revisionKey) private var streakRevision = 0
     @AppStorage(AbstinenceSettings.revisionKey) private var abstinenceRevision = 0
+    @AppStorage(ImportReminders.enabledKey) private var asksToImport = true
     @AppStyle private var style
 
     private var paletteAccent: Color {
@@ -472,11 +473,16 @@ struct HomeView: View {
         }
     }
 
-    /// The x that closes a notice; a recurring one is back on its next day.
+    /// The x that closes a notice; a recurring one is back on its next day, an import reminder
+    /// with the account's next bank notice.
     private func closeButton(_ popup: HomePopup) -> some View {
         Button {
             withAnimation(.snappy) {
-                NoticeDismissals.dismiss(popup.dismissalKey(now: AppClock.now))
+                if case .importReminder(let reminder) = popup.kind {
+                    ImportReminders.dismiss(accountID: reminder.accountID)
+                } else {
+                    NoticeDismissals.dismiss(popup.dismissalKey(now: AppClock.now))
+                }
                 dismissRevision += 1
             }
         } label: {
@@ -496,6 +502,10 @@ struct HomeView: View {
             if case .freeze = popup.kind {
                 // The whole tile is the way to the shop, so it is one button rather than a link inside.
                 NavigationLink { ShopView() } label: { popupCardBody(popup) }
+                    .buttonStyle(.bouncy)
+            } else if case .importReminder(let reminder) = popup.kind {
+                // Like the freeze tile, the whole tile is the way to the import.
+                NavigationLink { FinanceImportSettingsView(focus: importFocus(reminder)) } label: { popupCardBody(popup) }
                     .buttonStyle(.bouncy)
             } else {
                 popupCardBody(popup)
@@ -521,6 +531,10 @@ struct HomeView: View {
             case .abstinence:
                 Label(Strings.General.youDidIt, systemImage: "lungs.fill")
                     .font(.headline)
+            case .importReminder(let reminder):
+                Label(importTitle(reminder), systemImage: "arrow.down.doc.fill")
+                    .font(.headline)
+                    .padding(.trailing, 30)
             }
             popupRows(popup)
         }
@@ -604,6 +618,14 @@ struct HomeView: View {
                     }
                 }
             }
+        case .importReminder(let reminder):
+            HStack {
+                Text(importPrompt(reminder)).foregroundStyle(.primary)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(style.accent)
+            }
         case .abstinence(let notices):
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(notices) { notice in
@@ -673,6 +695,8 @@ struct HomeView: View {
         var developerDay: Double
         var minute: Int
         var dismissRevision: Int
+        var links: Int
+        var asksToImport: Bool
     }
 
     /// The notices, built once per data state: each build checks every challenge's streak.
@@ -684,7 +708,9 @@ struct HomeView: View {
             abstinenceRevision: abstinenceRevision,
             developerDay: developerDay,
             minute: Int(AppClock.now.timeIntervalSinceReferenceDate / 60),
-            dismissRevision: dismissRevision
+            dismissRevision: dismissRevision,
+            links: LinkTable.revision,
+            asksToImport: asksToImport
         )
         return popupMemo.value(for: key) { buildPopups() }
     }
@@ -713,7 +739,30 @@ struct HomeView: View {
             popups.append(HomePopup(id: "abstinence", kind: .abstinence(abstinenceNotices)))
         }
         let now = AppClock.now
-        return popups.filter { !NoticeDismissals.isDismissed($0.dismissalKey(now: now)) }
+        // Import reminders keep their own "until the next notice" rule, so they skip the daily dismissals.
+        return importPopups + popups.filter { !NoticeDismissals.isDismissed($0.dismissalKey(now: now)) }
+    }
+
+    /// One reminder per account whose bank notices wait for an import, newest first.
+    private var importPopups: [HomePopup] {
+        ImportReminders.due().map { HomePopup(id: "import-\($0.accountID.uuidString)", kind: .importReminder($0)) }
+    }
+
+    /// The import page part a reminder opens: the Trade Republic sign-in or the account's statement import.
+    private func importFocus(_ reminder: ImportReminder) -> FinanceImportFocus {
+        reminder.bank == .tradeRepublic ? .tradeRepublic : .statement(reminder.accountID)
+    }
+
+    /// The reminder's title, after its bank.
+    private func importTitle(_ reminder: ImportReminder) -> String {
+        reminder.bank == .tradeRepublic ? Strings.General.tradeRepublicRecognized : Strings.General.importTheStatement
+    }
+
+    /// The reminder's line with the number of notices since the last import.
+    private func importPrompt(_ reminder: ImportReminder) -> String {
+        reminder.bank == .tradeRepublic
+            ? Strings.General.tradeRepublicImportPrompt(reminder.noticeCount)
+            : Strings.General.sparkasseImportPrompt(reminder.noticeCount)
     }
 
     private var freezeWarnings: [(challenge: ChallengeItem, done: Int, required: Int)] {
@@ -1005,6 +1054,7 @@ private struct HomePopup: Identifiable {
         case reward(ChallengeCalendarEvent, RewardItem, Int)
         case freeze([(challenge: ChallengeItem, done: Int, required: Int)])
         case abstinence([AbstinenceNotice])
+        case importReminder(ImportReminder)
     }
 
     let id: String
@@ -1158,7 +1208,7 @@ private extension HomePopup {
     /// Whether the notice asks the person to do something, so Home shows it as an action tile.
     var asksForAction: Bool {
         switch kind {
-        case .morning, .freeze: true
+        case .morning, .freeze, .importReminder: true
         case .reward, .abstinence: false
         }
     }

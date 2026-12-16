@@ -455,3 +455,10 @@
 "controlLogMeal" = "Mahlzeit eintragen";
 "controlMeal" = "Mahlzeit";
 "controlRemainingBudget" = "Restbudget";
+"tradeRepublicRecognized" = "Trade Republic erkannt";
+"tradeRepublicImportPrompt" = "Mitteilungen seit dem letzten Abgleich: %1$@. Melde dich bei Trade Republic an, um alles auf den neuesten Stand zu bringen.";
+"importTheStatement" = "Kontoauszug importieren";
+"sparkasseImportPrompt" = "Sparkassen-Mitteilungen seit dem letzten Import: %1$@. Importiere den Kontoauszug, damit alle Buchungen vollständig sind.";
+"askToImportAfterNotices" = "Nach Mitteilungen zum Import auffordern";
+"askToImportAfterNoticesInfo" = "Eine Bankmitteilung bucht nur eine Vorschau. Ist dieser Schalter an, zeigt Home nach einer Mitteilung von Trade Republic oder der Sparkasse oben einen Hinweis, der zur Anmeldung bei Trade Republic oder zum Import des Kontoauszugs führt. Regel: ein Hinweis je Konto; das x blendet ihn bis zur nächsten Mitteilung dieses Kontos aus; nach einem erfolgreichen Abgleich oder Import verschwindet er von selbst. PayPal fragt nicht, weil es keinen Import gibt. Beispiel: Zwei Sparkassen-Mitteilungen am Montag zeigen „Mitteilungen seit dem letzten Import: 2“, bis du den Auszug importierst.";
+"importReminders" = "Import";

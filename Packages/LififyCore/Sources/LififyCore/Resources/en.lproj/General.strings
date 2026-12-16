@@ -455,3 +455,10 @@
 "controlLogMeal" = "Log a meal";
 "controlMeal" = "Meal";
 "controlRemainingBudget" = "Remaining budget";
+"tradeRepublicRecognized" = "Trade Republic recognized";
+"tradeRepublicImportPrompt" = "Notices since the last sync: %1$@. Sign in to Trade Republic to bring everything up to date.";
+"importTheStatement" = "Import the statement";
+"sparkasseImportPrompt" = "Sparkasse notices since the last import: %1$@. Import the account statement so all bookings are complete.";
+"askToImportAfterNotices" = "Ask to import after notices";
+"askToImportAfterNoticesInfo" = "A bank notice only books a preview. With this switch on, Home shows a notice at the top after a notice from Trade Republic or Sparkasse that leads to the Trade Republic sign-in or the statement import. Rule: one notice per account; the x hides it until that account's next notice; after a successful sync or import it goes away by itself. PayPal does not ask because it has no import. Example: two Sparkasse notices on Monday show \"Notices since the last import: 2\" until you import the statement.";
+"importReminders" = "Import";

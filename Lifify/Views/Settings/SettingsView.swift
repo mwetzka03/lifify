@@ -401,8 +401,20 @@ private struct FinanceSettingsView: View {
     }
 }
 
+/// Which part of the import page shows: everything from Settings, or only the way a Home
+/// reminder asks for.
+enum FinanceImportFocus: Equatable {
+    /// The bank file import and the Trade Republic sign-in.
+    case all
+    /// Only the bank file import, with the account already chosen.
+    case statement(UUID)
+    /// Only the Trade Republic sign-in and its PDF statements.
+    case tradeRepublic
+}
+
 /// Getting bookings in: bank files, the Trade Republic sign-in, and its PDF statements.
-private struct FinanceImportSettingsView: View {
+struct FinanceImportSettingsView: View {
+    var focus: FinanceImportFocus = .all
     @Environment(\.modelContext) private var context
     @Query private var entries: [LedgerEntry]
     @StateObject private var importModel = DataImportViewModel()
@@ -412,12 +424,17 @@ private struct FinanceImportSettingsView: View {
 
     var body: some View {
         AppForm {
-            FinanceImportSettings(viewModel: importModel, importingBank: $importingBank)
-            TradeRepublicSignInControls(
-                showsSkip: false,
-                onUploadStatement: { importingTradeRepublic = true }
-            ) {}
+            if focus != .tradeRepublic {
+                FinanceImportSettings(viewModel: importModel, importingBank: $importingBank)
+            }
+            if !isStatementFocus {
+                TradeRepublicSignInControls(
+                    showsSkip: false,
+                    onUploadStatement: { importingTradeRepublic = true }
+                ) {}
+            }
         }
+        .onAppear(perform: chooseFocusedAccount)
         .appGlassList()
         .navigationTitle(Strings.General.bankImport2)
         .navigationBarTitleDisplayMode(.inline)
@@ -452,6 +469,17 @@ private struct FinanceImportSettingsView: View {
         .sheet(isPresented: $showingImportAssignments) {
             AssignmentReviewView(sources: [.bankImport])
         }
+    }
+
+    /// Whether the page shows only the bank file import.
+    private var isStatementFocus: Bool {
+        if case .statement = focus { true } else { false }
+    }
+
+    /// Chooses the reminder's account as the import destination, unless one is chosen already.
+    private func chooseFocusedAccount() {
+        guard case .statement(let accountID) = focus, importModel.destination == nil else { return }
+        importModel.destination = .account(accountID)
     }
 }
 

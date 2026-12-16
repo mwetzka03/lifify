@@ -442,5 +442,12 @@ public extension Strings {
         public static var controlLogMeal: String { Localizer.text("General", "controlLogMeal") }
         public static var controlMeal: String { Localizer.text("General", "controlMeal") }
         public static var controlRemainingBudget: String { Localizer.text("General", "controlRemainingBudget") }
+        public static var tradeRepublicRecognized: String { Localizer.text("General", "tradeRepublicRecognized") }
+        public static func tradeRepublicImportPrompt(_ v1: Any) -> String { Localizer.format("General", "tradeRepublicImportPrompt", v1) }
+        public static var importTheStatement: String { Localizer.text("General", "importTheStatement") }
+        public static func sparkasseImportPrompt(_ v1: Any) -> String { Localizer.format("General", "sparkasseImportPrompt", v1) }
+        public static var askToImportAfterNotices: String { Localizer.text("General", "askToImportAfterNotices") }
+        public static var askToImportAfterNoticesInfo: String { Localizer.text("General", "askToImportAfterNoticesInfo") }
+        public static var importReminders: String { Localizer.text("General", "importReminders") }
     }
 }

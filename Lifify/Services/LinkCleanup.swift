@@ -20,7 +20,8 @@ enum LinkCleanup {
           .abstinenceDifficulty, .abstinenceAwarded], { try ids(ChallengeItem.self, \.id, in: $0) }),
         ([.challengeMembers, .challengePlanned], { try ids(ChallengeCalendarEvent.self, \.id, in: $0) }),
         ([.rewardPolicy, .rewardTiming, .abstinenceRewardLink], { try ids(RewardItem.self, \.id, in: $0) }),
-        ([.priceIncreaseNotice], { try ids(FixedCost.self, \.id, in: $0) })
+        ([.priceIncreaseNotice], { try ids(FixedCost.self, \.id, in: $0) }),
+        ([.importReminder], { try ids(Account.self, \.id, in: $0) })
     ]
 
     /// Set when the main context saved a deletion; the next debounced pass then cleans up.

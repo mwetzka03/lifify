@@ -114,13 +114,16 @@ public enum LinkKind: String, CaseIterable, Codable, Sendable {
     case abstinenceExceptionLimit
     /// Home notices closed with their x, keyed by notice occurrence, value the day key of closing.
     case dismissedNotice
+    /// Bank notices since the last import of an account, for the Home reminder to import; keyed by
+    /// account, value JSON with the bank, the last notice, the count, the last close, and the last import.
+    case importReminder
 
     public static let financeRecords: [LinkKind] = [
         .refund, .transferAssignment, .forecastSkip, .forecastPeriod, .matchRejection,
         .budgetAccounts, .bankCursor, .bankCurrent, .dismissedNoticeTemplates, .subscriptionRejection, .etfOverride,
         .fixedCostPayee, .variableBudgetPayees, .budgetPoolPayees, .noticeBooking, .payPalPairing,
         .priceIncreaseNotice, .rebalanceTarget, .derivativeTerms, .fundCostRatio,
-        .splitShare, .debtRepayment
+        .splitShare, .debtRepayment, .importReminder
     ]
     public static let challengeRecords: [LinkKind] = [.pinnedChallenges, .pinnedGroups, .eventOffer, .fastFoodReward, .recommendationRejection,
         .milestoneLadders, .milestoneReached, .levelRewarded, .weeklyBonus, .challengeDifficulty, .stepBadges,

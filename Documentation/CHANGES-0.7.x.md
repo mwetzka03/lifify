@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, and derivative sales show their result.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, and Home asks for an import after bank notices.
 
 #### All changes
 
@@ -120,6 +120,27 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   Nothing new is stored, so no migration and no backup change; stock sales
   and the depot's time-weighted return are unchanged. Test:
   `DerivativeSaleResultTests`.
+- **Import reminder after bank notices.** When Shortcuts books a Sparkasse
+  or Trade Republic notice (`RecordBankNoticeIntent` or `lifify://notice`),
+  Home shows one notice tile per account at the top with the number of
+  notices since the last import: "Trade Republic recognized" opens the Trade
+  Republic sign-in, "Import the statement" opens the statement import with
+  the account already chosen. The x hides the tile until that account's next
+  notice; a successful Trade Republic sync (live or PDF statement) or
+  statement import removes it and resets the count. PayPal shows nothing, as
+  it has no import yet. A new switch "Ask to import after notices" in
+  Shortcuts and notices (on by default) turns it off. *Why:* a notice only
+  books a preview, and the real rows come with the import, so data stays
+  incomplete when the import is forgotten. *Effect:* in-app only, no system
+  notification; duplicates, ignored, or unreadable notices do not count.
+  *Storage:* a new link kind `importReminder` (account → JSON with bank, last
+  notice, count, time closed, last import), no schema change; links are
+  already in the finance backup and `LinkCleanup` removes it with its
+  account. The setting key `lifify.importReminder.enabled` joins the finance
+  settings in the backup; without it the reminder is on. Test:
+  `ImportReminderTests` (shows after a notice, x until the next notice,
+  import hides, setting off, PayPal and duplicates never, backup round trip),
+  `BackupCompletenessTests`, `MembershipTests`.
 
 ### 0.7.0
 
@@ -771,7 +792,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, und Derivate-Verkäufe zeigen ihr Ergebnis.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, und Home fordert nach Bankmitteilungen zum Import auf.
 
 #### Alle Änderungen
 
@@ -891,6 +912,29 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   Es wird nichts Neues gespeichert, also keine Migration und keine
   Backup-Änderung; Aktienverkäufe und die zeitgewichtete Depotrendite bleiben
   unverändert. Test: `DerivativeSaleResultTests`.
+- **Import-Hinweis nach Bankmitteilungen.** Bucht ein Kurzbefehl eine
+  Mitteilung der Sparkasse oder von Trade Republic (`RecordBankNoticeIntent`
+  oder `lifify://notice`), zeigt Home oben je Konto eine Hinweiskachel mit der
+  Zahl der Mitteilungen seit dem letzten Import: „Trade Republic erkannt“
+  öffnet die Anmeldung bei Trade Republic, „Kontoauszug importieren“ den
+  Kontoauszug-Import mit bereits gewähltem Konto. Das x blendet die Kachel bis
+  zur nächsten Mitteilung dieses Kontos aus; ein erfolgreicher Abgleich mit
+  Trade Republic (live oder PDF-Auszug) oder Import des Auszugs entfernt sie
+  und setzt die Zählung zurück. PayPal zeigt nichts, weil es noch keinen
+  Import gibt. Ein neuer Schalter „Nach Mitteilungen zum Import auffordern“
+  unter Kurzbefehle und Mitteilungen (standardmäßig an) schaltet ihn ab.
+  *Warum:* Eine Mitteilung bucht nur eine Vorschau, die echten Zeilen kommen
+  mit dem Import; wird er vergessen, bleiben die Daten unvollständig.
+  *Auswirkung:* nur in der App, keine Systemmitteilung; doppelte, ignorierte
+  oder unlesbare Mitteilungen zählen nicht. *Speicher:* eine neue Link-Art
+  `importReminder` (Konto → JSON mit Bank, letzter Mitteilung, Anzahl,
+  Zeitpunkt des Schließens, letztem Import), keine Schemaänderung; Links
+  sind schon im Finanz-Backup, und `LinkCleanup` entfernt den Eintrag mit
+  seinem Konto. Der Einstellungsschlüssel `lifify.importReminder.enabled`
+  kommt zu den Finanz-Einstellungen im Backup; ohne ihn ist der Hinweis an.
+  Test: `ImportReminderTests` (erscheint nach einer Mitteilung, x bis zur
+  nächsten Mitteilung, Import blendet aus, Schalter aus, PayPal und Dubletten
+  nie, Backup-Kreislauf), `BackupCompletenessTests`, `MembershipTests`.
 
 ### 0.7.0
 

@@ -21,6 +21,16 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   month. Workouts come from calendar events with a linked plan and get a check
   once that plan was trained that day.
 - The bookings of the shown period.
+- **Import reminder after bank notices:** when Shortcuts books a Sparkasse or
+  Trade Republic notice, the notices at the top of Home show one tile per
+  account with the number of notices since the last import. For Trade Republic
+  ("Trade Republic recognized") the tile opens the Trade Republic sign-in, for
+  Sparkasse ("Import the statement") the statement import with the account
+  already chosen. The x hides the tile until that account's next notice; a
+  successful Trade Republic sync or statement import removes it by itself and
+  starts the count again. PayPal asks nothing, as it has no import yet. The
+  tile is an in-app notice, not a system notification, and can be turned off
+  in Settings › Finance › Shortcuts and notices.
 
 ### Insights
 
@@ -77,7 +87,8 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   color turning at slightly different speeds.
 - **Siri and Shortcuts:** check off a challenge, log a meal, ask for the
   remaining budget, and book a bank notice in the background. Triggers such as
-  Wallet transactions, messages, or emails can run these.
+  Wallet transactions, messages, or emails can run these. A booked Sparkasse or
+  Trade Republic notice also brings the import reminder on Home (see Home).
 - **Notifications:** a daily briefing per weekday, challenge reminders, streak
   warnings, abstinence milestones, new levels, ranks, and milestone steps,
   price rises of fixed costs, the last day to cancel a contract, budget alerts at 80 % and 100 % and for the
@@ -155,6 +166,9 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   "Add account"), bank import, Trade Republic, shortcuts and notices, the
   portfolio, budget alerts, the emergency fund's traffic light, the period
   review notice, and the finance lock.
+- Shortcuts and notices has the switch "Ask to import after notices" (on by
+  default) for the import reminder on Home; its "i" explains the rule with an
+  example. The switch goes into the finance backup once it is set.
 - Backup as JSON for the whole app or one area (finance, challenges, health).
   Photos, exercise pictures, price caches, and keychain items are not included.
 - Automatic backup (Data › Automatic backup): pick a folder once, such as one
@@ -213,6 +227,17 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Woche oder des Monats. Trainings kommen aus Kalenderterminen mit verknüpftem
   Plan und bekommen einen Haken, sobald dieser Plan am Tag trainiert wurde.
 - Die Buchungen des gezeigten Zeitraums.
+- **Import-Hinweis nach Bankmitteilungen:** Bucht ein Kurzbefehl eine
+  Mitteilung der Sparkasse oder von Trade Republic, zeigen die Hinweise oben
+  auf Home je Konto eine Kachel mit der Zahl der Mitteilungen seit dem letzten
+  Import. Bei Trade Republic („Trade Republic erkannt“) öffnet die Kachel die
+  Anmeldung bei Trade Republic, bei der Sparkasse („Kontoauszug importieren“)
+  den Kontoauszug-Import mit bereits gewähltem Konto. Das x blendet die Kachel
+  bis zur nächsten Mitteilung dieses Kontos aus; ein erfolgreicher Abgleich mit
+  Trade Republic oder Import des Auszugs entfernt sie von selbst und beginnt
+  die Zählung neu. PayPal fragt nicht, weil es noch keinen Import gibt. Die
+  Kachel ist ein Hinweis in der App, keine Systemmitteilung, und lässt sich
+  unter Einstellungen › Finanzen › Kurzbefehle und Mitteilungen abschalten.
 
 ### Erkenntnisse
 
@@ -272,7 +297,9 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Stilfarbe, die sich unterschiedlich schnell drehen.
 - **Siri und Kurzbefehle:** Challenge abhaken, Mahlzeit eintragen, Restbudget
   abfragen und eine Bankmitteilung im Hintergrund buchen. Auslöser wie
-  Wallet-Zahlungen, Nachrichten oder E-Mails können das starten.
+  Wallet-Zahlungen, Nachrichten oder E-Mails können das starten. Eine gebuchte
+  Mitteilung der Sparkasse oder von Trade Republic bringt außerdem den
+  Import-Hinweis auf Home (siehe Home).
 - **Mitteilungen:** ein Tagesbriefing je Wochentag, Challenge-Erinnerungen,
   Streak-Warnungen, Abstinenz-Meilensteine, neue Level, Ränge und
   Meilensteinstufen, Preiserhöhungen von Fixkosten, der letzte Kündigungstag
@@ -358,6 +385,10 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Wischen löscht, „Konto anlegen“), Bankimport, Trade Republic, Kurzbefehle und
   Mitteilungen, Depot, Budget-Warnungen, Ampel des Notgroschens, Mitteilung zum
   Zeitraumsrückblick, Finanzsperre.
+- Kurzbefehle und Mitteilungen hat den Schalter „Nach Mitteilungen zum Import
+  auffordern“ (standardmäßig an) für den Import-Hinweis auf Home; sein „i“
+  erklärt die Regel mit einem Beispiel. Der Schalter kommt ins Finanz-Backup,
+  sobald er gesetzt ist.
 - Sicherung als JSON für die ganze App oder einen Bereich (Finanzen,
   Challenges, Gesundheit). Fotos, Übungsbilder, Kurs-Caches und Einträge im
   Schlüsselbund sind nicht enthalten.
