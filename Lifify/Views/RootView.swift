@@ -174,6 +174,7 @@ struct RootView: View {
                     overlay.cancel()
                     leftForeground = false
                     resumeLocked = false
+                    refreshStalePrices()
                 } else {
                     await resumeForegroundWork()
                 }
@@ -252,6 +253,13 @@ struct RootView: View {
         if let period = PeriodReviewNotifier.periodToAnnounce(PeriodReviewBuilder.make(inputs, periods: periods)?.period) {
             await PeriodReviewNotifier.announce(period)
         }
+    }
+
+    /// Loads prices again on return when they are older than 15 minutes. Only on a real return:
+    /// the cold launch loads them in its own task after the first frame. It runs on its own so a
+    /// slow network never holds the resume overlay.
+    private func refreshStalePrices() {
+        Task { await MarketDataService.refreshIfStale(holdings: holdings, context: context) }
     }
 
     /// Refreshes calendar, bonuses, and notifications on return.

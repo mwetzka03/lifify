@@ -301,6 +301,40 @@ public enum HoldingPurchaseDateStore {
 public enum MarketDataService {
     /// Turned off in tests, so they never depend on live prices or the network.
     public static var refreshesPrices = true
+    /// Prices older than this are loaded again when the app returns to the foreground.
+    public nonisolated static let staleAfter: TimeInterval = 15 * 60
+    /// The `AppDefaults` key of the time of the last refresh that loaded prices. A cache value,
+    /// not a setting, so it stays out of the backup.
+    static let lastRefreshKey = "lifify.prices.lastRefresh"
+    /// Whether a refresh is running, so a return to the app does not start a second one.
+    private static var isRefreshing = false
+
+    /// The time of the last refresh that loaded prices, or `nil` before the first one.
+    public static var lastRefresh: Date? {
+        AppDefaults.store.object(forKey: lastRefreshKey) as? Date
+    }
+
+    /// Says whether prices are old enough to be loaded again.
+    ///
+    /// - Parameters:
+    ///   - lastRefresh: The time of the last refresh that loaded prices.
+    ///   - now: The current time.
+    ///   - maxAge: How old prices may be.
+    /// - Returns: `true` without a refresh, when it is at least `maxAge` old, or when it lies in
+    ///   the future because the clock was set back.
+    nonisolated public static func isStale(lastRefresh: Date?, now: Date, maxAge: TimeInterval = staleAfter) -> Bool {
+        guard let lastRefresh else { return true }
+        let age = now.timeIntervalSince(lastRefresh)
+        return age >= maxAge || age < 0
+    }
+
+    /// Refreshes prices when the last refresh is older than ``staleAfter`` and none is running.
+    /// Called when the app returns to the foreground: before, prices changed only on a cold
+    /// launch, so an app kept in the background showed yesterday's prices all morning.
+    public static func refreshIfStale(holdings: [PortfolioHolding], context: ModelContext) async {
+        guard !isRefreshing, isStale(lastRefresh: lastRefresh, now: .now) else { return }
+        await refresh(holdings: holdings, context: context)
+    }
 
     /// One position's loaded market data, applied together with all others.
     private struct LoadedPrice {
@@ -316,8 +350,14 @@ public enum MarketDataService {
     /// as its price arrived made every open screen reload its queries once per position.
     public static func refresh(holdings: [PortfolioHolding], context: ModelContext) async {
         guard refreshesPrices else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         let loaded = await loadPrices(for: holdings)
         apply(loaded, context: context)
+        // A refresh that loaded nothing (offline) is not recorded, so the next return tries again.
+        if !loaded.isEmpty || !holdings.contains(where: { isQuoteable($0.symbol) }) {
+            AppDefaults.store.set(Date.now, forKey: lastRefreshKey)
+        }
         await refreshScenarioRates(holdings: holdings)
         await refreshPlanNames()
     }
@@ -790,19 +830,39 @@ public enum MarketDataService {
         )
     }
 
-    /// The close the "today" change is measured against: Yahoo's previous close when it sends
-    /// one, otherwise the second to last daily close of the series.
+    /// The close the "today" change is measured against.
     ///
-    /// `chartPreviousClose` is not used: for a range of years it is the close before the whole
-    /// range, which made "today" compare with a price from five years ago.
+    /// In order: Yahoo's `previousClose` when it sends one; then the daily closes. When the last
+    /// candle is not from today in the exchange's time zone, nothing has traded today yet, so the
+    /// last close itself is the previous close and today's change is zero; taking the close
+    /// before it would compare with the day before yesterday. Otherwise it is the second to last
+    /// close. Yahoo's `chartPreviousClose` is the close before the first candle of the requested
+    /// range, so it is only used when the range holds a single candle; for a range of years it is
+    /// a price from years ago.
     ///
     /// - Parameters:
     ///   - reported: Yahoo's `previousClose`, sent only for short ranges.
-    ///   - closes: The daily closes, oldest first; the last one is the latest price.
-    /// - Returns: The previous close, or `nil` with fewer than two closes.
-    nonisolated public static func previousClose(reported: Double?, closes: [Double]) -> Double? {
+    ///   - chartPrevious: Yahoo's `chartPreviousClose`.
+    ///   - closes: The daily closes with their candle times, oldest first.
+    ///   - timeZone: The exchange's time zone; without it the candle day is not compared.
+    ///   - now: The current time.
+    /// - Returns: The previous close, or `nil` when none is known.
+    nonisolated public static func previousClose(
+        reported: Double?, chartPrevious: Double? = nil, closes: [(date: Date, price: Double)],
+        timeZone: TimeZone?, now: Date
+    ) -> Double? {
         if let reported, reported > 0 { return reported }
-        return closes.count >= 2 ? closes[closes.count - 2] : nil
+        guard let last = closes.last else { return nil }
+        if let timeZone, !isSameDay(last.date, now, in: timeZone) { return last.price }
+        if closes.count >= 2 { return closes[closes.count - 2].price }
+        return chartPrevious.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// Says whether two times fall on the same calendar day in a time zone.
+    nonisolated private static func isSameDay(_ first: Date, _ second: Date, in timeZone: TimeZone) -> Bool {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.isDate(first, inSameDayAs: second)
     }
 
     /// Loads a chart series for a range.
@@ -827,7 +887,10 @@ public enum MarketDataService {
             currency: result.meta.currency,
             points: points,
             marketPrice: result.meta.regularMarketPrice,
-            previousClose: previousClose(reported: result.meta.previousClose, closes: points.map(\.price)),
+            previousClose: previousClose(
+                reported: result.meta.previousClose, chartPrevious: result.meta.chartPreviousClose, closes: points,
+                timeZone: result.meta.exchangeTimezoneName.flatMap(TimeZone.init(identifier:)), now: .now
+            ),
             instrumentType: result.meta.instrumentType
         )
     }
@@ -961,7 +1024,12 @@ private struct YahooSeries {
 private struct YahooChartMeta: Decodable {
     let instrumentType: String?
     let regularMarketPrice: Double?
+    /// The previous trading day's close; Yahoo sends it only for short ranges.
     let previousClose: Double?
+    /// The close before the first candle of the requested range.
+    let chartPreviousClose: Double?
+    /// The exchange's time zone, such as "Europe/Berlin", to tell whether a candle is today's.
+    let exchangeTimezoneName: String?
     let currency: String?
 }
 

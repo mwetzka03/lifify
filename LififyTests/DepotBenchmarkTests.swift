@@ -59,10 +59,48 @@ extension LififyRuleTests {
             #expect(abs((points.last?.depot ?? 0) - 1) < 0.000_001)
         }
 
+        /// Daily candles at 09:00 Berlin time on 14, 15, and 16 Dec 2026, with the given closes.
+        private func berlinCandles(_ prices: [Double]) -> [(date: Date, price: Double)] {
+            let start = Date(timeIntervalSince1970: 1_797_235_200) // 14 Dec 2026, 09:00 Berlin
+            return prices.enumerated().map { (start.addingTimeInterval(Double($0.offset) * 86_400), $0.element) }
+        }
+
+        private let berlin = TimeZone(identifier: "Europe/Berlin")
+
         @Test func todayIsMeasuredAgainstThePreviousDayNotTheRangeStart() {
-            #expect(MarketDataService.previousClose(reported: nil, closes: [50, 98, 100]) == 98)
-            #expect(MarketDataService.previousClose(reported: 99, closes: [50, 98, 100]) == 99)
-            #expect(MarketDataService.previousClose(reported: nil, closes: [100]) == nil)
+            let elevenOnTheSixteenth = Date(timeIntervalSince1970: 1_797_235_200 + 2 * 86_400 + 2 * 3_600)
+            let candles = berlinCandles([50, 98, 100])
+            #expect(MarketDataService.previousClose(reported: nil, closes: candles, timeZone: berlin, now: elevenOnTheSixteenth) == 98)
+            #expect(MarketDataService.previousClose(reported: 99, closes: candles, timeZone: berlin, now: elevenOnTheSixteenth) == 99)
+            // The close before a five-year range is never taken for yesterday's close.
+            #expect(MarketDataService.previousClose(reported: nil, chartPrevious: 10, closes: candles, timeZone: berlin, now: elevenOnTheSixteenth) == 98)
+            #expect(MarketDataService.previousClose(reported: nil, closes: [], timeZone: berlin, now: elevenOnTheSixteenth) == nil)
+        }
+
+        @Test func beforeTheFirstTradeOfTheDayTodayDoesNotCompareWithTheDayBeforeYesterday() {
+            // The latest candle is from the 15th; on the morning of the 16th nothing traded yet.
+            let candles = berlinCandles([50, 98])
+            let sixteenthEarly = Date(timeIntervalSince1970: 1_797_235_200 + 86_400 + 22 * 3_600) // 16 Dec, 07:00 Berlin
+            #expect(MarketDataService.previousClose(reported: nil, closes: candles, timeZone: berlin, now: sixteenthEarly) == 98)
+            // Without the exchange's time zone the day is not compared.
+            #expect(MarketDataService.previousClose(reported: nil, closes: candles, timeZone: nil, now: sixteenthEarly) == 50)
+        }
+
+        @Test func aRangeWithOnlyTodaysCandleUsesTheCloseBeforeTheRange() {
+            let today = berlinCandles([100])
+            let later = today[0].date.addingTimeInterval(3_600)
+            #expect(MarketDataService.previousClose(reported: nil, chartPrevious: 97, closes: today, timeZone: berlin, now: later) == 97)
+            #expect(MarketDataService.previousClose(reported: nil, closes: today, timeZone: berlin, now: later) == nil)
+        }
+
+        @Test func pricesAreLoadedAgainAfterFifteenMinutes() {
+            let now = Date(timeIntervalSince1970: 1_797_242_400)
+            #expect(MarketDataService.isStale(lastRefresh: nil, now: now))
+            #expect(!MarketDataService.isStale(lastRefresh: now.addingTimeInterval(-14 * 60), now: now))
+            #expect(MarketDataService.isStale(lastRefresh: now.addingTimeInterval(-15 * 60), now: now))
+            #expect(MarketDataService.isStale(lastRefresh: now.addingTimeInterval(-12 * 3_600), now: now))
+            // A clock set back must not keep prices from loading.
+            #expect(MarketDataService.isStale(lastRefresh: now.addingTimeInterval(3_600), now: now))
         }
 
         @Test func lotsBecomeTradesAndDayKeysParseBack() {

@@ -341,6 +341,11 @@ another checking account do not appear.
   its own exchange rate finds the last earlier one by binary search.
 - A price update loads every position first and then writes all prices with
   one save, so open screens redraw once instead of once per position.
+- Prices load after the first frame of a cold launch, from the button, after a
+  Trade Republic sync, and when the app returns to the foreground while the
+  last refresh that loaded prices is 15 minutes old or older
+  (`MarketDataService.refreshIfStale`, `isStale`). A refresh that loaded
+  nothing, such as offline, is not counted, so the next return tries again.
 - If the request fails, the manual fallback price stays. The share count on
   the cutoff date is still used.
 - Under the savings plans, **Shares** opens a pie chart. Each slice is that
@@ -981,11 +986,15 @@ full to be right, the statement has to be imported again after a rule change.
   plan amount from its execution date.
 - An ETF is recognized from the market data and can be corrected by hand.
 - Leveraged ETFs use their own history without a special calculation.
-- For today, "Today" is the change since the previous trading day's close:
-  Yahoo's previous close when it sends one, otherwise the second to last daily
-  close of the loaded series (`MarketDataService.previousClose`). Yahoo's
-  `chartPreviousClose` is not used, because for a range of years it is the
-  close before the whole range.
+- For today, "Today" is the change since the previous trading day's close
+  (`MarketDataService.previousClose`), in this order: Yahoo's previous close
+  when it sends one; otherwise, when the last daily candle is not from today
+  in the exchange's time zone, that last close, because nothing has traded
+  today yet and the change is zero; otherwise the second to last daily close.
+  Yahoo's `chartPreviousClose` is the close before the first candle of the
+  requested range, so it is used only when the range holds a single candle;
+  for a range of years it would be a price from years ago. Without the
+  exchange's time zone the candle day is not compared.
 - In a future period the depot shows its gain against everything put in:
   purchase cost today plus every savings plan amount until the period end.
   "Since purchase" is the forecast value minus that sum. "Today" is the growth
@@ -1027,7 +1036,12 @@ full to be right, the statement has to be imported again after a rule change.
   differs from its target by more than the tolerance. Each country row shows
   today's share and the share under the target split.
 - Without stored class targets, a class target is the sum of its positions'
-  targets, so a split set before class targets existed keeps working. Class
+  targets, so a split set before class targets existed keeps working. The
+  first share typed within a class stores these sums as class targets
+  (`ClassRebalancing.freezeClassTargets`) before it is saved; the targets
+  themselves do not change. Otherwise each saved share would change the class
+  target it refers to. The target fields on this page save when editing ends
+  (return or leaving the field), not on each keystroke. Class
   targets, country targets, and the options are rows of the same table with
   the keys `class:<class>`, `country:<ISO code>`, and `option:<name>`.
 - Position targets are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
@@ -1541,6 +1555,12 @@ anderen Girokontos erscheinen nicht.
 - Ein Kursabruf lädt erst alle Positionen und trägt dann alle Kurse mit einem
   Speichern ein, so dass offene Ansichten einmal statt einmal pro Position neu
   zeichnen.
+- Kurse laden nach dem ersten Bild eines Kaltstarts, über den Knopf, nach
+  einem Trade-Republic-Abgleich und bei der Rückkehr in die App, wenn der
+  letzte Abruf mit geladenen Kursen 15 Minuten oder länger zurückliegt
+  (`MarketDataService.refreshIfStale`, `isStale`). Ein Abruf, der nichts
+  geladen hat, etwa ohne Netz, zählt nicht, so dass die nächste Rückkehr es
+  erneut versucht.
 - Schlägt der Abruf fehl, bleibt der manuelle Fallbackkurs. Die Stückzahl zum
   Stichtag wird trotzdem verwendet.
 - Unter den Sparplänen öffnet **Anteile** ein Kreisdiagramm.
@@ -2210,10 +2230,15 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Ein ETF wird aus den Marktdaten erkannt und lässt sich von Hand korrigieren.
 - Hebel-ETFs nutzen ihre eigene Historie ohne Sonderrechnung.
 - Für heute ist „Heute“ die Änderung seit dem Schlusskurs des vorigen
-  Handelstags: Yahoos Vortageskurs, wenn Yahoo ihn schickt, sonst der
-  vorletzte Tagesschluss der geladenen Reihe (`MarketDataService.previousClose`).
-  Yahoos `chartPreviousClose` wird nicht genutzt, weil er bei einer Reihe über
-  Jahre der Kurs vor der ganzen Reihe ist.
+  Handelstags (`MarketDataService.previousClose`), in dieser Reihenfolge:
+  Yahoos Vortageskurs, wenn Yahoo ihn schickt; sonst, wenn die letzte
+  Tageskerze nicht von heute ist (in der Zeitzone der Börse), deren Schluss,
+  weil heute noch nichts gehandelt wurde und die Änderung null ist; sonst der
+  vorletzte Tagesschluss. Yahoos `chartPreviousClose` ist der Schluss vor der
+  ersten Kerze des abgefragten Zeitraums und gilt deshalb nur, wenn der
+  Zeitraum eine einzige Kerze hat; bei einer Reihe über Jahre wäre er ein Kurs
+  von vor Jahren. Ohne Zeitzone der Börse wird der Tag der Kerze nicht
+  verglichen.
 - In einem künftigen Zeitraum zeigt das Depot den Gewinn gegenüber allem
   Eingezahlten: heutiger Einstand plus jeder Sparplan-Betrag bis zum
   Zeitraumende. „Seit Kauf“ ist der Prognosewert minus diese Summe. „Heute“ ist
@@ -2257,7 +2282,13 @@ Auszug nach einer Regeländerung neu importiert werden.
   Länderanteil) um mehr als die Toleranz vom Ziel abweicht. Jede Länderzeile
   zeigt den heutigen Anteil und den Anteil mit der Zielaufteilung.
 - Ohne gespeicherte Klassenziele ist ein Klassenziel die Summe der Ziele
-  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Klassen-,
+  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Der erste
+  Anteil, der innerhalb einer Klasse eingetippt wird, speichert diese Summen
+  vorher als Klassenziele (`ClassRebalancing.freezeClassTargets`); die Ziele
+  selbst ändern sich dabei nicht. Sonst würde jeder gespeicherte Anteil das
+  Klassenziel verschieben, auf das er sich bezieht. Die Zielfelder auf dieser
+  Seite speichern, wenn die Eingabe endet (Return oder Feld verlassen), nicht
+  bei jedem Tastendruck. Klassen-,
   Länderziele und Optionen sind Zeilen derselben Tabelle mit den Schlüsseln
   `class:<Klasse>`, `country:<ISO-Code>` und `option:<Name>`.
 - Positionsziele werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im

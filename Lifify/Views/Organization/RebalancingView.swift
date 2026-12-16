@@ -159,7 +159,7 @@ struct RebalancingView: View {
                 let today = classValue > 0 ? Int((Double(row.valueCents) * 10_000 / Double(classValue)).rounded()) : 0
                 RebalanceTargetLine(title: row.name, detail: Strings.Finance.todayOfTheClassDepotTarget(RebalanceFormat.percent(today), RebalanceFormat.percent(row.targetBasisPoints)),
                                     basisPoints: ClassSplit.classShare(depotShare: row.targetBasisPoints, classTarget: classTarget)) {
-                    ClassRebalancing.setShareInClass($0, row: row, classTarget: classTarget)
+                    ClassRebalancing.setShareInClass($0, row: row, classes: snapshot.classes)
                     revision += 1
                 }
             }
@@ -187,11 +187,15 @@ struct RebalancingView: View {
     }
 }
 
-/// One line with a title, a detail, and a percent field.
+/// One line with a title, a detail, and a percent field that saves when editing ends.
 struct RebalanceTargetLine: View {
+    /// The name of the class, position, or country.
     let title: String
+    /// Today's share and further figures under the title.
     let detail: String
+    /// The stored target in basis points.
     let basisPoints: Int
+    /// Receives the typed target in basis points once editing ends.
     let onCommit: (Int) -> Void
 
     var body: some View {
@@ -201,7 +205,9 @@ struct RebalanceTargetLine: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            PercentField(basisPoints: basisPoints, onCommit: onCommit)
+            // Saving a class target respreads its positions, so an intermediate "0" or "3" on the
+            // way to "35" must not be saved.
+            PercentField(basisPoints: basisPoints, mode: .whenDone, onCommit: onCommit)
         }
     }
 }

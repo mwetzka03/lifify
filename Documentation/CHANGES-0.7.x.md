@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, and shop rewards can be bought by time.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, and depot prices load again when the app returns.
 
 #### All changes
 
@@ -36,6 +36,42 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   session removes it. *Effect:* the tone is heard in headphones and with the
   app closed. *Side effect:* notifications must be allowed; with the mute
   switch on, the notification vibrates instead of ringing.
+- **Rebalancing targets within a class keep the value typed.** A position's
+  share within its class turned into 0.1 % or 0.01 % after return and
+  scrolling, or the shares of a class added up to more than 100 %. Cause: with
+  no class targets stored, a class target is the sum of its positions'
+  targets, so every saved share changed the class target it was measured
+  against; the field also saved on every keystroke and again when its row
+  scrolled out of view, with the class target of an older state. Now the
+  first share typed within a class stores today's class targets first
+  (`ClassRebalancing.freezeClassTargets`), and the share is always converted
+  against the class target read at the moment of saving. The target fields of
+  the rebalancing page save when editing ends instead of on each keystroke,
+  and a number field no longer writes its shown value when it disappears; it
+  only saves text the person typed and has not saved yet. *Effect:* saving
+  the same share again gives the same target; the shares of a class stay at
+  the typed sum. Other number fields (fund costs, euro amounts) still save
+  while typing. *Side effect:* class targets that only followed from the
+  positions are now stored as `class:` rows with the same values, so they no
+  longer follow later position changes, as with class targets set by hand.
+  *Storage:* no schema or backup change; the rows already exist and are part
+  of the finance backup. Test: `ClassRebalancingTests` (one position, several
+  positions with repeated saves, freezing).
+- **Depot prices load again when the app returns.** Prices were loaded only
+  on a cold launch, by the button, and after a Trade Republic sync, so an app
+  kept in the background showed yesterday's prices all morning. Now a return
+  to the foreground loads them again when the last refresh that loaded prices
+  is at least 15 minutes old (`MarketDataService.refreshIfStale`); a refresh
+  that loaded nothing, such as offline, does not count. The cold launch keeps
+  loading prices after the first frame. "Today" also no longer compares with
+  the day before yesterday when today's first trade is still missing: when
+  the last daily candle is not from today in the exchange's time zone, its
+  close is the previous close; Yahoo's `chartPreviousClose` is read and used
+  only for a range with a single candle. *Effect:* the depot shows current
+  prices after unlocking the phone. *Side effect:* one more network request
+  to Yahoo Finance per return after 15 minutes. *Storage:* the time of the
+  last refresh is a cache entry in `AppDefaults` and not in the backup. Test:
+  `DepotBenchmarkTests` (previous close, staleness).
 
 ### 0.7.0
 
@@ -687,7 +723,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, und Shop-Belohnungen lassen sich nach Zeit kaufen.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, und Depotkurse laden bei der Rückkehr in die App neu.
 
 #### Alle Änderungen
 
@@ -716,6 +752,45 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   das Verlassen der Session entfernt sie. *Auswirkung:* Der Ton ist im
   Kopfhörer und bei geschlossener App zu hören. *Nebenwirkung:* Mitteilungen
   müssen erlaubt sein; mit Stummschalter vibriert die Mitteilung nur.
+- **Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten
+  Wert.** Der Anteil einer Position in ihrer Klasse wurde nach Return und
+  Scrollen zu 0,1 % oder 0,01 %, oder die Anteile einer Klasse ergaben mehr
+  als 100 %. Ursache: Ohne gespeicherte Klassenziele ist ein Klassenziel die
+  Summe der Ziele seiner Positionen, also verschob jeder gespeicherte Anteil
+  das Klassenziel, an dem er gemessen wurde; zudem speicherte das Feld bei
+  jedem Tastendruck und noch einmal, wenn seine Zeile aus dem Bild scrollte,
+  mit dem Klassenziel eines älteren Stands. Jetzt speichert der erste Anteil,
+  der innerhalb einer Klasse eingetippt wird, vorher die heutigen Klassenziele
+  (`ClassRebalancing.freezeClassTargets`), und der Anteil wird immer gegen das
+  Klassenziel umgerechnet, das im Moment des Speicherns gilt. Die Zielfelder
+  der Rebalancing-Seite speichern, wenn die Eingabe endet, statt bei jedem
+  Tastendruck, und ein Zahlenfeld schreibt beim Verschwinden nicht mehr seinen
+  angezeigten Wert; es speichert nur noch eingetippten, nicht gespeicherten
+  Text. *Auswirkung:* Derselbe Anteil ergibt beim erneuten Speichern dasselbe
+  Ziel; die Anteile einer Klasse bleiben bei der eingetippten Summe. Andere
+  Zahlenfelder (Fondskosten, Eurobeträge) speichern weiter beim Tippen.
+  *Nebenwirkung:* Klassenziele, die nur aus den Positionen folgten, stehen
+  jetzt mit denselben Werten als `class:`-Zeilen gespeichert und folgen
+  späteren Positionsänderungen nicht mehr, wie von Hand gesetzte Klassenziele.
+  *Speicher:* kein Schema- oder Backup-Wechsel; die Zeilen gibt es schon, und
+  sie gehören zum Finanz-Backup. Test: `ClassRebalancingTests` (eine
+  Position, mehrere Positionen mit wiederholtem Speichern, Festschreiben).
+- **Depotkurse laden bei der Rückkehr in die App neu.** Kurse luden nur beim
+  Kaltstart, über den Knopf und nach einem Trade-Republic-Abgleich, also
+  zeigte eine App im Hintergrund den ganzen Vormittag die Kurse von gestern.
+  Jetzt lädt die Rückkehr in den Vordergrund sie neu, wenn der letzte Abruf
+  mit geladenen Kursen mindestens 15 Minuten zurückliegt
+  (`MarketDataService.refreshIfStale`); ein Abruf, der nichts geladen hat,
+  etwa ohne Netz, zählt nicht. Der Kaltstart lädt Kurse weiter nach dem
+  ersten Bild. „Heute“ vergleicht außerdem nicht mehr mit vorgestern, solange
+  der erste Handel des Tages fehlt: Ist die letzte Tageskerze nicht von heute
+  (in der Zeitzone der Börse), ist ihr Schluss der Vortageskurs; Yahoos
+  `chartPreviousClose` wird gelesen und nur bei einem Zeitraum mit einer
+  einzigen Kerze genutzt. *Auswirkung:* Das Depot zeigt nach dem Entsperren
+  aktuelle Kurse. *Nebenwirkung:* eine Anfrage mehr an Yahoo Finance je
+  Rückkehr nach 15 Minuten. *Speicher:* die Zeit des letzten Abrufs ist ein
+  Cache-Eintrag in `AppDefaults` und nicht im Backup. Test:
+  `DepotBenchmarkTests` (Vortageskurs, Alter der Kurse).
 
 ### 0.7.0
 
