@@ -382,3 +382,8 @@
 "chooseTime" = "Zeit wählen";
 "coinsPerHour" = "%1$@ / Std.";
 "redeemFor" = "%1$@ für %2$@ einlösen?";
+"priority" = "Priorität";
+"priorityLow" = "Niedrig";
+"priorityMedium" = "Mittel";
+"priorityHigh" = "Hoch";
+"priorityOrdersTheBoard" = "Ordnet die Challenge in ihrem Abschnitt der Liste ein: Hoch steht oben, dann Mittel, dann Niedrig; bei gleicher Priorität geht es nach dem Titel von A bis Z. Angeheftete Challenges bleiben oben über allem. Neue und ältere Challenges sind Mittel. Beispiel: „Steuer machen“ auf Hoch steht unter „Weitere“ vor „Aufräumen“ auf Mittel.";

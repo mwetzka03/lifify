@@ -55,6 +55,14 @@
 - iPhone reminders appear as suggestions and become challenges only when you
   take them; their done state is written back.
 - Up to four challenges can be pinned. Symbols can be chosen freely.
+- Every challenge has a priority: low, medium, or high (form, below the
+  category, with an "i" that explains it). Within each section of the list
+  (abstinence, sport, each separate own category, More) high stands first,
+  then medium, then low; within one priority the titles go from A to Z.
+  Pinned challenges stay on top above all sections. New challenges, and all
+  challenges from before 0.7.1, are medium. The priority is stored on the
+  challenge and goes into the challenge backup; a backup without it restores
+  medium.
 
 ### Reminders list
 
@@ -361,6 +369,14 @@
 - iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch
   Übernahme zu Challenges; ihr Erledigt-Status wird zurückgeschrieben.
 - Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.
+- Jede Challenge hat eine Priorität: Niedrig, Mittel oder Hoch (Formular,
+  unter der Kategorie, mit einem „i“, das sie erklärt). In jedem Abschnitt
+  der Liste (Abstinenz, Sport, jede eigene separate Kategorie, Weitere) steht
+  Hoch zuerst, dann Mittel, dann Niedrig; bei gleicher Priorität gehen die
+  Titel von A bis Z. Angeheftete Challenges bleiben über allen Abschnitten
+  oben. Neue Challenges und alle Challenges von vor 0.7.1 sind Mittel. Die
+  Priorität ist an der Challenge gespeichert und kommt ins Challenge-Backup;
+  ein Backup ohne sie stellt Mittel her.
 
 ### Erinnerungsliste
 

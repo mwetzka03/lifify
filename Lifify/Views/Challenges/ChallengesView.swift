@@ -321,10 +321,13 @@ struct ChallengesView: View {
         ChallengeHistory.grouped(completions: historySource.filter { !abstinenceIDs.contains($0.challengeID) })
     }
 
+    /// The board's sections; each lists its challenges by priority, then by title.
     private var activeSections: [ChallengeSections.Section] {
         let _ = categoryRevision
         return ChallengeSections.make(
-            challenges: filteredChallenges.map { ChallengeSections.Challenge(id: $0.id, categoryRaw: $0.categoryRaw) },
+            challenges: filteredChallenges.map {
+                ChallengeSections.Challenge(id: $0.id, categoryRaw: $0.categoryRaw, title: $0.title, priority: $0.priority)
+            },
             customs: ChallengeCategoryStore.all().map {
                 ChallengeSections.Custom(id: $0.id, name: $0.name, separate: $0.separate)
             }

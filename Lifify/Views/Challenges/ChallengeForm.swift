@@ -33,6 +33,7 @@ struct ChallengeForm: View {
     @State private var rewardCoins: Int
     @State private var streaksEnabled: Bool
     @State private var difficulty: AbstinenceDifficulty
+    @State private var priority: ChallengePriority
     @State private var savings: AbstinenceSavingsDraft
     @State private var offersException: Bool
     /// Exceptions allowed per span; 0 allows any number.
@@ -75,6 +76,7 @@ struct ChallengeForm: View {
         _createsMilestone = State(initialValue: challenge.map { MilestoneStore.hasChallengeLadder($0.id) } ?? true)
         _streaksEnabled = State(initialValue: challenge.map { StreakSettings.isEnabled(for: $0.id) } ?? false)
         _difficulty = State(initialValue: challenge.map { AbstinenceSettings.difficulty(for: $0.id) } ?? .medium)
+        _priority = State(initialValue: challenge?.priority ?? .medium)
         _savings = State(initialValue: AbstinenceSavingsDraft(challenge.flatMap { AbstinenceSavingsStore.savings(for: $0.id) }))
         _offersException = State(initialValue: challenge.map { AbstinenceExceptionOffer.rewardID(for: $0.id) != nil } ?? false)
         let limit = challenge.flatMap { AbstinenceExceptionLimit.limit(for: $0.id) }
@@ -287,7 +289,7 @@ struct ChallengeForm: View {
         }
     }
 
-    /// The category picker with the button for an own category.
+    /// The category picker with the button for an own category, and the priority within it.
     @ViewBuilder
     private var categoryFields: some View {
         Picker(Strings.General.category, selection: $categoryKey) {
@@ -297,6 +299,16 @@ struct ChallengeForm: View {
             }
         }
         Button(Strings.Challenges.addCategory) { showingNewCategory = true }
+        priorityPicker
+    }
+
+    /// The priority that orders the challenge within its section of the board.
+    private var priorityPicker: some View {
+        Picker(selection: $priority) {
+            ForEach(ChallengePriority.allCases.reversed()) { Text($0.label).tag($0) }
+        } label: {
+            SettingLabel(title: Strings.Challenges.priority, detail: Strings.Challenges.priorityOrdersTheBoard)
+        }
     }
 
     /// Streaks for one-time challenges, the Reminders switch, the group, and the event offer.
@@ -612,6 +624,7 @@ struct ChallengeForm: View {
         challenge.title = title
         challenge.details = details
         challenge.categoryRaw = categoryKey
+        challenge.priority = priority
         challenge.recurrence = abstinence ? .daily : recurrence
         challenge.startDate = !abstinence && recurrence == .none && !hasDay ? nil : startDate
         challenge.endDate = abstinence ? nil : (recurrence != .none && hasEndDate ? endDate : nil)

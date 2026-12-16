@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, and Home asks for an import after bank notices.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, Home asks for an import after bank notices, and challenges have a priority that orders the list.
 
 #### All changes
 
@@ -141,6 +141,26 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   `ImportReminderTests` (shows after a notice, x until the next notice,
   import hides, setting off, PayPal and duplicates never, backup round trip),
   `BackupCompletenessTests`, `MembershipTests`.
+
+- **Challenges have a priority.** Each challenge is low, medium, or high,
+  set in its form right below the category, with an "i" that explains the
+  rule. Within every section of the list (abstinence, sport, each separate
+  own category, More) high stands first, then medium, then low; within one
+  priority the titles go from A to Z (`ChallengeSections.ordered`).
+  Before, the list followed the creation date, newest first. Pinned
+  challenges stay on top as before. *Why:* important challenges should not
+  drown among many others. *Effect:* the order of the list changes to
+  priority and title; existing challenges are medium, so they are sorted by
+  title until a priority is set. *Storage:* a new field
+  `ChallengeItem.priorityRaw` (default `medium`) in schema V10 with a
+  lightweight V9 → V10 stage; schemas V4 to V9 now use a frozen copy of the
+  0.7.0 challenge (`LififySchemaV4.ChallengeItem`), so older stores keep
+  their exact model. The challenge backup record carries the priority as its
+  eighth string; a backup without it restores medium. Test:
+  `ChallengePriorityTests` (order per section with pins untouched, 0.6.0
+  store opens with medium, backup round trip, 0.6.0 backup gives medium),
+  `ReleaseFixtureTests`, `SchemaMigrationTests`, `DataMigrationTests`,
+  `BackupCompletenessTests`.
 
 ### 0.7.0
 
@@ -792,7 +812,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, und Home fordert nach Bankmitteilungen zum Import auf.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, Home fordert nach Bankmitteilungen zum Import auf, und Challenges haben eine Priorität, die die Liste ordnet.
 
 #### Alle Änderungen
 
@@ -935,6 +955,27 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   Test: `ImportReminderTests` (erscheint nach einer Mitteilung, x bis zur
   nächsten Mitteilung, Import blendet aus, Schalter aus, PayPal und Dubletten
   nie, Backup-Kreislauf), `BackupCompletenessTests`, `MembershipTests`.
+
+- **Challenges haben eine Priorität.** Jede Challenge ist Niedrig, Mittel
+  oder Hoch, gesetzt im Formular direkt unter der Kategorie, mit einem „i“,
+  das die Regel erklärt. In jedem Abschnitt der Liste (Abstinenz, Sport, jede
+  eigene separate Kategorie, Weitere) steht Hoch zuerst, dann Mittel, dann
+  Niedrig; bei gleicher Priorität gehen die Titel von A bis Z
+  (`ChallengeSections.ordered`). Vorher folgte die Liste dem
+  Erstellungsdatum, die neueste zuerst. Angeheftete Challenges bleiben wie
+  bisher oben. *Warum:* Wichtige Challenges sollen zwischen vielen anderen
+  nicht untergehen. *Auswirkung:* Die Reihenfolge der Liste richtet sich nach
+  Priorität und Titel; bestehende Challenges sind Mittel und stehen also nach
+  Titel, bis eine Priorität gesetzt wird. *Speicher:* ein neues Feld
+  `ChallengeItem.priorityRaw` (Standard `medium`) in Schema V10 mit einer
+  leichtgewichtigen Stufe V9 → V10; die Schemas V4 bis V9 nutzen jetzt eine
+  eingefrorene Kopie der Challenge aus 0.7.0 (`LififySchemaV4.ChallengeItem`),
+  so behalten ältere Stores ihr genaues Modell. Der Backup-Satz einer
+  Challenge trägt die Priorität als achten Text; ein Backup ohne sie stellt
+  Mittel her. Test: `ChallengePriorityTests` (Reihenfolge je Abschnitt, Pins
+  unberührt, 0.6.0-Store öffnet mit Mittel, Backup-Kreislauf, 0.6.0-Backup
+  ergibt Mittel), `ReleaseFixtureTests`, `SchemaMigrationTests`,
+  `DataMigrationTests`, `BackupCompletenessTests`.
 
 ### 0.7.0
 

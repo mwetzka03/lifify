@@ -121,7 +121,43 @@ enum LififySchemaV4: VersionedSchema {
     static let versionIdentifier = Schema.Version(4, 0, 0)
     static var models: [any PersistentModel.Type] {
         let frozen = ObjectIdentifier(LififySchemaV3.ChallengeItem.self)
-        return LififySchemaV3.models.filter { ObjectIdentifier($0) != frozen } + [LififyCore.ChallengeItem.self]
+        return LififySchemaV3.models.filter { ObjectIdentifier($0) != frozen } + [ChallengeItem.self]
+    }
+
+    /// The challenge as stored from 0.6.0 to 0.7.0, frozen so those stores can still be opened.
+    /// Versions 4 to 9 share it. Version 10 adds `priorityRaw`.
+    @Model
+    final class ChallengeItem {
+        @Attribute(.unique) var id: UUID
+        var title: String
+        var details: String
+        var categoryRaw: String
+        var recurrenceRaw: String
+        var startDate: Date?
+        var endDate: Date?
+        var weeklyDays: String
+        var rewardCoins: Int
+        var streakTarget: Int
+        var groupIDsRaw: String = ""
+        var isArchived: Bool
+        var externalIdentifier: String?
+        var isReadOnly: Bool
+        var createdAt: Date
+
+        /// Creates a stored challenge with the defaults of 0.7.0.
+        init(id: UUID = UUID(), title: String, createdAt: Date = .now) {
+            self.id = id
+            self.title = title
+            details = ""
+            categoryRaw = ChallengeCategory.other.rawValue
+            recurrenceRaw = ChallengeRecurrence.none.rawValue
+            weeklyDays = ""
+            rewardCoins = 10
+            streakTarget = 0
+            isArchived = false
+            isReadOnly = false
+            self.createdAt = createdAt
+        }
     }
 }
 
@@ -145,7 +181,6 @@ enum LififySchemaV6: VersionedSchema {
     }
 }
 
-/// The schema the app opens. Tests use it too.
 /// Version 7 adds the pauses of the streaks (`StoredChallengePause`). The stage only adds a table.
 enum LififySchemaV7: VersionedSchema {
     static let versionIdentifier = Schema.Version(7, 0, 0)
@@ -170,12 +205,23 @@ enum LififySchemaV9: VersionedSchema {
     }
 }
 
-typealias LififySchemaCurrent = LififySchemaV9
+/// Version 10 adds the priority of a challenge (`ChallengeItem.priorityRaw`, default medium).
+/// The stage is lightweight: the new column takes its default in every existing row.
+enum LififySchemaV10: VersionedSchema {
+    static let versionIdentifier = Schema.Version(10, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        let frozen = ObjectIdentifier(LififySchemaV4.ChallengeItem.self)
+        return LififySchemaV9.models.filter { ObjectIdentifier($0) != frozen } + [LififyCore.ChallengeItem.self]
+    }
+}
+
+/// The schema the app opens. Tests use it too.
+typealias LififySchemaCurrent = LififySchemaV10
 
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self, LififySchemaV9.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self, LififySchemaV9.self, LififySchemaV10.self]
     }
 
     static var stages: [MigrationStage] {
@@ -192,7 +238,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: LififySchemaV5.self, toVersion: LififySchemaV6.self),
             .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self),
             .lightweight(fromVersion: LififySchemaV7.self, toVersion: LififySchemaV8.self),
-            .lightweight(fromVersion: LififySchemaV8.self, toVersion: LififySchemaV9.self)
+            .lightweight(fromVersion: LififySchemaV8.self, toVersion: LififySchemaV9.self),
+            .lightweight(fromVersion: LififySchemaV9.self, toVersion: LififySchemaV10.self)
         ]
     }
 

@@ -382,3 +382,8 @@
 "chooseTime" = "Choose time";
 "coinsPerHour" = "%1$@ / h";
 "redeemFor" = "Redeem %1$@ for %2$@?";
+"priority" = "Priority";
+"priorityLow" = "Low";
+"priorityMedium" = "Medium";
+"priorityHigh" = "High";
+"priorityOrdersTheBoard" = "Places the challenge within its section of the list: high stands on top, then medium, then low; within the same priority the title goes from A to Z. Pinned challenges stay on top of everything. New and older challenges are medium. Example: \"Do taxes\" on high stands in \"More\" before \"Tidy up\" on medium.";

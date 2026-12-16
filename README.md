@@ -51,6 +51,8 @@ off by hand, and a later meal can take the coins back below zero. The requiremen
 [HEALTH.md](Documentation/HEALTH.md). Abstinence lives with the challenges. A sport
 challenge linked to a workout is completed only by finishing that workout.
 Up to four challenges can be pinned above the filter on the challenges page.
+Within each section, challenges stand by priority (high, medium, low), then
+by title.
 The event picker opens on today. Groups have their own section, fold open on
 the page, and are pinned only when you pin them. A finished challenge stays in
 its group. A challenge linked afterwards joins that group and can keep a second
@@ -269,6 +271,8 @@ spätere Mahlzeit kann die Coins wieder unter null abziehen. Die Anforderungen s
 Abstinenz liegt bei den Challenges. Eine Sport-Challenge mit einem verknüpften
 Training gilt nur als erledigt, wenn dieses Training beendet wurde. Bis zu
 vier Challenges lassen sich über dem Filter auf der Challenges-Seite anpinnen.
+In jedem Abschnitt stehen Challenges nach Priorität (Hoch, Mittel, Niedrig),
+dann nach Titel.
 Die Terminauswahl öffnet beim heutigen Tag. Gruppen haben einen eigenen
 Abschnitt, klappen auf der Seite auf und werden nur angepinnt, wenn man sie
 anpinnt. Eine erledigte Challenge bleibt in ihrer Gruppe. Eine später

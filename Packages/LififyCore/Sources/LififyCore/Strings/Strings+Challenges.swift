@@ -310,5 +310,10 @@ public extension Strings {
         public static var chooseTime: String { Localizer.text("Challenges", "chooseTime") }
         public static func coinsPerHour(_ v1: Any) -> String { Localizer.format("Challenges", "coinsPerHour", v1) }
         public static func redeemFor(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "redeemFor", v1, v2) }
+        public static var priority: String { Localizer.text("Challenges", "priority") }
+        public static var priorityLow: String { Localizer.text("Challenges", "priorityLow") }
+        public static var priorityMedium: String { Localizer.text("Challenges", "priorityMedium") }
+        public static var priorityHigh: String { Localizer.text("Challenges", "priorityHigh") }
+        public static var priorityOrdersTheBoard: String { Localizer.text("Challenges", "priorityOrdersTheBoard") }
     }
 }
