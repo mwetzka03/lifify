@@ -51,7 +51,7 @@
 "endDate" = "End date";
 "addAsMilestone" = "Add as milestone";
 "exceptionInTheShop" = "Exception in the shop";
-"addsTheRewardExceptionToThe" = "Adds the reward \"Exception: …\" to the shop. Buying it lets you have one, such as a beer, without restarting the timer; the purchase is listed on the abstinence as an exception. It costs the bonuses of the last three reached steps, but at least the first three steps; the price grows with the run. Example: with 4, 8, and 24 hours reached it costs 18 + 27 + 45 = 90 coins. Turning it off removes it from the shop.";
+"addsTheRewardExceptionToThe" = "Adds the reward \"Exception: …\" to the shop. Buying it lets you have one, such as a beer, without restarting the timer; the purchase is listed on the abstinence as an exception. It costs the average bonus of all steps reached in the current run, times a factor that falls from 5 with one step to 1 with all steps; at least the first three steps, which is also the price before any step. Early in a run an exception is dear, later it costs about one average step. Example (medium): with 1 to 24 hours reached the steps paid 6, 9, 18, 27, and 45 coins, average 21, times 3.2 = 68 coins; with all steps it is exactly the average. Turning it off removes it from the shop.";
 "atMost" = "At most";
 "thisManyExceptionsCanBeBought" = "This many exceptions can be bought per week or month; after that the shop locks it until the next week (from Monday) or month begins. \"Unlimited\" allows any number. Example: 2 per week allows a beer on Wednesday and Saturday, 2 again from Monday. 10 per month resets only on the first of the month, not after each week.";
 "unlimited" = "Unlimited";
@@ -196,7 +196,7 @@
 "perWeek" = "per week";
 "perMonth" = "per month";
 "exception" = "Exception";
-"allowedOnceWithoutRestartingTheAbstinence" = "Allowed once without restarting the abstinence. Costs as much as the last three reached steps.";
+"allowedOnceWithoutRestartingTheAbstinence" = "Allowed once without restarting the abstinence. Costs the average of the reached steps, times a factor that falls as the run grows.";
 "easy" = "Easy";
 "medium" = "Medium";
 "hard" = "Hard";

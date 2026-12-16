@@ -273,11 +273,33 @@ public struct LevelProgress: Equatable, Sendable {
 
 /// The level curve: the first levels come after a few check-offs, later ones take longer.
 public enum LevelRules {
-    /// The total XP that reaches a level: 20 × (level − 1)^1.6, so level 2 needs 20 XP, level 5
-    /// about 180, level 10 about 680, level 25 about 3,200, level 50 about 10,100, level 100 about 31,500.
+    /// One stretch of the level curve: from its first level on, the XP grow with this exponent.
+    public struct CurveSegment: Equatable, Sendable {
+        /// The level where the stretch starts; its threshold is the end of the stretch before.
+        public let fromLevel: Int
+        /// The exponent of (level − 1) inside the stretch.
+        public let exponent: Double
+    }
+
+    /// The stretches of the curve: 1.6 up to level 50, then steeper every 50 levels, so the late
+    /// levels take clearly longer. The first stretch must start at level 1.
+    public static let segments: [CurveSegment] = [
+        CurveSegment(fromLevel: 1, exponent: 1.6),
+        CurveSegment(fromLevel: 50, exponent: 1.7),
+        CurveSegment(fromLevel: 100, exponent: 1.8),
+        CurveSegment(fromLevel: 150, exponent: 1.9),
+    ]
+
+    /// The total XP that reaches a level. Up to level 50 it is 20 × (level − 1)^1.6; each later
+    /// stretch starts at the threshold of its first level and adds 20 × ((level − 1)^e − (start − 1)^e)
+    /// with its own exponent e, so the curve has no jump and every level costs more than the one
+    /// before. Examples: level 2 needs 20 XP, level 10 673, level 25 3,231, level 50 10,124,
+    /// level 75 25,294, level 100 44,570, level 150 129,593, level 200 326,887.
     public static func xpToReach(_ level: Int) -> Int {
-        guard level > 1 else { return 0 }
-        return Int((20 * pow(Double(level - 1), 1.6)).rounded())
+        guard level > 1, let segment = segments.last(where: { $0.fromLevel < level }) else { return 0 }
+        let start = segment.fromLevel
+        let grown = pow(Double(level - 1), segment.exponent) - pow(Double(start - 1), segment.exponent)
+        return xpToReach(start) + Int((20 * grown).rounded())
     }
 
     /// The level and progress of a total.

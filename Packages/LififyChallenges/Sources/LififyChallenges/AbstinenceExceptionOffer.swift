@@ -4,11 +4,15 @@ import SwiftData
 
 /// An abstinence can offer an exception in the shop: buying it lets you have one, such as a beer,
 /// without breaking the run. Lifify keeps that reward itself, linked to the abstinence, and prices
-/// it at the coins of the last three steps, so an exception costs what the recent progress paid.
+/// it from the steps the run has reached: early in a run an exception is dear, at the end it costs
+/// what an average step paid.
 @MainActor
 public enum AbstinenceExceptionOffer {
-    /// The price of an exception: the bonuses of the last three reached steps of the running run at
-    /// today's difficulty, but at least the first three steps, which is also the price before any.
+    /// The price of an exception: the average coins of all reached steps of the running run at
+    /// today's difficulty, times a factor that falls linearly from 5 with one step to 1 with all
+    /// steps, rounded to whole coins. It is at least the coins of the first three steps, which is
+    /// also the price before any step. Example at medium: 1 to 24 hours reached (6, 9, 18, 27, 45)
+    /// average 21 × 3.22 = 68 coins.
     ///
     /// - Parameter challenge: The abstinence challenge.
     /// - Returns: The price in coins, at least 1.
@@ -16,9 +20,27 @@ public enum AbstinenceExceptionOffer {
         let all = AbstinenceMilestone.allCases
         let reached = AbstinenceSettings.awarded(for: challenge.id)
         let difficulty = AbstinenceSettings.difficulty(for: challenge.id)
-        let coins = { (steps: [AbstinenceMilestone]) in steps.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, difficulty) } }
-        let lastThree = coins(Array(all.filter { reached.contains($0.rawValue) }.suffix(3)))
-        return max(1, lastThree, coins(Array(all.prefix(3))))
+        let coins = { (steps: [AbstinenceMilestone]) in steps.map { MilestoneBonus.abstinenceCoins($0, difficulty) } }
+        let reachedCoins = coins(all.filter { reached.contains($0.rawValue) })
+        let floor = coins(Array(all.prefix(3))).reduce(0, +)
+        return max(1, floor, weightedAverage(of: reachedCoins, stepCount: all.count))
+    }
+
+    /// The average of the reached steps' coins times the factor 5 − 4 × (n − 1) / (count − 1), for n
+    /// reached steps out of count. Computed as one fraction of whole numbers, so the price is exact
+    /// and rounds half up.
+    ///
+    /// - Parameters:
+    ///   - coins: The coins of each reached step.
+    ///   - stepCount: How many steps the ladder has.
+    /// - Returns: The rounded price, or 0 without a reached step.
+    public static func weightedAverage(of coins: [Int], stepCount: Int) -> Int {
+        let reached = coins.count
+        guard reached > 0 else { return 0 }
+        let span = max(stepCount - 1, 1)
+        let numerator = coins.reduce(0, +) * max(5 * span - 4 * (reached - 1), span)
+        let denominator = reached * span
+        return (2 * numerator + denominator) / (2 * denominator)
     }
 
     /// The ID of the reward Lifify keeps for an abstinence, if it offers an exception.

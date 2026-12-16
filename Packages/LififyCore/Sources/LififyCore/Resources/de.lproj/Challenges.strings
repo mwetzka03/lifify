@@ -51,7 +51,7 @@
 "endDate" = "Enddatum";
 "addAsMilestone" = "Als Meilenstein anlegen";
 "exceptionInTheShop" = "Ausnahme im Shop";
-"addsTheRewardExceptionToThe" = "Legt im Shop die Belohnung „Ausnahme: …“ an. Kaufst du sie, darfst du einmal, etwa ein Bier, ohne dass der Timer neu startet; der Kauf steht unter der Abstinenz als Ausnahme. Sie kostet so viel wie die Boni der letzten drei geschafften Stufen, mindestens aber wie die ersten drei Stufen; der Preis wächst mit dem Lauf mit. Beispiel: Bei erreichten 4, 8 und 24 Stunden kostet sie 18 + 27 + 45 = 90 Coins. Ausschalten entfernt sie aus dem Shop.";
+"addsTheRewardExceptionToThe" = "Legt im Shop die Belohnung „Ausnahme: …“ an. Kaufst du sie, darfst du einmal, etwa ein Bier, ohne dass der Timer neu startet; der Kauf steht unter der Abstinenz als Ausnahme. Sie kostet den durchschnittlichen Bonus aller im laufenden Lauf geschafften Stufen mal einen Faktor, der von 5 bei einer Stufe auf 1 bei allen Stufen fällt; mindestens aber so viel wie die ersten drei Stufen, was auch der Preis vor der ersten Stufe ist. Früh im Lauf ist eine Ausnahme teuer, später kostet sie etwa eine durchschnittliche Stufe. Beispiel (mittel): Bei erreichten 1 bis 24 Stunden brachten die Stufen 6, 9, 18, 27 und 45 Coins, im Schnitt 21, mal 3,2 = 68 Coins; mit allen Stufen ist es genau der Durchschnitt. Ausschalten entfernt sie aus dem Shop.";
 "atMost" = "Höchstens";
 "thisManyExceptionsCanBeBought" = "So viele Ausnahmen darfst du je Woche oder Monat kaufen; danach ist sie im Shop gesperrt, bis die nächste Woche (ab Montag) oder der nächste Monat beginnt. „Unbegrenzt“ erlaubt beliebig viele. Beispiel: 2 pro Woche erlaubt Mittwoch und Samstag ein Bier, ab Montag wieder 2. 10 pro Monat setzt sich erst zum Monatsersten zurück, nicht nach jeder Woche.";
 "unlimited" = "Unbegrenzt";
@@ -196,7 +196,7 @@
 "perWeek" = "pro Woche";
 "perMonth" = "pro Monat";
 "exception" = "Ausnahme";
-"allowedOnceWithoutRestartingTheAbstinence" = "Einmal erlaubt, ohne dass die Abstinenz neu startet. Kostet so viel wie die letzten drei geschafften Stufen.";
+"allowedOnceWithoutRestartingTheAbstinence" = "Einmal erlaubt, ohne dass die Abstinenz neu startet. Kostet den Durchschnitt der geschafften Stufen mal einen Faktor, der mit dem Lauf sinkt.";
 "easy" = "Leicht";
 "medium" = "Mittel";
 "hard" = "Schwer";
