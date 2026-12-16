@@ -8,19 +8,63 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, the abstinence exception is priced by the whole run, derivative sales show their result, Home asks for an import after bank notices, challenges have a priority that orders the list, the shop shows exceptions and streak freezes in their own collapsed sections with gradient reward colours, and the info bubbles read in lines with bold key words.
+Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confirmation before shop purchases and a refund for them in the Wallet, shows the muscle group in running workouts and asks before a workout is cancelled, offers the evening wrap-up from 20:00 to 03:00, shows the time of the depot's last prices, books bought knock-outs as purchases, makes the rest timer heard over music and in the background, lets rewards be bought by time, keeps typed rebalancing targets, reloads depot prices on return, orders the next training by rested muscles, lets later levels take longer, prices the abstinence exception by the whole run, shows the result of derivative sales, asks for an import after bank notices, gives challenges a priority that orders the list, puts the shop's exceptions and streak freezes in collapsed sections with gradient reward colours, and reads the info bubbles in lines with bold key words.
 
 #### All changes
+
+- **Home calendar redesigned: week strip, month grid, animated day.** Home
+  now starts with the large title "Overview", then the notices, then "Welcome
+  back, <first name>" with the level, then the shown month and year in large
+  type (tap for today, arrows for the previous or next week or month) and a
+  week/month switch. The week view is a strip of Monday-to-Sunday day pills
+  (weekday, number, a dot under days with entries, the selected day filled in
+  the style colour); swiping the strip changes the week. The month view is a
+  grid of day tiles filled up to whole weeks: today is outlined, the selected
+  day is filled, a filled dot marks events and a hollow dot marks challenges.
+  The card of the selected day (events and challenges, then steps and
+  bookings) slides and fades to the new day, with a sliding selection pill;
+  with Reduce Motion it only fades. The old day/week/month switch is now
+  week/month, and the week board of seven folded cards is gone. The budget card
+  moved below the day card. *Why:* the owner wanted a week strip and a month
+  grid whose selection steers the day's content. *Effect:* in the month view a
+  tap selects a day (the card below opens the full calendar); bookings and
+  activity below follow the selected day in the week view and the whole month
+  in the month view. Date logic: `HomeCalendar` (LififyCore). Tests:
+  `HomeCalendarTests` (week from Monday to Sunday, year end, month grid with
+  leading and trailing days, moves by week and month, dots per day, slide
+  direction). No storage change.
+
+- **Purchased rewards can be given back in the Wallet.** In Wallet >
+  Transactions, a swipe on a shop purchase shows "Delete". It refunds the
+  purchase: the coin booking and the purchase record are removed, so the coins
+  return; a single-use reward goes back to the shop; the abstinence exception
+  the purchase recorded is removed. Not refundable: earned coins and streak
+  freezes, because a freeze may already be used up and cannot be reverted
+  safely. *Why:* a purchase made by mistake could not be undone.
+  *Effect:* the refund is one swipe away. Logic:
+  `ChallengeService.refund(transaction:context:)` and `isRefundable` in
+  LififyChallenges. No schema or backup change. Tests: `RewardRefundTests`
+  (coins back, timed price, single-use reward back, exception removed, earned
+  coins and freezes refused).
+
+- **Buying a reward asks first.** A tap on "Redeem" for a reward with a fixed
+  price (also the abstinence exceptions) opens the same kind of sheet as the
+  timed rewards: title, price, "Redeem <reward> for <n> coins?" and Cancel.
+  *Why:* a stray tap booked coins at once. *Effect:* only the tap in the shop
+  asks; the automatic fast-food purchase still books without a dialog, and
+  streak freezes are unchanged. No storage change.
 
 - **Shop: exceptions, freezes, and gradient colours.** Streak freezes and
   abstinence exceptions each get their own section in the shop, closed until
   the header is tapped; only the other rewards stay in the grid, and a shop
-  with only exceptions is not empty. Exceptions now come only from the
-  abstinence switch "Exception in the shop": the picker in the reward form is
-  gone, saving a reward no longer touches its link, deleting it still clears
-  it. Rewards that were linked through the old picker become that abstinence's
-  kept offer once at launch (Lifify sets title and price); an abstinence that
-  already keeps an offer leaves the extra reward linked as before. Reward
+  with only exceptions is not empty. The Rewards section gets the same
+  collapsible header with a gift icon, open by default. Exceptions now come
+  only from the abstinence switch "Exception in the shop": the picker in the
+  reward form is gone, saving a reward no longer touches its link, deleting it
+  still clears it. Rewards that were linked through the old picker become that
+  abstinence's kept offer once at launch (Lifify sets title and price); an
+  abstinence that already keeps an offer leaves the extra reward linked as
+  before. Reward
   colours are two-colour gradients (eight, like the app themes) instead of
   single colours, and the form is ordered like the challenge form: title,
   symbol, colour, then the rest; the form moved to its own file.
@@ -33,13 +77,18 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   (colour mapping, adoption, existing offer, twice, archived challenge, once).
 
 - **Challenges have a priority.** Each challenge is low, medium, or high,
-  set in its form right below the category, with an "i" that explains the
-  rule. Within every section of the list (abstinence, sport, each separate
+  set in its form right below the difficulty, with an "i" that explains the
+  rule. The XP a check-off pays moved into "More settings". On the challenge
+  rows the priority leads the caption, e.g. "High · Weekly - 30 minutes"; a
+  one-time challenge shows only its priority and, if set, its minutes. Within
+  every section of the list (abstinence, sport, each separate
   own category, More) high stands first, then medium, then low; within one
   priority the titles go from A to Z (`ChallengeSections.ordered`).
   Before, the list followed the creation date, newest first. Pinned
   challenges stay on top as before. *Why:* important challenges should not
-  drown among many others. *Effect:* the order of the list changes to
+  drown among many others. The priority sits beside the difficulty it belongs
+  with, and XP is a detail most challenges do not need in the main part of the
+  form. *Effect:* the order of the list changes to
   priority and title; existing challenges are medium, so they are sorted by
   title until a priority is set. *Storage:* a new field
   `ChallengeItem.priorityRaw` (default `medium`) in schema V10 with a
@@ -60,7 +109,9 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   90 %, from 4 hours 80 % of the hourly price), or surcharge (from 2 hours
   125 %, from 4 hours 150 %). The purchase keeps the chosen time in its title,
   such as "Gaming · 1 h 30 min". *Why:* a reward like gaming should cost by how
-  long it lasts. *Effect:* fixed-price rewards behave as before.
+  long it lasts. *Effect:* fixed-price rewards behave as before. The "Choose
+  time" sheet is as tall as its content, with no empty space below the buttons
+  (`fittingSheet()`).
   *Storage:* a new link kind `rewardTiming` (reward → curve), no schema change;
   it is part of the challenge backup and removed with its reward by
   `LinkCleanup`. Test: `TimedRewardTests` (pricing, purchase, backup round
@@ -112,6 +163,56 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   to Yahoo Finance per return after 15 minutes. *Storage:* the time of the
   last refresh is a cache entry in `AppDefaults` and not in the backup. Test:
   `DepotBenchmarkTests` (previous close, staleness).
+- **Time of the last price on the depot net worth.** The "Net worth" card of
+  the depot shows "As of 16.12.2026 21:11" in small grey text at the bottom
+  right. The time is Yahoo Finance's own quote time (`regularMarketTime` of the
+  chart response), not the start of the refresh; with several positions the
+  newest one counts, and knock-outs use the time of their underlying. *Why:*
+  the refresh time said nothing about how fresh the prices were. *Effect:* the
+  line appears after the first refresh following the update and stays hidden
+  until then. *Storage:* one cache value in `AppDefaults`
+  (`lifify.prices.lastQuoteTime`); no schema change, and not in the backup (the
+  default shows no line, as before). Test:
+  `DerivativeDepotImportTests.theQuoteTimeIsShownWithDateAndMinutes` (format).
+
+- **Bought knock-outs are purchases, not gifts.** A Trade Republic knock-out
+  (e.g. "Long 25.447,4005 Pt.") was imported as a "Depotgeschenk" with a buy
+  price of 0.00 EUR and a wrong date. Cause: the timeline row of a derivative
+  carries the underlying's ISIN and is not a trade, so no buy matched the
+  product's own ISIN, and the position was treated as a gift dated by an
+  unrelated gift row. Now a derivative position gets one lot at its average
+  buy-in price and the date of its buy in the timeline, matched by product
+  title; without a matching row it gets a plain opening lot, never a gift. Its
+  cash booking is unchanged, and real gifts are still recognized. *Effect:* the
+  next Trade Republic sync replaces the earlier import completely, so syncing
+  again corrects wrong positions. *Storage:* no schema change. Tests:
+  `DerivativeDepotImportTests` (purchase at price and date, no gift without a
+  trade row, a true gift stays, a second sync is idempotent).
+
+- **Evening wrap-up offered from 20:00 to 03:00.** Home offers the wrap-up from
+  20:00 and keeps it open until 03:00 of the next morning. After midnight the
+  wrap-up is about the evening before: opened at 01:00, it rates and checks the
+  previous day (rating, meals, open challenges). *Why:* it was offered from
+  18:00 and always about "today". *Effect:* the rule is one function,
+  `EveningWrapUp.targetDay(at:)`, used by Home and the wrap-up. The notice time
+  stays selectable but never lies before 20:00: an earlier stored or entered
+  time counts as 20:00 (`EveningWrapUp.clamped`), and the notice time no longer
+  widens the window. Tests: `DayRatingTests` (19:59 closed, 20:00 and 02:59 of
+  the next day open for the day before, 03:00 closed; clamping). Settings keys
+  are unchanged, so there is no migration.
+
+- **Running workout: muscle tile, spacing, cancel question, start weight.**
+  Each exercise, in the running workout and in the plan detail, shows its
+  primary muscle group as a coloured tile left of "Rest …", and there is more
+  space between exercises. The X now always asks "Are you sure you want to
+  cancel the current workout?" (Cancel workout, destructive; Keep training);
+  confirming leaves without saving. Prefilled set weights are the frequent
+  weight, capped at the last session's weight for that set. *Why:* a frequent
+  weight above the last session contradicted the suggestion, which is the last
+  top weight plus a step. *Effect:* last 24 kg × 8 and frequent 24/26/26 start
+  the sets at 24 kg, and the suggestion is 26.5 kg. No storage change. Test:
+  `WorkoutStartWeightTests`.
+
 - **Later levels take longer.** The XP curve stays 20 × (level − 1)^1.6 up
   to level 50, so no level up to 50 changes. From level 50 the exponent rises
   to 1.7, from 100 to 1.8, and from 150 to 1.9. Each stretch continues from
@@ -181,6 +282,10 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   `ImportReminderTests` (shows after a notice, x until the next notice,
   import hides, setting off, PayPal and duplicates never, backup round trip),
   `BackupCompletenessTests`, `MembershipTests`.
+
+- **No "linked to calendar" text on Home challenges.** The challenge rows in
+  the Home calendar no longer show "Linked to calendar …". *Why:* the event
+  rows already show the link. *Effect:* the challenges page keeps the text.
 
 - **Info bubbles in lines, with bold key words.** Every text behind an "i"
   is split into lines (what it does, its rule, an example) and marks a few
@@ -841,15 +946,62 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, die Abstinenz-Ausnahme kostet nach dem ganzen Lauf, Derivate-Verkäufe zeigen ihr Ergebnis, Home fordert nach Bankmitteilungen zum Import auf, Challenges haben eine Priorität, die die Liste ordnet, der Shop zeigt Ausnahmen und Streak-Freezes in eigenen, zugeklappten Abschnitten mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
+Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setzt vor Shop-Käufen eine Bestätigung und erlaubt deren Rückgabe im Wallet, zeigt im laufenden Training die Muskelgruppe und fragt vor dem Abbrechen nach, bietet den Tagesabschluss von 20:00 bis 3:00 an, zeigt den Zeitpunkt der letzten Depotkurse, bucht gekaufte Knock-outs als Käufe, lässt den Pausen-Timer über Musik und im Hintergrund hören, lässt Belohnungen nach Zeit kaufen, behält eingetippte Rebalancing-Ziele, lädt Depotkurse bei der Rückkehr neu, richtet das nächste Training nach erholten Muskeln, lässt spätere Level länger dauern, kostet die Abstinenz-Ausnahme nach dem ganzen Lauf, zeigt das Ergebnis von Derivate-Verkäufen, fordert nach Bankmitteilungen zum Import auf, gibt Challenges eine Priorität, die die Liste ordnet, legt Shop-Ausnahmen und Streak-Freezes in zugeklappte Abschnitte mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
 
 #### Alle Änderungen
+
+- **Home-Kalender neu gestaltet: Wochenleiste, Monatsraster, animierter Tag.**
+  Home beginnt jetzt mit dem großen Titel „Übersicht“, dann den Mitteilungen,
+  dann „Willkommen zurück, <Vorname>“ mit dem Level, darunter groß Monat und
+  Jahr (Tipp = heute, Pfeile = vorherige oder nächste Woche bzw. Monat) und ein
+  Umschalter Woche/Monat. Die Wochenansicht ist eine Leiste mit Tages-Pillen
+  von Montag bis Sonntag (Wochentag, Zahl, ein Punkt unter Tagen mit
+  Einträgen, der gewählte Tag in der Stilfarbe gefüllt); Wischen über die
+  Leiste wechselt die Woche. Die Monatsansicht ist ein Raster aus Tageskacheln,
+  bis zu ganzen Wochen aufgefüllt: heute ist umrandet, der gewählte Tag ist
+  gefüllt, ein voller Punkt markiert Termine, ein hohler Challenges. Die Karte
+  des gewählten Tags (Termine und Challenges, darunter Schritte und Buchungen)
+  gleitet und blendet zum neuen Tag um, mit einer wandernden Auswahl-Pille; mit
+  „Bewegung reduzieren“ blendet sie nur ein. Der alte Umschalter Tag/Woche/Monat
+  ist jetzt Woche/Monat, und die Wochentafel aus sieben eingeklappten Karten
+  entfällt. Die Budgetkarte steht jetzt unter der Tageskarte. *Warum:* Der
+  Wunsch nach einer Wochenleiste und einem Monatsraster, deren Auswahl den
+  Tagesinhalt steuert. *Auswirkung:* In der Monatsansicht wählt ein Tipp den
+  Tag (die Karte darunter öffnet den vollen Kalender); Buchungen und Aktivität
+  darunter folgen in der Wochenansicht dem gewählten Tag, in der Monatsansicht
+  dem ganzen Monat. Datumslogik: `HomeCalendar` (LififyCore). Tests:
+  `HomeCalendarTests` (Woche von Montag bis Sonntag, Jahresende, Monatsraster
+  mit Tagen davor und danach, Wechsel um Woche und Monat, Punkte je Tag,
+  Gleitrichtung). Keine Speicheränderung.
+
+- **Gekaufte Belohnungen lassen sich im Wallet zurückgeben.** Unter Wallet >
+  Transaktionen zeigt ein Wischen auf einen Shop-Kauf „Löschen“. Das gibt den
+  Kauf zurück: Coin-Buchung und Kaufeintrag verschwinden, die Coins kommen
+  zurück; eine einmalige Belohnung kehrt in den Shop zurück, und die
+  Abstinenz-Ausnahme, die der Kauf erfasst hat, wird entfernt. Nicht
+  zurückgebbar: verdiente Coins und Streak-Freezes (ein Freeze kann schon
+  verbraucht sein und ist nicht sicher umkehrbar). *Warum:* Ein versehentlicher
+  Kauf ließ sich nicht rückgängig machen. *Auswirkung:* Die Rückgabe liegt ein
+  Wischen entfernt. Logik: `ChallengeService.refund(transaction:context:)` und
+  `isRefundable` in LififyChallenges. Keine Schema- oder Backup-Änderung. Tests:
+  `RewardRefundTests` (Coins zurück, Zeitpreis, einmalige Belohnung zurück,
+  Ausnahme entfernt, verdiente Coins und Freezes abgelehnt).
+
+- **Der Kauf einer Belohnung fragt zuerst.** Ein Tipp auf „Einlösen“ bei einer
+  Belohnung mit festem Preis (auch Abstinenz-Ausnahmen) öffnet dasselbe Fenster
+  wie bei Zeit-Belohnungen: Titel, Preis, „<Belohnung> für <n> Coins einlösen?“
+  und Abbrechen. *Warum:* Ein versehentlicher Tipp buchte sofort Coins.
+  *Auswirkung:* Nur der Tipp im Shop fragt; der automatische Fast-Food-Kauf
+  bucht weiter ohne Dialog, Streak-Freezes bleiben wie sie sind. Keine
+  Änderung am Speicher.
 
 - **Shop: Ausnahmen, Freezes und Verlaufsfarben.** Streak-Freezes und
   Abstinenz-Ausnahmen haben je einen eigenen Abschnitt im Shop, zu bis zum
   Tippen auf die Überschrift; nur die übrigen Belohnungen bleiben im Raster,
-  und ein Shop nur mit Ausnahmen ist nicht leer. Ausnahmen entstehen nur noch
-  über den Abstinenz-Schalter „Ausnahme im Shop“: Die Auswahl im
+  und ein Shop nur mit Ausnahmen ist nicht leer. Der Bereich „Belohnungen“
+  bekommt dieselbe einklappbare Überschrift mit Geschenk-Symbol, standardmäßig
+  offen. Ausnahmen entstehen nur noch über den Abstinenz-Schalter „Ausnahme im
+  Shop“: Die Auswahl im
   Belohnungsformular entfällt, Speichern rührt die Verknüpfung nicht mehr an,
   Löschen entfernt sie weiter. Belohnungen, die über die alte Auswahl
   verknüpft waren, werden beim Start einmalig zum geführten Angebot ihrer
@@ -869,14 +1021,20 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   Challenge, einmalig).
 
 - **Challenges haben eine Priorität.** Jede Challenge ist Niedrig, Mittel
-  oder Hoch, gesetzt im Formular direkt unter der Kategorie, mit einem „i“,
-  das die Regel erklärt. In jedem Abschnitt der Liste (Abstinenz, Sport, jede
-  eigene separate Kategorie, Weitere) steht Hoch zuerst, dann Mittel, dann
+  oder Hoch, gesetzt im Formular direkt unter der Schwierigkeit, mit einem „i“,
+  das die Regel erklärt. Die XP, die ein Abhaken bringt, stehen jetzt unter
+  „Weitere Einstellungen“. In den Challenge-Zeilen steht die Priorität am
+  Anfang, z. B. „Hoch · Wöchentlich - 30 Minuten“; eine einmalige Challenge
+  zeigt nur ihre Priorität und, falls gesetzt, ihre Minuten. In jedem Abschnitt der
+  Liste (Abstinenz, Sport, jede eigene separate Kategorie, Weitere) steht Hoch
+  zuerst, dann Mittel, dann
   Niedrig; bei gleicher Priorität gehen die Titel von A bis Z
   (`ChallengeSections.ordered`). Vorher folgte die Liste dem
   Erstellungsdatum, die neueste zuerst. Angeheftete Challenges bleiben wie
   bisher oben. *Warum:* Wichtige Challenges sollen zwischen vielen anderen
-  nicht untergehen. *Auswirkung:* Die Reihenfolge der Liste richtet sich nach
+  nicht untergehen. Die Priorität steht neben der Schwierigkeit, zu der sie
+  gehört, und die XP braucht man selten im Hauptteil des Formulars.
+  *Auswirkung:* Die Reihenfolge der Liste richtet sich nach
   Priorität und Titel; bestehende Challenges sind Mittel und stehen also nach
   Titel, bis eine Priorität gesetzt wird. *Speicher:* ein neues Feld
   `ChallengeItem.priorityRaw` (Standard `medium`) in Schema V10 mit einer
@@ -898,7 +1056,9 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   80 % des Stundenpreises) oder Aufschlag (ab 2 Stunden 125 %, ab 4 Stunden
   150 %). Der Kauf trägt die gewählte Zeit im Titel, etwa „Gaming · 1 h 30
   min“. *Warum:* Eine Belohnung wie Gaming soll nach ihrer Dauer kosten.
-  *Auswirkung:* Belohnungen mit festem Preis bleiben wie bisher.
+  *Auswirkung:* Belohnungen mit festem Preis bleiben wie bisher. Das Fenster
+  „Zeit wählen“ ist so hoch wie sein Inhalt, ohne Leerraum unter den Knöpfen
+  (`fittingSheet()`).
   *Speicher:* eine neue Link-Art `rewardTiming` (Belohnung → Verlauf), kein
   Schemawechsel; sie gehört zum Challenge-Backup und wird mit ihrer Belohnung
   von `LinkCleanup` entfernt. Test: `TimedRewardTests` (Preis, Kauf,
@@ -953,6 +1113,59 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   Rückkehr nach 15 Minuten. *Speicher:* die Zeit des letzten Abrufs ist ein
   Cache-Eintrag in `AppDefaults` und nicht im Backup. Test:
   `DepotBenchmarkTests` (Vortageskurs, Alter der Kurse).
+- **Zeit des letzten Kurses beim Depot-Gesamtvermögen.** Die Karte
+  „Gesamtvermögen“ im Depot zeigt unten rechts klein und grau „Stand 16.12.2026
+  21:11“. Die Zeit stammt von Yahoo Finance (`regularMarketTime` der
+  Chart-Antwort), nicht vom Start der Aktualisierung; bei mehreren Positionen
+  zählt die neueste, Knock-outs nutzen die Zeit ihres Basiswerts. *Warum:* Die
+  Aktualisierungszeit sagte nichts über die Frische der Kurse. *Auswirkung:*
+  Nach der ersten Aktualisierung nach dem Update erscheint die Zeile, bis dahin
+  bleibt sie ausgeblendet. *Speicher:* ein Cache-Wert in `AppDefaults`
+  (`lifify.prices.lastQuoteTime`); keine Schemaänderung, nicht im Backup
+  (Standard = keine Zeile, wie bisher). Test:
+  `DerivativeDepotImportTests.theQuoteTimeIsShownWithDateAndMinutes` (Format).
+
+- **Gekaufte Knock-outs sind Käufe, keine Geschenke.** Ein
+  Trade-Republic-Knock-out (z. B. „Long 25.447,4005 Pt.“) wurde als
+  „Depotgeschenk“ mit Kaufpreis 0,00 EUR und falschem Datum importiert. Ursache:
+  Die Zeitleistenzeile eines Derivats trägt die ISIN des Basiswerts und ist kein
+  Handel; daher passte kein Kauf zur eigenen ISIN des Produkts, und die Position
+  galt als Geschenk, datiert nach einer fremden Geschenkzeile. Jetzt bekommt eine
+  Derivat-Position einen Posten zum durchschnittlichen Einstandskurs und zum
+  Datum ihres Kaufs in der Zeitleiste (Zuordnung über den Produktnamen); ohne
+  passende Zeile ein einfacher Bestandsposten, nie ein Geschenk. Die
+  Cash-Buchung bleibt, echte Geschenke werden weiter erkannt. *Auswirkung:* Die
+  nächste Trade-Republic-Synchronisierung ersetzt den früheren Import komplett;
+  falsche Positionen korrigieren sich also durch erneutes Synchronisieren.
+  *Speicher:* keine Schemaänderung. Tests: `DerivativeDepotImportTests` (Kauf zu
+  Kurs und Datum, kein Geschenk ohne Handelszeile, echtes Geschenk bleibt, zweiter
+  Abgleich idempotent).
+
+- **Tagesabschluss nur von 20:00 bis 03:00.** Home bietet den Tagesabschluss ab
+  20:00 an und lässt ihn bis 03:00 des Folgetags offen. Nach Mitternacht gilt er
+  für den Abend davor: um 01:00 geöffnet, bewertet und hakt er den Vortag ab
+  (Bewertung, Mahlzeiten, offene Challenges). *Warum:* Er kam ab 18:00 und immer
+  für „heute“. *Auswirkung:* Die Regel steht in einer Funktion,
+  `EveningWrapUp.targetDay(at:)`, die Home und der Tagesabschluss nutzen. Die
+  Uhrzeit der Mitteilung bleibt wählbar, liegt aber nie vor 20:00: eine frühere
+  gespeicherte oder eingegebene Zeit zählt als 20:00 (`EveningWrapUp.clamped`);
+  die Mitteilungszeit erweitert das Fenster nicht mehr. Tests:
+  `DayRatingTests` (19:59 geschlossen, 20:00 und 02:59 des Folgetags offen für
+  den Vortag, 03:00 geschlossen; Begrenzung). Einstellungsschlüssel unverändert,
+  keine Migration.
+
+- **Laufendes Training: Muskel-Kachel, Abstand, Abbruch-Rückfrage, Startgewicht.**
+  Jede Übung, im laufenden Training und in der Plan-Detailansicht, zeigt die
+  Hauptmuskelgruppe als farbige Kachel links von „Pause …“, und zwischen den
+  Übungen ist mehr Abstand. Das X fragt jetzt immer „Bist du sicher, dass du das
+  aktuelle Training abbrechen willst?“ (Bestätigen: Training abbrechen;
+  Abbrechen: Weiter trainieren); Bestätigen verlässt ohne Speichern.
+  Vorbelegte Satzgewichte sind das häufige Gewicht, höchstens das der letzten
+  Session für diesen Satz. *Warum:* Ein häufiges Gewicht über der letzten Session
+  widersprach dem Vorschlag (letztes Topgewicht + Schritt). *Auswirkung:* zuletzt
+  24 kg × 8, häufig 24/26/26: Sätze starten bei 24 kg, der Vorschlag ist 26,5 kg.
+  Keine Speicheränderung. Test: `WorkoutStartWeightTests`.
+
 - **Spätere Level dauern länger.** Die XP-Kurve bleibt bis Level 50 bei
   20 × (Level − 1)^1,6; kein Level bis 50 ändert sich. Ab Level 50 steigt der
   Exponent auf 1,7, ab 100 auf 1,8 und ab 150 auf 1,9. Jeder Abschnitt setzt
@@ -1028,6 +1241,11 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   Test: `ImportReminderTests` (erscheint nach einer Mitteilung, x bis zur
   nächsten Mitteilung, Import blendet aus, Schalter aus, PayPal und Dubletten
   nie, Backup-Kreislauf), `BackupCompletenessTests`, `MembershipTests`.
+
+- **Kein Text „Mit Kalender … verknüpft“ bei Challenges auf Home.** Die
+  Challenge-Zeilen im Home-Kalender zeigen den Text nicht mehr. *Warum:* Die
+  Termin-Zeilen zeigen die Verknüpfung schon. *Auswirkung:* Auf der
+  Challenge-Seite bleibt der Text.
 
 - **Infoblasen in Zeilen, mit fetten Stichworten.** Jeder Text hinter einem
   „i“ ist in Zeilen geteilt (was es tut, die Regel, ein Beispiel) und setzt

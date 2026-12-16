@@ -372,6 +372,13 @@ sale 180 € → +30 €. A sale with no earlier buy shows no result. Stock lots
 take priority, and the depot's time-weighted return does not include
 derivatives.
 
+A knock-out position is never a gift. Its lot uses the average buy-in price and
+the date of the timeline buy with the same product title, because the timeline
+row carries the underlying's ISIN. Without a matching row it gets a plain
+opening lot. The net worth card of the depot shows "As of <date and time>", the
+newest Yahoo Finance quote time of all positions; the card hides the line until
+a refresh has stored a quote time.
+
 ### Savings plans
 
 - A savings plan comes from the executions in the statement.
@@ -1605,6 +1612,14 @@ steht unter „Geschlossene Derivate“; der nächste Kauf beginnt eine neue.
 Beispiel: Kauf 100 €, Kauf 50 €, Verkauf 180 € → +30 €. Ein Verkauf ohne
 früheren Kauf zeigt kein Ergebnis. Aktien-Lots haben Vorrang, und die
 zeitgewichtete Depotrendite enthält keine Derivate.
+
+Eine Knock-out-Position ist nie ein Geschenk. Ihr Posten nutzt den
+durchschnittlichen Einstandskurs und das Datum des Kaufs in der Zeitleiste mit
+gleichem Produktnamen, weil die Zeile die ISIN des Basiswerts trägt. Ohne
+passende Zeile bekommt sie einen einfachen Bestandsposten. Die Karte
+Gesamtvermögen im Depot zeigt „Stand <Datum Uhrzeit>“, die neueste Kurszeit von
+Yahoo Finance aller Positionen; bis ein Abruf eine Kurszeit gespeichert hat,
+blendet die Karte die Zeile aus.
 
 ### Sparpläne
 

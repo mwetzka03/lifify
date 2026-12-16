@@ -35,15 +35,30 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func homeOffersTheWrapUpFromSixOrTheEarlierNoticeTime() async throws {
+        @Test func theWrapUpOpensAtEightAndCoversTheEveningUntilThreeTheNextMorning() {
+            let calendar = Calendar.current
+            let day = calendar.startOfDay(for: date(2026, 3, 4, 12))
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 4, 19, 59)) == nil)
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 4, 20)) == day)
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 4, 23, 59)) == day)
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 5, 0, 0)) == day)
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 5, 2, 59)) == day)
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 5, 3)) == nil)
+            #expect(EveningWrapUp.targetDay(at: date(2026, 3, 5, 12)) == nil)
+            #expect(EveningWrapUp.isEvening(date(2026, 3, 5, 1)))
+            #expect(!EveningWrapUp.isEvening(date(2026, 3, 4, 18)))
+        }
+
+        @Test func aNoticeTimeBeforeEightCountsAsEightAndTheSettingsStayInTheBackup() async throws {
             try await withTestStore { store in
-                #expect(!EveningWrapUp.isEvening(date(2026, 3, 4, 17)))
-                #expect(EveningWrapUp.isEvening(date(2026, 3, 4, 18)))
+                #expect(EveningWrapUp.clamped(hour: 17, minute: 15) == (20, 0))
+                #expect(EveningWrapUp.clamped(hour: 21, minute: 45) == (21, 45))
                 store.defaults.set(true, forKey: EveningWrapUp.enabledKey)
                 store.defaults.set(17, forKey: EveningWrapUp.hourKey)
                 store.defaults.set(15, forKey: EveningWrapUp.minuteKey)
-                #expect(EveningWrapUp.isEvening(date(2026, 3, 4, 17, 20)))
-                #expect(EveningWrapUp.clock.hour == 17 && EveningWrapUp.clock.minute == 15)
+                #expect(EveningWrapUp.clock.hour == 20 && EveningWrapUp.clock.minute == 0)
+                // The notice time no longer widens the window: 18:00 stays closed.
+                #expect(!EveningWrapUp.isEvening(date(2026, 3, 4, 18)))
                 #expect(BackupDefaults.belongs(EveningWrapUp.hourKey, to: .all))
                 #expect(!BackupDefaults.belongs(EveningWrapUp.hourKey, to: .finance))
             }

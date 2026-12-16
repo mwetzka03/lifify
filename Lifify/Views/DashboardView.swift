@@ -301,7 +301,8 @@ struct DashboardView: View {
             let change = overview.portfolioChange(basis: portfolioBasis, unit: portfolioUnit)
             NetWorthHeader(
                 cents: HoldingMaintenance.marketValue(of: holdings, through: period.depotValuationDay()),
-                caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true
+                caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true,
+                priceTime: MarketDataService.lastQuoteTime
             )
             .financeCard()
             PortfolioElementsView(accountID: nil, showsValueHeader: false, path: path)
@@ -438,7 +439,7 @@ struct DashboardView: View {
         Group {
             if filters.showsDepot {
                 let change = overview.portfolioChange(basis: portfolioBasis, unit: portfolioUnit)
-                NetWorthHeader(cents: forecast.netWorth, caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true)
+                NetWorthHeader(cents: forecast.netWorth, caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true, priceTime: MarketDataService.lastQuoteTime)
             } else {
                 NetWorthHeader(cents: forecast.netWorth, caption: overview.netWorthCaption(period), captionColor: .secondary, boldCaption: false)
             }
@@ -648,6 +649,8 @@ private struct NetWorthHeader: View {
     let caption: String
     let captionColor: Color
     let boldCaption: Bool
+    /// The provider's time of the latest price, shown small at the bottom right when the depot is included.
+    var priceTime: Date?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -660,6 +663,12 @@ private struct NetWorthHeader: View {
             Text(caption)
                 .font(boldCaption ? .subheadline.bold() : .subheadline)
                 .foregroundStyle(captionColor)
+            if let priceTime {
+                Text(Strings.Finance.priceAsOf(AppDate.numericWithTime(priceTime)))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
     }
 }

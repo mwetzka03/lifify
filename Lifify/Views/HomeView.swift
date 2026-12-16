@@ -20,14 +20,16 @@ struct HomeView: View {
     @Query private var completions: [ChallengeCompletion]
     @Query private var transactions: [CoinTransaction]
     @Query private var rewards: [RewardItem]
-    @State private var mode = ChallengeCalendarViewMode.day
+    @State private var mode = HomeCalendarMode.week
+    /// Whether the last day change went to a later day, so the day content slides in from the right.
+    @State private var slidesForward = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedDate = AppClock.now
     @State private var pendingDuration: PendingDuration?
     /// The tapped challenge waiting for its yes.
     @State private var checkOff: CheckOffRequest?
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
-    @State private var expandedWeekday: Date?
     @State private var popupMemo = RenderMemo<PopupKey, [HomePopup]>()
     /// Bumped when a notice is closed, so the list is built again.
     @State private var dismissRevision = 0
@@ -66,7 +68,8 @@ struct HomeView: View {
                 let _ = developerMode
                 let _ = developerDay
                 let _ = birthRaw
-                welcomeBox(homePopups)
+                noticesBox(homePopups)
+                greetingRow
                 if let birth = UserProfile.birth(), BirthdayBonus.isBirthday(birth, on: AppClock.now) {
                     Label(
                         Strings.General.happyBirthday500CoinsAreIn,
@@ -87,6 +90,9 @@ struct HomeView: View {
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                calendarHeader
+                calendarPicker
+                dayPanel
                 let snapshot = budget
                 NavigationLink {
                     BudgetBreakdownView()
@@ -101,45 +107,15 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
 
-                Picker(Strings.General.period, selection: $mode) {
-                    ForEach(ChallengeCalendarViewMode.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .tint(paletteAccent)
-
-                HStack {
-                    Button { move(by: -1) } label: { Image(systemName: "chevron.left") }
-                    Spacer()
-                    Button {
-                        withAnimation { selectedDate = AppClock.now }
-                    } label: {
-                        Text(periodTitle)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                    }
-                    Spacer()
-                    Button { move(by: 1) } label: { Image(systemName: "chevron.right") }
-                }
-                .tint(paletteAccent)
-
-                Group {
-                    switch mode {
-                    case .day:
-                        dayView
-                    case .week:
-                        weekView
-                    case .month:
-                        monthView
-                    }
-                }
-
-                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode == .day, showsTrainings: mode != .month)
+                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode == .week, showsTrainings: mode != .month)
 
                 periodBookings
             }
             .padding()
         }
         .appGlassCanvas()
+        .navigationTitle(Strings.General.homeOverview)
+        .navigationBarTitleDisplayMode(.large)
         .onAppear {
             ChallengeService.commitFreezes(for: challenges, completions: completions, events: calendarEvents, on: AppClock.now)
             AbstinenceService.settle(context: context)
@@ -193,25 +169,13 @@ struct HomeView: View {
     }
 
 
+    /// The selected day: its events and challenges in one card that opens the full calendar.
     private var dayView: some View {
         NavigationLink {
             ChallengeCalendarView(initialDate: selectedDate, initialMode: .day)
         } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(AppDate.weekdayAndNumeric(selectedDate))
-                        .appText(.value)
-                    Spacer()
-                    if AppClock.isToday(selectedDate) {
-                        Text(Strings.General.today)
-                            .font(.caption.bold())
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color.red, in: Capsule())
-                    }
-                }
-                Divider()
+            VStack(alignment: .leading, spacing: 14) {
+                dayHeader
                 let dayEvents = events(on: selectedDate)
                 let dayChallenges = dueChallenges(on: selectedDate)
                 if dayEvents.isEmpty && dayChallenges.isEmpty {
@@ -222,22 +186,8 @@ struct HomeView: View {
                     )
                 } else {
                     agendaSection(Strings.General.events, systemImage: "calendar", isEmpty: dayEvents.isEmpty) {
-                        ForEach(dayEvents.prefix(5)) { event in
-                            HStack {
-                                Text(event.isAllDay ? Strings.General.allDay : AppDate.time(event.startDate))
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 58, alignment: .leading)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Label(event.title, systemImage: event.icon)
-                                    if let text = eventChallengeCaption(event) {
-                                        Text(text)
-                                            .font(.caption2)
-                                            .appAccentForeground()
-                                    }
-                                }
-                                Spacer()
-                            }
+                        VStack(spacing: 6) {
+                            ForEach(dayEvents.prefix(5)) { eventRow($0) }
                         }
                     }
                     agendaSection(Strings.General.challenges, systemImage: "target", isEmpty: dayChallenges.isEmpty) {
@@ -247,27 +197,52 @@ struct HomeView: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(.primary)
-            .padding()
-            .frame(maxWidth: .infinity, minHeight: 300, alignment: .topLeading)
-            .appGlassCard(radius: 18)
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+            .appGlassCard(radius: 22)
         }
         .buttonStyle(.plain)
     }
 
-    private var weekView: some View {
-        VStack(spacing: 7) {
-            ForEach(ChallengeService.days(for: .week, around: selectedDate), id: \.timeIntervalSinceReferenceDate) { day in
-                WeekDayCard(
-                    day: day,
-                    expanded: isExpanded(day),
-                    eventCount: events(on: day).count,
-                    challengeCount: dueChallenges(on: day).count,
-                    onToggle: { toggleWeekday(day) }
-                ) {
-                    dayDetails(day)
-                }
+    /// The weekday and date of the selected day, with a "Today" mark.
+    private var dayHeader: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(AppDate.weekdayWide(selectedDate)).appText(.screenTitle)
+                Text(AppDate.numeric(selectedDate)).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if AppClock.isToday(selectedDate) {
+                Text(Strings.General.today)
+                    .font(.caption.bold())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(paletteAccent, in: Capsule())
             }
         }
+    }
+
+    /// One event as a tinted tile: its time, title, and the challenges it carries.
+    private func eventRow(_ event: ChallengeCalendarEvent) -> some View {
+        HStack(spacing: 10) {
+            Text(event.isAllDay ? Strings.General.allDay : AppDate.time(event.startDate))
+                .font(.caption.monospacedDigit().weight(.semibold))
+                .foregroundStyle(paletteAccent)
+                .frame(width: 58, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Label(event.title, systemImage: event.icon)
+                if let text = eventChallengeCaption(event) {
+                    Text(text)
+                        .font(.caption2)
+                        .appAccentForeground()
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(paletteAccent.opacity(0.09), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     /// A day's challenges: the ordinary ones with how they repeat, then those that repeat every day
@@ -291,7 +266,8 @@ struct HomeView: View {
         AgendaChallengeRow(
             icon: IconPreferenceStore.icon(for: challenge.id, fallback: "target"),
             title: challenge.title,
-            caption: homeCalendarCaption(challenge),
+            // The event rows already show the link, so Home leaves out the "linked to calendar" caption.
+            caption: nil,
             recurrence: challenge.recurrence == .daily ? nil : RecurrenceText.describe(challenge),
             coins: challenge.rewardCoins,
             streak: StreakSettings.isEnabled(for: challenge.id)
@@ -301,129 +277,116 @@ struct HomeView: View {
         )
     }
 
-    /// Expands or collapses a weekday.
-    private func toggleWeekday(_ day: Date) {
-        let start = Calendar.current.startOfDay(for: day)
-        if let expandedWeekday, Calendar.current.isDate(expandedWeekday, inSameDayAs: start) {
-            self.expandedWeekday = nil
-        } else {
-            expandedWeekday = start
+    // MARK: - Calendar
+
+    /// The visible days of the calendar view: the week, or the whole month grid.
+    private var visibleDays: [Date] {
+        mode == .week
+            ? HomeCalendar.week(around: selectedDate)
+            : HomeCalendar.monthGrid(around: selectedDate).map(\.date)
+    }
+
+    /// The dots of the visible days, read once per drawing.
+    private var dayMarks: [Date: HomeDayMarks] {
+        HomeCalendar.marks(
+            for: visibleDays,
+            hasEvents: { !events(on: $0).isEmpty },
+            hasChallenges: { !dueChallenges(on: $0).isEmpty }
+        )
+    }
+
+    /// The period shown large, with the way to today and to the previous and next week or month.
+    private var calendarHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Button { select(AppClock.now) } label: {
+                    Text(HomeCalendar.title(for: selectedDate))
+                        .font(.largeTitle.weight(.bold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .buttonStyle(.plain)
+                Spacer(minLength: 0)
+                Button { move(by: -1) } label: { Image(systemName: "chevron.left") }
+                Button { move(by: 1) } label: { Image(systemName: "chevron.right") }
+            }
+            .tint(paletteAccent)
+            Picker(Strings.General.period, selection: $mode.animation(.snappy)) {
+                ForEach(HomeCalendarMode.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .tint(paletteAccent)
         }
     }
 
-    /// Says whether a weekday is expanded.
-    private func isExpanded(_ day: Date) -> Bool {
-        guard let expandedWeekday else { return false }
-        return Calendar.current.isDate(expandedWeekday, inSameDayAs: day)
-    }
-
-    /// A weekday's details.
-    private func dayDetails(_ day: Date) -> some View {
-        let dayEvents = events(on: day)
-        let dayChallenges = dueChallenges(on: day)
-        return VStack(alignment: .leading, spacing: 8) {
-            if dayEvents.isEmpty && dayChallenges.isEmpty {
-                Text(Strings.General.noEntries)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            if !dayEvents.isEmpty {
-                Text(Strings.General.events)
-                    .font(.caption.bold())
-                    .foregroundStyle(.secondary)
-                ForEach(dayEvents) { event in
-                    HStack {
-                        Text(event.isAllDay ? Strings.General.allDay : AppDate.time(event.startDate))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 58, alignment: .leading)
-                        Text(event.title)
-                        Spacer()
-                    }
-                    .font(.subheadline)
-                }
-            }
-            if !dayChallenges.isEmpty {
-                Text(Strings.General.challenges)
-                    .font(.caption.bold())
-                    .foregroundStyle(.secondary)
-                challengeList(dayChallenges, on: day)
-                    .font(.subheadline)
-            }
-        }
-    }
-
-    private var monthView: some View {
-        VStack(spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 4) {
-                ForEach(Array(AppDate.veryShortWeekdaysMondayFirst.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol).font(.caption2).foregroundStyle(.secondary)
-                }
-                ForEach(Array(monthGrid.enumerated()), id: \.offset) { _, date in
-                    if let date {
-                        NavigationLink {
-                            ChallengeCalendarView(initialDate: date, initialMode: .day)
-                        } label: {
-                            VStack(spacing: 3) {
-                                Text(AppDate.day(date))
-                                    .font(.subheadline)
-                                    .foregroundStyle(AppClock.isToday(date) ? .white : .primary)
-                                    .frame(width: 28, height: 28)
-                                    .background(AppClock.isToday(date) ? Color.red : .clear, in: Circle())
-                                HStack(spacing: 2) {
-                                    if !events(on: date).isEmpty {
-                                        Circle().fill(paletteAccent).frame(width: 4, height: 4)
-                                    }
-                                    if !dueChallenges(on: date).isEmpty {
-                                        Circle().stroke(paletteAccent, lineWidth: 1).frame(width: 4, height: 4)
-                                    }
-                                }
-                                .frame(height: 5)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 42)
-                        }
-                        .buttonStyle(.plain)
-                    } else {
-                        Color.clear.frame(height: 42)
-                    }
-                }
-            }
-            HStack(spacing: 14) {
-                Label(Strings.General.events, systemImage: "circle.fill").foregroundStyle(paletteAccent)
-                Label(Strings.General.challenges, systemImage: "circle").foregroundStyle(paletteAccent)
-                Spacer()
-            }
-            .font(.caption)
-        }
-        .padding(10)
-        .appGlassCard(radius: 16)
-    }
-
-    /// The welcome and the notices in one box: the greeting on top, then each notice as a tile
-    /// under one "Notices" heading, so they read as part of the welcome. The caller builds the list
-    /// once per drawing, since each build checks every challenge's streak.
+    /// The week strip or the month grid.
     @ViewBuilder
-    private func welcomeBox(_ popups: [HomePopup]) -> some View {
+    private var calendarPicker: some View {
+        let marks = dayMarks
+        switch mode {
+        case .week:
+            HomeWeekStrip(
+                days: HomeCalendar.week(around: selectedDate), selected: $selectedDate, marks: marks,
+                onSelect: select, onSwipe: move(by:)
+            )
+        case .month:
+            HomeMonthGrid(
+                days: HomeCalendar.monthGrid(around: selectedDate), selected: $selectedDate, marks: marks,
+                onSelect: select, onSwipe: move(by:)
+            )
+        }
+    }
+
+    /// The selected day's content; a new day slides in from the side it lies on.
+    private var dayPanel: some View {
+        let day = Calendar.current.startOfDay(for: selectedDate)
+        return ZStack {
+            dayView
+                .id(day)
+                .transition(dayTransition)
+        }
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : .snappy(duration: 0.35), value: day)
+    }
+
+    /// Slide and fade toward the new day, or a plain fade with Reduce Motion.
+    private var dayTransition: AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let into: Edge = slidesForward ? .trailing : .leading
+        let out: Edge = slidesForward ? .leading : .trailing
+        return .asymmetric(
+            insertion: .move(edge: into).combined(with: .opacity),
+            removal: .move(edge: out).combined(with: .opacity)
+        )
+    }
+
+    /// Selects a day. The direction is set first, in its own pass, so the day that leaves uses it too.
+    private func select(_ date: Date) {
+        slidesForward = HomeCalendar.slidesForward(from: selectedDate, to: date)
+        Task { @MainActor in selectedDate = date }
+    }
+
+    /// The notices in one box under one "Notices" heading, each as a tile. The caller builds the
+    /// list once per drawing, since each build checks every challenge's streak.
+    @ViewBuilder
+    private func noticesBox(_ popups: [HomePopup]) -> some View {
         let wrapUp = showsWrapUp
         let count = popups.count + (wrapUp ? 1 : 0)
-        if !userName.isEmpty || count > 0 {
+        if count > 0 {
             VStack(alignment: .leading, spacing: 12) {
-                if !userName.isEmpty { welcomeRow }
-                if count > 0 {
-                    if !userName.isEmpty { Divider() }
-                    noticeHeading(count: count)
-                    ForEach(popups) { popupCard($0) }
-                    if wrapUp { wrapUpTile }
-                }
+                noticeHeading(count: count)
+                ForEach(popups) { popupCard($0) }
+                if wrapUp { wrapUpTile }
             }
             .padding(14)
             .appGlassCard(radius: 22)
         }
     }
 
-    /// Whether the evening wrap-up waits: in the evening, before the day is rated.
+    /// Whether the evening wrap-up waits: from 20:00 to 03:00, before that evening's day is rated.
     private var showsWrapUp: Bool {
-        EveningWrapUp.isEvening(AppClock.now) && DayRatingStore.rating(on: AppClock.now.dayKey) == nil
+        guard let day = EveningWrapUp.targetDay(at: AppClock.now) else { return false }
+        return DayRatingStore.rating(on: day.dayKey) == nil
     }
 
     /// The tile that starts the evening wrap-up.
@@ -447,16 +410,22 @@ struct HomeView: View {
         .buttonStyle(.bouncy)
     }
 
+    /// The first word of the profile name.
+    private var firstName: String {
+        userName.split(separator: " ").first.map(String.init) ?? ""
+    }
+
     /// "Willkommen zurück, Name" with the level.
-    private var welcomeRow: some View {
+    private var greetingRow: some View {
         HStack(spacing: 10) {
-            Image(systemName: "hand.wave.fill")
-                .foregroundStyle(style.accent)
-            Text("\(Strings.General.welcomeBack), \(userName)")
+            Text(firstName.isEmpty ? Strings.General.welcomeBack : "\(Strings.General.welcomeBack), \(firstName)")
                 .appText(.screenTitle)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
             levelBadge
             Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// "Notices" with the bell and the count.
@@ -666,16 +635,6 @@ struct HomeView: View {
     private func abstinenceNoticeLine(_ notice: AbstinenceNotice) -> String {
         guard let milestone = AbstinenceMilestone(rawValue: notice.milestone) else { return notice.milestone }
         return "\(milestone.label). \(AbstinenceCheer.line(for: milestone))"
-    }
-
-    /// Describes a challenge's linked events.
-    private func homeCalendarCaption(_ challenge: ChallengeItem) -> String? {
-        let linked = ChallengeTimeStore.linkedEvents(for: challenge.id, in: calendarEvents)
-        return LinkCaption.calendar(
-            titles: linked.map(\.title),
-            count: linked.count,
-            singleDate: linked.count == 1 ? linked.first?.startDate : nil
-        )
     }
 
     /// Describes the days until a reward.
@@ -889,17 +848,14 @@ struct HomeView: View {
             .sorted { $0.date > $1.date }
     }
 
+    /// The span of the bookings and the activity below: the selected day in the week view, the
+    /// whole month in the month view.
     private var periodRange: (start: Date, end: Date) {
         let calendar = Calendar.current
         switch mode {
-        case .day:
+        case .week:
             let start = calendar.startOfDay(for: selectedDate)
             return (start, calendar.date(byAdding: .day, value: 1, to: start)!)
-        case .week:
-            let days = ChallengeService.days(for: .week, around: selectedDate)
-            let start = calendar.startOfDay(for: days.first ?? selectedDate)
-            let last = calendar.startOfDay(for: days.last ?? selectedDate)
-            return (start, calendar.date(byAdding: .day, value: 1, to: last)!)
         case .month:
             let start = calendar.date(from: calendar.dateComponents([.year, .month], from: selectedDate))
                 ?? calendar.startOfDay(for: selectedDate)
@@ -908,26 +864,7 @@ struct HomeView: View {
     }
 
     private var periodTitle: String {
-        switch mode {
-        case .day:
-            return AppDate.weekdayAndNumeric(selectedDate)
-        case .week:
-            let days = ChallengeService.days(for: .week, around: selectedDate)
-            return AppDate.range(from: days.first ?? selectedDate, to: days.last ?? selectedDate)
-        case .month:
-            return AppDate.monthYear(selectedDate)
-        }
-    }
-
-    private var monthGrid: [Date?] {
-        let calendar = Calendar.current
-        let first = calendar.date(from: calendar.dateComponents([.year, .month], from: selectedDate))!
-        let weekday = calendar.component(.weekday, from: first)
-        let leading = weekday == 1 ? 6 : weekday - 2
-        let days = calendar.range(of: .day, in: .month, for: first) ?? 1..<2
-        return Array(repeating: nil, count: leading) + days.map {
-            calendar.date(byAdding: .day, value: $0 - 1, to: first)
-        }
+        mode == .week ? AppDate.weekdayAndNumeric(selectedDate) : AppDate.monthYear(selectedDate)
     }
 
     /// One titled agenda section.
@@ -967,12 +904,9 @@ struct HomeView: View {
         ChallengeService.agenda(challenges, on: day, completions: completions)
     }
 
-    /// Moves the shown week.
+    /// Moves the shown week or month.
     private func move(by value: Int) {
-        let component: Calendar.Component = mode == .day ? .day : (mode == .week ? .weekOfYear : .month)
-        if let date = Calendar.current.date(byAdding: component, value: value, to: selectedDate) {
-            withAnimation { selectedDate = date }
-        }
+        select(HomeCalendar.move(selectedDate, mode: mode, by: value))
     }
 }
 
@@ -1119,73 +1053,6 @@ private struct PeriodTransactionsView: View {
         .appGlassList()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// String list helpers.
-private extension Array where Element == String {
-    var shiftedForMonday: [String] {
-        guard count == 7 else { return self }
-        return Array(self[1...]) + [self[0]]
-    }
-}
-
-/// One day of the week board.
-private struct WeekDayCard<Details: View>: View {
-    let day: Date
-    let expanded: Bool
-    let eventCount: Int
-    let challengeCount: Int
-    let onToggle: () -> Void
-    @ViewBuilder var details: () -> Details
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: expanded ? 8 : 0) {
-            Button {
-                Task { @MainActor in
-                    onToggle()
-                }
-            } label: {
-                HStack(spacing: 12) {
-                    VStack {
-                        Text(AppDate.weekdayShort(day))
-                            .font(.caption)
-                        Text(AppDate.day(day))
-                            .appText(.value)
-                            .foregroundStyle(AppClock.isToday(day) ? .red : .primary)
-                    }
-                    .frame(width: 44)
-                    Divider()
-                    Label("\(eventCount)", systemImage: "calendar")
-                    Label("\(challengeCount)", systemImage: "target")
-                    Spacer(minLength: 0)
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .foregroundStyle(.secondary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(WeekToggleButtonStyle())
-            Group {
-                if expanded {
-                    details()
-                }
-            }
-            .animation(.easeInOut(duration: 0.22), value: expanded)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .appGlassCard(radius: 13)
-    }
-}
-
-/// The press style of a weekday.
-private struct WeekToggleButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.55 : 1)
     }
 }
 

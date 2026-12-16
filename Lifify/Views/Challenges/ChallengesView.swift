@@ -983,9 +983,13 @@ struct ChallengesView: View {
     /// The text column of a tile: schedule with minutes, the linked events, and the notes.
     private func metaLines(_ challenge: ChallengeItem, linked: [ChallengeCalendarEvent], note: String?, doneNote: String?) -> some View {
         let minutes = ChallengeTimeStore.minutes(for: challenge.id)
-        let schedule = ChallengeCardCopy.scheduleLine(recurrence: RecurrenceText.describe(challenge) ?? challenge.recurrence.label, minutes: minutes)
+        let caption = ChallengeRowCaption.text(
+            priority: challenge.priority,
+            recurrence: RecurrenceText.describe(challenge),
+            minutes: minutes
+        )
         return VStack(alignment: .leading, spacing: 2) {
-            scheduleText(schedule, minutes: minutes)
+            scheduleText(caption, minutes: minutes)
             if let caption = LinkCaption.calendar(
                 titles: linked.map(\.title),
                 count: linked.count,
@@ -1029,13 +1033,18 @@ struct ChallengesView: View {
         style.accent
     }
 
-    /// The schedule line with its minutes highlighted.
+    /// The caption line with its minutes highlighted, from the " - " before them or, for a
+    /// one-time challenge, from the minutes alone.
     @ViewBuilder
     private func scheduleText(_ schedule: String, minutes: Int?) -> some View {
-        let marker = " - "
-        if (minutes ?? 0) > 0, let range = schedule.range(of: marker) {
-            let head = String(schedule[..<range.lowerBound])
-            let tail = String(schedule[range.lowerBound...])
+        let label = minutes.map { ChallengeCardCopy.minutesLabel($0) } ?? ""
+        let start = label.isEmpty ? nil : (
+            schedule.range(of: " - " + label, options: .backwards)?.lowerBound
+                ?? schedule.range(of: label, options: .backwards)?.lowerBound
+        )
+        if let start {
+            let head = String(schedule[..<start])
+            let tail = String(schedule[start...])
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(head)
                 Text(tail)

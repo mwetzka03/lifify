@@ -160,12 +160,12 @@ public final class WorkoutStore: ObservableObject {
         for exerciseIndex in plan.exercises.indices {
             let code = plan.exercises[exerciseIndex].code
             for setIndex in plan.exercises[exerciseIndex].sets.indices {
-                guard let frequent = WorkoutProgress.frequentWeight(
+                guard let start = WorkoutProgress.startWeight(
                     sessions: history,
                     exerciseCode: code,
                     setIndex: setIndex
                 ) else { continue }
-                plan.exercises[exerciseIndex].sets[setIndex].weightKg = frequent
+                plan.exercises[exerciseIndex].sets[setIndex].weightKg = start
             }
         }
         plan.updatedAt = .now

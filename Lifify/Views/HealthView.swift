@@ -338,9 +338,7 @@ struct WorkoutPlanDetailView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(ExerciseName.formatted(exercise.name))
                                             .font(.title3.weight(.semibold))
-                                        Text("\(Strings.Health.rest) \(WorkoutFormat.rest(exercise.restSeconds))")
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
+                                        ExerciseMetaLine(code: exercise.code, restSeconds: exercise.restSeconds)
                                     }
                                 }
                                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in

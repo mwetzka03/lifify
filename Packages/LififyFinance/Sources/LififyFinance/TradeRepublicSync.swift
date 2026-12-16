@@ -175,6 +175,8 @@ public enum TradeRepublicMove: Equatable {
     case cash(id: String, date: Date, title: String, amountCents: Int, statementType: String)
     case grant(id: String, date: Date, title: String, isin: String, name: String, quantity: Double, amountCents: Int, statementType: String)
     case shares(id: String, date: Date, isin: String, name: String, quantity: Double, unitCents: Int)
+    /// A derivative bought on the timeline. Its cash booking already exists, so only the lot is added.
+    case derivativeBuy(id: String, date: Date, isin: String, name: String, quantity: Double, unitCents: Int)
     case buy(id: String, date: Date, title: String, isin: String, name: String, quantity: Double, amountCents: Int, savingsPlan: Bool)
     case sale(id: String, date: Date, title: String, isin: String, name: String, quantity: Double, amountCents: Int)
     case drop(isin: String)
@@ -867,6 +869,10 @@ public enum TradeRepublicSync {
         }
         let rest = position.quantity - (holding?.quantity ?? 0) - covered
         guard rest > 0.001 else { return covered }
+        if TradeRepublicTimeline.isDerivative(name) {
+            appendDerivativeBuy(position: position, name: name, rest: rest, history: history, now: now, into: &moves)
+            return covered + rest
+        }
         let oldest = sized.map(\.date).min() ?? history.map(\.date).min() ?? now
         let date = Calendar.current.date(byAdding: .day, value: -1, to: oldest) ?? oldest
         let cost = position.averageBuyInCents ?? 0
@@ -900,6 +906,51 @@ public enum TradeRepublicSync {
         return covered + rest
     }
 
+    /// Adds the lot of a derivative position at its real price and purchase date.
+    ///
+    /// Derivative trades carry the underlying's ISIN in the timeline, so they never match the product's own
+    /// ISIN; they are matched by the product title instead. Without a matching trade the average buy-in is
+    /// still shown as a plain opening lot, never as a gift.
+    ///
+    /// - Parameters:
+    ///   - position: The live derivative position.
+    ///   - name: The product title.
+    ///   - rest: The shares not yet in the depot.
+    ///   - history: The whole timeline.
+    ///   - now: The current time, used when nothing else dates the lot.
+    ///   - moves: The list the lot is appended to.
+    private static func appendDerivativeBuy(
+        position: TradeRepublicPosition,
+        name: String,
+        rest: Double,
+        history: [TradeRepublicActivity],
+        now: Date,
+        into moves: inout [TradeRepublicMove]
+    ) {
+        let symbol = position.isin.uppercased()
+        let unit = position.averageBuyInCents ?? 0
+        let buys = history.filter { derivativeBuy($0, name: name) }.sorted { $0.date < $1.date }
+        guard unit > 0 else { return }
+        if let first = buys.first {
+            moves.append(.derivativeBuy(id: "derivative-\(symbol)", date: first.date, isin: symbol, name: name, quantity: rest, unitCents: unit))
+        } else {
+            moves.append(.shares(id: "open-\(symbol)", date: now, isin: symbol, name: name, quantity: rest, unitCents: unit))
+        }
+    }
+
+    /// Says whether the activity is a cash-out purchase of the derivative with this product title.
+    static func derivativeBuy(_ item: TradeRepublicActivity, name: String) -> Bool {
+        guard item.amountCents < 0, !item.isGrant, isDerivativeTitle(item.title, matches: name) else { return false }
+        return item.eventType.uppercased().contains("TRADE") || item.statementType.isEmpty
+    }
+
+    /// Compares two product titles without case or spacing differences.
+    private static func isDerivativeTitle(_ title: String, matches name: String) -> Bool {
+        let lhs = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rhs = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !lhs.isEmpty && lhs.caseInsensitiveCompare(rhs) == .orderedSame
+    }
+
     /// Returns a gift's value.
     private static func giftValueCents(quantity: Double, averageCents: Int, eventAmount: Int) -> Int {
         if eventAmount > 0 { return eventAmount }
@@ -914,7 +965,7 @@ public enum TradeRepublicSync {
     ) -> [String: Date] {
         var unused = activities.filter(\.isGrant).sorted { $0.date < $1.date }
         let gifts = positions.filter { position in
-            !activities.contains {
+            !TradeRepublicTimeline.isDerivative(position.name) && !activities.contains {
                 $0.isin.caseInsensitiveCompare(position.isin) == .orderedSame
                     && purchase($0, averageCents: position.averageBuyInCents ?? 0)
             }

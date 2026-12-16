@@ -616,5 +616,6 @@ public extension Strings {
         public static var pinAsInTheTradeRepublic: String { Localizer.text("Finance", "pinAsInTheTradeRepublic") }
         public static var closedDerivatives: String { Localizer.text("Finance", "closedDerivatives") }
         public static var closedDerivativesInfo: String { Localizer.text("Finance", "closedDerivativesInfo") }
+        public static func priceAsOf(_ v1: Any) -> String { Localizer.format("Finance", "priceAsOf", v1) }
     }
 }

@@ -609,3 +609,4 @@
 "pinAsInTheTradeRepublic" = "PIN as in the Trade Republic app.\nIt is **not stored**.";
 "closedDerivatives" = "Closed derivatives";
 "closedDerivativesInfo" = "Knock-outs and other derivatives have no ISIN of their own.\nLifify therefore pairs buys and sales by the product name, such as \"Long 126,39 $\".\nA sale removes the average cost: by units when every buy and the sale name their units, otherwise it closes the whole open position.\n**Example:** buy for €100, buy for €50, sell for €180 gives +€30.\nListed here are products whose position is sold completely, with the result of that round.";
+"priceAsOf" = "As of %1$@";

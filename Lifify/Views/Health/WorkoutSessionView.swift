@@ -101,6 +101,7 @@ struct WorkoutSessionView: View {
                                 }
                             }
                     }
+                    exerciseSpacer
                 }
                 .appGlassRow()
             }
@@ -157,11 +158,11 @@ struct WorkoutSessionView: View {
             }
         }
         .confirmationDialog(
-            Strings.Health.discardWorkout,
+            Strings.Health.abortWorkoutQuestion,
             isPresented: $showDiscard,
             titleVisibility: .visible
         ) {
-            Button(Strings.Health.discard, role: .destructive) { dismiss() }
+            Button(Strings.Health.abortWorkout, role: .destructive) { dismiss() }
             Button(Strings.Health.keepTraining, role: .cancel) {}
         }
         .task(id: restToken) {
@@ -170,6 +171,15 @@ struct WorkoutSessionView: View {
         .sheet(item: $finishSummary, onDismiss: { dismiss() }) { summary in
             WorkoutFinishSheet(summary: summary)
         }
+    }
+
+    /// An empty row that separates one exercise from the next.
+    private var exerciseSpacer: some View {
+        Color.clear
+            .frame(height: 24)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .accessibilityHidden(true)
     }
 
     /// What the Live Activity shows right now.
@@ -188,9 +198,7 @@ struct WorkoutSessionView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ExerciseName.formatted(exercise.name))
                     .font(.title3.weight(.semibold))
-                Text("\(Strings.Health.rest) \(WorkoutFormat.rest(exercise.restSeconds))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                ExerciseMetaLine(code: exercise.code, restSeconds: exercise.restSeconds)
             }
             Spacer(minLength: 8)
         }
@@ -387,19 +395,19 @@ struct WorkoutSessionView: View {
         Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0.filter(\.isNumber) })
     }
 
-    /// Prefills the weights used most.
+    /// Prefills each set with the frequent weight, capped at what the last session used.
     private func applyFrequentWeights() {
         for exerciseIndex in draft.exercises.indices {
             let code = draft.exercises[exerciseIndex].code
             for setIndex in draft.exercises[exerciseIndex].sets.indices {
-                guard let frequent = WorkoutProgress.frequentWeight(
+                guard let start = WorkoutProgress.startWeight(
                     sessions: store.sessions,
                     exerciseCode: code,
                     setIndex: setIndex
                 ) else { continue }
                 let id = draft.exercises[exerciseIndex].sets[setIndex].id
-                draft.exercises[exerciseIndex].sets[setIndex].weightKg = frequent
-                weightText[id] = WorkoutFormat.weight(frequent)
+                draft.exercises[exerciseIndex].sets[setIndex].weightKg = start
+                weightText[id] = WorkoutFormat.weight(start)
             }
         }
     }
@@ -515,11 +523,7 @@ struct WorkoutSessionView: View {
     /// Asks before leaving a running session.
     private func requestClose() {
         commitTexts()
-        if hasCompletedSet {
-            showDiscard = true
-        } else {
-            dismiss()
-        }
+        showDiscard = true
     }
 
     /// Saves the session and updates the calendar.

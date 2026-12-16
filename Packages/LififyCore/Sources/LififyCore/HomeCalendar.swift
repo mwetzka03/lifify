@@ -1,0 +1,116 @@
+import Foundation
+
+/// The two views of the Home calendar: a week strip or a month grid. The selected day's
+/// content shows below either of them.
+public enum HomeCalendarMode: String, CaseIterable, Identifiable, Sendable {
+    case week
+    case month
+
+    public var id: String { rawValue }
+
+    /// The picker label.
+    public var label: String {
+        switch self {
+        case .week: Strings.General.week
+        case .month: Strings.General.month
+        }
+    }
+}
+
+/// One tile of the month grid.
+public struct HomeCalendarDay: Equatable, Sendable {
+    public let date: Date
+    /// Whether the day belongs to the shown month; the others only fill the first and last week.
+    public let isInMonth: Bool
+
+    public init(date: Date, isInMonth: Bool) {
+        self.date = date
+        self.isInMonth = isInMonth
+    }
+}
+
+/// What a day holds, for the dots under it.
+public struct HomeDayMarks: Equatable, Sendable {
+    public var hasEvents: Bool
+    public var hasChallenges: Bool
+
+    public init(hasEvents: Bool, hasChallenges: Bool) {
+        self.hasEvents = hasEvents
+        self.hasChallenges = hasChallenges
+    }
+
+    /// Whether the day has anything to show.
+    public var isEmpty: Bool { !hasEvents && !hasChallenges }
+}
+
+/// The date math of the Home calendar: weeks start on Monday, the month grid is filled to whole
+/// weeks, and moving goes by a week or a month.
+public enum HomeCalendar {
+    /// A Gregorian calendar with Monday as the first weekday, in the device's time zone.
+    public static var mondayCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.firstWeekday = 2
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }
+
+    /// The seven days, Monday to Sunday, of the week that holds a date.
+    public static func week(around date: Date, calendar: Calendar = mondayCalendar) -> [Date] {
+        let day = calendar.startOfDay(for: date)
+        let offset = (calendar.component(.weekday, from: day) - calendar.firstWeekday + 7) % 7
+        guard let monday = calendar.date(byAdding: .day, value: -offset, to: day) else { return [day] }
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
+    }
+
+    /// The month as whole weeks: leading days of the month before and trailing days of the month
+    /// after, so every row has seven tiles.
+    public static func monthGrid(around date: Date, calendar: Calendar = mondayCalendar) -> [HomeCalendarDay] {
+        guard let first = calendar.date(from: calendar.dateComponents([.year, .month], from: date)),
+              let dayCount = calendar.range(of: .day, in: .month, for: first)?.count,
+              let last = calendar.date(byAdding: .day, value: dayCount - 1, to: first)
+        else { return week(around: date, calendar: calendar).map { HomeCalendarDay(date: $0, isInMonth: true) } }
+        let start = week(around: first, calendar: calendar).first ?? first
+        let end = week(around: last, calendar: calendar).last ?? last
+        var days: [HomeCalendarDay] = []
+        var day = start
+        while day <= end {
+            days.append(HomeCalendarDay(date: day, isInMonth: calendar.isDate(day, equalTo: first, toGranularity: .month)))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return days
+    }
+
+    /// The selected day after a step: the same weekday a week later or earlier, or the same day
+    /// of the month (clamped to the month's length) a month later or earlier.
+    public static func move(_ date: Date, mode: HomeCalendarMode, by steps: Int, calendar: Calendar = mondayCalendar) -> Date {
+        let component: Calendar.Component = mode == .week ? .weekOfYear : .month
+        return calendar.date(byAdding: component, value: steps, to: date) ?? date
+    }
+
+    /// The marks of each given day, keyed by the start of the day.
+    ///
+    /// - Parameters:
+    ///   - days: The days to look at.
+    ///   - hasEvents: Whether a day has calendar events.
+    ///   - hasChallenges: Whether a day has challenges.
+    public static func marks(
+        for days: [Date],
+        calendar: Calendar = mondayCalendar,
+        hasEvents: (Date) -> Bool,
+        hasChallenges: (Date) -> Bool
+    ) -> [Date: HomeDayMarks] {
+        var result: [Date: HomeDayMarks] = [:]
+        for day in days {
+            let start = calendar.startOfDay(for: day)
+            result[start] = HomeDayMarks(hasEvents: hasEvents(start), hasChallenges: hasChallenges(start))
+        }
+        return result
+    }
+
+    /// Whether the day content slides in from the right: true when the new day is later.
+    public static func slidesForward(from old: Date, to new: Date) -> Bool { new >= old }
+
+    /// The period shown large under the greeting: month and year of the selected day.
+    public static func title(for date: Date) -> String { AppDate.monthYear(date) }
+}

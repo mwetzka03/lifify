@@ -71,6 +71,11 @@ public enum MuscleVolume {
         return Localizer.text("Health", "muscle.\(muscle)", fallback: english)
     }
 
+    /// The primary muscle of an exercise: the first catalog target muscle that counts, or `nil`.
+    public static func primaryMuscle(code: String) -> String? {
+        ExerciseCatalog.muscles(code: code).first { !ignored.contains($0) }
+    }
+
     /// The last moment each muscle had a completed set; the training agenda ranks plans with it too.
     static func lastTrained(sessions: [WorkoutSession], muscles: (String) -> [String]) -> [String: Date] {
         var last: [String: Date] = [:]

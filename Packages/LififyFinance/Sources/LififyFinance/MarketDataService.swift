@@ -116,10 +116,13 @@ public enum MarketSymbolStore {
 public struct MarketQuote {
     public let priceCents: Int
     public let previousCloseCents: Int?
+    /// The time Yahoo Finance gives for this price (`regularMarketTime`).
+    public let quoteTime: Date?
 
-    public init(priceCents: Int, previousCloseCents: Int?) {
+    public init(priceCents: Int, previousCloseCents: Int?, quoteTime: Date? = nil) {
         self.priceCents = priceCents
         self.previousCloseCents = previousCloseCents
+        self.quoteTime = quoteTime
     }
 }
 
@@ -306,12 +309,20 @@ public enum MarketDataService {
     /// The `AppDefaults` key of the time of the last refresh that loaded prices. A cache value,
     /// not a setting, so it stays out of the backup.
     static let lastRefreshKey = "lifify.prices.lastRefresh"
+    /// The `AppDefaults` key of the latest quote time the price provider reported. A cache value, so it
+    /// stays out of the backup and is empty until the first refresh after an update.
+    static let lastQuoteTimeKey = "lifify.prices.lastQuoteTime"
     /// Whether a refresh is running, so a return to the app does not start a second one.
     private static var isRefreshing = false
 
     /// The time of the last refresh that loaded prices, or `nil` before the first one.
     public static var lastRefresh: Date? {
         AppDefaults.store.object(forKey: lastRefreshKey) as? Date
+    }
+
+    /// The newest quote time the price provider reported in the last refresh, or `nil` when it gave none.
+    public static var lastQuoteTime: Date? {
+        AppDefaults.store.object(forKey: lastQuoteTimeKey) as? Date
     }
 
     /// Says whether prices are old enough to be loaded again.
@@ -342,6 +353,7 @@ public enum MarketDataService {
         var priceCents: Int
         var previousCloseCents: Int?
         var history: [String: Int]
+        var quoteTime: Date?
     }
 
     /// Refreshes prices and history of the holdings.
@@ -354,6 +366,10 @@ public enum MarketDataService {
         defer { isRefreshing = false }
         let loaded = await loadPrices(for: holdings)
         apply(loaded, context: context)
+        // The provider's own time, not the time this refresh started; the latest of all positions.
+        if let quoteTime = loaded.compactMap(\.quoteTime).max() {
+            AppDefaults.store.set(quoteTime, forKey: lastQuoteTimeKey)
+        }
         // A refresh that loaded nothing (offline) is not recorded, so the next return tries again.
         if !loaded.isEmpty || !holdings.contains(where: { isQuoteable($0.symbol) }) {
             AppDefaults.store.set(Date.now, forKey: lastRefreshKey)
@@ -372,16 +388,16 @@ public enum MarketDataService {
         for holding in holdings where isQuoteable(holding.symbol) {
             // A knock-out has no quote of its own; it is valued from its underlying instead.
             if let terms = DerivativeTermsStore.terms(for: holding.symbol) {
-                if let cents = try? await derivativeCents(terms) {
-                    results.append(LoadedPrice(holding: holding, priceCents: cents, history: [:]))
+                if let value = try? await derivativeValue(terms) {
+                    results.append(LoadedPrice(holding: holding, priceCents: value.cents, history: [:], quoteTime: value.quoteTime))
                 }
                 continue
             }
             if let history = try? await history(for: holding, fxRates: fxRates) {
                 fxRates = history.fxRates
-                results.append(LoadedPrice(holding: holding, priceCents: history.priceCents, previousCloseCents: history.previousCloseCents, history: history.history))
+                results.append(LoadedPrice(holding: holding, priceCents: history.priceCents, previousCloseCents: history.previousCloseCents, history: history.history, quoteTime: history.quoteTime))
             } else if let quote = try? await currentQuote(for: holding) {
-                results.append(LoadedPrice(holding: holding, priceCents: quote.priceCents, previousCloseCents: quote.previousCloseCents, history: [:]))
+                results.append(LoadedPrice(holding: holding, priceCents: quote.priceCents, previousCloseCents: quote.previousCloseCents, history: [:], quoteTime: quote.quoteTime))
             }
         }
         return results
@@ -560,6 +576,11 @@ public enum MarketDataService {
     /// - Returns: The inner value of one piece in euro cents.
     /// - Throws: When neither the index symbol nor the ISIN search finds the underlying's price.
     static func derivativeCents(_ terms: DerivativeTerms) async throws -> Int {
+        try await derivativeValue(terms).cents
+    }
+
+    /// The euro value of one piece of a knock-out together with the underlying's quote time.
+    static func derivativeValue(_ terms: DerivativeTerms) async throws -> (cents: Int, quoteTime: Date?) {
         let symbol: String
         if let index = terms.indexSymbol {
             symbol = index
@@ -578,7 +599,8 @@ public enum MarketDataService {
             guard let rate = conversion.price, rate > 0 else { throw MarketDataError.currencyConversionUnavailable }
             price *= rate
         }
-        return try await euroCents(for: terms.value(underlying: price), sourceCurrency: strikeCurrency)
+        let cents = try await euroCents(for: terms.value(underlying: price), sourceCurrency: strikeCurrency)
+        return (cents, quote.quoteTime)
     }
 
     /// Loads and converts a quote.
@@ -592,7 +614,7 @@ public enum MarketDataService {
         } else {
             previousCents = nil
         }
-        return MarketQuote(priceCents: priceCents, previousCloseCents: previousCents)
+        return MarketQuote(priceCents: priceCents, previousCloseCents: previousCents, quoteTime: quote.quoteTime)
     }
 
     /// Converts a price to euro cents.
@@ -686,10 +708,10 @@ public enum MarketDataService {
     private static func history(
         for holding: PortfolioHolding,
         fxRates: [String: [String: Double]]
-    ) async throws -> (history: [String: Int], priceCents: Int, previousCloseCents: Int?, fxRates: [String: [String: Double]]) {
+    ) async throws -> (history: [String: Int], priceCents: Int, previousCloseCents: Int?, quoteTime: Date?, fxRates: [String: [String: Double]]) {
         let series = try await series(for: holding)
         let converted = try await euroHistory(series, fxRates: fxRates)
-        return (converted.history, converted.priceCents, converted.previousCloseCents, converted.fxRates)
+        return (converted.history, converted.priceCents, converted.previousCloseCents, series.quoteTime, converted.fxRates)
     }
 
     /// Loads five years of daily closes of a market symbol in euro cents, such as the benchmark index.
@@ -803,7 +825,8 @@ public enum MarketDataService {
         return YahooChartQuote(
             price: series.marketPrice ?? series.points.last?.price,
             previousClose: series.previousClose,
-            currency: series.currency
+            currency: series.currency,
+            quoteTime: series.quoteTime
         )
     }
 
@@ -891,7 +914,8 @@ public enum MarketDataService {
                 reported: result.meta.previousClose, chartPrevious: result.meta.chartPreviousClose, closes: points,
                 timeZone: result.meta.exchangeTimezoneName.flatMap(TimeZone.init(identifier:)), now: .now
             ),
-            instrumentType: result.meta.instrumentType
+            instrumentType: result.meta.instrumentType,
+            quoteTime: result.meta.regularMarketTime.map { Date(timeIntervalSince1970: TimeInterval($0)) }
         )
     }
 
@@ -1018,12 +1042,16 @@ private struct YahooSeries {
     let marketPrice: Double?
     let previousClose: Double?
     let instrumentType: String?
+    /// The provider's time of the latest price.
+    let quoteTime: Date?
 }
 
 /// The chart's metadata.
 private struct YahooChartMeta: Decodable {
     let instrumentType: String?
     let regularMarketPrice: Double?
+    /// The time of the latest price in Unix seconds.
+    let regularMarketTime: Int?
     /// The previous trading day's close; Yahoo sends it only for short ranges.
     let previousClose: Double?
     /// The close before the first candle of the requested range.
@@ -1038,6 +1066,7 @@ private struct YahooChartQuote {
     let price: Double?
     let previousClose: Double?
     let currency: String?
+    let quoteTime: Date?
 }
 
 /// The reasons a quote is unavailable.

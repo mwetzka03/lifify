@@ -80,6 +80,8 @@ struct ShopView: View {
     @State private var edited: RewardItem?
     @State private var message: String?
     @State private var timedReward: RewardItem?
+    @State private var confirmedReward: RewardItem?
+    @State private var rewardsExpanded = true
     @State private var freezesExpanded = false
     @State private var exceptionsExpanded = false
 
@@ -160,13 +162,7 @@ struct ShopView: View {
                                 .padding(.top, 12)
                         }
                     } else {
-                        Text(Strings.General.rewards)
-                            .font(.headline)
-                            .padding(.horizontal, 16)
-                            .padding(.top, 16)
-                        ShopTileGrid(items: normalRewards) { rewardTile($0) }
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 16)
+                        rewardSection
                     }
                 }
             }
@@ -179,6 +175,13 @@ struct ShopView: View {
         .sheet(item: $timedReward) { reward in
             TimedRewardSheet(reward: reward, balance: balance) { minutes in
                 message = ChallengeService.purchase(reward: reward, minutes: minutes, transactions: transactions, context: context)
+                    ? Strings.Challenges.rewardPurchased
+                    : ShopCopy.notEnough
+            }
+        }
+        .sheet(item: $confirmedReward) { reward in
+            RewardConfirmSheet(reward: reward, balance: balance) {
+                message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
                     ? Strings.Challenges.rewardPurchased
                     : ShopCopy.notEnough
             }
@@ -208,6 +211,19 @@ struct ShopView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
+    }
+
+    /// The normal rewards, open by default.
+    private var rewardSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ShopSectionHeader(title: Strings.General.rewards, systemImage: "gift", isExpanded: $rewardsExpanded)
+            if rewardsExpanded {
+                ShopTileGrid(items: normalRewards) { rewardTile($0) }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
     }
 
     /// The abstinence exceptions, collapsed until opened.
@@ -438,9 +454,7 @@ struct ShopView: View {
             if TimedRewardStore.curve(for: reward.id) != nil {
                 timedReward = reward
             } else {
-                message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
-                    ? Strings.Challenges.rewardPurchased
-                    : ShopCopy.notEnough
+                confirmedReward = reward
             }
         } label: {
             Label {

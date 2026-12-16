@@ -265,7 +265,7 @@
 "accountsWorkoutDataAndSettingsWill" = "Accounts, workout data, and settings will also be deleted. Initial setup starts again afterward.";
 "emergencyFund" = "Emergency fund";
 "eveningWrapUp2" = "Evening wrap-up";
-"aShortFlowInTheEvening" = "A short flow in the evening: check open challenges, confirm automatic assignments, add missing meals, and rate the day's mood and energy.\nEvery step can be skipped.\nThe notice at the chosen time opens it; from **6 pm** Home offers it without a notice too.";
+"aShortFlowInTheEvening" = "A short flow in the evening: check open challenges, confirm automatic assignments, add missing meals, and rate the day's mood and energy.\nEvery step can be skipped.\nThe notice at the chosen time opens it; from **8 pm** Home offers it without a notice too and keeps it open **until 3 am** of the next day, when it covers the evening before.\n**Rule:** The notice time is never before 8 pm; an earlier entry counts as 20:00.\n**Example:** At 1 am you still rate yesterday.";
 "etfData" = "ETF data";
 "noClearLinkYetEachSide" = "No clear link yet. Each side needs at least %1$@ days.";
 "insights" = "Insights";
@@ -462,3 +462,4 @@
 "askToImportAfterNotices" = "Ask to import after notices";
 "askToImportAfterNoticesInfo" = "A bank notice only books a preview.\nWith this switch on, Home shows a notice at the top after a notice from Trade Republic or Sparkasse that leads to the Trade Republic sign-in or the statement import.\n**Rule:** one notice per account; the x hides it until that account's next notice; after a successful sync or import it goes away by itself.\nPayPal does not ask because it has no import.\n**Example:** two Sparkasse notices on Monday show \"Notices since the last import: 2\" until you import the statement.";
 "importReminders" = "Import";
+"homeOverview" = "Overview";

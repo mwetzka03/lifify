@@ -265,7 +265,7 @@
 "accountsWorkoutDataAndSettingsWill" = "Auch Konten, Trainingsdaten und Einstellungen werden gelöscht. Danach beginnt die Ersteinrichtung erneut.";
 "emergencyFund" = "Notgroschen";
 "eveningWrapUp2" = "Tagesabschluss am Abend";
-"aShortFlowInTheEvening" = "Ein kurzer Ablauf am Abend: offene Challenges abhaken, automatische Zuordnungen bestätigen, fehlende Mahlzeiten nachtragen und den Tag mit Stimmung und Energie bewerten.\nJeder Schritt lässt sich überspringen.\nDie Mitteilung zur gewählten Uhrzeit öffnet ihn; **ab 18 Uhr** bietet Home ihn auch ohne Mitteilung an.";
+"aShortFlowInTheEvening" = "Ein kurzer Ablauf am Abend: offene Challenges abhaken, automatische Zuordnungen bestätigen, fehlende Mahlzeiten nachtragen und den Tag mit Stimmung und Energie bewerten.\nJeder Schritt lässt sich überspringen.\nDie Mitteilung zur gewählten Uhrzeit öffnet ihn; **ab 20 Uhr** bietet Home ihn auch ohne Mitteilung an und lässt ihn **bis 3 Uhr** des Folgetages offen; er gilt dann für den Abend davor.\n**Regel:** Die Uhrzeit der Mitteilung liegt nie vor 20 Uhr; eine frühere Eingabe zählt als 20:00.\n**Beispiel:** Um 1 Uhr nachts bewertest du noch den gestrigen Tag.";
 "etfData" = "ETF-Daten";
 "noClearLinkYetEachSide" = "Noch kein deutlicher Zusammenhang. Dafür braucht es je Seite mindestens %1$@ Tage.";
 "insights" = "Erkenntnisse";
@@ -462,3 +462,4 @@
 "askToImportAfterNotices" = "Nach Mitteilungen zum Import auffordern";
 "askToImportAfterNoticesInfo" = "Eine Bankmitteilung bucht nur eine Vorschau.\nIst dieser Schalter an, zeigt Home nach einer Mitteilung von Trade Republic oder der Sparkasse oben einen Hinweis, der zur Anmeldung bei Trade Republic oder zum Import des Kontoauszugs führt.\n**Regel:** ein Hinweis je Konto; das x blendet ihn bis zur nächsten Mitteilung dieses Kontos aus; nach einem erfolgreichen Abgleich oder Import verschwindet er von selbst.\nPayPal fragt nicht, weil es keinen Import gibt.\n**Beispiel:** Zwei Sparkassen-Mitteilungen am Montag zeigen „Mitteilungen seit dem letzten Import: 2“, bis du den Auszug importierst.";
 "importReminders" = "Import";
+"homeOverview" = "Übersicht";

@@ -246,3 +246,5 @@
 "restOverTitle2" = "Genug verschnauft 😤";
 "restOverTitle3" = "Die Hantel ruft 🏋️";
 "restOverBody" = "Weiter geht's mit %1$@: dein nächster Satz wartet.";
+"abortWorkoutQuestion" = "Bist du sicher, dass du das aktuelle Training abbrechen willst?";
+"abortWorkout" = "Training abbrechen";

@@ -234,5 +234,7 @@ public extension Strings {
         /// The playful titles of the rest-over notice; `NoticeVoice.pick` rotates them.
         public static var restOverTitles: [String] { [1, 2, 3].map { Localizer.text("Health", "restOverTitle\($0)") } }
         public static func restOverBody(_ v1: Any) -> String { Localizer.format("Health", "restOverBody", v1) }
+        public static var abortWorkoutQuestion: String { Localizer.text("Health", "abortWorkoutQuestion") }
+        public static var abortWorkout: String { Localizer.text("Health", "abortWorkout") }
     }
 }

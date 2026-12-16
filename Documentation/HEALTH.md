@@ -22,6 +22,12 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 - **Deload:** when an exercise's last three sessions kept the same top weight
   and none reached every target, the suggestion is a lighter week: 90 % of the
   weight, rounded down to the step (at least one step).
+- **Start weights:** set weights start at the frequent weight, but never above
+  the last session's weight for that set; the suggestion always builds on the
+  last session's top weight. In a running workout, and in the plan detail, each
+  exercise shows its primary muscle group as a coloured tile left of its rest
+  line. The X asks "Are you sure you want to cancel the current workout?", and
+  confirming leaves without saving.
 - **Muscle groups:** a card on the training board lists this week's completed
   sets and volume per muscle group (`MuscleVolume`, target muscles from the
   exercise catalog; each set counts for every target muscle, cardio and own
@@ -250,6 +256,12 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Höchstgewicht und erreichte keine alle Ziele, schlägt Lifify eine leichtere
   Woche vor: 90 % des Gewichts, auf die Stufe abgerundet (mindestens eine
   Stufe).
+- **Startgewichte:** Satzgewichte starten beim häufigen Gewicht, aber nie über
+  dem der letzten Session für diesen Satz; der Vorschlag baut immer auf dem
+  Topgewicht der letzten Session auf. Im laufenden Training (und in der
+  Plan-Detailansicht) zeigt jede Übung ihre Hauptmuskelgruppe als farbige
+  Kachel links von der Pausenzeile. Das X fragt „Bist du sicher, dass du das
+  aktuelle Training abbrechen willst?“, und Bestätigen verlässt ohne Speichern.
 - **Muskelgruppen:** Eine Karte im Trainingsbereich listet die abgehakten
   Sätze und das Volumen dieser Woche je Muskelgruppe (`MuscleVolume`,
   Zielmuskeln aus dem Übungskatalog; jeder Satz zählt für jeden Zielmuskel,

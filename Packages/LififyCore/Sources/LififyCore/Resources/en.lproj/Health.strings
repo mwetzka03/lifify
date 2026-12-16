@@ -246,3 +246,5 @@
 "restOverTitle2" = "Breather done 😤";
 "restOverTitle3" = "The bar is calling 🏋️";
 "restOverBody" = "Back to %1$@: your next set is waiting.";
+"abortWorkoutQuestion" = "Are you sure you want to cancel the current workout?";
+"abortWorkout" = "Cancel workout";

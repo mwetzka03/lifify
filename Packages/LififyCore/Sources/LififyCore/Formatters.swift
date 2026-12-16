@@ -96,6 +96,11 @@ public enum AppDate {
         string(date, format: isGerman ? "dd.MM.yyyy" : "MMM d, yyyy")
     }
 
+    /// The full numeric date with the time, such as "16.12.2026 21:11".
+    public static func numericWithTime(_ date: Date) -> String {
+        string(date, format: isGerman ? "dd.MM.yyyy HH:mm" : "MMM d, yyyy h:mm a")
+    }
+
     /// The day of the month.
     public static func day(_ date: Date) -> String {
         String(calendar.component(.day, from: date))

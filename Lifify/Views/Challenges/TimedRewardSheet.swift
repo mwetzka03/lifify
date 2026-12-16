@@ -44,8 +44,7 @@ struct TimedRewardSheet: View {
             buttons
         }
         .padding(20)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .presentationDetents([.medium])
+        .fittingSheet()
     }
 
     /// Cancel as a grey plate and confirm in the style color; confirm is grey when the coins do not suffice.

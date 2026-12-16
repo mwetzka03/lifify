@@ -154,6 +154,11 @@ public enum TradeRepublicDepotApplier {
             guard insertShares(date: date, quantity: quantity, unitCents: unitCents, holding: holding) else { return false }
             syncUnlessDropping(holding, isin: isin, dropping: dropping, context: run.context)
             return true
+        case .derivativeBuy(_, let date, let isin, let name, let quantity, let unitCents):
+            let holding = try openedHolding(isin: isin, name: name, run: run)
+            guard insertDerivativeLot(date: date, quantity: quantity, unitCents: unitCents, holding: holding) else { return false }
+            syncUnlessDropping(holding, isin: isin, dropping: dropping, context: run.context)
+            return true
         case .buy(let id, let date, let title, let isin, let name, let quantity, let amountCents, let savingsPlan):
             let trade = SessionTrade(id: id, date: date, title: title, isin: isin, name: name, quantity: quantity, amountCents: amountCents, sale: false, savingsPlan: savingsPlan)
             return try applyTrade(trade, run: run, known: &known, dropping: dropping)
@@ -630,6 +635,22 @@ public enum TradeRepublicDepotApplier {
         }
     }
 
+    /// Adds the lot of a bought derivative at its real price. The cash booking is made by the timeline row itself.
+    private static func insertDerivativeLot(date: Date, quantity: Double, unitCents: Int, holding: PortfolioHolding) -> Bool {
+        guard quantity > 0.0000005 else { return false }
+        let lots = HoldingLotStore.lots(for: holding.id)
+        guard !lots.contains(where: { !$0.isSale && abs($0.quantity - quantity) < 0.000001 && $0.source.isEmpty }) else { return false }
+        let cost = Int((quantity * Double(unitCents)).rounded())
+        HoldingLotStore.add(
+            HoldingLot(date: date, quantity: quantity, unitPriceCents: unitCents, amountCents: -cost, isSale: false, isSavingsPlan: false),
+            holdingID: holding.id
+        )
+        if HoldingPurchaseDateStore.date(for: holding.id) == nil {
+            HoldingPurchaseDateStore.set(date, for: holding.id)
+        }
+        return true
+    }
+
     /// Shares the timeline does not explain. They stay in the depot and do not leave the cash account.
     private static func insertShares(
         date: Date,
@@ -881,7 +902,8 @@ public enum TradeRepublicDepotApplier {
                 $0.isin.caseInsensitiveCompare(symbol) == .orderedSame
                     && TradeRepublicSync.purchase($0, averageCents: position.averageBuyInCents ?? 0)
             }
-            guard !bought else { continue }
+            // Derivatives are never gifts; their timeline rows carry the underlying's ISIN.
+            guard !bought, !TradeRepublicTimeline.isDerivative(position.name) else { continue }
             var lots = HoldingLotStore.lots(for: holding.id)
             let grant = activities.filter {
                 $0.isGrant && TradeRepublicSync.matchesInstrument($0, isin: symbol, name: holding.name)

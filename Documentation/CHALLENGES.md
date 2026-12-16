@@ -52,11 +52,20 @@
   linear (default), discount (from 2 h 90 %, from 4 h 80 %), or surcharge
   (from 2 h 125 %, from 4 h 150 %); `TimedRewardPricing` rounds up, at least
   1 coin.
+- Buying a reward asks first, with a sheet that shows the price. A shop
+  purchase can be given back by swiping it in Wallet > Transactions: the coins
+  return, the purchase disappears, single-use rewards return to the shop, and
+  an abstinence exception is removed. Earned coins and streak freezes cannot be
+  given back.
 - iPhone reminders appear as suggestions and become challenges only when you
   take them; their done state is written back.
 - Up to four challenges can be pinned. Symbols can be chosen freely.
-- Every challenge has a priority: low, medium, or high (form, below the
-  category, with an "i" that explains it). Within each section of the list
+- Every challenge has a priority: low, medium, or high. It is set in the form
+  directly below the difficulty, with an "i" that explains it. A challenge row
+  starts its caption with the priority, followed by repetition and minutes, for
+  example "High · Weekly - 30 minutes"; a one-time challenge shows only its
+  priority and, if set, its minutes. The XP a check-off pays is in "More
+  settings". Within each section of the list
   (abstinence, sport, each separate own category, More) high stands first,
   then medium, then low; within one priority the titles go from A to Z.
   Pinned challenges stay on top above all sections. New challenges, and all
@@ -250,9 +259,10 @@
   whole line fits at its natural width, otherwise they stack on the right and
   the text wraps, so nothing is cut off in a half-width tile.
 - **Form:** the top holds title, icon, recurrence (with weekdays), difficulty,
-  coins, and for a repeating challenge the streak switch. "More settings"
-  holds description, start and end, "Add as milestone", category, duration and
-  event, Reminders, group, and "Suggest for events".
+  priority, coins, and for a repeating challenge the streak switch. "More
+  settings" holds the XP a check-off pays, description, start and end, "Add as
+  milestone", category, duration and event, Reminders, group, and "Suggest for
+  events".
 - **Milestones:** a capsule switch at the top, like in Health, or a sideways
   swipe changes between "Challenges" and "Milestones"; the level card sits
   below it. Milestones fill
@@ -382,11 +392,20 @@
   ab. Der Verlauf ist linear (Standard), Rabatt (ab 2 h 90 %, ab 4 h 80 %)
   oder Aufschlag (ab 2 h 125 %, ab 4 h 150 %); `TimedRewardPricing` rundet
   auf, mindestens 1 Coin.
+- Der Kauf einer Belohnung fragt zuerst, mit einem Fenster, das den Preis
+  zeigt. Ein Shop-Kauf lässt sich in Wallet > Transaktionen per Wischen
+  zurückgeben: Die Coins kommen zurück, der Kauf verschwindet, einmalige
+  Belohnungen kehren in den Shop zurück, und eine Abstinenz-Ausnahme wird
+  entfernt. Verdiente Coins und Streak-Freezes lassen sich nicht zurückgeben.
 - iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch
   Übernahme zu Challenges; ihr Erledigt-Status wird zurückgeschrieben.
 - Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.
-- Jede Challenge hat eine Priorität: Niedrig, Mittel oder Hoch (Formular,
-  unter der Kategorie, mit einem „i“, das sie erklärt). In jedem Abschnitt
+- Jede Challenge hat eine Priorität: Niedrig, Mittel oder Hoch. Gesetzt wird
+  sie im Formular direkt unter der Schwierigkeit, mit einem „i“, das sie
+  erklärt. Eine Zeile in der Challenge-Liste beginnt mit der Priorität, danach
+  Wiederholung und Minuten, z. B. „Hoch · Wöchentlich - 30 Minuten“; eine
+  einmalige Challenge zeigt nur ihre Priorität und, falls gesetzt, ihre Minuten.
+  Die XP, die ein Abhaken bringt, stehen unter „Weitere Einstellungen“. In jedem Abschnitt
   der Liste (Abstinenz, Sport, jede eigene separate Kategorie, Weitere) steht
   Hoch zuerst, dann Mittel, dann Niedrig; bei gleicher Priorität gehen die
   Titel von A bis Z. Angeheftete Challenges bleiben über allen Abschnitten
@@ -593,8 +612,9 @@
   sonst untereinander rechts, und der Text bricht um, damit in einer
   halbbreiten Kachel nichts abgeschnitten wird.
 - **Formular:** Oben stehen Titel, Symbol, Wiederholung (mit Wochentagen),
-  Schwierigkeit, Coins und bei einer wiederkehrenden Challenge der
-  Streak-Schalter. „Weitere Einstellungen“ enthält Beschreibung, Start und
+  Schwierigkeit, Priorität, Coins und bei einer wiederkehrenden Challenge der
+  Streak-Schalter. „Weitere Einstellungen“ enthält die XP, die ein Abhaken
+  bringt, Beschreibung, Start und
   Ende, „Als Meilenstein anlegen“, Kategorie, Dauer und Termin, Erinnerungen,
   Gruppe und „Für Termine vorschlagen“.
 - **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, oder ein

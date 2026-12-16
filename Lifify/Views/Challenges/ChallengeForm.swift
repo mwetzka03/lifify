@@ -173,6 +173,7 @@ struct ChallengeForm: View {
             Picker(Strings.Challenges.difficulty, selection: $difficulty) {
                 ForEach(AbstinenceDifficulty.allCases) { Text($0.label).tag($0) }
             }
+            priorityPicker
             ForEach(AbstinenceMilestone.allCases) { milestone in
                 HStack {
                     Text(milestone.label)
@@ -189,7 +190,7 @@ struct ChallengeForm: View {
         .appGlassRow()
     }
 
-    /// Difficulty, coins, the XP they bring, and the milestone switch of a recurring challenge.
+    /// Difficulty, priority, and coins of a challenge that repeats or is one-time.
     /// A new difficulty suggests its coins; the coins stay editable.
     @ViewBuilder
     private var rewardFields: some View {
@@ -197,13 +198,18 @@ struct ChallengeForm: View {
             ForEach(ChallengeDifficulty.allCases) { Text($0.label).tag($0) }
         }
         .onChange(of: challengeDifficulty) { _, new in rewardCoins = new.suggestedCoins }
+        priorityPicker
         LabeledContent(Strings.Challenges.coins) {
             TextField("0", value: $rewardCoins, format: .number)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
         }
+    }
+
+    /// The XP a check-off pays, from the coins and difficulty; it sits in the further settings.
+    private var xpRow: some View {
         let xp = ExperienceRules.xp(coins: max(rewardCoins, 0), difficulty: challengeDifficulty, index: 0, recurring: recurrence != .none)
-        LabeledContent {
+        return LabeledContent {
             Text("\(xp) XP").monospacedDigit()
         } label: {
             SettingLabel(title: Strings.Challenges.xp, detail: recurrence == .none
@@ -248,6 +254,7 @@ struct ChallengeForm: View {
     @ViewBuilder
     private var advancedFields: some View {
         TextField(Strings.General.description, text: $details, axis: .vertical)
+        if !isAbstinence { xpRow }
         if !isAbstinence && recurrence != .none {
             AppDateField(title: Strings.Challenges.start, selection: $startDate)
             Toggle(Strings.Challenges.endDate, isOn: $hasEndDate)
@@ -289,7 +296,7 @@ struct ChallengeForm: View {
         }
     }
 
-    /// The category picker with the button for an own category, and the priority within it.
+    /// The category picker with the button for an own category.
     @ViewBuilder
     private var categoryFields: some View {
         Picker(Strings.General.category, selection: $categoryKey) {
@@ -299,10 +306,9 @@ struct ChallengeForm: View {
             }
         }
         Button(Strings.Challenges.addCategory) { showingNewCategory = true }
-        priorityPicker
     }
 
-    /// The priority that orders the challenge within its section of the board.
+    /// The priority that orders the challenge within its section of the board; it sits below the difficulty.
     private var priorityPicker: some View {
         Picker(selection: $priority) {
             ForEach(ChallengePriority.allCases.reversed()) { Text($0.label).tag($0) }

@@ -609,3 +609,4 @@
 "pinAsInTheTradeRepublic" = "PIN wie in der Trade-Republic-App.\nSie wird **nicht gespeichert**.";
 "closedDerivatives" = "Geschlossene Derivate";
 "closedDerivativesInfo" = "Knock-outs und andere Derivate haben keine eigene ISIN.\nLifify paart darum Kauf und Verkauf über den Produktnamen, etwa „Long 126,39 $“.\nEin Verkauf zieht den Durchschnittspreis ab: nach Stück, wenn alle Käufe und der Verkauf ihre Stückzahl nennen, sonst schließt er die ganze offene Position.\n**Beispiel:** Kauf für 100 €, Kauf für 50 €, Verkauf für 180 € ergibt +30 €.\nHier stehen Produkte, deren Position komplett verkauft ist, mit dem Ergebnis dieser Runde.";
+"priceAsOf" = "Stand %1$@";

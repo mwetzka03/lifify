@@ -99,25 +99,49 @@ public enum EveningWrapUp {
     /// The route a tap on the notice opens.
     public nonisolated static let route = "wrapUp"
     static let noticeID = "lifify.wrapUp.daily"
-    /// From this hour Home offers the wrap-up without a notice.
-    public nonisolated static let homeHour = 18
+    /// The wrap-up opens at this hour and stays until `endHour` of the next morning.
+    public nonisolated static let startHour = 20
+    /// The wrap-up of a day closes at this hour of the next morning.
+    public nonisolated static let endHour = 3
 
     /// Whether the daily notice is on.
     public static var isEnabled: Bool { AppDefaults.store.bool(forKey: enabledKey) }
 
-    /// The notice time, 20:30 by default.
+    /// The notice time, 20:30 by default; a stored time before 20:00 counts as 20:00, since the
+    /// wrap-up is not offered earlier.
     public static var clock: (hour: Int, minute: Int) {
         let hour = AppDefaults.store.object(forKey: hourKey) as? Int ?? 20
         let minute = AppDefaults.store.object(forKey: minuteKey) as? Int ?? 30
-        return (min(max(hour, 0), 23), min(max(minute, 0), 59))
+        return clamped(hour: hour, minute: minute)
     }
 
-    /// Whether Home offers the wrap-up at a time: from 18:00 or from the notice time, whichever is earlier.
-    public static func isEvening(_ now: Date, calendar: Calendar = .current) -> Bool {
-        let parts = calendar.dateComponents([.hour, .minute], from: now)
-        let minutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-        let start = isEnabled ? min(homeHour * 60, clock.hour * 60 + clock.minute) : homeHour * 60
-        return minutes >= start
+    /// A notice time moved to 20:00 when it is earlier, and kept within the day.
+    public nonisolated static func clamped(hour: Int, minute: Int) -> (hour: Int, minute: Int) {
+        let hour = min(max(hour, 0), 23)
+        let minute = min(max(minute, 0), 59)
+        return hour < startHour ? (startHour, 0) : (hour, minute)
+    }
+
+    /// The day the wrap-up is about at a time, or `nil` while it is closed.
+    ///
+    /// The evening of day D runs from D 20:00 to D+1 03:00, so a wrap-up opened at 01:00 still
+    /// covers the day before.
+    ///
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - calendar: The calendar that names the days.
+    /// - Returns: The start of day D, or `nil` between 03:00 and 20:00.
+    public nonisolated static func targetDay(at now: Date, calendar: Calendar = .current) -> Date? {
+        let hour = calendar.component(.hour, from: now)
+        let today = calendar.startOfDay(for: now)
+        if hour >= startHour { return today }
+        if hour < endHour { return calendar.date(byAdding: .day, value: -1, to: today) }
+        return nil
+    }
+
+    /// Whether Home offers the wrap-up at a time.
+    public nonisolated static func isEvening(_ now: Date, calendar: Calendar = .current) -> Bool {
+        targetDay(at: now, calendar: calendar) != nil
     }
 
     /// Schedules or removes the daily notice after a change of the settings.
