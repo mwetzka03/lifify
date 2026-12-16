@@ -180,8 +180,8 @@ struct FilteredLedgerView: View {
                 ForEach(preparedRows) { row in
                     Button { selected = row.entry } label: {
                         let category = rowCategory(row)
-                        let economics = category == .portfolioSale
-                            ? HoldingMaintenance.saleEconomics(for: row.entry, holdings: holdings)
+                        let economics = SaleResult.isSale(row.entry, category: category)
+                            ? SaleResult.economics(for: row.entry, holdings: holdings, entries: entries)
                             : nil
                         let paint = BookingClassification.paint(
                             category: category,

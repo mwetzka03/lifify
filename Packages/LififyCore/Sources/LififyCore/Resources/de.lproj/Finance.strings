@@ -607,3 +607,5 @@
 "readThePdfStatement" = "PDF-Umsatzübersicht einlesen.";
 "fetchTheLiveDepotAndCurrent" = "Live-Depot und aktuellen Cash-Stand holen.";
 "pinAsInTheTradeRepublic" = "PIN wie in der Trade-Republic-App. Sie wird nicht gespeichert.";
+"closedDerivatives" = "Geschlossene Derivate";
+"closedDerivativesInfo" = "Knock-outs und andere Derivate haben keine eigene ISIN. Lifify paart darum Kauf und Verkauf über den Produktnamen, etwa „Long 126,39 $“. Ein Verkauf zieht den Durchschnittspreis ab: nach Stück, wenn alle Käufe und der Verkauf ihre Stückzahl nennen, sonst schließt er die ganze offene Position. Beispiel: Kauf für 100 €, Kauf für 50 €, Verkauf für 180 € ergibt +30 €. Hier stehen Produkte, deren Position komplett verkauft ist, mit dem Ergebnis dieser Runde.";

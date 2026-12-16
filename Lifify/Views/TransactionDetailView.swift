@@ -173,10 +173,10 @@ struct TransactionDetailView: View {
         }
     }
 
-    /// For a depot sale: purchase price, sale price, and the difference.
+    /// For a depot or derivative sale: purchase price, sale price, and the difference.
     @ViewBuilder
     private var saleSection: some View {
-        if category == .portfolioSale {
+        if SaleResult.isSale(entry, category: category) {
             Section(Strings.Finance.sale) {
                 LabeledContent(Strings.Finance.purchasePrice2, value: saleCostText)
                 LabeledContent(Strings.Finance.salePrice, value: saleProceedsText)
@@ -413,8 +413,9 @@ struct TransactionDetailView: View {
         BookingClassification.signedAmount(of: entry, category: category, viewedAccountID: nil)
     }
 
+    /// The sale's cost and result, from stock lots or the derivative pairing.
     private var saleEconomics: SaleEconomics? {
-        HoldingMaintenance.saleEconomics(for: entry, holdings: holdings)
+        SaleResult.economics(for: entry, holdings: holdings, entries: entries)
     }
 
     private var saleCostText: String {

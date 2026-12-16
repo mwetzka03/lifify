@@ -175,7 +175,7 @@ public enum BookingClassification {
         paint(category: category, signed: signed, scope: .combined).amountColor
     }
 
-    /// Returns the colors of a booking in a view.
+    /// Returns the colors of a booking in a view and the difference line it keeps.
     public static func paint(
         category: BookingCategory,
         signed: Int,
@@ -199,7 +199,10 @@ public enum BookingClassification {
             case .combined: color = .primary
             }
             return BookingPaint(iconColor: color, amountColor: color, differenceCents: differenceCents)
-        case .income, .interest, .dividend, .cashback, .portfolioGift:
+        case .income:
+            // A derivative sale is booked as income and carries its sale result.
+            return BookingPaint(iconColor: .primary, amountColor: signedColor(signed), differenceCents: differenceCents)
+        case .interest, .dividend, .cashback, .portfolioGift:
             return BookingPaint(iconColor: .primary, amountColor: signedColor(signed), differenceCents: nil)
         case .expense:
             return BookingPaint(iconColor: .primary, amountColor: signed < 0 ? .red : .primary, differenceCents: differenceCents)

@@ -40,6 +40,7 @@ struct PortfolioView: View {
 
     var body: some View {
         let content = snapshot
+        let closed = DerivativeTrades.closedProducts(entries: entries)
         return List {
             valueSection(content)
             Section {
@@ -53,9 +54,10 @@ struct PortfolioView: View {
             .appGlassRow()
             linksSection(content)
             ForEach(content.rows) { holdingRow($0) }
+            closedDerivativesSection(closed)
         }
         .overlay {
-            if content.rows.isEmpty && savingsPlans.isEmpty {
+            if content.rows.isEmpty && savingsPlans.isEmpty && closed.isEmpty {
                 ContentUnavailableView(Strings.Finance.noHoldings, systemImage: "chart.line.uptrend.xyaxis")
             }
         }
@@ -101,6 +103,19 @@ struct PortfolioView: View {
         }
     }
 
+    /// Derivative products whose position was sold completely, with the result of each round.
+    @ViewBuilder
+    private func closedDerivativesSection(_ closed: [ClosedDerivative]) -> some View {
+        if !closed.isEmpty {
+            Section {
+                ForEach(closed) { ClosedDerivativeRow(closed: $0) }
+            } header: {
+                InfoHeader(Strings.Finance.closedDerivatives, info: Strings.Finance.closedDerivativesInfo)
+            }
+            .appGlassRow()
+        }
+    }
+
     /// One position with swipe actions.
     private func holdingRow(_ row: PortfolioRow) -> some View {
         Button {
@@ -141,6 +156,26 @@ struct PortfolioView: View {
             }
             .disabled(isRefreshing || holdings.isEmpty)
             Button { showingNew = true } label: { Image(systemName: "plus") }
+        }
+    }
+}
+
+/// One closed derivative product: name, closing day, and realized result.
+private struct ClosedDerivativeRow: View {
+    let closed: ClosedDerivative
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(closed.title)
+                    .lineLimit(1)
+                Text(AppDate.numeric(closed.closedOn))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(Money.signed(cents: closed.differenceCents))
+                .foregroundStyle(BookingClassification.differenceColor(closed.differenceCents))
         }
     }
 }

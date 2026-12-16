@@ -614,5 +614,7 @@ public extension Strings {
         public static var readThePdfStatement: String { Localizer.text("Finance", "readThePdfStatement") }
         public static var fetchTheLiveDepotAndCurrent: String { Localizer.text("Finance", "fetchTheLiveDepotAndCurrent") }
         public static var pinAsInTheTradeRepublic: String { Localizer.text("Finance", "pinAsInTheTradeRepublic") }
+        public static var closedDerivatives: String { Localizer.text("Finance", "closedDerivatives") }
+        public static var closedDerivativesInfo: String { Localizer.text("Finance", "closedDerivativesInfo") }
     }
 }

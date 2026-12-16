@@ -1021,9 +1021,7 @@ private struct HomeTransactionRow: View {
     var body: some View {
         let category = BookingClassification.category(of: entry, accounts: accounts, viewedAccountID: nil)
         let signed = BookingClassification.signedAmount(of: entry, category: category, viewedAccountID: nil)
-        let difference = category == .portfolioSale
-            ? HoldingMaintenance.saleEconomics(for: entry, holdings: holdings)?.differenceCents
-            : (category == .expense ? RefundLinkStore.realExpenseCents(of: entry, entries: ledgerEntries) : nil)
+        let difference = SaleResult.differenceCents(for: entry, category: category, holdings: holdings, entries: ledgerEntries)
         let paint = BookingClassification.paint(
             category: category,
             signed: signed,

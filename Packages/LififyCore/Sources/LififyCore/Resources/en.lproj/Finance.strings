@@ -607,3 +607,5 @@
 "readThePdfStatement" = "Read the PDF statement.";
 "fetchTheLiveDepotAndCurrent" = "Fetch the live depot and current cash.";
 "pinAsInTheTradeRepublic" = "PIN as in the Trade Republic app. It is not stored.";
+"closedDerivatives" = "Closed derivatives";
+"closedDerivativesInfo" = "Knock-outs and other derivatives have no ISIN of their own. Lifify therefore pairs buys and sales by the product name, such as \"Long 126,39 $\". A sale removes the average cost: by units when every buy and the sale name their units, otherwise it closes the whole open position. Example: buy for €100, buy for €50, sell for €180 gives +€30. Listed here are products whose position is sold completely, with the result of that round.";

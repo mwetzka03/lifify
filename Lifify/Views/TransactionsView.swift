@@ -163,16 +163,9 @@ struct TransactionRow: View {
         )
     }
 
-    /// The realized sale result, or what remains of an expense after refunds.
+    /// The realized sale result of a stock or derivative, or what remains of an expense after refunds.
     private func difference(for category: BookingCategory) -> Int? {
-        switch category {
-        case .portfolioSale:
-            return HoldingMaintenance.saleEconomics(for: entry, holdings: holdings)?.differenceCents
-        case .expense:
-            return RefundLinkStore.realExpenseCents(of: entry, entries: ledgerEntries)
-        default:
-            return nil
-        }
+        SaleResult.differenceCents(for: entry, category: category, holdings: holdings, entries: ledgerEntries)
     }
 }
 
