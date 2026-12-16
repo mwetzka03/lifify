@@ -610,3 +610,6 @@
 "closedDerivatives" = "Closed derivatives";
 "closedDerivativesInfo" = "Knock-outs and other derivatives have no ISIN of their own.\nLifify therefore pairs buys and sales by the product name, such as \"Long 126,39 $\".\nA sale removes the average cost: by units when every buy and the sale name their units, otherwise it closes the whole open position.\n**Example:** buy for €100, buy for €50, sell for €180 gives +€30.\nListed here are products whose position is sold completely, with the result of that round.";
 "priceAsOf" = "As of %1$@";
+"priceAsOfSameDay" = "As of %1$@–%2$@";
+"priceAsOfRange" = "As of %1$@ – %2$@";
+"priceTimeInfo" = "**Time of the last price** from the provider, from the oldest to the newest position.\nETFs and European prices are the exchange close at 17:30; US stocks trade until 22:00.\nTrade Republic shows live evening prices from Lang & Schwarz until 23:00, so in the evening the values can differ by about 0.5 to 1 %.\n**Example:** At 22:40 Trade Republic shows €20,020, Lifify €19,901 with ETF prices from 17:35.";

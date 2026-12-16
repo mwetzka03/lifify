@@ -610,3 +610,6 @@
 "closedDerivatives" = "Geschlossene Derivate";
 "closedDerivativesInfo" = "Knock-outs und andere Derivate haben keine eigene ISIN.\nLifify paart darum Kauf und Verkauf über den Produktnamen, etwa „Long 126,39 $“.\nEin Verkauf zieht den Durchschnittspreis ab: nach Stück, wenn alle Käufe und der Verkauf ihre Stückzahl nennen, sonst schließt er die ganze offene Position.\n**Beispiel:** Kauf für 100 €, Kauf für 50 €, Verkauf für 180 € ergibt +30 €.\nHier stehen Produkte, deren Position komplett verkauft ist, mit dem Ergebnis dieser Runde.";
 "priceAsOf" = "Stand %1$@";
+"priceAsOfSameDay" = "Stand %1$@–%2$@";
+"priceAsOfRange" = "Stand %1$@ – %2$@";
+"priceTimeInfo" = "**Zeit des letzten Kurses** vom Anbieter, von der ältesten bis zur neuesten Position.\nETFs und europäische Kurse sind der Börsenschluss um 17:30 Uhr, US-Aktien werden bis 22:00 Uhr gehandelt.\nTrade Republic zeigt abends Live-Kurse von Lang & Schwarz bis 23:00 Uhr; dadurch können die Werte am Abend um etwa 0,5 bis 1 % abweichen.\n**Beispiel:** Um 22:40 zeigt Trade Republic 20.020 €, Lifify 19.901 € mit ETF-Kursen von 17:35 Uhr.";

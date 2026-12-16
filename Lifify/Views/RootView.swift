@@ -136,6 +136,7 @@ struct RootView: View {
             }
         }
         .overlay { BadgeCelebrationOverlay() }
+        .overlay { LevelUpOverlay() }
         .overlay {
             if resumeLocked {
                 ZStack {

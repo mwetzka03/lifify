@@ -145,7 +145,7 @@ private struct ProfileHeader<MenuContent: View>: View {
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
             Label {
-                Text("\(progress.rankLabel) · Level \(progress.level)")
+                Text("\(progress.rankLabel) · Level \(progress.level)").rollingNumber(progress.level)
             } icon: {
                 Image(systemName: progress.rank.symbol).foregroundStyle(progress.rank.color)
             }

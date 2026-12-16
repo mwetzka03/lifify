@@ -221,6 +221,7 @@ struct PortfolioValueHeader: View {
                 .foregroundStyle(.secondary)
             Text(Money.string(cents: content.marketValueCents))
                 .font(.title2.bold())
+                .rollingNumber(content.marketValueCents)
             PortfolioPerformanceLabel(performance: content.totals, basis: basis, unit: unit)
             if content.usesScenario {
                 Label(Strings.Finance.scenarioWithHistoricEtfReturn, systemImage: "chart.line.uptrend.xyaxis")

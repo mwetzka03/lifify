@@ -9,9 +9,9 @@ private struct HorizontalSwipeModifier: ViewModifier {
         content.simultaneousGesture(
             DragGesture(minimumDistance: 24)
                 .onEnded { value in
-                    let width = value.translation.width
-                    guard abs(width) > 48, abs(width) > abs(value.translation.height) * 1.5 else { return }
-                    onStep(width < 0 ? 1 : -1)
+                    if let step = HomeCalendar.swipeStep(width: value.translation.width, height: value.translation.height) {
+                        onStep(step)
+                    }
                 }
         )
     }
@@ -21,6 +21,33 @@ extension View {
     /// Calls `onStep(1)` after a swipe to the left and `onStep(-1)` after one to the right.
     func onHorizontalSwipe(_ onStep: @escaping (Int) -> Void) -> some View {
         modifier(HorizontalSwipeModifier(onStep: onStep))
+    }
+}
+
+/// Swipes the day card in day mode only; other modes leave the card alone.
+struct DaySwipe: ViewModifier {
+    let isOn: Bool
+    let onStep: (Int) -> Void
+
+    func body(content: Content) -> some View {
+        if isOn { content.onHorizontalSwipe(onStep) } else { content }
+    }
+}
+
+/// A small section title with a symbol in the area's color, such as "Budget" or "Calendar".
+struct HomeSectionTitle: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+
+    var body: some View {
+        Label {
+            Text(title).font(.headline)
+        } icon: {
+            Image(systemName: systemImage).foregroundStyle(tint)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

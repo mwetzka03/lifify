@@ -12,6 +12,7 @@ struct ChallengesView: View {
     @Query(sort: \ChallengeGroup.title) private var groups: [ChallengeGroup]
     @Query(sort: \ChallengeCalendarEvent.startDate) private var calendarEvents: [ChallengeCalendarEvent]
     @Query private var completions: [ChallengeCompletion]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var transactions: [CoinTransaction]
     /// Changes when a suggestion is dismissed, so the list refreshes.
     @State private var showsMilestones = false
@@ -52,6 +53,8 @@ struct ChallengesView: View {
             // A sideways swipe turns between challenges and milestones, like the switch above.
             TabView(selection: pageSelection) {
                 page { challengeBoard }
+                    // A check-off moves its card into the done state and section with a short spring.
+                    .animation(reduceMotion ? nil : AppMotion.quick, value: completions.count)
                     .overlay {
                         if visibleChallengesEmpty {
                             ContentUnavailableView(Strings.Challenges.noChallenges, systemImage: "target")
@@ -785,7 +788,7 @@ struct ChallengesView: View {
                 titleStyle: gray ? Color.secondary : Color.primary, pinned: ChallengePinStore.contains(challenge.id)
             ) {
                 if ChallengeBoard.showsCheckCircle(allowsHand: !handLocked) {
-                    Image(systemName: doneToday ? "checkmark.circle.fill" : "circle")
+                    CheckCircleSymbol(done: doneToday)
                         .foregroundStyle(gray ? Color.secondary : themeAccent)
                 }
             }
@@ -985,7 +988,7 @@ struct ChallengesView: View {
         let minutes = ChallengeTimeStore.minutes(for: challenge.id)
         let caption = ChallengeRowCaption.text(
             priority: challenge.priority,
-            recurrence: RecurrenceText.describe(challenge),
+            recurrence: RecurrenceText.parts(for: challenge),
             minutes: minutes
         )
         return VStack(alignment: .leading, spacing: 2) {
@@ -1033,13 +1036,13 @@ struct ChallengesView: View {
         style.accent
     }
 
-    /// The caption line with its minutes highlighted, from the " - " before them or, for a
-    /// one-time challenge, from the minutes alone.
+    /// The caption line with its minutes highlighted. The minutes are always the last part, so
+    /// they are found from the last separator before them, or from the text alone as a fallback.
     @ViewBuilder
     private func scheduleText(_ schedule: String, minutes: Int?) -> some View {
         let label = minutes.map { ChallengeCardCopy.minutesLabel($0) } ?? ""
         let start = label.isEmpty ? nil : (
-            schedule.range(of: " - " + label, options: .backwards)?.lowerBound
+            schedule.range(of: ChallengeRowCaption.separator + label, options: .backwards)?.lowerBound
                 ?? schedule.range(of: label, options: .backwards)?.lowerBound
         )
         if let start {
@@ -1077,7 +1080,7 @@ private struct ChallengeRewardParts: View {
         if let streak {
             HStack(spacing: 2) {
                 Image(systemName: "flame.fill")
-                Text("\(streak)").monospacedDigit()
+                Text("\(streak)").monospacedDigit().rollingNumber(streak)
             }
             .foregroundStyle(.orange)
         }

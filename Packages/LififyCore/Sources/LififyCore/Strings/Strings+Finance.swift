@@ -617,5 +617,8 @@ public extension Strings {
         public static var closedDerivatives: String { Localizer.text("Finance", "closedDerivatives") }
         public static var closedDerivativesInfo: String { Localizer.text("Finance", "closedDerivativesInfo") }
         public static func priceAsOf(_ v1: Any) -> String { Localizer.format("Finance", "priceAsOf", v1) }
+        public static func priceAsOfSameDay(_ v1: Any, _ v2: Any) -> String { Localizer.format("Finance", "priceAsOfSameDay", v1, v2) }
+        public static func priceAsOfRange(_ v1: Any, _ v2: Any) -> String { Localizer.format("Finance", "priceAsOfRange", v1, v2) }
+        public static var priceTimeInfo: String { Localizer.text("Finance", "priceTimeInfo") }
     }
 }

@@ -463,3 +463,5 @@
 "askToImportAfterNoticesInfo" = "Eine Bankmitteilung bucht nur eine Vorschau.\nIst dieser Schalter an, zeigt Home nach einer Mitteilung von Trade Republic oder der Sparkasse oben einen Hinweis, der zur Anmeldung bei Trade Republic oder zum Import des Kontoauszugs führt.\n**Regel:** ein Hinweis je Konto; das x blendet ihn bis zur nächsten Mitteilung dieses Kontos aus; nach einem erfolgreichen Abgleich oder Import verschwindet er von selbst.\nPayPal fragt nicht, weil es keinen Import gibt.\n**Beispiel:** Zwei Sparkassen-Mitteilungen am Montag zeigen „Mitteilungen seit dem letzten Import: 2“, bis du den Auszug importierst.";
 "importReminders" = "Import";
 "homeOverview" = "Übersicht";
+"homeStartView" = "Ansicht auf Home";
+"homeStartViewInfo" = "Legt fest, in welcher Ansicht Home sich öffnet: **Tag**, **Woche** oder **Monat**.\nWechselst du auf Home die Ansicht, ändert das diese Einstellung nicht; sie gilt erst beim nächsten Öffnen von Home.\n**Beispiel:** Mit **Woche** öffnet Home den Wochenstreifen mit dem heutigen Tag.";

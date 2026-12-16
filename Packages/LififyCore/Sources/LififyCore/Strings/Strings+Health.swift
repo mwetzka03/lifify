@@ -138,6 +138,7 @@ public extension Strings {
         public static var youReachedEveryRepLastTime: String { Localizer.text("Health", "youReachedEveryRepLastTime") }
         public static var everyRepWith3OrMore: String { Localizer.text("Health", "everyRepWith3OrMore") }
         public static var holdTheWeightUntilEveryRep: String { Localizer.text("Health", "holdTheWeightUntilEveryRep") }
+        public static var backToUsualWeight: String { Localizer.text("Health", "backToUsualWeight") }
         public static var threeWorkoutsWithoutProgressALighter: String { Localizer.text("Health", "threeWorkoutsWithoutProgressALighter") }
         public static var repsInReserve: String { Localizer.text("Health", "repsInReserve") }
         public static var volume: String { Localizer.text("Health", "volume") }

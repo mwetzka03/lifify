@@ -59,7 +59,8 @@ enum BackupDefaults {
         "portfolioPerformanceUnit",
         EveningWrapUp.enabledKey,
         EveningWrapUp.hourKey,
-        EveningWrapUp.minuteKey
+        EveningWrapUp.minuteKey,
+        HomeCalendarMode.defaultKey
     ]
 
     private static let revisionKeys = [

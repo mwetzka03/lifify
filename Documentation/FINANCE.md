@@ -354,6 +354,16 @@ another checking account do not appear.
   and 25%. A tap on a slice shows the position name, the euro amount, and
   the percent.
 
+**As-of line of the depot.** The depot's net worth shows the provider's quote
+times of the last price refresh, as a span from the oldest to the newest
+position. Same minute: one time. Same day: one date with two times. Different
+days: both full dates. The rule is in `PriceTimeLine` (LififyFinance). ETF and
+European prices are the exchange close at 17:30, US stocks trade until 22:00,
+and Trade Republic shows live evening prices from Lang & Schwarz until 23:00,
+so in the evening Lifify and Trade Republic can differ by about 0.5 to 1 %.
+The times are a cache (`lifify.prices.oldestQuoteTime`,
+`lifify.prices.lastQuoteTime`) and are not part of the backup.
+
 ### Derivative sales
 
 Knock-outs and other derivatives have no ISIN of their own and no lots, so
@@ -375,9 +385,7 @@ derivatives.
 A knock-out position is never a gift. Its lot uses the average buy-in price and
 the date of the timeline buy with the same product title, because the timeline
 row carries the underlying's ISIN. Without a matching row it gets a plain
-opening lot. The net worth card of the depot shows "As of <date and time>", the
-newest Yahoo Finance quote time of all positions; the card hides the line until
-a refresh has stored a quote time.
+opening lot.
 
 ### Savings plans
 
@@ -1594,6 +1602,17 @@ anderen Girokontos erscheinen nicht.
   - 1.000 € ETF, 500 € Tesla und 500 € Amazon sind 50 %, 25 % und 25 %.
   - Ein Tipp auf ein Stück zeigt den Namen, den Eurobetrag und den Prozentwert.
 
+**Stand-Zeile des Depots.** Das Depot-Vermögen zeigt die Kurszeiten des
+Anbieters aus der letzten Kursaktualisierung als Spanne von der ältesten bis
+zur neuesten Position. Gleiche Minute: eine Zeit. Gleicher Tag: ein Datum mit
+zwei Zeiten. Verschiedene Tage: beide vollen Daten. Die Regel steckt in
+`PriceTimeLine` (LififyFinance). ETF- und europäische Kurse sind der
+Börsenschluss um 17:30 Uhr, US-Aktien werden bis 22:00 Uhr gehandelt, und
+Trade Republic zeigt abends Live-Kurse von Lang & Schwarz bis 23:00 Uhr;
+deshalb können Lifify und Trade Republic am Abend um etwa 0,5 bis 1 %
+abweichen. Die Zeiten sind ein Cache (`lifify.prices.oldestQuoteTime`,
+`lifify.prices.lastQuoteTime`) und nicht im Backup.
+
 ### Derivate-Verkäufe
 
 Knock-outs und andere Derivate haben keine eigene ISIN und keine Lots. Lifify
@@ -1616,10 +1635,7 @@ zeitgewichtete Depotrendite enthält keine Derivate.
 Eine Knock-out-Position ist nie ein Geschenk. Ihr Posten nutzt den
 durchschnittlichen Einstandskurs und das Datum des Kaufs in der Zeitleiste mit
 gleichem Produktnamen, weil die Zeile die ISIN des Basiswerts trägt. Ohne
-passende Zeile bekommt sie einen einfachen Bestandsposten. Die Karte
-Gesamtvermögen im Depot zeigt „Stand <Datum Uhrzeit>“, die neueste Kurszeit von
-Yahoo Finance aller Positionen; bis ein Abruf eine Kurszeit gespeichert hat,
-blendet die Karte die Zeile aus.
+passende Zeile bekommt sie einen einfachen Bestandsposten.
 
 ### Sparpläne
 

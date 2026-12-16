@@ -463,3 +463,5 @@
 "askToImportAfterNoticesInfo" = "A bank notice only books a preview.\nWith this switch on, Home shows a notice at the top after a notice from Trade Republic or Sparkasse that leads to the Trade Republic sign-in or the statement import.\n**Rule:** one notice per account; the x hides it until that account's next notice; after a successful sync or import it goes away by itself.\nPayPal does not ask because it has no import.\n**Example:** two Sparkasse notices on Monday show \"Notices since the last import: 2\" until you import the statement.";
 "importReminders" = "Import";
 "homeOverview" = "Overview";
+"homeStartView" = "Home view";
+"homeStartViewInfo" = "Sets which view Home opens in: **Day**, **Week**, or **Month**.\nSwitching the view on Home does not change this setting; it only applies the next time Home opens.\n**Example:** With **Week**, Home opens on the week strip with today selected.";

@@ -77,6 +77,11 @@ struct ShopView: View {
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
     @State private var showingNew = false
+    /// The reward bought just now, so its tile pulses once.
+    @State private var pulsedReward: UUID?
+    /// Counts successful purchases; a change plays the success haptic.
+    @State private var purchaseCount = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var edited: RewardItem?
     @State private var message: String?
     @State private var timedReward: RewardItem?
@@ -168,22 +173,25 @@ struct ShopView: View {
             }
         }
         .appGlassCanvas()
+        .sensoryFeedback(.success, trigger: purchaseCount)
         .navigationTitle(Strings.Challenges.shop)
         .toolbar { Button { showingNew = true } label: { Image(systemName: "plus") } }
         .sheet(isPresented: $showingNew) { RewardForm(reward: nil) }
         .sheet(item: $edited) { RewardForm(reward: $0) }
         .sheet(item: $timedReward) { reward in
             TimedRewardSheet(reward: reward, balance: balance) { minutes in
-                message = ChallengeService.purchase(reward: reward, minutes: minutes, transactions: transactions, context: context)
-                    ? Strings.Challenges.rewardPurchased
-                    : ShopCopy.notEnough
+                finishPurchase(
+                    ChallengeService.purchase(reward: reward, minutes: minutes, transactions: transactions, context: context),
+                    of: reward
+                )
             }
         }
         .sheet(item: $confirmedReward) { reward in
             RewardConfirmSheet(reward: reward, balance: balance) {
-                message = ChallengeService.purchase(reward: reward, transactions: transactions, context: context)
-                    ? Strings.Challenges.rewardPurchased
-                    : ShopCopy.notEnough
+                finishPurchase(
+                    ChallengeService.purchase(reward: reward, transactions: transactions, context: context),
+                    of: reward
+                )
             }
         }
         .alert(Strings.Challenges.shop, isPresented: Binding(
@@ -193,6 +201,19 @@ struct ShopView: View {
             Button("OK") { message = nil }
         } message: {
             Text(message ?? "")
+        }
+    }
+
+    /// Shows the result of a purchase: the message, and for a success a haptic and a pulse on the tile.
+    private func finishPurchase(_ succeeded: Bool, of reward: RewardItem) {
+        message = succeeded ? Strings.Challenges.rewardPurchased : ShopCopy.notEnough
+        guard succeeded else { return }
+        purchaseCount += 1
+        guard !reduceMotion else { return }
+        withAnimation(AppMotion.celebrate) { pulsedReward = reward.id }
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            withAnimation(AppMotion.quick) { pulsedReward = nil }
         }
     }
 
@@ -327,6 +348,7 @@ struct ShopView: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(accent.accent.opacity(0.45), lineWidth: 1)
         }
+        .scaleEffect(pulsedReward == reward.id ? 1.06 : 1)
         .contextMenu {
             Button { edited = reward } label: {
                 Label(Strings.General.edit, systemImage: "pencil")

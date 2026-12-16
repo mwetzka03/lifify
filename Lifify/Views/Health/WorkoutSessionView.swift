@@ -19,6 +19,7 @@ struct WorkoutSessionView: View {
     @State private var restEndsAt: Date?
     @State private var restTotal = 0
     @State private var restSetID: UUID?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var restToken = UUID()
     @State private var showDiscard = false
     @State private var didApplyFrequent = false
@@ -70,6 +71,7 @@ struct WorkoutSessionView: View {
             ForEach(Array(draft.exercises.enumerated()), id: \.element.id) { index, exercise in
                 Section {
                     exerciseHeader(exercise)
+                        .exerciseCardRow(.top)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
                                 deleteExercise(exercise.id)
@@ -83,16 +85,20 @@ struct WorkoutSessionView: View {
                         exerciseCode: exercise.code
                     ) {
                         suggestion(index: index, exercise: exercise)
+                            .exerciseCardRow(.middle)
                     } else if let next = ProgressiveOverload.suggestion(
                         sessions: store.sessions,
                         exerciseCode: exercise.code,
                         step: ProgressiveOverload.stepKg
-                    ) {
+                    ), next.changesWeight {
                         overloadRow(next, index: index)
+                            .exerciseCardRow(.middle)
                     }
                     columnHeader
+                        .exerciseCardRow(.middle)
                     ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { setIndex, set in
                         setRow(exerciseIndex: index, exercise: exercise, setIndex: setIndex, set: set)
+                            .exerciseCardRow(setIndex == exercise.sets.count - 1 ? .bottom : .middle)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
                                     deleteSet(exerciseID: exercise.id, setID: set.id)
@@ -103,7 +109,6 @@ struct WorkoutSessionView: View {
                     }
                     exerciseSpacer
                 }
-                .appGlassRow()
             }
         }
         .listStyle(.plain)
@@ -144,6 +149,15 @@ struct WorkoutSessionView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button { requestClose() } label: { Image(systemName: "xmark") }
+                    // Attached to the button itself, so it unfolds from the X (iOS 26) or shows as a sheet (iOS 17).
+                    .confirmationDialog(
+                        Strings.Health.abortWorkoutQuestion,
+                        isPresented: $showDiscard,
+                        titleVisibility: .visible
+                    ) {
+                        Button(Strings.Health.abortWorkout, role: .destructive) { dismiss() }
+                        Button(Strings.Health.keepTraining, role: .cancel) {}
+                    }
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(Strings.General.done2) { finish() }
@@ -156,14 +170,6 @@ struct WorkoutSessionView: View {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
             }
-        }
-        .confirmationDialog(
-            Strings.Health.abortWorkoutQuestion,
-            isPresented: $showDiscard,
-            titleVisibility: .visible
-        ) {
-            Button(Strings.Health.abortWorkout, role: .destructive) { dismiss() }
-            Button(Strings.Health.keepTraining, role: .cancel) {}
         }
         .task(id: restToken) {
             await chimeWhenRestEnds()
@@ -254,6 +260,7 @@ struct WorkoutSessionView: View {
         case .raisedTwice: Strings.Health.everyRepWith3OrMore
         case .hold: Strings.Health.holdTheWeightUntilEveryRep
         case .deload: Strings.Health.threeWorkoutsWithoutProgressALighter
+        case .frequent: Strings.Health.backToUsualWeight
         }
     }
 
@@ -319,7 +326,7 @@ struct WorkoutSessionView: View {
                     .frame(width: 52, height: 36)
                     .appTintedPlate(radius: 8)
                 Button { toggle(exerciseIndex: exerciseIndex, setIndex: setIndex) } label: {
-                    Image(systemName: set.completed ? "checkmark.circle.fill" : "circle")
+                    CheckCircleSymbol(done: set.completed)
                         .font(.title2)
                         .foregroundStyle(set.completed ? Color.green : Color.secondary)
                         .frame(width: 32, height: 36)
@@ -335,6 +342,8 @@ struct WorkoutSessionView: View {
                 restDivider(exercise.restSeconds)
             }
         }
+        .background(set.completed ? Color.green.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .animation(reduceMotion ? AppMotion.reduced : AppMotion.quick, value: set.completed)
     }
 
     /// The rest line between sets.
@@ -652,14 +661,104 @@ private struct RestCountdown: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let remaining = max(0, endsAt.timeIntervalSince(context.date))
-            VStack(spacing: 4) {
+            let fraction = total == 0 ? 1 : min(1, max(0, 1 - remaining / Double(total)))
+            let tint: Color = remaining <= 0 ? .green : .accentColor
+            HStack(spacing: 12) {
+                RestRing(fraction: fraction, tint: tint)
                 Text(remaining <= 0 ? Strings.Health.restFinished : WorkoutFormat.rest(Int(remaining.rounded(.up))))
                     .font(.headline.monospacedDigit())
-                    .foregroundStyle(remaining <= 0 ? Color.green : Color.accentColor)
-                ProgressView(value: total == 0 ? 1 : min(1, max(0, 1 - remaining / Double(total))))
-                    .tint(remaining <= 0 ? .green : .accentColor)
+                    .foregroundStyle(tint)
+                Spacer(minLength: 0)
             }
             .padding(.vertical, 4)
         }
+    }
+}
+
+/// The progress ring of the rest timer: it fills as the rest runs out and turns green when done.
+private struct RestRing: View {
+    let fraction: Double
+    let tint: Color
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(tint.opacity(0.2), lineWidth: 5)
+            Circle()
+                .trim(from: 0, to: fraction)
+                .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                // The timeline ticks four times a second; a linear step between ticks keeps the ring smooth.
+                .animation(.linear(duration: 0.25), value: fraction)
+        }
+        .frame(width: 30, height: 30)
+    }
+}
+
+/// One row of an exercise card: the exercise's rows join into one rounded, solid card.
+private struct ExerciseCardRow: ViewModifier {
+    var edge: ListCardEdge
+
+    func body(content: Content) -> some View {
+        content
+            .listRowInsets(EdgeInsets(top: 8, leading: 30, bottom: 8, trailing: 30))
+            .listRowSeparator(.hidden)
+            .listRowBackground(ExerciseCardBackground(edge: edge))
+    }
+}
+
+/// The background of one card row: a solid fill with an accent-tinted outline and a soft shadow.
+///
+/// Rows of one card are separate list rows, so the outline is open at the joints and the shadow
+/// only reaches outward at the card's top and bottom, which keeps the seams invisible.
+private struct ExerciseCardBackground: View {
+    var edge: ListCardEdge
+    @AppStyle private var style
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let light = colorScheme == .light
+        let radius: CGFloat = 26
+        let shape = UnevenRoundedRectangle(
+            topLeadingRadius: edge.roundsTop ? radius : 0,
+            bottomLeadingRadius: edge.roundsBottom ? radius : 0,
+            bottomTrailingRadius: edge.roundsBottom ? radius : 0,
+            topTrailingRadius: edge.roundsTop ? radius : 0,
+            style: .continuous
+        )
+        // The outline of a joint row is pushed outside the row, where the clip hides it.
+        let overshoot: CGFloat = 4
+        ZStack {
+            shape.fill(style.cardFill)
+                .shadow(color: .black.opacity(light ? 0.10 : 0.35), radius: 10, y: 4)
+                .mask(shadowMask)
+            shape.fill(LinearGradient(
+                colors: [style.accent.opacity(light ? 0.07 : 0.10), .clear],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ))
+            Color.clear
+                .overlay {
+                    shape.strokeBorder(style.accent.opacity(light ? 0.30 : 0.42), lineWidth: 1)
+                        .padding(.top, edge.roundsTop ? 0 : -overshoot)
+                        .padding(.bottom, edge.roundsBottom ? 0 : -overshoot)
+                }
+                .clipped()
+        }
+        .padding(.horizontal, 16)
+    }
+
+    /// Lets the shadow out to the sides and past the card's outer top and bottom, never into a joint.
+    private var shadowMask: some View {
+        Rectangle()
+            .padding(.top, edge.roundsTop ? -30 : 0)
+            .padding(.bottom, edge.roundsBottom ? -30 : 0)
+            .padding(.horizontal, -30)
+    }
+}
+
+private extension View {
+    /// Draws this row as part of an exercise card.
+    func exerciseCardRow(_ edge: ListCardEdge) -> some View {
+        modifier(ExerciseCardRow(edge: edge))
     }
 }

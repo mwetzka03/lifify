@@ -8,34 +8,37 @@
 
 #### Overview
 
-Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confirmation before shop purchases and a refund for them in the Wallet, shows the muscle group in running workouts and asks before a workout is cancelled, offers the evening wrap-up from 20:00 to 03:00, shows the time of the depot's last prices, books bought knock-outs as purchases, makes the rest timer heard over music and in the background, lets rewards be bought by time, keeps typed rebalancing targets, reloads depot prices on return, orders the next training by rested muscles, lets later levels take longer, prices the abstinence exception by the whole run, shows the result of derivative sales, asks for an import after bank notices, gives challenges a priority that orders the list, puts the shop's exceptions and streak freezes in collapsed sections with gradient reward colours, and reads the info bubbles in lines with bold key words.
+Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a setting for the opening mode), adds a confirmation before shop purchases and a refund for them in the Wallet, shows the muscle group in running workouts, rounds their exercise cards, asks before a workout is cancelled from the X, and suggests weights by one rule, offers the evening wrap-up from 20:00 to 03:00, shows the span of the depot's price times, adds short animations across the app, books bought knock-outs as purchases, makes the rest timer heard over music and in the background, lets rewards be bought by time, keeps typed rebalancing targets, reloads depot prices on return, orders the next training by rested muscles, lets later levels take longer, prices the abstinence exception by the whole run, shows the result of derivative sales, asks for an import after bank notices, gives challenges a priority that orders the list, puts the shop's exceptions and streak freezes in collapsed sections with gradient reward colours, and reads the info bubbles in lines with bold key words.
 
 #### All changes
 
-- **Home calendar redesigned: week strip, month grid, animated day.** Home
-  now starts with the large title "Overview", then the notices, then "Welcome
-  back, <first name>" with the level, then the Home period in large type
-  (tap for today, arrows for the previous or next day, week, or month) and a
-  day/week/month switch. Day mode is the default and shows the card of one day
-  as before. The large period is the Home period chosen in setup: the date
-  range of the salary period that holds the selected day with salary periods,
-  month and year with calendar months; browsing shows the period of the
-  selected day (`HomePeriodTitle`, LififyFinance). The week view is a strip of Monday-to-Sunday day pills
-  (weekday, number, a dot under days with entries, the selected day filled in
-  the style colour); swiping the strip changes the week. The month view is a
-  grid of day tiles filled up to whole weeks: today is outlined, the selected
-  day is filled, a filled dot marks events and a hollow dot marks challenges.
-  The card of the selected day (events and challenges, then steps and
-  bookings) slides and fades to the new day, with a sliding selection pill;
-  with Reduce Motion it only fades. The day/week/month switch stays; the week board of seven folded cards is gone. The budget card
-  moved below the day card. *Why:* the owner wanted a week strip and a month
-  grid whose selection steers the day's content. *Effect:* in the month view a
-  tap selects a day (the card below opens the full calendar); bookings and
-  activity below follow the selected day in the day and week views and the whole month
-  in the month view. Date logic: `HomeCalendar` (LififyCore). Tests:
-  `HomeCalendarTests` (week from Monday to Sunday, year end, month grid with
-  leading and trailing days, moves by day, week, and month, day mode as default, the period label by period type, dots per day, slide
-  direction). No storage change.
+- **Home: header, budget, and calendar rearranged; Week is the default mode.**
+  Home shows the large title "Overview" and below it one tile: "Welcome back,
+  <first name>" with the level and, when there are any, the notices (import
+  reminder, evening wrap-up, freeze, rewards). The large period label (salary
+  period or month) and the two chevron arrows are gone; `HomePeriodTitle` and
+  its tests are removed. The setting "salary period / calendar month" is
+  unchanged and still drives the budget. Below the tile come two areas, each
+  with its own small title and symbol: "Budget" (card in the style's second
+  colour) and "Calendar" (mode picker, strip or grid, day card; accent
+  colour). The budget card sits above the calendar again. *Navigation without
+  arrows:* in day mode a swipe on the day card changes the day with the same
+  directional slide (Reduce Motion: fade), and a tap on the weekday and date
+  title jumps back to today. The week strip and the month grid change week and
+  month by a horizontal swipe; the swipe rule is `HomeCalendar.swipeStep`.
+  *Day figures:* in every mode the bookings, steps, and trainings below belong
+  to the selected day. In month mode the steps card also shows the month total
+  and the daily average over days with data; today, which is not finished, is
+  left out, as in the step statistics. The rules are in `HomeBookings` and
+  `HomeSteps`. *New setting "Home view"* (Settings > Appearance): Day, Week,
+  or Month; the default is Week. Home opens in that mode, and switching on
+  Home does not change it. The key `lifify.home.defaultMode` is part of the
+  whole-app backup (`BackupDefaults.appKeys`); no schema change. *Why:* the
+  selected day should show its own figures, and Week should be the start view.
+  *Effect:* the figures follow the selected day in every mode; the setting
+  only chooses the mode Home opens in. *Tests:* `HomeCalendarTests` (default
+  mode, swipe step, bookings of the day, step figures, backup key); the
+  whole-app round-trip test and a membership test cover the key.
 
 - **Purchased rewards can be given back in the Wallet.** In Wallet >
   Transactions, a swipe on a shop purchase shows "Delete". It refunds the
@@ -79,30 +82,55 @@ Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confi
   (`LegacyDataMigration.adoptExceptionOffers`). Tests: `RewardExceptionTests`
   (colour mapping, adoption, existing offer, twice, archived challenge, once).
 
-- **Challenges have a priority.** Each challenge is low, medium, or high,
-  set in its form right below the difficulty, with an "i" that explains the
-  rule. The XP a check-off pays moved into "More settings". On the challenge
-  rows the priority leads the caption, e.g. "High · Weekly - 30 minutes"; a
-  one-time challenge shows only its priority and, if set, its minutes. Within
-  every section of the list (abstinence, sport, each separate
-  own category, More) high stands first, then medium, then low; within one
-  priority the titles go from A to Z (`ChallengeSections.ordered`).
-  Before, the list followed the creation date, newest first. Pinned
-  challenges stay on top as before. *Why:* important challenges should not
-  drown among many others. The priority sits beside the difficulty it belongs
-  with, and XP is a detail most challenges do not need in the main part of the
-  form. *Effect:* the order of the list changes to
+- **Challenges have a priority.** Each challenge is low, medium, or high, set
+  in its form right below the difficulty, with an "i" that explains the rule.
+  The XP a check-off pays moved into "More settings". On the challenge rows
+  the caption reads priority first, then the repetition, then the days or
+  time, and the minutes last, every part separated by " · ", e.g. "High ·
+  Weekly · Thu · 30 minutes"; a one-time challenge shows only its priority
+  and, if set, its minutes. Within every section of the list (abstinence,
+  sport, each separate own category, More) high stands first, then medium,
+  then low; within one priority the titles go from A to Z
+  (`ChallengeSections.ordered`). Before, the list followed the creation date,
+  newest first. Pinned challenges stay on top as before. *Why:* important
+  challenges should not drown among many others. The priority sits beside the
+  difficulty it belongs with, and XP is a detail most challenges do not need
+  in the main part of the form. *Effect:* the order of the list changes to
   priority and title; existing challenges are medium, so they are sorted by
   title until a priority is set. *Storage:* a new field
   `ChallengeItem.priorityRaw` (default `medium`) in schema V10 with a
   lightweight V9 → V10 stage; schemas V4 to V9 now use a frozen copy of the
-  0.7.0 challenge (`LififySchemaV4.ChallengeItem`), so older stores keep
-  their exact model. The challenge backup record carries the priority as its
-  eighth string; a backup without it restores medium. Test:
-  `ChallengePriorityTests` (order per section with pins untouched, 0.6.0
-  store opens with medium, backup round trip, 0.6.0 backup gives medium),
-  `ReleaseFixtureTests`, `SchemaMigrationTests`, `DataMigrationTests`,
-  `BackupCompletenessTests`.
+  0.7.0 challenge (`LififySchemaV4.ChallengeItem`), so older stores keep their
+  exact model. The challenge backup record carries the priority as its eighth
+  string; a backup without it restores medium. Test: `ChallengePriorityTests`
+  (order per section with pins untouched, 0.6.0 store opens with medium,
+  backup round trip, 0.6.0 backup gives medium), `ReleaseFixtureTests`,
+  `SchemaMigrationTests`, `DataMigrationTests`, `BackupCompletenessTests`.
+  *Caption order:* the minutes sat between the repetition and the days, and
+  the parts were joined by " - " in one place and " · " in another; now every
+  part is its own item and the duration is always last, with the minutes still
+  accented. Test: `ChallengeRowCaptionTests` (weekly on Thursday with five
+  minutes, one-time with minutes, daily without minutes, several days).
+
+- **Animations across the app.** Figures roll their digits when they change:
+  net worth, account totals, depot value, the Home budget card, coin balance
+  and shop prices, level, streaks, and steps. Checking off a challenge bounces
+  the check symbol, gives a light haptic, and moves the card into its done
+  state with a short spring. A shop purchase pulses the bought tile and plays
+  a success haptic, and the coin balance rolls down. Reaching a level shows a
+  short "Level N" overlay that springs in and fades out after about 1.5 s. In
+  a running workout a checked set tints its row green with a light haptic, and
+  the rest timer is a progress ring. Booking lists animate added and deleted
+  entries, and the steps charts and the depot benchmark chart draw in once on
+  first appearance. *Why:* the app should feel alive, in the same spirit as
+  the Day, Week, and Month switch. *Effect:* presentation only; no logic or
+  stored data changes. Each animation is short (about 0.25 to 0.4 s) and falls
+  back to a fade or nothing when Reduce Motion is on. The level overlay
+  appears only for a level whose reward is newly paid after the first check on
+  a device, never on app launch (`LevelCelebration.levelToCelebrate`).
+  *Storage:* none. *Tests:* `LevelCelebrationTests` (the first check never
+  celebrates, no level shows nothing, the highest of several levels, announce
+  and dismiss).
 
 - **Rewards bought by time.** A reward can be set to "Buy by time" in its
   form. Its price then counts per hour, and redeeming it opens a card with a
@@ -151,6 +179,27 @@ Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confi
   *Storage:* no schema or backup change; the rows already exist and are part
   of the finance backup. Test: `ClassRebalancingTests` (one position, several
   positions with repeated saves, freezing).
+- **Price times on the depot net worth, as a span.** The "Net worth" card of
+  the depot shows the provider's quote times of the last refresh from the
+  oldest to the newest position: "As of 16.12.2026 17:35" when both fall in
+  the same minute, "As of 16.12.2026 17:35–22:41" on the same day, and "As of
+  15.12.2026 17:35 – 16.12.2026 22:41" on different days. A single known time
+  stands alone. An "i" behind the line explains the times, the closing times
+  of the exchanges, and the difference to Trade Republic's evening prices.
+  *Why:* the line showed only the newest quote time. ETFs are priced at the
+  17:30 close and US stocks trade until 22:00, so one time suggested that all
+  prices came from the same moment, which they did not. *Effect:* the line
+  shows the real span of the prices. In the evening the values can differ from
+  Trade Republic by about 0.5 to 1 %, and the info bubble says so. *Storage:*
+  a new cache value `lifify.prices.oldestQuoteTime` in `AppDefaults`, next to
+  `lifify.prices.lastQuoteTime`. It is not a setting, not in the backup, and
+  needs no schema change or migration. Until the first refresh after the
+  update the line stays hidden; a refresh that gives no times keeps the
+  previous values. *Tests:* `PriceTimeLineTests` (same minute, same day,
+  different days, one time, reversed arguments, empty cache, refresh keeps
+  oldest and newest, refresh without times keeps the previous ones);
+  `LanguageFileTests` and `InfoTextTests`.
+
 - **Depot prices load again when the app returns.** Prices were loaded only
   on a cold launch, by the button, and after a Trade Republic sync, so an app
   kept in the background showed yesterday's prices all morning. Now a return
@@ -166,18 +215,6 @@ Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confi
   to Yahoo Finance per return after 15 minutes. *Storage:* the time of the
   last refresh is a cache entry in `AppDefaults` and not in the backup. Test:
   `DepotBenchmarkTests` (previous close, staleness).
-- **Time of the last price on the depot net worth.** The "Net worth" card of
-  the depot shows "As of 16.12.2026 21:11" in small grey text at the bottom
-  right. The time is Yahoo Finance's own quote time (`regularMarketTime` of the
-  chart response), not the start of the refresh; with several positions the
-  newest one counts, and knock-outs use the time of their underlying. *Why:*
-  the refresh time said nothing about how fresh the prices were. *Effect:* the
-  line appears after the first refresh following the update and stays hidden
-  until then. *Storage:* one cache value in `AppDefaults`
-  (`lifify.prices.lastQuoteTime`); no schema change, and not in the backup (the
-  default shows no line, as before). Test:
-  `DerivativeDepotImportTests.theQuoteTimeIsShownWithDateAndMinutes` (format).
-
 - **Bought knock-outs are purchases, not gifts.** A Trade Republic knock-out
   (e.g. "Long 25.447,4005 Pt.") was imported as a "Depotgeschenk" with a buy
   price of 0.00 EUR and a wrong date. Cause: the timeline row of a derivative
@@ -204,17 +241,27 @@ Version 0.7.1 redesigns the Home calendar (week strip, month grid), adds a confi
   the next day open for the day before, 03:00 closed; clamping). Settings keys
   are unchanged, so there is no migration.
 
-- **Running workout: muscle tile, spacing, cancel question, start weight.**
-  Each exercise, in the running workout and in the plan detail, shows its
-  primary muscle group as a coloured tile left of "Rest …", and there is more
-  space between exercises. The X now always asks "Are you sure you want to
-  cancel the current workout?" (Cancel workout, destructive; Keep training);
-  confirming leaves without saving. Prefilled set weights are the frequent
-  weight, capped at the last session's weight for that set. *Why:* a frequent
-  weight above the last session contradicted the suggestion, which is the last
-  top weight plus a step. *Effect:* last 24 kg × 8 and frequent 24/26/26 start
-  the sets at 24 kg, and the suggestion is 26.5 kg. No storage change. Test:
-  `WorkoutStartWeightTests`.
+- **Running workout: rounder cards, cancel dialog from the X, new weight
+  rule.** Each exercise is one rounded (continuous, 26 pt) solid card with an
+  accent-tinted outline, a faint accent wash, and a soft shadow, readable in
+  light and dark. Each card keeps its primary muscle group as a coloured tile
+  left of "Rest …". The cancel question now unfolds from the X button itself
+  (confirmation dialog attached to the button: from the button on iOS 26,
+  action sheet on iOS 17); confirming leaves without saving. The weight
+  suggestion follows one rule per exercise ("usual" = the most frequent
+  weight, highest over the sets): (1) after three stalled sessions a lighter
+  week still wins; (2) if the last session was lighter than the usual weight,
+  the usual weight is suggested, never more; (3) an increase is only suggested
+  if the usual weight was done with every target rep in each of the last three
+  sessions, or the last session beat the target reps on every set at its top
+  weight (reps in reserve still steer the step: none left holds, 3+ mean two
+  steps); (4) otherwise the weight stays. *Why:* a 24 kg session after
+  24/26/26 must not push the weight up. *Effect:* the sets are prefilled with
+  their usual weight; a suggestion row only appears for an increase or a
+  lighter week (hold and "back to usual" match the prefill and need no row).
+  *Rule:* `ProgressiveOverload.next(history:usualWeight:step:)`. *Storage:*
+  none. *Tests:* `ProgressiveOverloadTests`, `WorkoutStartWeightTests` (every
+  branch, incl. 24/26/26 with last 24×8 → usual weight).
 
 - **Later levels take longer.** The XP curve stays 20 × (level − 1)^1.6 up
   to level 50, so no level up to 50 changes. From level 50 the exponent rises
@@ -949,37 +996,40 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setzt vor Shop-Käufen eine Bestätigung und erlaubt deren Rückgabe im Wallet, zeigt im laufenden Training die Muskelgruppe und fragt vor dem Abbrechen nach, bietet den Tagesabschluss von 20:00 bis 3:00 an, zeigt den Zeitpunkt der letzten Depotkurse, bucht gekaufte Knock-outs als Käufe, lässt den Pausen-Timer über Musik und im Hintergrund hören, lässt Belohnungen nach Zeit kaufen, behält eingetippte Rebalancing-Ziele, lädt Depotkurse bei der Rückkehr neu, richtet das nächste Training nach erholten Muskeln, lässt spätere Level länger dauern, kostet die Abstinenz-Ausnahme nach dem ganzen Lauf, zeigt das Ergebnis von Derivate-Verkäufen, fordert nach Bankmitteilungen zum Import auf, gibt Challenges eine Priorität, die die Liste ordnet, legt Shop-Ausnahmen und Streak-Freezes in zugeklappte Abschnitte mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
+Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster, Einstellung für den Startmodus), setzt vor Shop-Käufen eine Bestätigung und erlaubt deren Rückgabe im Wallet, zeigt im laufenden Training die Muskelgruppe, rundet die Übungskarten, fragt vor dem Abbrechen am X nach und schlägt Gewichte nach einer Regel vor, bietet den Tagesabschluss von 20:00 bis 3:00 an, zeigt die Spanne der Depot-Kurszeiten, ergänzt kurze Animationen in der ganzen App, bucht gekaufte Knock-outs als Käufe, lässt den Pausen-Timer über Musik und im Hintergrund hören, lässt Belohnungen nach Zeit kaufen, behält eingetippte Rebalancing-Ziele, lädt Depotkurse bei der Rückkehr neu, richtet das nächste Training nach erholten Muskeln, lässt spätere Level länger dauern, kostet die Abstinenz-Ausnahme nach dem ganzen Lauf, zeigt das Ergebnis von Derivate-Verkäufen, fordert nach Bankmitteilungen zum Import auf, gibt Challenges eine Priorität, die die Liste ordnet, legt Shop-Ausnahmen und Streak-Freezes in zugeklappte Abschnitte mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
 
 #### Alle Änderungen
 
-- **Home-Kalender neu gestaltet: Wochenleiste, Monatsraster, animierter Tag.**
-  Home beginnt jetzt mit dem großen Titel „Übersicht“, dann den Mitteilungen,
-  dann „Willkommen zurück, <Vorname>“ mit dem Level, darunter groß der
-  Home-Zeitraum (Tipp = heute, Pfeile = vorheriger oder nächster Tag, Woche
-  bzw. Monat) und ein Umschalter Tag/Woche/Monat. Die Tagesansicht ist der
-  Standard und zeigt die Karte eines Tags wie bisher. Der große Zeitraum ist der
-  in der Einrichtung gewählte: mit Gehaltsperioden der Datumsbereich der
-  Gehaltsperiode, die den gewählten Tag enthält, mit Kalendermonaten Monat und
-  Jahr; beim Blättern gilt der Zeitraum des gewählten Tags
-  (`HomePeriodTitle`, LififyFinance). Die Wochenansicht ist eine Leiste mit Tages-Pillen
-  von Montag bis Sonntag (Wochentag, Zahl, ein Punkt unter Tagen mit
-  Einträgen, der gewählte Tag in der Stilfarbe gefüllt); Wischen über die
-  Leiste wechselt die Woche. Die Monatsansicht ist ein Raster aus Tageskacheln,
-  bis zu ganzen Wochen aufgefüllt: heute ist umrandet, der gewählte Tag ist
-  gefüllt, ein voller Punkt markiert Termine, ein hohler Challenges. Die Karte
-  des gewählten Tags (Termine und Challenges, darunter Schritte und Buchungen)
-  gleitet und blendet zum neuen Tag um, mit einer wandernden Auswahl-Pille; mit
-  „Bewegung reduzieren“ blendet sie nur ein. Der Umschalter Tag/Woche/Monat bleibt, die Wochentafel aus sieben eingeklappten Karten
-  entfällt. Die Budgetkarte steht jetzt unter der Tageskarte. *Warum:* Der
-  Wunsch nach einer Wochenleiste und einem Monatsraster, deren Auswahl den
-  Tagesinhalt steuert. *Auswirkung:* In der Monatsansicht wählt ein Tipp den
-  Tag (die Karte darunter öffnet den vollen Kalender); Buchungen und Aktivität
-  darunter folgen in der Tages- und Wochenansicht dem gewählten Tag, in der Monatsansicht
-  dem ganzen Monat. Datumslogik: `HomeCalendar` (LififyCore). Tests:
-  `HomeCalendarTests` (Woche von Montag bis Sonntag, Jahresende, Monatsraster
-  mit Tagen davor und danach, Wechsel um Tag, Woche und Monat, Tagesansicht als Standard, Zeitraum-Text je Zeitraumart, Punkte je Tag,
-  Gleitrichtung). Keine Speicheränderung.
+- **Home: Kopfbereich, Budget und Kalender neu geordnet; Woche ist der
+  Standard.** Home zeigt den großen Titel „Übersicht“ und darunter eine
+  Kachel: „Willkommen zurück, <Vorname>“ mit dem Level und, falls vorhanden,
+  den Mitteilungen (Import-Erinnerung, Tagesabschluss, Freeze, Belohnungen).
+  Das große Zeitraum-Label (Gehaltsperiode oder Monat) und die zwei Pfeile
+  entfallen; `HomePeriodTitle` und seine Tests sind entfernt. Die Einstellung
+  „Gehaltsperiode / Kalendermonat“ bleibt unverändert und steuert weiter das
+  Budget. Darunter zwei Bereiche mit eigener kleiner Überschrift und Symbol:
+  „Budget“ (Karte in der zweiten Farbe des Stils) und „Kalender“ (Auswahl des
+  Modus, Streifen oder Raster, Tageskarte; Akzentfarbe). Die Budgetkarte steht
+  wieder über dem Kalender. *Navigation ohne Pfeile:* Im Tagesmodus wechselt
+  ein Wisch auf der Tageskarte den Tag mit derselben Schiebe-Animation
+  (Bewegung reduzieren: Einblenden); ein Tipp auf den Wochentag und das Datum
+  springt zu heute. Wochenstreifen und Monatsraster wechseln Woche und Monat
+  per Wisch; die Wischregel steht in `HomeCalendar.swipeStep`. *Tageswerte:*
+  In jedem Modus gehören Buchungen, Schritte und Trainings darunter zum
+  gewählten Tag. Im Monatsmodus zeigt die Schrittkarte zusätzlich die
+  Monatssumme und den Tagesdurchschnitt (über Tage mit Daten; der heutige,
+  noch unfertige Tag zählt nicht mit, wie in der Schrittstatistik). Regeln in
+  `HomeBookings` und `HomeSteps`. *Neue Einstellung „Ansicht auf Home“*
+  (Einstellungen › Erscheinungsbild): Tag, Woche oder Monat, Standard Woche.
+  Home öffnet sich in diesem Modus; Wechseln auf Home ändert ihn nicht. Der
+  Schlüssel `lifify.home.defaultMode` gehört zum Backup „ganze App“
+  (`BackupDefaults.appKeys`); keine Schemaänderung. *Warum:* Der gewählte Tag
+  soll seine eigenen Werte zeigen, und Woche soll die Startansicht sein.
+  *Auswirkung:* Die Werte folgen in jedem Modus dem gewählten Tag; die
+  Einstellung bestimmt nur den Modus beim Öffnen. *Tests:* `HomeCalendarTests`
+  (Standardmodus, Wischschritt, Buchungen des Tages, Schrittwerte,
+  Backup-Schlüssel); der Kreislauf-Test der ganzen App und ein
+  Mitgliedschaftstest decken den Schlüssel ab.
 
 - **Gekaufte Belohnungen lassen sich im Wallet zurückgeben.** Unter Wallet >
   Transaktionen zeigt ein Wischen auf einen Shop-Kauf „Löschen“. Das gibt den
@@ -1027,32 +1077,59 @@ Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setz
   (Farbzuordnung, Übernahme, vorhandenes Angebot, zweimal, archivierte
   Challenge, einmalig).
 
-- **Challenges haben eine Priorität.** Jede Challenge ist Niedrig, Mittel
-  oder Hoch, gesetzt im Formular direkt unter der Schwierigkeit, mit einem „i“,
-  das die Regel erklärt. Die XP, die ein Abhaken bringt, stehen jetzt unter
-  „Weitere Einstellungen“. In den Challenge-Zeilen steht die Priorität am
-  Anfang, z. B. „Hoch · Wöchentlich - 30 Minuten“; eine einmalige Challenge
-  zeigt nur ihre Priorität und, falls gesetzt, ihre Minuten. In jedem Abschnitt der
-  Liste (Abstinenz, Sport, jede eigene separate Kategorie, Weitere) steht Hoch
-  zuerst, dann Mittel, dann
-  Niedrig; bei gleicher Priorität gehen die Titel von A bis Z
-  (`ChallengeSections.ordered`). Vorher folgte die Liste dem
-  Erstellungsdatum, die neueste zuerst. Angeheftete Challenges bleiben wie
-  bisher oben. *Warum:* Wichtige Challenges sollen zwischen vielen anderen
-  nicht untergehen. Die Priorität steht neben der Schwierigkeit, zu der sie
-  gehört, und die XP braucht man selten im Hauptteil des Formulars.
-  *Auswirkung:* Die Reihenfolge der Liste richtet sich nach
-  Priorität und Titel; bestehende Challenges sind Mittel und stehen also nach
-  Titel, bis eine Priorität gesetzt wird. *Speicher:* ein neues Feld
-  `ChallengeItem.priorityRaw` (Standard `medium`) in Schema V10 mit einer
-  leichtgewichtigen Stufe V9 → V10; die Schemas V4 bis V9 nutzen jetzt eine
-  eingefrorene Kopie der Challenge aus 0.7.0 (`LififySchemaV4.ChallengeItem`),
-  so behalten ältere Stores ihr genaues Modell. Der Backup-Satz einer
-  Challenge trägt die Priorität als achten Text; ein Backup ohne sie stellt
-  Mittel her. Test: `ChallengePriorityTests` (Reihenfolge je Abschnitt, Pins
-  unberührt, 0.6.0-Store öffnet mit Mittel, Backup-Kreislauf, 0.6.0-Backup
-  ergibt Mittel), `ReleaseFixtureTests`, `SchemaMigrationTests`,
-  `DataMigrationTests`, `BackupCompletenessTests`.
+- **Challenges haben eine Priorität.** Jede Challenge ist Niedrig, Mittel oder
+  Hoch, gesetzt im Formular direkt unter der Schwierigkeit, mit einem „i“, das
+  die Regel erklärt. Die XP, die ein Abhaken bringt, stehen jetzt unter
+  „Weitere Einstellungen“. In den Challenge-Zeilen steht zuerst die Priorität,
+  dann die Wiederholung, dann Tage oder Uhrzeit, und die Minuten zuletzt, alle
+  Teile getrennt durch „ · “, z. B. „Hoch · Wöchentlich · Do · 30 Minuten“;
+  eine einmalige Challenge zeigt nur ihre Priorität und, falls gesetzt, ihre
+  Minuten. In jedem Abschnitt der Liste (Abstinenz, Sport, jede eigene
+  separate Kategorie, Weitere) steht Hoch zuerst, dann Mittel, dann Niedrig;
+  bei gleicher Priorität gehen die Titel von A bis Z
+  (`ChallengeSections.ordered`). Vorher folgte die Liste dem Erstellungsdatum,
+  die neueste zuerst. Angeheftete Challenges bleiben wie bisher oben. *Warum:*
+  Wichtige Challenges sollen zwischen vielen anderen nicht untergehen. Die
+  Priorität steht neben der Schwierigkeit, zu der sie gehört, und die XP
+  braucht man selten im Hauptteil des Formulars. *Auswirkung:* Die Reihenfolge
+  der Liste richtet sich nach Priorität und Titel; bestehende Challenges sind
+  Mittel und stehen also nach Titel, bis eine Priorität gesetzt wird.
+  *Speicher:* ein neues Feld `ChallengeItem.priorityRaw` (Standard `medium`)
+  in Schema V10 mit einer leichtgewichtigen Stufe V9 → V10; die Schemas V4 bis
+  V9 nutzen jetzt eine eingefrorene Kopie der Challenge aus 0.7.0
+  (`LififySchemaV4.ChallengeItem`), so behalten ältere Stores ihr genaues
+  Modell. Der Backup-Satz einer Challenge trägt die Priorität als achten Text;
+  ein Backup ohne sie stellt Mittel her. Test: `ChallengePriorityTests`
+  (Reihenfolge je Abschnitt, Pins unberührt, 0.6.0-Store öffnet mit Mittel,
+  Backup-Kreislauf, 0.6.0-Backup ergibt Mittel), `ReleaseFixtureTests`,
+  `SchemaMigrationTests`, `DataMigrationTests`, `BackupCompletenessTests`.
+  *Reihenfolge der Zeile:* Die Minuten standen zwischen Wiederholung und
+  Tagen, und die Teile waren an einer Stelle mit „ - “, an einer anderen mit „
+  · “ verbunden; jetzt ist jeder Teil ein eigener Eintrag, die Dauer steht
+  immer zuletzt. Test: `ChallengeRowCaptionTests` (wöchentlich donnerstags mit
+  fünf Minuten, einmalig mit Minuten, täglich ohne Minuten, mehrere Tage).
+
+- **Animationen in der ganzen App.** Zahlen rollen ihre Ziffern, wenn sie sich
+  ändern: Nettovermögen, Kontosummen, Depotwert, die Budgetkarte auf Home,
+  Coin-Guthaben und Shop-Preise, Level, Streaks und Schritte. Beim Abhaken
+  einer Challenge hüpft das Haken-Symbol, es gibt ein leichtes Haptik-Signal,
+  und die Karte rückt mit einer kurzen Feder in den erledigten Zustand. Ein
+  Kauf im Shop lässt die Kachel einmal pulsieren und spielt ein
+  Erfolgs-Haptik-Signal; das Guthaben rollt nach unten. Beim Erreichen eines
+  Levels erscheint kurz „Level N“: es springt ein und blendet nach etwa 1,5 s
+  aus. Im laufenden Training färbt ein abgehakter Satz seine Zeile grün, mit
+  leichtem Haptik-Signal, und der Pausentimer ist ein Fortschrittsring.
+  Buchungslisten animieren neue und gelöschte Einträge; die Schritte-Diagramme
+  und das Depot-Vergleichsdiagramm zeichnen sich beim ersten Erscheinen einmal
+  ein. *Warum:* Die App soll sich lebendig anfühlen, im Geist des Umschalters
+  Tag, Woche, Monat. *Auswirkung:* nur Darstellung, keine Änderung an Logik
+  oder gespeicherten Daten. Jede Animation ist kurz (etwa 0,25 bis 0,4 s) und
+  wird bei „Bewegung reduzieren“ zu einer Überblendung oder entfällt. Das
+  Level-Overlay erscheint nur für ein Level, dessen Belohnung nach der ersten
+  Prüfung auf einem Gerät neu gutgeschrieben wird, nie beim App-Start
+  (`LevelCelebration.levelToCelebrate`). *Speicher:* keiner. *Tests:*
+  `LevelCelebrationTests` (die erste Prüfung feiert nie, kein Level zeigt
+  nichts, das höchste von mehreren Leveln, Ankündigung und Schließen).
 
 - **Belohnungen nach Zeit kaufen.** Eine Belohnung lässt sich in ihrem
   Formular auf „Nach Zeit kaufen“ stellen. Ihr Preis gilt dann pro Stunde, und
@@ -1104,6 +1181,28 @@ Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setz
   *Speicher:* kein Schema- oder Backup-Wechsel; die Zeilen gibt es schon, und
   sie gehören zum Finanz-Backup. Test: `ClassRebalancingTests` (eine
   Position, mehrere Positionen mit wiederholtem Speichern, Festschreiben).
+- **Kurszeiten am Depot-Gesamtvermögen als Spanne.** Die Karte
+  „Gesamtvermögen“ im Depot zeigt die Kurszeiten des Anbieters aus der letzten
+  Aktualisierung von der ältesten bis zur neuesten Position: „Stand 16.12.2026
+  17:35“, wenn beide Zeiten in derselben Minute liegen, „Stand 16.12.2026
+  17:35–22:41“ am selben Tag und „Stand 15.12.2026 17:35 – 16.12.2026 22:41“
+  an verschiedenen Tagen. Ist nur eine Zeit bekannt, steht sie allein da. Ein
+  „i“ hinter der Zeile erklärt die Zeiten, die Börsenschlusszeiten und den
+  Unterschied zu den Abendkursen von Trade Republic. *Warum:* Die Zeile zeigte
+  nur die neueste Kurszeit. ETFs haben den Schlusskurs um 17:30 Uhr, US-Aktien
+  werden bis 22:00 Uhr gehandelt; die eine Zeit ließ vermuten, alle Kurse
+  stammten aus demselben Moment, das ist nicht so. *Auswirkung:* Die Zeile
+  zeigt die echte Spanne der Kurse. Am Abend können die Werte um etwa 0,5 bis
+  1 % von Trade Republic abweichen; die Erklärung im „i“ sagt das. *Speicher:*
+  Neuer Cache-Wert `lifify.prices.oldestQuoteTime` in den eigenen Defaults der
+  App, neben `lifify.prices.lastQuoteTime`. Keine Einstellung, nicht im
+  Backup, keine Schemaänderung, keine Migration. Bis zur ersten Aktualisierung
+  nach dem Update bleibt die Zeile ausgeblendet; eine Aktualisierung ohne
+  Zeiten behält die bisherigen Werte. *Tests:* `PriceTimeLineTests` (gleiche
+  Minute, gleicher Tag, verschiedene Tage, eine Zeit, vertauschte Argumente,
+  leerer Cache, Aktualisierung behält älteste und neueste Zeit, Aktualisierung
+  ohne Zeiten behält die bisherigen); `LanguageFileTests` und `InfoTextTests`.
+
 - **Depotkurse laden bei der Rückkehr in die App neu.** Kurse luden nur beim
   Kaltstart, über den Knopf und nach einem Trade-Republic-Abgleich, also
   zeigte eine App im Hintergrund den ganzen Vormittag die Kurse von gestern.
@@ -1120,18 +1219,6 @@ Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setz
   Rückkehr nach 15 Minuten. *Speicher:* die Zeit des letzten Abrufs ist ein
   Cache-Eintrag in `AppDefaults` und nicht im Backup. Test:
   `DepotBenchmarkTests` (Vortageskurs, Alter der Kurse).
-- **Zeit des letzten Kurses beim Depot-Gesamtvermögen.** Die Karte
-  „Gesamtvermögen“ im Depot zeigt unten rechts klein und grau „Stand 16.12.2026
-  21:11“. Die Zeit stammt von Yahoo Finance (`regularMarketTime` der
-  Chart-Antwort), nicht vom Start der Aktualisierung; bei mehreren Positionen
-  zählt die neueste, Knock-outs nutzen die Zeit ihres Basiswerts. *Warum:* Die
-  Aktualisierungszeit sagte nichts über die Frische der Kurse. *Auswirkung:*
-  Nach der ersten Aktualisierung nach dem Update erscheint die Zeile, bis dahin
-  bleibt sie ausgeblendet. *Speicher:* ein Cache-Wert in `AppDefaults`
-  (`lifify.prices.lastQuoteTime`); keine Schemaänderung, nicht im Backup
-  (Standard = keine Zeile, wie bisher). Test:
-  `DerivativeDepotImportTests.theQuoteTimeIsShownWithDateAndMinutes` (Format).
-
 - **Gekaufte Knock-outs sind Käufe, keine Geschenke.** Ein
   Trade-Republic-Knock-out (z. B. „Long 25.447,4005 Pt.“) wurde als
   „Depotgeschenk“ mit Kaufpreis 0,00 EUR und falschem Datum importiert. Ursache:
@@ -1161,17 +1248,30 @@ Version 0.7.1 gestaltet den Home-Kalender neu (Wochenleiste, Monatsraster), setz
   den Vortag, 03:00 geschlossen; Begrenzung). Einstellungsschlüssel unverändert,
   keine Migration.
 
-- **Laufendes Training: Muskel-Kachel, Abstand, Abbruch-Rückfrage, Startgewicht.**
-  Jede Übung, im laufenden Training und in der Plan-Detailansicht, zeigt die
-  Hauptmuskelgruppe als farbige Kachel links von „Pause …“, und zwischen den
-  Übungen ist mehr Abstand. Das X fragt jetzt immer „Bist du sicher, dass du das
-  aktuelle Training abbrechen willst?“ (Bestätigen: Training abbrechen;
-  Abbrechen: Weiter trainieren); Bestätigen verlässt ohne Speichern.
-  Vorbelegte Satzgewichte sind das häufige Gewicht, höchstens das der letzten
-  Session für diesen Satz. *Warum:* Ein häufiges Gewicht über der letzten Session
-  widersprach dem Vorschlag (letztes Topgewicht + Schritt). *Auswirkung:* zuletzt
-  24 kg × 8, häufig 24/26/26: Sätze starten bei 24 kg, der Vorschlag ist 26,5 kg.
-  Keine Speicheränderung. Test: `WorkoutStartWeightTests`.
+- **Laufendes Training: runde Karten, Abbruchfrage am X, neue Gewichtsregel.**
+  Jede Übung ist eine abgerundete (continuous, 26 pt) feste Karte mit
+  akzentgetönter Kontur, leichtem Akzentverlauf und weichem Schatten, in Hell
+  und Dunkel lesbar. Jede Karte behält ihre Hauptmuskelgruppe als farbige
+  Kachel links von „Pause …“. Die Abbruchfrage klappt jetzt aus dem X-Knopf
+  selbst auf (Bestätigungsdialog am Knopf: ab iOS 26 aus dem Knopf, unter iOS
+  17 als Aktionsblatt); Bestätigen verlässt ohne Speichern. Der
+  Gewichtsvorschlag folgt je Übung einer Regel („üblich“ = häufigstes Gewicht,
+  höchstes über die Sätze): (1) nach drei Sessions ohne Fortschritt gewinnt
+  weiterhin die leichtere Woche; (2) war die letzte Session leichter als das
+  übliche Gewicht, wird das übliche Gewicht vorgeschlagen, nie mehr; (3) eine
+  Steigerung gibt es nur, wenn das übliche Gewicht in den letzten drei
+  Sessions mit allen Ziel-Wiederholungen geschafft wurde oder die letzte
+  Session bei jedem Satz am schwersten Gewicht mehr als die
+  Ziel-Wiederholungen hatte (Wiederholungen in Reserve steuern weiter die
+  Stufe: keine übrig = halten, 3+ = zwei Stufen); (4) sonst bleibt das
+  Gewicht. *Warum:* Eine Session mit 24 kg nach 24/26/26 darf das Gewicht
+  nicht hochsetzen. *Auswirkung:* Die Sätze sind mit ihrem üblichen Gewicht
+  vorbelegt; eine Vorschlagszeile erscheint nur für Steigerung oder leichtere
+  Woche (Halten und „zurück zum üblichen“ entsprechen der Vorbelegung und
+  brauchen keine Zeile). *Regel:*
+  `ProgressiveOverload.next(history:usualWeight:step:)`. *Speicher:* keine.
+  *Tests:* `ProgressiveOverloadTests`, `WorkoutStartWeightTests` (jeder Zweig,
+  mit 24/26/26 und letztem 24×8 → übliches Gewicht).
 
 - **Spätere Level dauern länger.** Die XP-Kurve bleibt bis Level 50 bei
   20 × (Level − 1)^1,6; kein Level bis 50 ändert sich. Ab Level 50 steigt der

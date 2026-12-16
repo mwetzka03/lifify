@@ -450,5 +450,7 @@ public extension Strings {
         public static var askToImportAfterNoticesInfo: String { Localizer.text("General", "askToImportAfterNoticesInfo") }
         public static var importReminders: String { Localizer.text("General", "importReminders") }
         public static var homeOverview: String { Localizer.text("General", "homeOverview") }
+        public static var homeStartView: String { Localizer.text("General", "homeStartView") }
+        public static var homeStartViewInfo: String { Localizer.text("General", "homeStartViewInfo") }
     }
 }

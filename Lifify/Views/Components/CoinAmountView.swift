@@ -17,6 +17,7 @@ struct CoinAmountView: View {
             Image(systemName: "c.circle.fill")
             Text(perHour ? Strings.Challenges.coinsPerHour(amount) : "\(showsPlus && amount > 0 ? "+" : "")\(amount)")
                 .monospacedDigit()
+                .rollingNumber(amount)
         }
         .foregroundStyle(tint)
     }

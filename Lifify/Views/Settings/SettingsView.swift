@@ -136,6 +136,7 @@ private struct GeneralSettingsView: View {
     @AppStorage("appLanguage") private var language = "de"
     @AppStorage("appTheme") private var theme = AppTheme.system.rawValue
     @AppStorage(AppPalette.storageKey) private var palette = AppPalette.green.rawValue
+    @AppStorage(HomeCalendarMode.defaultKey) private var homeMode = HomeCalendarMode.fallback.rawValue
     @AppStorage(AppClock.modeKey) private var developerMode = false
     @AppStorage(TradeRepublicSample.revisionKey) private var tradeRepublicSampleRevision = 0
     @AppStorage(AppClock.dayKey) private var developerDay = 0.0
@@ -178,6 +179,11 @@ private struct GeneralSettingsView: View {
                 Picker(Strings.General.style, selection: $palette) {
                     ForEach(AppPalette.allCases) { Text($0.label).tag($0.rawValue) }
                     Text(Strings.General.random).tag(AppPalette.randomRaw)
+                }
+                Picker(selection: $homeMode) {
+                    ForEach(HomeCalendarMode.allCases) { Text($0.label).tag($0.rawValue) }
+                } label: {
+                    SettingLabel(title: Strings.General.homeStartView, detail: Strings.General.homeStartViewInfo)
                 }
             } header: {
                 InfoHeader(Strings.General.appearance2, info: Strings.General.languageSwitchesEveryTextOfThe)

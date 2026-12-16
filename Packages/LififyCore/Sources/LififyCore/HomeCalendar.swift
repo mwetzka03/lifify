@@ -9,8 +9,16 @@ public enum HomeCalendarMode: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    /// The mode Home opens in.
-    public static let `default`: HomeCalendarMode = .day
+    /// The settings key of the mode Home opens in.
+    public nonisolated static let defaultKey = "lifify.home.defaultMode"
+
+    /// The mode Home opens in when the person chose none: the week.
+    public static let fallback: HomeCalendarMode = .week
+
+    /// The mode Home opens in: the one chosen in Settings, the week without a choice.
+    public static var `default`: HomeCalendarMode {
+        AppDefaults.store.string(forKey: defaultKey).flatMap(HomeCalendarMode.init(rawValue:)) ?? fallback
+    }
 
     /// The picker label.
     public var label: String {
@@ -121,4 +129,10 @@ public enum HomeCalendar {
     /// Whether the day content slides in from the right: true when the new day is later.
     public static func slidesForward(from old: Date, to new: Date) -> Bool { new >= old }
 
+    /// The step a horizontal drag stands for: 1 after a swipe to the left, -1 after one to the right,
+    /// nil when the drag is too short or more vertical than horizontal (so scrolling stays scrolling).
+    public static func swipeStep(width: Double, height: Double) -> Int? {
+        guard abs(width) > 48, abs(width) > abs(height) * 1.5 else { return nil }
+        return width < 0 ? 1 : -1
+    }
 }

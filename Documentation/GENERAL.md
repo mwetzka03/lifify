@@ -12,32 +12,32 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   with a pulse line, drawn for the app), and Settings. Settings uses the same
   two symbols for its Achievements and Health entries. Finance is built only while its tab is open, so it does no work in
   the background.
-- Home shows, from top to bottom: the title "Overview", the notices, the
-  greeting "Welcome back, <first name>" with the level, the Home period, the
-  day / week / month switch, the week strip or the month grid, the card of the selected day, the
-  budget card, the steps and planned workouts, and the bookings.
-- **Day mode (default), week strip, and month grid:** Home opens in day mode:
-  the card of one day, with the arrows moving by day. The large period under
-  the greeting is the Home period chosen in setup: the date range of the
-  salary period that holds the selected day with salary periods, month and year
-  with calendar months. Browsing to another day, week, or month shows the
-  period of that day. The week view is a strip of Monday-to-Sunday
-  day pills, with a dot under days that have entries; swiping the strip changes
-  the week. The month view is a grid of day tiles: a filled dot marks events, a
-  hollow dot marks challenges. A tap selects a day, the arrows move by day, week, or
-  month, tapping the period returns to today, and a switch chooses day, week,
-  or month. The card of the selected day (events, then challenges) slides to the
-  new day; with Reduce Motion it only fades. In the month view the card below
-  opens the full calendar. Linked events can be checked off in the morning.
-  Challenge rows show no calendar-link text, because the event rows already
-  show the link.
+- Home opens with the large title "Overview" and one tile: "Welcome back,
+  <first name>" with the level, and the notices below it. Then two areas, each
+  with its own small title and symbol: **Budget** (the budget card, tinted in
+  the style's second colour) and **Calendar** (the Day / Week / Month picker,
+  the week strip or month grid, the card of the selected day, then the steps,
+  trainings, and bookings of that day).
+- **Opening mode:** Settings > Appearance > Home view sets the mode Home opens
+  in: Day, Week, or Month, default Week. Switching on Home does not change it.
+- **Day mode:** swipe the day card for the previous or next day, with the same
+  slide (with Reduce Motion it fades). A tap on the weekday and date title
+  returns to today. The card shows the events and challenges of the day.
+- **Week and month:** swipe the strip or the grid for the previous or next
+  week or month. A tap selects a day; in month mode the card below opens the
+  full calendar. The week strip is Monday-to-Sunday day pills with a dot under
+  days that have entries; the month grid is a set of day tiles, a filled dot
+  marking events and a hollow dot marking challenges.
+- **Figures of the selected day:** the steps, workouts, and bookings below
+  belong to the selected day in every mode. In month mode the steps also show
+  the month total and the daily average (days with data; today is left out, as
+  in the step statistics). Workouts come from calendar events with a linked
+  plan and get a check once that plan was trained that day.
+- Linked events can be checked off in the morning. Challenge rows show no
+  calendar-link text, because the event rows already show the link.
 - The budget card: a budget ring with the remaining budget of the period, the
   next payday, and the daily budget. A negative remaining budget is shown as
   negative. Tapping it opens the breakdown.
-- Steps and planned workouts follow the selected day in the week view and the
-  whole month in the month view. Workouts come from calendar events with a
-  linked plan and get a check once that plan was trained that day.
-- The bookings follow the same selection as the steps and workouts.
 - **Import reminder after bank notices:** when Shortcuts books a Sparkasse or
   Trade Republic notice, the notices at the top of Home show one tile per
   account with the number of notices since the last import. For Trade Republic
@@ -104,6 +104,10 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
 - **Loading:** a short start screen with the app name, and one loading
   animation without a box on every screen that loads: three rings in the style
   color turning at slightly different speeds.
+- **Animations:** figures roll when they change, check-offs bounce with a
+  light haptic, purchases pulse, a new level shows a short overlay, and the
+  workout rest timer is a ring. All animations are short and respect Reduce
+  Motion (fade or no movement).
 - **Siri and Shortcuts:** check off a challenge, log a meal, ask for the
   remaining budget, and book a bank notice in the background. Triggers such as
   Wallet transactions, messages, or emails can run these. A booked Sparkasse or
@@ -239,36 +243,37 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   (ein Herz mit Pulslinie, für die App gezeichnet) und Einstellungen. Die
   Einstellungen nutzen dieselben beiden Symbole für Erfolge und Gesundheit. Finanzen entsteht nur, solange sein Tab offen ist, und
   arbeitet daher nicht im Hintergrund.
-- Home zeigt von oben nach unten: Titel „Übersicht“, die Mitteilungen,
-  die Begrüßung „Willkommen zurück, <Vorname>“ mit dem Level, den Home-Zeitraum,
-  den Umschalter Tag / Woche / Monat, die Wochenleiste oder das Monatsraster, die Karte des
-  gewählten Tags, die Budgetkarte, die Schritte und geplanten Trainings und die
-  Buchungen.
-- **Tagesansicht (Standard), Wochenleiste und Monatsraster:** Home öffnet in
-  der Tagesansicht: die Karte eines Tags, die Pfeile wechseln um einen Tag. Der
-  große Zeitraum unter der Begrüßung ist der in der Einrichtung gewählte
-  Home-Zeitraum: mit Gehaltsperioden der Datumsbereich der Gehaltsperiode, die
-  den gewählten Tag enthält, mit Kalendermonaten Monat und Jahr. Wer zu einem
-  anderen Tag, einer anderen Woche oder einem anderen Monat blättert, sieht den
-  Zeitraum dieses Tags. Die Wochenansicht ist eine Leiste mit
-  Tages-Pillen von Montag bis Sonntag, unter Tagen mit Einträgen ein Punkt;
-  Wischen über die Leiste wechselt die Woche. Die Monatsansicht ist ein Raster
-  aus Tageskacheln: ein voller Punkt markiert Termine, ein hohler Challenges.
-  Ein Tipp wählt einen Tag, die Pfeile wechseln Tag, Woche bzw. Monat, ein Tipp auf
-  den Zeitraum führt zu heute, und ein Umschalter wählt Tag, Woche oder Monat. Die
-  Karte des gewählten Tags (Termine, dann Challenges) gleitet zum neuen Tag;
-  mit „Bewegung reduzieren“ blendet sie nur ein. In der Monatsansicht öffnet die
-  Karte darunter den vollen Kalender. Verknüpfte Termine lassen sich morgens
-  abhaken. Die Challenge-Zeilen zeigen keinen Text zur Kalenderverknüpfung, weil
-  die Termin-Zeilen sie schon zeigen.
+- Home beginnt mit dem Titel „Übersicht“ und einer Kachel: „Willkommen zurück,
+  <Vorname>“ mit dem Level, darunter die Mitteilungen. Danach zwei Bereiche
+  mit eigener kleiner Überschrift und Symbol: **Budget** (die Budgetkarte, in
+  der zweiten Farbe des Stils getönt) und **Kalender** (Auswahl Tag / Woche /
+  Monat, Wochenleiste oder Monatsraster, die Karte des gewählten Tags, dann
+  Schritte, Trainings und Buchungen dieses Tages).
+- **Startansicht:** Einstellungen › Erscheinungsbild › Ansicht auf Home legt
+  fest, in welchem Modus Home öffnet: Tag, Woche oder Monat, Standard Woche.
+  Wechseln auf Home ändert ihn nicht.
+- **Tagesansicht:** Die Karte wischen für den vorigen oder nächsten Tag, mit
+  derselben Schiebe-Animation; mit „Bewegung reduzieren“ blendet sie nur ein.
+  Ein Tipp auf den Wochentag und das Datum führt zu heute. Die Karte zeigt die
+  Termine und Challenges des Tages.
+- **Woche und Monat:** Streifen oder Raster wischen für die vorige oder
+  nächste Woche bzw. den nächsten Monat. Ein Tipp wählt einen Tag; im
+  Monatsmodus öffnet die Karte darunter den vollen Kalender. Die Wochenleiste
+  zeigt Tages-Pillen von Montag bis Sonntag, unter Tagen mit Einträgen einen
+  Punkt; das Monatsraster Tageskacheln, ein voller Punkt markiert Termine, ein
+  hohler Challenges.
+- **Werte des gewählten Tags:** Schritte, Trainings und Buchungen darunter
+  gehören in jedem Modus zum gewählten Tag. Im Monatsmodus zeigen die Schritte
+  zusätzlich Monatssumme und Tagesdurchschnitt (über Tage mit Daten; der
+  heutige Tag bleibt außen vor, wie in der Schrittstatistik). Trainings kommen
+  aus Kalenderterminen mit verknüpftem Plan und bekommen einen Haken, sobald
+  dieser Plan an dem Tag trainiert wurde.
+- Verknüpfte Termine lassen sich morgens abhaken. Die Challenge-Zeilen zeigen
+  keinen Text zur Kalenderverknüpfung, weil die Termin-Zeilen sie schon
+  zeigen.
 - Die Budgetkarte: ein Budgetring mit dem Restbudget des Zeitraums, dem nächsten
   Gehalt und dem Tagesbudget. Ein negatives Restbudget wird negativ gezeigt. Ein
   Tipp öffnet die Aufschlüsselung.
-- Schritte und geplante Trainings folgen dem gewählten Tag in der Wochenansicht
-  und dem ganzen Monat in der Monatsansicht. Trainings kommen aus
-  Kalenderterminen mit verknüpftem Plan und bekommen einen Haken, sobald dieser
-  Plan am Tag trainiert wurde.
-- Die Buchungen folgen derselben Auswahl wie Schritte und Trainings.
 - **Import-Hinweis nach Bankmitteilungen:** Bucht ein Kurzbefehl eine
   Mitteilung der Sparkasse oder von Trade Republic, zeigen die Hinweise oben
   auf Home je Konto eine Kachel mit der Zahl der Mitteilungen seit dem letzten
@@ -339,6 +344,10 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 - **Laden:** ein kurzer Startbildschirm mit dem App-Namen und eine
   Ladeanimation ohne Box auf jedem Bildschirm, der lädt: drei Ringe in der
   Stilfarbe, die sich unterschiedlich schnell drehen.
+- **Animationen:** Zahlen rollen bei Änderung, Abhaken hüpft mit leichtem
+  Haptik-Signal, Käufe pulsieren, ein neues Level zeigt kurz ein Overlay, und
+  der Pausentimer im Training ist ein Ring. Alle Animationen sind kurz und
+  beachten „Bewegung reduzieren“ (Überblendung oder keine Bewegung).
 - **Siri und Kurzbefehle:** Challenge abhaken, Mahlzeit eintragen, Restbudget
   abfragen und eine Bankmitteilung im Hintergrund buchen. Auslöser wie
   Wallet-Zahlungen, Nachrichten oder E-Mails können das starten. Eine gebuchte

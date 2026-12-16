@@ -1,32 +1,37 @@
 import Foundation
 import LififyCore
 
-/// The caption line of a challenge row: priority first, then repetition and minutes.
+/// The caption line of a challenge row: priority, repetition, days, and minutes, each as its own part.
 public enum ChallengeRowCaption {
-    /// Builds the caption, such as "Hoch · Wöchentlich - 30 Minuten" or "Mittel" for a one-time challenge.
-    ///
-    /// The priority always leads. A one-time challenge has no repetition text, so only its minutes
-    /// follow the priority. Repetition and minutes are joined by " - " as before.
+    /// The separator between the parts, such as "Hoch · Wöchentlich · Do · 30 Minuten".
+    public static let separator = " · "
+
+    /// The caption as one line, its parts joined by `separator`.
     ///
     /// - Parameters:
-    ///   - priority: The challenge's priority, shown first.
-    ///   - recurrence: The repetition text, or `nil` for a one-time challenge.
+    ///   - priority: The challenge's priority, always the first part.
+    ///   - recurrence: The repetition parts from `RecurrenceText.parts`, such as "Wöchentlich" and "Do";
+    ///     empty for a one-time challenge.
     ///   - minutes: The estimated duration; zero or `nil` is left out.
     /// - Returns: The full caption line.
-    public static func text(priority: ChallengePriority, recurrence: String?, minutes: Int?) -> String {
-        let schedule = scheduleText(recurrence: recurrence, minutes: minutes)
-        guard let schedule else { return priority.label }
-        return "\(priority.label) · \(schedule)"
+    public static func text(priority: ChallengePriority, recurrence: [String], minutes: Int?) -> String {
+        parts(priority: priority, recurrence: recurrence, minutes: minutes).joined(separator: separator)
     }
 
-    /// The repetition and the minutes, or `nil` when there is neither.
-    private static func scheduleText(recurrence: String?, minutes: Int?) -> String? {
-        let duration = minutes.flatMap { $0 > 0 ? Strings.General.minutes($0) : nil }
-        switch (recurrence, duration) {
-        case let (recurrence?, duration?): return "\(recurrence) - \(duration)"
-        case let (recurrence?, nil): return recurrence
-        case let (nil, duration?): return duration
-        case (nil, nil): return nil
+    /// The caption split into its parts in display order: priority, repetition parts, then the
+    /// duration last. Empty parts are left out, so the result never holds a blank part.
+    ///
+    /// - Parameters:
+    ///   - priority: The challenge's priority.
+    ///   - recurrence: The repetition parts; blank entries are ignored.
+    ///   - minutes: The estimated duration; zero or `nil` is left out.
+    /// - Returns: The parts of the caption, the duration (if any) as the last one.
+    public static func parts(priority: ChallengePriority, recurrence: [String], minutes: Int?) -> [String] {
+        var parts = [priority.label]
+        parts += recurrence.filter { !$0.isEmpty }
+        if let minutes, minutes > 0 {
+            parts.append(Strings.General.minutes(minutes))
         }
+        return parts
     }
 }

@@ -67,6 +67,7 @@ struct DepotBenchmarkView: View {
             }
             .chartForegroundStyleScale([Strings.Finance.depot: accent, "MSCI World": Color.secondary])
             .frame(height: 220)
+            .chartDrawIn()
         }
     }
 

@@ -1,6 +1,7 @@
 import Foundation
 import LififyCore
 import LififyFinance
+import LififyHealth
 import Testing
 @testable import Lifify
 
@@ -57,9 +58,46 @@ extension LififyRuleTests {
             #expect(HomeCalendar.move(day(2026, 12, 31), mode: .month, by: 2) == day(2027, 2, 28))
         }
 
-        @Test func homeOpensInDayMode() {
-            #expect(HomeCalendarMode.default == .day)
-            #expect(HomeCalendarMode.allCases == [.day, .week, .month])
+        @Test func homeOpensInTheWeekUnlessSettingsSayOtherwise() async throws {
+            try await withTestStore { store in
+                #expect(HomeCalendarMode.default == .week)
+                #expect(HomeCalendarMode.allCases == [.day, .week, .month])
+                store.defaults.set("month", forKey: HomeCalendarMode.defaultKey)
+                #expect(HomeCalendarMode.default == .month)
+                store.defaults.set("garbage", forKey: HomeCalendarMode.defaultKey)
+                #expect(HomeCalendarMode.default == .week)
+            }
+        }
+
+        @Test @MainActor func theHomeModeSettingTravelsInTheBackup() {
+            #expect(BackupDefaults.appKeys.contains(HomeCalendarMode.defaultKey))
+        }
+
+        @Test func bookingsAreThoseOfTheSelectedDayNewestFirst() {
+            let morning = day(2026, 12, 15).addingTimeInterval(3600 * 8)
+            let evening = day(2026, 12, 15).addingTimeInterval(3600 * 20)
+            let list = [
+                LedgerEntry(date: morning, title: "A", amountCents: -100, kind: .expense),
+                LedgerEntry(date: day(2026, 12, 16), title: "B", amountCents: -100, kind: .expense),
+                LedgerEntry(date: evening, title: "C", amountCents: -100, kind: .expense)
+            ]
+            let titles = HomeBookings.entries(list, on: day(2026, 12, 15), calendar: calendar).map(\.title)
+            #expect(titles == ["C", "A"])
+        }
+
+        @Test func stepsShowTheDayAndInMonthModeTheMonthTotalAndAverage() {
+            let now = day(2026, 12, 16).addingTimeInterval(3600 * 12)
+            let values = [
+                HealthDayValue(date: day(2026, 12, 1), value: 4000),
+                HealthDayValue(date: day(2026, 12, 2), value: 8000),
+                HealthDayValue(date: day(2026, 12, 16), value: 3000),
+                HealthDayValue(date: day(2026, 11, 30), value: 99_000)
+            ]
+            let week = HomeSteps.figures(values, selected: day(2026, 12, 2), mode: .week, now: now, calendar: calendar)
+            #expect(week == HomeStepFigures(day: 8000, monthTotal: nil, monthAverage: nil))
+            let month = HomeSteps.figures(values, selected: day(2026, 12, 2), mode: .month, now: now, calendar: calendar)
+            // Today's unfinished 3,000 count in the total but not in the average of finished days.
+            #expect(month == HomeStepFigures(day: 8000, monthTotal: 15_000, monthAverage: 6000))
         }
 
         @Test func movingInDayModeGoesByOneDay() {
@@ -67,21 +105,21 @@ extension LififyRuleTests {
             #expect(HomeCalendar.move(day(2026, 12, 1), mode: .day, by: -1) == day(2026, 11, 30))
         }
 
-        @Test func theHomePeriodLabelFollowsTheChosenPeriodType() {
-            let periods = [
-                ForecastPeriod(start: day(2026, 11, 28), end: day(2026, 12, 27)),
-                ForecastPeriod(start: day(2026, 12, 28), end: day(2027, 1, 27))
-            ]
-            let salary = DashboardPeriodMode.salaryPeriod.rawValue
-            let month = DashboardPeriodMode.calendarMonth.rawValue
-            // Salary periods: the period that holds the selected day, also when browsing.
-            #expect(HomePeriodTitle.label(for: day(2026, 12, 16), mode: salary, periods: periods)
-                == AppDate.range(from: day(2026, 11, 28), to: day(2026, 12, 27)))
-            #expect(HomePeriodTitle.label(for: day(2026, 12, 30), mode: salary, periods: periods)
-                == AppDate.range(from: day(2026, 12, 28), to: day(2027, 1, 27)))
-            // Calendar months, or no period for the day: month and year.
-            #expect(HomePeriodTitle.label(for: day(2026, 12, 16), mode: month, periods: periods) == AppDate.monthYear(day(2026, 12, 16)))
-            #expect(HomePeriodTitle.label(for: day(2025, 3, 3), mode: salary, periods: periods) == AppDate.monthYear(day(2025, 3, 3)))
+        @Test func aSwipeStepsTheDayInItsDirectionAndSlidesThatWay() {
+            let today = day(2026, 12, 16)
+            // A swipe to the left shows the next day, one to the right the previous day.
+            let next = HomeCalendar.swipeStep(width: -120, height: 10)
+            let previous = HomeCalendar.swipeStep(width: 120, height: 10)
+            #expect(next == 1 && previous == -1)
+            let later = HomeCalendar.move(today, mode: .day, by: next ?? 0)
+            #expect(later == day(2026, 12, 17))
+            #expect(HomeCalendar.slidesForward(from: today, to: later))
+            #expect(!HomeCalendar.slidesForward(from: today, to: HomeCalendar.move(today, mode: .day, by: previous ?? 0)))
+        }
+
+        @Test func shortOrMostlyVerticalDragsAreNoSwipe() {
+            #expect(HomeCalendar.swipeStep(width: -30, height: 0) == nil)
+            #expect(HomeCalendar.swipeStep(width: -100, height: 90) == nil)
         }
 
         @Test func marksShowEventsAndChallengesPerDay() {

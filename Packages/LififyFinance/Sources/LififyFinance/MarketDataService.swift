@@ -312,6 +312,9 @@ public enum MarketDataService {
     /// The `AppDefaults` key of the latest quote time the price provider reported. A cache value, so it
     /// stays out of the backup and is empty until the first refresh after an update.
     static let lastQuoteTimeKey = "lifify.prices.lastQuoteTime"
+    /// The `AppDefaults` key of the oldest quote time the provider reported in the last refresh. Same rules
+    /// as ``lastQuoteTimeKey``: a cache value, kept out of the backup, empty until the first refresh.
+    static let oldestQuoteTimeKey = "lifify.prices.oldestQuoteTime"
     /// Whether a refresh is running, so a return to the app does not start a second one.
     private static var isRefreshing = false
 
@@ -323,6 +326,23 @@ public enum MarketDataService {
     /// The newest quote time the price provider reported in the last refresh, or `nil` when it gave none.
     public static var lastQuoteTime: Date? {
         AppDefaults.store.object(forKey: lastQuoteTimeKey) as? Date
+    }
+
+    /// The oldest quote time the price provider reported in the last refresh, or `nil` when it gave none.
+    public static var oldestQuoteTime: Date? {
+        AppDefaults.store.object(forKey: oldestQuoteTimeKey) as? Date
+    }
+
+    /// Stores the oldest and the newest quote time of a refresh that loaded prices.
+    ///
+    /// Without any times nothing is stored, so the times of the last refresh that had some stay in place,
+    /// matching the prices that are still shown.
+    ///
+    /// - Parameter times: The quote times of all loaded positions.
+    public static func recordQuoteTimes(_ times: [Date]) {
+        guard let newest = times.max(), let oldest = times.min() else { return }
+        AppDefaults.store.set(newest, forKey: lastQuoteTimeKey)
+        AppDefaults.store.set(oldest, forKey: oldestQuoteTimeKey)
     }
 
     /// Says whether prices are old enough to be loaded again.
@@ -366,10 +386,8 @@ public enum MarketDataService {
         defer { isRefreshing = false }
         let loaded = await loadPrices(for: holdings)
         apply(loaded, context: context)
-        // The provider's own time, not the time this refresh started; the latest of all positions.
-        if let quoteTime = loaded.compactMap(\.quoteTime).max() {
-            AppDefaults.store.set(quoteTime, forKey: lastQuoteTimeKey)
-        }
+        // The provider's own times, not the time this refresh started: the oldest and newest of all positions.
+        recordQuoteTimes(loaded.compactMap(\.quoteTime))
         // A refresh that loaded nothing (offline) is not recorded, so the next return tries again.
         if !loaded.isEmpty || !holdings.contains(where: { isQuoteable($0.symbol) }) {
             AppDefaults.store.set(Date.now, forKey: lastRefreshKey)

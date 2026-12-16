@@ -8,12 +8,12 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 
 ### What you can do
 
-- **Training:** plans from a local exercise database, plus your own
-  exercises. A session runs a timer with sets and rest. The end of a rest
-  rings over music (other audio is ducked for the tone) and, with the app in
-  the background or the phone locked, as a notification with the chosen tone.
-  A weight suggestion rises by a set step after all target reps were reached. History, records, and
-  volume per exercise.
+- **Training:** plans from a local exercise database, plus your own exercises.
+  A session runs a timer with sets and rest. The end of a rest rings over
+  music (other audio is ducked for the tone) and, with the app in the
+  background or the phone locked, as a notification with the chosen tone. A
+  weight suggestion follows one rule per exercise (see Start weights).
+  History, records, and volume per exercise.
 - **Reps in reserve:** a checked set can carry how many reps were still left
   (0 to 5+, optional, stored in the training file). With a value on every set
   of the last session, the suggestion (`ProgressiveOverload`) goes up two
@@ -22,12 +22,19 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 - **Deload:** when an exercise's last three sessions kept the same top weight
   and none reached every target, the suggestion is a lighter week: 90 % of the
   weight, rounded down to the step (at least one step).
-- **Start weights:** set weights start at the frequent weight, but never above
-  the last session's weight for that set; the suggestion always builds on the
-  last session's top weight. In a running workout, and in the plan detail, each
-  exercise shows its primary muscle group as a coloured tile left of its rest
-  line. The X asks "Are you sure you want to cancel the current workout?", and
-  confirming leaves without saving.
+- **Start weights and weight suggestion:** sets start at the usual weight of
+  the exercise, its most frequent weight (the highest over the sets). The
+  suggestion follows one rule per exercise: (1) after three sessions without
+  progress, a lighter week (Deload, above) still wins; (2) if the last session
+  was lighter than the usual weight, the usual weight is suggested, never
+  more; (3) an increase is only suggested if the usual weight was done with
+  every target rep in each of the last three sessions, or the last session
+  beat the target reps on every set at its top weight; (4) otherwise the
+  weight stays. Reps in reserve still steer the step size. The suggestion row
+  shows only for an increase or a lighter week. In a running workout, and in
+  the plan detail, each exercise shows its primary muscle group as a coloured
+  tile left of its rest line. The X asks "Are you sure you want to cancel the
+  current workout?", and confirming leaves without saving.
 - **Muscle groups:** a card on the training board lists this week's completed
   sets and volume per muscle group (`MuscleVolume`, target muscles from the
   exercise catalog; each set counts for every target muscle, cardio and own
@@ -241,10 +248,10 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 ### Was möglich ist
 
 - **Training:** Pläne aus einer lokalen Übungsdatenbank, dazu eigene Übungen.
-  Eine Session läuft mit Timer, Sätzen und Pausen. Das Ende einer Pause
-  klingt über Musik (andere Audio wird für den Ton leiser) und, mit App im
+  Eine Session läuft mit Timer, Sätzen und Pausen. Das Ende einer Pause klingt
+  über Musik (andere Audio wird für den Ton leiser) und, mit App im
   Hintergrund oder gesperrtem iPhone, als Mitteilung mit dem gewählten Ton.
-  Ein Gewichtsvorschlag steigt um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
+  Ein Gewichtsvorschlag folgt je Übung einer Regel (siehe Startgewichte).
   Verlauf, Bestleistungen und Volumen je Übung.
 - **Wiederholungen in Reserve:** Ein abgehakter Satz kann tragen, wie viele
   Wiederholungen noch gegangen wären (0 bis 5+, freiwillig, in der
@@ -256,12 +263,21 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Höchstgewicht und erreichte keine alle Ziele, schlägt Lifify eine leichtere
   Woche vor: 90 % des Gewichts, auf die Stufe abgerundet (mindestens eine
   Stufe).
-- **Startgewichte:** Satzgewichte starten beim häufigen Gewicht, aber nie über
-  dem der letzten Session für diesen Satz; der Vorschlag baut immer auf dem
-  Topgewicht der letzten Session auf. Im laufenden Training (und in der
+- **Startgewichte und Gewichtsvorschlag:** Die Sätze starten beim üblichen
+  Gewicht der Übung, dem häufigsten, bei mehreren das höchste über die Sätze.
+  Der Vorschlag folgt je Übung einer Regel: (1) nach drei Sessions ohne
+  Fortschritt gewinnt weiterhin die leichtere Woche (Deload, oben); (2) war
+  die letzte Session leichter als das übliche Gewicht, wird das übliche
+  vorgeschlagen, nie mehr; (3) eine Steigerung gibt es nur, wenn das übliche
+  Gewicht in den letzten drei Sessions mit allen Ziel-Wiederholungen geschafft
+  wurde oder die letzte Session bei jedem Satz am schwersten Gewicht mehr als
+  die Ziel-Wiederholungen hatte; (4) sonst bleibt das Gewicht. Wiederholungen
+  in Reserve steuern weiter die Stufe. Die Vorschlagszeile erscheint nur bei
+  Steigerung oder leichterer Woche. Im laufenden Training (und in der
   Plan-Detailansicht) zeigt jede Übung ihre Hauptmuskelgruppe als farbige
   Kachel links von der Pausenzeile. Das X fragt „Bist du sicher, dass du das
-  aktuelle Training abbrechen willst?“, und Bestätigen verlässt ohne Speichern.
+  aktuelle Training abbrechen willst?“, und Bestätigen verlässt ohne
+  Speichern.
 - **Muskelgruppen:** Eine Karte im Trainingsbereich listet die abgehakten
   Sätze und das Volumen dieser Woche je Muskelgruppe (`MuscleVolume`,
   Zielmuskeln aus dem Übungskatalog; jeder Satz zählt für jeden Zielmuskel,

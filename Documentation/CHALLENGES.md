@@ -62,16 +62,16 @@
 - Up to four challenges can be pinned. Symbols can be chosen freely.
 - Every challenge has a priority: low, medium, or high. It is set in the form
   directly below the difficulty, with an "i" that explains it. A challenge row
-  starts its caption with the priority, followed by repetition and minutes, for
-  example "High · Weekly - 30 minutes"; a one-time challenge shows only its
-  priority and, if set, its minutes. The XP a check-off pays is in "More
-  settings". Within each section of the list
-  (abstinence, sport, each separate own category, More) high stands first,
-  then medium, then low; within one priority the titles go from A to Z.
-  Pinned challenges stay on top above all sections. New challenges, and all
-  challenges from before 0.7.1, are medium. The priority is stored on the
-  challenge and goes into the challenge backup; a backup without it restores
-  medium.
+  starts its caption with the priority, then the repetition, then the days or
+  time, and the minutes last, every part separated by " · ", for example "High
+  · Weekly · Thu · 30 minutes"; a one-time challenge shows only its priority
+  and, if set, its minutes. The XP a check-off pays is in "More settings".
+  Within each section of the list (abstinence, sport, each separate own
+  category, More) high stands first, then medium, then low; within one
+  priority the titles go from A to Z. Pinned challenges stay on top above all
+  sections. New challenges, and all challenges from before 0.7.1, are medium.
+  The priority is stored on the challenge and goes into the challenge backup;
+  a backup without it restores medium.
 
 ### Reminders list
 
@@ -402,16 +402,17 @@
 - Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.
 - Jede Challenge hat eine Priorität: Niedrig, Mittel oder Hoch. Gesetzt wird
   sie im Formular direkt unter der Schwierigkeit, mit einem „i“, das sie
-  erklärt. Eine Zeile in der Challenge-Liste beginnt mit der Priorität, danach
-  Wiederholung und Minuten, z. B. „Hoch · Wöchentlich - 30 Minuten“; eine
-  einmalige Challenge zeigt nur ihre Priorität und, falls gesetzt, ihre Minuten.
-  Die XP, die ein Abhaken bringt, stehen unter „Weitere Einstellungen“. In jedem Abschnitt
-  der Liste (Abstinenz, Sport, jede eigene separate Kategorie, Weitere) steht
-  Hoch zuerst, dann Mittel, dann Niedrig; bei gleicher Priorität gehen die
-  Titel von A bis Z. Angeheftete Challenges bleiben über allen Abschnitten
-  oben. Neue Challenges und alle Challenges von vor 0.7.1 sind Mittel. Die
-  Priorität ist an der Challenge gespeichert und kommt ins Challenge-Backup;
-  ein Backup ohne sie stellt Mittel her.
+  erklärt. Eine Zeile in der Challenge-Liste beginnt mit der Priorität, dann
+  der Wiederholung, dann Tagen oder Uhrzeit, und die Minuten stehen zuletzt,
+  alle Teile getrennt durch „ · “, z. B. „Hoch · Wöchentlich · Do · 30
+  Minuten“; eine einmalige Challenge zeigt nur ihre Priorität und, falls
+  gesetzt, ihre Minuten. Die XP, die ein Abhaken bringt, stehen unter „Weitere
+  Einstellungen“. In jedem Abschnitt der Liste (Abstinenz, Sport, jede eigene
+  separate Kategorie, Weitere) steht Hoch zuerst, dann Mittel, dann Niedrig;
+  bei gleicher Priorität gehen die Titel von A bis Z. Angeheftete Challenges
+  bleiben über allen Abschnitten oben. Neue Challenges und alle Challenges von
+  vor 0.7.1 sind Mittel. Die Priorität ist an der Challenge gespeichert und
+  kommt ins Challenge-Backup; ein Backup ohne sie stellt Mittel her.
 
 ### Erinnerungsliste
 

@@ -3,25 +3,23 @@ import LififyHealth
 import SwiftData
 import SwiftUI
 
-/// Steps and planned trainings of the day, week, or month chosen in the home calendar.
+/// Steps and planned trainings of the day selected in the home calendar.
 ///
 /// Both follow the calendar: the trainings come from its events and their linked plans, so a
-/// moved or deleted event changes this card too. The month leaves the trainings out, as a month
-/// of them is too long a list. Both parts share one heading style and spacing.
+/// moved or deleted event changes this card too. In month mode the steps also show the month's
+/// total and daily average. Both parts share one heading style and spacing.
 struct HomeActivityCard: View {
-    let start: Date
-    let end: Date
-    let isSingleDay: Bool
-    var showsTrainings = true
+    let day: Date
+    let mode: HomeCalendarMode
     @EnvironmentObject private var workouts: WorkoutStore
     @Query private var events: [ChallengeCalendarEvent]
     @AppStorage(AppleHealthSync.enabledKey) private var healthEnabled = false
     @State private var steps = HealthSummary()
 
     var body: some View {
-        let trainings = showsTrainings
-            ? TrainingAgenda.items(events: events, plans: workouts.plans, sessions: workouts.sessions, from: start, to: end)
-            : []
+        let start = Calendar.current.startOfDay(for: day)
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? start
+        let trainings = TrainingAgenda.items(events: events, plans: workouts.plans, sessions: workouts.sessions, from: start, to: end)
         if healthEnabled || !trainings.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 if healthEnabled { stepsRow }
@@ -35,19 +33,21 @@ struct HomeActivityCard: View {
         }
     }
 
-    /// The steps of the range: the count of a day, or the sum and daily average of a week or month.
+    /// The steps of the selected day; in month mode with the month's total and daily average below.
     private var stepsRow: some View {
-        let figures = StepStats.range(steps.steps, from: start, to: end, now: .now)
+        let figures = HomeSteps.figures(steps.steps, selected: day, mode: mode, now: .now)
         return VStack(alignment: .trailing, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
                 ActivityHeading(title: Strings.Health.steps, symbol: "figure.walk")
                 Spacer()
-                Text(figures.total.formatted())
+                Text(figures.day.formatted())
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
+                    .rollingNumber(figures.day)
             }
-            if !isSingleDay, let average = figures.average {
-                Text("Ø \(average.formatted()) \(Strings.Health.perDay)")
+            if let total = figures.monthTotal {
+                let average = figures.monthAverage.map { " · Ø \($0.formatted()) \(Strings.Health.perDay)" } ?? ""
+                Text("\(Strings.General.month): \(total.formatted())\(average)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -60,10 +60,10 @@ struct HomeActivityCard: View {
             ActivityHeading(title: Strings.General.workouts, symbol: "figure.strengthtraining.traditional")
             ForEach(items.prefix(8)) { item in
                 HStack {
-                    Text(isSingleDay ? AppDate.time(item.date) : AppDate.weekdayShort(item.date) + " " + AppDate.time(item.date))
+                    Text(AppDate.time(item.date))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
-                        .frame(width: isSingleDay ? 58 : 82, alignment: .leading)
+                        .frame(width: 58, alignment: .leading)
                     Text(item.planName)
                     Spacer()
                     Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")

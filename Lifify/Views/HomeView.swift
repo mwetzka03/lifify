@@ -49,7 +49,7 @@ struct HomeView: View {
     private var levelBadge: some View {
         let progress = LevelRules.progress(totalXP: ExperienceRules.total(challenges: challenges, completions: completions))
         return Label {
-            Text("Lvl \(progress.level)")
+            Text("Lvl \(progress.level)").rollingNumber(progress.level)
         } icon: {
             Image(systemName: progress.rank.symbol).foregroundStyle(progress.rank.color)
         }
@@ -68,8 +68,7 @@ struct HomeView: View {
                 let _ = developerMode
                 let _ = developerDay
                 let _ = birthRaw
-                noticesBox(homePopups)
-                greetingRow
+                welcomeBox(homePopups)
                 if let birth = UserProfile.birth(), BirthdayBonus.isBirthday(birth, on: AppClock.now) {
                     Label(
                         Strings.General.happyBirthday500CoinsAreIn,
@@ -90,9 +89,7 @@ struct HomeView: View {
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                calendarHeader
-                calendarPicker
-                dayPanel
+                HomeSectionTitle(title: Strings.General.budget, systemImage: "wallet.pass.fill", tint: style.secondaryAccent)
                 let snapshot = budget
                 NavigationLink {
                     BudgetBreakdownView()
@@ -107,7 +104,12 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
 
-                HomeActivityCard(start: periodRange.start, end: periodRange.end, isSingleDay: mode != .month, showsTrainings: mode != .month)
+                HomeSectionTitle(title: Strings.General.calendar, systemImage: "calendar", tint: style.accent)
+                calendarHeader
+                calendarPicker
+                dayPanel
+
+                HomeActivityCard(day: selectedDate, mode: mode)
 
                 periodBookings
             }
@@ -169,39 +171,51 @@ struct HomeView: View {
     }
 
 
-    /// The selected day: its events and challenges in one card that opens the full calendar.
+    /// The selected day: its events and challenges in one card. The title jumps back to today, the
+    /// body opens the full calendar, and a swipe in day mode changes the day.
     private var dayView: some View {
-        NavigationLink {
-            ChallengeCalendarView(initialDate: selectedDate, initialMode: .day)
-        } label: {
-            VStack(alignment: .leading, spacing: 14) {
-                dayHeader
-                let dayEvents = events(on: selectedDate)
-                let dayChallenges = dueChallenges(on: selectedDate)
-                if dayEvents.isEmpty && dayChallenges.isEmpty {
-                    ContentUnavailableView(
-                        Strings.General.noEntries,
-                        systemImage: "calendar",
-                        description: Text(Strings.General.tapToOpenTheCalendar)
-                    )
-                } else {
-                    agendaSection(Strings.General.events, systemImage: "calendar", isEmpty: dayEvents.isEmpty) {
-                        VStack(spacing: 6) {
-                            ForEach(dayEvents.prefix(5)) { eventRow($0) }
-                        }
-                    }
-                    agendaSection(Strings.General.challenges, systemImage: "target", isEmpty: dayChallenges.isEmpty) {
-                        challengeList(dayChallenges, on: selectedDate)
+        VStack(alignment: .leading, spacing: 14) {
+            Button { select(AppClock.now) } label: { dayHeader }
+                .buttonStyle(.plain)
+            NavigationLink {
+                ChallengeCalendarView(initialDate: selectedDate, initialMode: .day)
+            } label: {
+                dayContent
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+        .appGlassCard(radius: 22)
+        .modifier(DaySwipe(isOn: mode == .day) { move(by: $0) })
+    }
+
+    /// The events and challenges of the selected day, or the empty state.
+    private var dayContent: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            let dayEvents = events(on: selectedDate)
+            let dayChallenges = dueChallenges(on: selectedDate)
+            if dayEvents.isEmpty && dayChallenges.isEmpty {
+                ContentUnavailableView(
+                    Strings.General.noEntries,
+                    systemImage: "calendar",
+                    description: Text(Strings.General.tapToOpenTheCalendar)
+                )
+            } else {
+                agendaSection(Strings.General.events, systemImage: "calendar", isEmpty: dayEvents.isEmpty) {
+                    VStack(spacing: 6) {
+                        ForEach(dayEvents.prefix(5)) { eventRow($0) }
                     }
                 }
-                Spacer(minLength: 0)
+                agendaSection(Strings.General.challenges, systemImage: "target", isEmpty: dayChallenges.isEmpty) {
+                    challengeList(dayChallenges, on: selectedDate)
+                }
             }
-            .foregroundStyle(.primary)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
-            .appGlassCard(radius: 22)
+            Spacer(minLength: 0)
         }
-        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .contentShape(Rectangle())
     }
 
     /// The weekday and date of the selected day, with a "Today" mark.
@@ -297,30 +311,13 @@ struct HomeView: View {
         )
     }
 
-    /// The Home period (salary period or calendar month, as set up) shown large, with
-    /// the way to today and to the previous and next day, week, or month.
+    /// The mode picker; day, week, and month change with a swipe, so there are no arrows.
     private var calendarHeader: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Button { select(AppClock.now) } label: {
-                    Text(HomePeriodTitle.label(for: selectedDate, mode: dashboardPeriod, periods: FinancePeriods.all(entries: entries, forecasts: forecasts, accounts: accounts)))
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .buttonStyle(.plain)
-                Spacer(minLength: 0)
-                Button { move(by: -1) } label: { Image(systemName: "chevron.left") }
-                Button { move(by: 1) } label: { Image(systemName: "chevron.right") }
-            }
-            .tint(paletteAccent)
-            Picker(Strings.General.period, selection: $mode.animation(.snappy)) {
-                ForEach(HomeCalendarMode.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .tint(paletteAccent)
+        Picker(Strings.General.period, selection: $mode.animation(.snappy)) {
+            ForEach(HomeCalendarMode.allCases) { Text($0.label).tag($0) }
         }
+        .pickerStyle(.segmented)
+        .tint(paletteAccent)
     }
 
     /// The week strip or the month grid; day mode has neither.
@@ -371,21 +368,23 @@ struct HomeView: View {
         Task { @MainActor in selectedDate = date }
     }
 
-    /// The notices in one box under one "Notices" heading, each as a tile. The caller builds the
-    /// list once per drawing, since each build checks every challenge's streak.
-    @ViewBuilder
-    private func noticesBox(_ popups: [HomePopup]) -> some View {
+    /// One tile with the greeting, the level, and, when there are any, the notices under it. The
+    /// caller builds the list once per drawing, since each build checks every challenge's streak.
+    private func welcomeBox(_ popups: [HomePopup]) -> some View {
         let wrapUp = showsWrapUp
         let count = popups.count + (wrapUp ? 1 : 0)
-        if count > 0 {
-            VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 12) {
+            greetingRow
+            if count > 0 {
+                Divider()
                 noticeHeading(count: count)
                 ForEach(popups) { popupCard($0) }
                 if wrapUp { wrapUpTile }
             }
-            .padding(14)
-            .appGlassCard(radius: 22)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .appGlassCard(radius: 22)
     }
 
     /// Whether the evening wrap-up waits: from 20:00 to 03:00, before that evening's day is rated.
@@ -423,6 +422,7 @@ struct HomeView: View {
     /// "Willkommen zurück, Name" with the level.
     private var greetingRow: some View {
         HStack(spacing: 10) {
+            Image(systemName: "hand.wave.fill").foregroundStyle(paletteAccent)
             Text(firstName.isEmpty ? Strings.General.welcomeBack : "\(Strings.General.welcomeBack), \(firstName)")
                 .appText(.screenTitle)
                 .lineLimit(2)
@@ -430,7 +430,6 @@ struct HomeView: View {
             levelBadge
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// "Notices" with the bell and the count.
@@ -555,6 +554,7 @@ struct HomeView: View {
                                 Image(systemName: "flame.fill")
                                 Text("\(streak)")
                                     .monospacedDigit()
+                                    .rollingNumber(streak)
                             }
                             .font(.caption)
                             .foregroundStyle(.orange)
@@ -844,32 +844,13 @@ struct HomeView: View {
         .appGlassCard(radius: 18)
     }
 
-    /// The bookings of the shown day, week, or month, newest first.
+    /// The bookings of the selected day, newest first, in every mode.
     private var periodEntries: [LedgerEntry] {
-        // The range is read once: computed per booking it was the slowest part of Home.
-        let range = periodRange
-        return entries
-            .filter { $0.date >= range.start && $0.date < range.end }
-            .sorted { $0.date > $1.date }
-    }
-
-    /// The span of the bookings and the activity below: the selected day in the day and week views, the
-    /// whole month in the month view.
-    private var periodRange: (start: Date, end: Date) {
-        let calendar = Calendar.current
-        switch mode {
-        case .day, .week:
-            let start = calendar.startOfDay(for: selectedDate)
-            return (start, calendar.date(byAdding: .day, value: 1, to: start)!)
-        case .month:
-            let start = calendar.date(from: calendar.dateComponents([.year, .month], from: selectedDate))
-                ?? calendar.startOfDay(for: selectedDate)
-            return (start, calendar.date(byAdding: .month, value: 1, to: start)!)
-        }
+        HomeBookings.entries(entries, on: selectedDate)
     }
 
     private var periodTitle: String {
-        mode == .month ? AppDate.monthYear(selectedDate) : AppDate.weekdayAndNumeric(selectedDate)
+        AppDate.weekdayAndNumeric(selectedDate)
     }
 
     /// One titled agenda section.
@@ -925,7 +906,13 @@ private struct BudgetSummaryCard: View {
     @AppStyle private var style
 
     private var remaining: Int { planned - spent }
-    private var accent: Color { style.accent }
+    /// The budget card's own color, the style's second one, so it differs from the calendar.
+    private var accent: Color { style.secondaryAccent }
+
+    /// One labeled amount of the budget card whose digits roll when the amount changes.
+    private func figureRow(_ title: String, cents: Int) -> some View {
+        LabeledContent(title) { Text(Money.string(cents: cents)).rollingNumber(cents) }
+    }
 
     var body: some View {
         HStack(spacing: 20) {
@@ -937,6 +924,7 @@ private struct BudgetSummaryCard: View {
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 1) {
                     Text(Money.string(cents: remaining))
+                        .rollingNumber(remaining)
                         .font(.caption.bold())
                         .foregroundStyle(remaining < 0 ? .red : .primary)
                         .minimumScaleFactor(0.6)
@@ -950,9 +938,9 @@ private struct BudgetSummaryCard: View {
             .frame(width: 112, height: 112)
             VStack(alignment: .leading, spacing: 8) {
                 Text(Strings.General.budget).font(.headline)
-                LabeledContent(Strings.General.total, value: Money.string(cents: planned))
-                LabeledContent(Strings.General.spent, value: Money.string(cents: spent))
-                LabeledContent(Strings.General.remaining, value: Money.string(cents: remaining))
+                figureRow(Strings.General.total, cents: planned)
+                figureRow(Strings.General.spent, cents: spent)
+                figureRow(Strings.General.remaining, cents: remaining)
                 if let nextSalary, let daysUntilSalary {
                     Text(salaryText(date: nextSalary, days: daysUntilSalary))
                         .font(.caption)
@@ -961,11 +949,14 @@ private struct BudgetSummaryCard: View {
                 if let dailyAllowance {
                     Text("\(Strings.General.perDay): \(Money.string(cents: dailyAllowance))")
                         .font(.caption.bold())
+                        .rollingNumber(dailyAllowance)
                 }
             }
         }
         .padding()
         .appGlassCard(radius: 22)
+        .background(accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(accent.opacity(0.6), lineWidth: 1.5))
     }
 
     private var progress: Double {
