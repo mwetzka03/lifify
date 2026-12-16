@@ -54,7 +54,16 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   elsewhere it only appears when catching up takes longer than half a second.
 - **Weekly rotation:** when several plans are linked to the same recurring
   events, each plan is due once per week. Home and the widget show one plan per
-  event: finished plans on their day, then the open ones in name order.
+  event: finished plans on their day, then the open ones in this order
+  (`TrainingRotation`): first the plan whose target muscles have rested
+  longest on average (a muscle never trained counts as fully rested; ties by
+  name). A plan that shares more than half of its muscles with the training
+  before it, measured against the smaller of the two muscle sets, never comes
+  right after it unless it is the only plan left. Each planned event counts
+  as training on its date for the next pick. Plans without known muscles come
+  last, by name; cardio is not a muscle. Example: Upper A (chest, triceps,
+  upper back) and Upper B (chest, triceps, lats) share 2 of 3 muscles, so
+  after Upper A comes Legs, then Upper B.
 - **Live Activity:** the running workout on the Lock Screen and in the Dynamic
   Island, with exercise, set, time, and rest, and on the Lock Screen the
   picture of the current exercise on the right.
@@ -273,7 +282,17 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   erscheint sie nur, wenn das Nachladen länger als eine halbe Sekunde dauert.
 - **Wochenrotation:** Hängen mehrere Pläne an denselben wiederkehrenden
   Terminen, ist jeder Plan einmal pro Woche fällig. Home und das Widget zeigen
-  je Termin einen Plan: erledigte an ihrem Tag, danach die offenen nach Namen.
+  je Termin einen Plan: erledigte an ihrem Tag, danach die offenen in dieser
+  Reihenfolge (`TrainingRotation`): zuerst der Plan, dessen Zielmuskeln im
+  Schnitt am längsten nicht trainiert wurden (ein nie trainierter Muskel gilt
+  als voll erholt; bei Gleichstand der Name). Ein Plan, der mehr als die
+  Hälfte seiner Muskeln mit dem vorigen Training teilt, gemessen an der
+  kleineren der beiden Muskelmengen, kommt nie direkt danach, außer er ist der
+  einzige übrige. Jeder geplante Termin zählt an seinem Datum als Training für
+  die nächste Wahl. Pläne ohne bekannte Muskeln kommen zuletzt, nach Namen;
+  Ausdauer zählt nicht als Muskel. Beispiel: Oberkörper A (Brust, Trizeps,
+  oberer Rücken) und Oberkörper B (Brust, Trizeps, Latissimus) teilen 2 von 3
+  Muskeln, also folgt auf Oberkörper A erst Beine, dann Oberkörper B.
 - **Live Activity:** das laufende Training auf Sperrbildschirm und Dynamic
   Island, mit Übung, Satz, Zeit und Pause, auf dem Sperrbildschirm rechts mit
   dem Bild der aktuellen Übung.

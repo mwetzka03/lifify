@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, later levels take longer, and the abstinence exception is priced by the whole run.
+Version 0.7.1 is a small update: the rest timer is heard over music and in the background, shop rewards can be bought by time, rebalancing targets within a class keep the value typed, depot prices load again when the app returns, the next training follows rested muscles, later levels take longer, and the abstinence exception is priced by the whole run.
 
 #### All changes
 
@@ -95,6 +95,18 @@ Version 0.7.1 is a small update: the rest timer is heard over music and in the b
   107 after 7 days, and 218 with all steps (before up to 1,854). Existing
   offers adjust their price at the next refresh. No storage or backup
   change. Test: `AbstinenceSavingsTests`.
+- **Next training follows rested muscles, not plan names.** When several
+  plans share recurring events, the weekly slots and the detection of plans
+  done this week stay the same, but the open plans are ordered anew: the plan
+  whose target muscles have rested longest on average comes first; a plan
+  that shares more than half of the smaller muscle set with the training
+  before it never comes right after it, unless nothing else is open; each
+  planned slot counts its muscles as trained on its date; plans without known
+  muscles come last, by name. *Why:* open plans followed the alphabet, so
+  "Upper body B" came right after "Upper body A" and the same muscles were
+  trained twice in a row. *Effect:* Home and the widget's next training
+  alternate muscle groups, e.g. Upper A, Legs, Upper B. No storage or backup
+  change. Test: `TrainingRotationTests`, `TrainingAgendaTests`.
 
 ### 0.7.0
 
@@ -746,7 +758,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, spätere Level dauern länger, und die Abstinenz-Ausnahme kostet nach dem ganzen Lauf.
+Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hintergrund zu hören, Shop-Belohnungen lassen sich nach Zeit kaufen, Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten Wert, Depotkurse laden bei der Rückkehr in die App neu, das nächste Training richtet sich nach erholten Muskeln, spätere Level dauern länger, und die Abstinenz-Ausnahme kostet nach dem ganzen Lauf.
 
 #### Alle Änderungen
 
@@ -838,6 +850,20 @@ Version 0.7.1 ist ein kleines Update: Der Pausen-Timer ist über Musik und im Hi
   7 Tagen und 218 mit allen Stufen (vorher bis 1.854). Bestehende Angebote
   passen ihren Preis beim nächsten Abgleich an. Keine Änderung an Speicher
   oder Backup. Test: `AbstinenceSavingsTests`.
+- **Nächstes Training richtet sich nach erholten Muskeln statt nach
+  Planname.** Teilen sich mehrere Pläne wiederkehrende Termine, bleiben die
+  Wochen-Slots und die Erkennung der diese Woche absolvierten Pläne gleich,
+  die offenen Pläne werden aber neu geordnet: Zuerst kommt der Plan, dessen
+  Zielmuskeln im Schnitt am längsten nicht trainiert wurden; ein Plan, der
+  mehr als die Hälfte der kleineren Muskelmenge mit dem vorigen Training
+  teilt, folgt nie direkt darauf, außer es ist kein anderer offen; jeder
+  geplante Slot zählt an seinem Datum als Training für seine Muskeln; Pläne
+  ohne bekannte Muskeln stehen am Ende, nach Name. *Warum:* Offene Pläne
+  folgten dem Alphabet, so kam „Oberkörper B“ direkt nach „Oberkörper A“ und
+  dieselben Muskeln waren zweimal hintereinander dran. *Auswirkung:* Home und
+  das nächste Training im Widget wechseln die Muskelgruppen, z. B.
+  Oberkörper A, Beine, Oberkörper B. Keine Änderung an Speicher oder Backup.
+  Test: `TrainingRotationTests`, `TrainingAgendaTests`.
 
 ### 0.7.0
 
