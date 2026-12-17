@@ -47,9 +47,31 @@
   or Other, such as "Abstinence: cigarettes · 24 hours (bonus)". The wallet lists bookings newest first; ones of
   the same moment go from the highest level or step down. The wallet may go
   below zero; the shop is then locked. Rewards can be one-time or repeatable.
+  A reward can be bought by time: its price counts per hour, and redeeming it
+  asks for 5 minutes to 8 hours in 15-minute steps with a slider. The curve is
+  linear (default), discount (from 2 h 90 %, from 4 h 80 %), or surcharge
+  (from 2 h 125 %, from 4 h 150 %); `TimedRewardPricing` rounds up, at least
+  1 coin.
+- Buying a reward asks first, with a sheet that shows the price. A shop
+  purchase can be given back by swiping it in Wallet > Transactions: the coins
+  return, the purchase disappears, single-use rewards return to the shop, and
+  an abstinence exception is removed. Earned coins and streak freezes cannot be
+  given back.
 - iPhone reminders appear as suggestions and become challenges only when you
   take them; their done state is written back.
 - Up to four challenges can be pinned. Symbols can be chosen freely.
+- Every challenge has a priority: low, medium, or high. It is set in the form
+  directly below the difficulty, with an "i" that explains it. A challenge row
+  starts its caption with the priority, then the repetition, then the days or
+  time, and the minutes last, every part separated by " · ", for example "High
+  · Weekly · Thu · 30 minutes"; a one-time challenge shows only its priority
+  and, if set, its minutes. The XP a check-off pays is in "More settings".
+  Within each section of the list (abstinence, sport, each separate own
+  category, More) high stands first, then medium, then low; within one
+  priority the titles go from A to Z. Pinned challenges stay on top above all
+  sections. New challenges, and all challenges from before 0.7.1, are medium.
+  The priority is stored on the challenge and goes into the challenge backup;
+  a backup without it restores medium.
 
 ### Reminders list
 
@@ -95,6 +117,10 @@
   in the iOS calendar.
 - A sport challenge with a linked training finishes only when the training
   ends, not by hand.
+- A challenge linked to a calendar event reminds at the event start ("It's
+  time"). A sport challenge reminds 15 minutes before the start instead, to
+  the minute; if that minute falls into the quiet hours (by default 00:00 to
+  06:00), the reminder comes the evening before at 20:00.
 
 ### Automatic challenges
 
@@ -150,9 +176,15 @@
   in the shop"). Lifify then keeps a reward "Exception: <title>" linked to it
   (link kind `abstinenceExceptionOffer`, in the challenge backup); buying it
   is stored on the abstinence as an exception and keeps the timer running.
-  Price = the step bonuses of the last three reached steps at today's
-  difficulty, but at least the bonuses of the first three steps
-  (`AbstinenceExceptionOffer.price`); it is updated as the run grows.
+  Price = the average step bonus of all steps reached in the running run at
+  today's difficulty × (5 − 4 × (n − 1) / 9) for n reached steps, rounded to
+  whole coins, but at least the bonuses of the first three steps, which is
+  also the price before any step (`AbstinenceExceptionOffer.price`). The
+  factor falls from 5 at one step to exactly 1 with all ten steps, so the
+  price grows with the run without shooting up at the long steps. Example at
+  medium: after 24 hours (6, 9, 18, 27, 45 coins) the average 21 × 3.22 = 68
+  coins; with all ten steps the plain average, 218. It is updated as the run
+  grows.
   Turning the switch off, or deleting the abstinence, removes the reward; a
   reward deleted in the shop turns the switch off.
 - With the switch on, "At most" limits the exceptions per week or per month
@@ -162,6 +194,22 @@
   used, the shop shows the reward as used up and buying it does nothing.
   "Unlimited" (0) allows any number. The shop tile names the abstinence under
   an "Exception" tag and shows what is left, such as "2 of 3 left this week".
+- Exceptions come only from this switch: the reward form has no abstinence
+  picker any more. Rewards that were linked through that picker became the
+  abstinence's kept offer once at launch (`AbstinenceExceptionOffer.adoptLegacyLinks`,
+  marker `exceptionOffers.v7a`; first by title when several, and an
+  abstinence that already keeps an offer leaves the extra reward linked as it
+  was). Saving a reward never changes its link; deleting it clears the link.
+- The shop has three parts. Streak freezes and exceptions (active rewards with
+  an abstinence link) each have their own section, closed until a tap on the
+  header with its chevron. All other rewards stay in the grid. A shop with
+  only exceptions is not empty.
+- A reward's colour is a two-colour gradient. The form lists title, symbol,
+  colour, then description, buy by time, price, curve, redemption, and URL.
+  The colour is stored in `colorHex` as `#RRGGBB,#RRGGBB` (`RewardColor`); the
+  eight former single colours map to the gradient of the same place, another
+  single colour becomes a gradient to a darker shade, and the old default
+  `#C78335` still picks by the reward's id.
 
 ### Levels, ranks, and milestones
 
@@ -176,9 +224,13 @@
   check-offs, so a change of coins or difficulty applies to the past and the
   level may change. The form shows the XP before saving; each tile shows the
   XP of its next check-off under the coins.
-- **Levels:** level n needs 20 × (n − 1)^1.6 XP in all: level 2 after 20 XP,
-  level 5 after about 180, level 10 after about 680, level 50 after about
-  10,100, level 100 after about 31,500. Each new level pays 2 coins per level. The level
+- **Levels:** up to level 50, level n needs 20 × (n − 1)^1.6 XP in all: level
+  2 after 20 XP, level 5 after about 180, level 10 after 673, level 50 after
+  10,124. From level 50 the exponent is 1.7, from 100 1.8, and from 150 1.9;
+  each stretch continues from the threshold where it starts, so the curve has
+  no jump and every level costs more than the one before
+  (`LevelRules.segments`). Level 75 needs 25,294 XP, level 100 44,570,
+  level 150 129,593, level 200 326,887. Each new level pays 2 coins per level. The level
   coins in the wallet always match the levels reached: amounts follow today's
   table, and if the level drops (XP are derived), the bookings of the lost
   levels go and pay again when reached again.
@@ -211,9 +263,10 @@
   whole line fits at its natural width, otherwise they stack on the right and
   the text wraps, so nothing is cut off in a half-width tile.
 - **Form:** the top holds title, icon, recurrence (with weekdays), difficulty,
-  coins, and for a repeating challenge the streak switch. "More settings"
-  holds description, start and end, "Add as milestone", category, duration and
-  event, Reminders, group, and "Suggest for events".
+  priority, coins, and for a repeating challenge the streak switch. "More
+  settings" holds the XP a check-off pays, description, start and end, "Add as
+  milestone", category, duration and event, Reminders, group, and "Suggest for
+  events".
 - **Milestones:** a capsule switch at the top, like in Health, or a sideways
   swipe changes between "Challenges" and "Milestones"; the level card sits
   below it. Milestones fill
@@ -338,9 +391,32 @@
   (Bonus)“. Das Wallet listet die neuesten Buchungen zuerst;
   gleichzeitige stehen vom höchsten Level oder der höchsten Stufe abwärts.
   Das Wallet darf ins Minus; dann ist der Shop gesperrt. Belohnungen sind einmalig oder mehrfach einlösbar.
+  Eine Belohnung lässt sich nach Zeit kaufen: Ihr Preis gilt pro Stunde, und
+  Einlösen fragt per Regler 5 Minuten bis 8 Stunden in 15-Minuten-Schritten
+  ab. Der Verlauf ist linear (Standard), Rabatt (ab 2 h 90 %, ab 4 h 80 %)
+  oder Aufschlag (ab 2 h 125 %, ab 4 h 150 %); `TimedRewardPricing` rundet
+  auf, mindestens 1 Coin.
+- Der Kauf einer Belohnung fragt zuerst, mit einem Fenster, das den Preis
+  zeigt. Ein Shop-Kauf lässt sich in Wallet > Transaktionen per Wischen
+  zurückgeben: Die Coins kommen zurück, der Kauf verschwindet, einmalige
+  Belohnungen kehren in den Shop zurück, und eine Abstinenz-Ausnahme wird
+  entfernt. Verdiente Coins und Streak-Freezes lassen sich nicht zurückgeben.
 - iPhone-Erinnerungen erscheinen als Empfehlungen und werden erst durch
   Übernahme zu Challenges; ihr Erledigt-Status wird zurückgeschrieben.
 - Bis zu vier Challenges lassen sich anheften. Symbole sind frei wählbar.
+- Jede Challenge hat eine Priorität: Niedrig, Mittel oder Hoch. Gesetzt wird
+  sie im Formular direkt unter der Schwierigkeit, mit einem „i“, das sie
+  erklärt. Eine Zeile in der Challenge-Liste beginnt mit der Priorität, dann
+  der Wiederholung, dann Tagen oder Uhrzeit, und die Minuten stehen zuletzt,
+  alle Teile getrennt durch „ · “, z. B. „Hoch · Wöchentlich · Do · 30
+  Minuten“; eine einmalige Challenge zeigt nur ihre Priorität und, falls
+  gesetzt, ihre Minuten. Die XP, die ein Abhaken bringt, stehen unter „Weitere
+  Einstellungen“. In jedem Abschnitt der Liste (Abstinenz, Sport, jede eigene
+  separate Kategorie, Weitere) steht Hoch zuerst, dann Mittel, dann Niedrig;
+  bei gleicher Priorität gehen die Titel von A bis Z. Angeheftete Challenges
+  bleiben über allen Abschnitten oben. Neue Challenges und alle Challenges von
+  vor 0.7.1 sind Mittel. Die Priorität ist an der Challenge gespeichert und
+  kommt ins Challenge-Backup; ein Backup ohne sie stellt Mittel her.
 
 ### Erinnerungsliste
 
@@ -387,6 +463,10 @@
   gelöscht, auch im iOS-Kalender.
 - Eine Sport-Challenge mit verknüpftem Training ist nur durch das Beenden des
   Trainings erledigt, nicht von Hand.
+- Eine Challenge mit Kalendereintrag erinnert zum Beginn des Termins („Es
+  ist soweit“). Eine Sport-Challenge erinnert stattdessen 15 Minuten vor dem
+  Beginn, auf die Minute genau; fällt diese Minute in die Ruhezeit
+  (standardmäßig 00:00 bis 06:00), kommt die Erinnerung am Vorabend um 20:00.
 
 ### Automatische Challenges
 
@@ -445,9 +525,15 @@
   „Ausnahme im Shop“). Lifify führt dann eine verknüpfte Belohnung „Ausnahme:
   <Titel>“ (Verknüpfungsart `abstinenceExceptionOffer`, im Challenge-Backup);
   ihr Kauf wird unter der Abstinenz als Ausnahme gespeichert, der Timer läuft
-  weiter. Preis = die Stufenboni der letzten drei geschafften Stufen bei
-  heutiger Schwierigkeit, mindestens aber die Boni der ersten drei Stufen
-  (`AbstinenceExceptionOffer.price`); er wächst mit dem Lauf mit. Ausschalten
+  weiter. Preis = der durchschnittliche Stufenbonus aller im laufenden Lauf
+  geschafften Stufen bei heutiger Schwierigkeit × (5 − 4 × (n − 1) / 9) bei
+  n geschafften Stufen, gerundet auf ganze Coins, mindestens aber die Boni der
+  ersten drei Stufen; das ist auch der Preis vor der ersten Stufe
+  (`AbstinenceExceptionOffer.price`). Der Faktor fällt von 5 bei einer Stufe
+  auf genau 1 bei allen zehn Stufen, so wächst der Preis mit dem Lauf, ohne
+  bei den langen Stufen hochzuschießen. Beispiel bei mittel: nach 24 Stunden
+  (6, 9, 18, 27, 45 Coins) im Schnitt 21 × 3,22 = 68 Coins; mit allen zehn
+  Stufen genau der Durchschnitt, 218. Er wächst mit dem Lauf mit. Ausschalten
   oder Löschen der Abstinenz entfernt die Belohnung; eine im Shop gelöschte
   Belohnung schaltet den Schalter aus.
 - Mit eingeschaltetem Schalter begrenzt „Höchstens“ die Ausnahmen pro Woche
@@ -459,6 +545,24 @@
   (0) erlaubt beliebig viele. Die Shop-Kachel nennt die Abstinenz unter einem
   Etikett „Ausnahme“ und zeigt, was übrig ist, etwa „Noch 2 von 3 diese
   Woche“.
+- Ausnahmen entstehen nur über diesen Schalter: Das Belohnungsformular hat
+  keine Abstinenz-Auswahl mehr. Belohnungen, die darüber verknüpft waren,
+  wurden beim Start einmalig zum geführten Angebot der Abstinenz
+  (`AbstinenceExceptionOffer.adoptLegacyLinks`, Marker `exceptionOffers.v7a`;
+  bei mehreren die erste nach Titel; führt eine Abstinenz schon ein Angebot,
+  bleibt die weitere Belohnung wie bisher verknüpft). Speichern ändert die
+  Verknüpfung einer Belohnung nie; Löschen entfernt sie.
+- Der Shop hat drei Teile. Streak-Freezes und Ausnahmen (aktive Belohnungen mit
+  Abstinenz-Verknüpfung) haben je einen eigenen Abschnitt, geschlossen bis zum Tippen
+  auf die Überschrift mit ihrem Pfeil. Alle anderen Belohnungen bleiben im
+  Raster. Ein Shop nur mit Ausnahmen ist nicht leer.
+- Die Farbe einer Belohnung ist ein Verlauf aus zwei Farben. Das Formular
+  nennt Titel, Symbol, Farbe, dann Beschreibung, Kauf nach Zeit, Preis,
+  Verlauf, Einlösung und URL. Die Farbe steht in `colorHex` als
+  `#RRGGBB,#RRGGBB` (`RewardColor`); die acht früheren Einzelfarben ergeben
+  den Verlauf an gleicher Stelle, eine andere Einzelfarbe einen Verlauf zu
+  einem dunkleren Ton, und der alte Standard `#C78335` wählt weiter nach der ID
+  der Belohnung.
 
 ### Level, Ränge und Meilensteine
 
@@ -475,9 +579,13 @@
   gilt also auch rückwirkend und das Level kann sich ändern. Das Formular zeigt
   die XP vor dem Speichern; jede Kachel zeigt unter den Coins die XP des
   nächsten Hakens.
-- **Level:** Level n braucht insgesamt 20 × (n − 1)^1,6 XP: Level 2 nach
-  20 XP, Level 5 nach etwa 180, Level 10 nach etwa 680, Level 50 nach etwa
-  10.100, Level 100 nach etwa 31.500. Jedes neue Level bringt 2 Coins je Level. Die
+- **Level:** Bis Level 50 braucht Level n insgesamt 20 × (n − 1)^1,6 XP:
+  Level 2 nach 20 XP, Level 5 nach etwa 180, Level 10 nach 673, Level 50 nach
+  10.124. Ab Level 50 ist der Exponent 1,7, ab 100 1,8 und ab 150 1,9; jeder
+  Abschnitt setzt an der Schwelle an, wo er beginnt, die Kurve springt also
+  nicht, und jedes Level kostet mehr als das vorige (`LevelRules.segments`).
+  Level 75 braucht 25.294 XP, Level 100 44.570, Level 150 129.593, Level 200
+  326.887. Jedes neue Level bringt 2 Coins je Level. Die
   Level-Coins im Wallet passen immer zu den erreichten Leveln: Die Beträge
   folgen der aktuellen Tabelle, und sinkt das Level (XP werden abgeleitet),
   entfallen die Buchungen der verlorenen Level und zahlen erneut, wenn sie
@@ -513,8 +621,9 @@
   sonst untereinander rechts, und der Text bricht um, damit in einer
   halbbreiten Kachel nichts abgeschnitten wird.
 - **Formular:** Oben stehen Titel, Symbol, Wiederholung (mit Wochentagen),
-  Schwierigkeit, Coins und bei einer wiederkehrenden Challenge der
-  Streak-Schalter. „Weitere Einstellungen“ enthält Beschreibung, Start und
+  Schwierigkeit, Priorität, Coins und bei einer wiederkehrenden Challenge der
+  Streak-Schalter. „Weitere Einstellungen“ enthält die XP, die ein Abhaken
+  bringt, Beschreibung, Start und
   Ende, „Als Meilenstein anlegen“, Kategorie, Dauer und Termin, Erinnerungen,
   Gruppe und „Für Termine vorschlagen“.
 - **Meilensteine:** Ein Kapsel-Umschalter oben, wie bei Gesundheit, oder ein

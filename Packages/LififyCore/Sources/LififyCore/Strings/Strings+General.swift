@@ -442,5 +442,23 @@ public extension Strings {
         public static var controlLogMeal: String { Localizer.text("General", "controlLogMeal") }
         public static var controlMeal: String { Localizer.text("General", "controlMeal") }
         public static var controlRemainingBudget: String { Localizer.text("General", "controlRemainingBudget") }
+        public static var tradeRepublicRecognized: String { Localizer.text("General", "tradeRepublicRecognized") }
+        public static func tradeRepublicImportPrompt(_ v1: Any) -> String { Localizer.format("General", "tradeRepublicImportPrompt", v1) }
+        public static var importTheStatement: String { Localizer.text("General", "importTheStatement") }
+        public static func sparkasseImportPrompt(_ v1: Any) -> String { Localizer.format("General", "sparkasseImportPrompt", v1) }
+        public static var askToImportAfterNotices: String { Localizer.text("General", "askToImportAfterNotices") }
+        public static var askToImportAfterNoticesInfo: String { Localizer.text("General", "askToImportAfterNoticesInfo") }
+        public static var importReminders: String { Localizer.text("General", "importReminders") }
+        public static var homeOverview: String { Localizer.text("General", "homeOverview") }
+        public static var homeStartView: String { Localizer.text("General", "homeStartView") }
+        public static var homeStartViewInfo: String { Localizer.text("General", "homeStartViewInfo") }
+        public static var noticeLimits: String { Localizer.text("General", "noticeLimits") }
+        public static var noticeLimitsInfo: String { Localizer.text("General", "noticeLimitsInfo") }
+        public static var quietHoursFrom: String { Localizer.text("General", "quietHoursFrom") }
+        public static var quietHoursFromInfo: String { Localizer.text("General", "quietHoursFromInfo") }
+        public static var quietHoursUntil: String { Localizer.text("General", "quietHoursUntil") }
+        public static var quietHoursUntilInfo: String { Localizer.text("General", "quietHoursUntilInfo") }
+        public static var noticesPerHour: String { Localizer.text("General", "noticesPerHour") }
+        public static var noticesPerHourInfo: String { Localizer.text("General", "noticesPerHourInfo") }
     }
 }

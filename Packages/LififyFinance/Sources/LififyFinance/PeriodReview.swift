@@ -178,11 +178,13 @@ public enum PeriodReviewNotifier {
     /// Sends the notification that opens the review.
     public static func announce(_ period: ForecastPeriod) async {
         guard await LififyNotifications.requestAccess() else { return }
-        LififyNotifications.send(
+        await LififyNotifications.place([NoticeDraft(
             id: "lifify.periodReview.\(period.id)",
             title: Strings.Finance.yourReviewIsReady,
             body: Strings.Finance.whereDidTheMoneyGoTwo,
+            wanted: Date(),
+            kind: .milestone,
             route: route
-        )
+        )])
     }
 }

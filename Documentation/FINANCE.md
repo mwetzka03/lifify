@@ -341,6 +341,11 @@ another checking account do not appear.
   its own exchange rate finds the last earlier one by binary search.
 - A price update loads every position first and then writes all prices with
   one save, so open screens redraw once instead of once per position.
+- Prices load after the first frame of a cold launch, from the button, after a
+  Trade Republic sync, and when the app returns to the foreground while the
+  last refresh that loaded prices is 15 minutes old or older
+  (`MarketDataService.refreshIfStale`, `isStale`). A refresh that loaded
+  nothing, such as offline, is not counted, so the next return tries again.
 - If the request fails, the manual fallback price stays. The share count on
   the cutoff date is still used.
 - Under the savings plans, **Shares** opens a pie chart. Each slice is that
@@ -348,6 +353,40 @@ another checking account do not appear.
   list. €1,000 in an ETF, €500 in Tesla, and €500 in Amazon are 50%, 25%,
   and 25%. A tap on a slice shows the position name, the euro amount, and
   the percent.
+
+**As-of line of the depot.** The depot's net worth shows the provider's quote
+times of the last price refresh, as a span from the oldest to the newest
+position. Same minute: one time. Same day: one date with two times. Different
+days: both full dates. The rule is in `PriceTimeLine` (LififyFinance). ETF and
+European prices are the exchange close at 17:30, US stocks trade until 22:00,
+and Trade Republic shows live evening prices from Lang & Schwarz until 23:00,
+so in the evening Lifify and Trade Republic can differ by about 0.5 to 1 %.
+The times are a cache (`lifify.prices.oldestQuoteTime`,
+`lifify.prices.lastQuoteTime`) and are not part of the backup. Each position's
+detail view shows its own quote time as "Price as of".
+
+### Derivative sales
+
+Knock-outs and other derivatives have no ISIN of their own and no lots, so
+Lifify reads them from their bookings (`DerivativeTrades`). A booking counts
+when its title, without "Kauf:"/"Verkauf:" (or "Buy:"/"Sale:"), is a
+derivative title. Money out is a buy and money in is a sale; a depot transfer
+from a bank notice tells by its prefix. Buys and sales of one product are
+paired by the title (case, accents, and spacing ignored) and settled in date
+order, buys first at the same moment. A sale removes the average cost: by
+units (cost × sold ÷ open units) when every buy of the open position and the
+sale carry a "Stück"/"Quantity" line, otherwise the sale closes the whole open
+position. Result = sale amount − removed cost, fees included in both amounts.
+When nothing is left open, the round is closed and listed under "Closed
+derivatives"; the next buy starts a new round. Example: buy 100 €, buy 50 €,
+sale 180 € → +30 €. A sale with no earlier buy shows no result. Stock lots
+take priority, and the depot's time-weighted return does not include
+derivatives.
+
+A knock-out position is never a gift. Its lot uses the average buy-in price and
+the date of the timeline buy with the same product title, because the timeline
+row carries the underlying's ISIN. Without a matching row it gets a plain
+opening lot.
 
 ### Savings plans
 
@@ -981,11 +1020,15 @@ full to be right, the statement has to be imported again after a rule change.
   plan amount from its execution date.
 - An ETF is recognized from the market data and can be corrected by hand.
 - Leveraged ETFs use their own history without a special calculation.
-- For today, "Today" is the change since the previous trading day's close:
-  Yahoo's previous close when it sends one, otherwise the second to last daily
-  close of the loaded series (`MarketDataService.previousClose`). Yahoo's
-  `chartPreviousClose` is not used, because for a range of years it is the
-  close before the whole range.
+- For today, "Today" is the change since the previous trading day's close
+  (`MarketDataService.previousClose`), in this order: Yahoo's previous close
+  when it sends one; otherwise, when the last daily candle is not from today
+  in the exchange's time zone, that last close, because nothing has traded
+  today yet and the change is zero; otherwise the second to last daily close.
+  Yahoo's `chartPreviousClose` is the close before the first candle of the
+  requested range, so it is used only when the range holds a single candle;
+  for a range of years it would be a price from years ago. Without the
+  exchange's time zone the candle day is not compared.
 - In a future period the depot shows its gain against everything put in:
   purchase cost today plus every savings plan amount until the period end.
   "Since purchase" is the forecast value minus that sum. "Today" is the growth
@@ -1027,7 +1070,12 @@ full to be right, the statement has to be imported again after a rule change.
   differs from its target by more than the tolerance. Each country row shows
   today's share and the share under the target split.
 - Without stored class targets, a class target is the sum of its positions'
-  targets, so a split set before class targets existed keeps working. Class
+  targets, so a split set before class targets existed keeps working. The
+  first share typed within a class stores these sums as class targets
+  (`ClassRebalancing.freezeClassTargets`) before it is saved; the targets
+  themselves do not change. Otherwise each saved share would change the class
+  target it refers to. The target fields on this page save when editing ends
+  (return or leaving the field), not on each keystroke. Class
   targets, country targets, and the options are rows of the same table with
   the keys `class:<class>`, `country:<ISO code>`, and `option:<name>`.
 - Position targets are stored per ISIN (`Rebalancing`, model `StoredRebalanceTarget`, in the
@@ -1541,6 +1589,12 @@ anderen Girokontos erscheinen nicht.
 - Ein Kursabruf lädt erst alle Positionen und trägt dann alle Kurse mit einem
   Speichern ein, so dass offene Ansichten einmal statt einmal pro Position neu
   zeichnen.
+- Kurse laden nach dem ersten Bild eines Kaltstarts, über den Knopf, nach
+  einem Trade-Republic-Abgleich und bei der Rückkehr in die App, wenn der
+  letzte Abruf mit geladenen Kursen 15 Minuten oder länger zurückliegt
+  (`MarketDataService.refreshIfStale`, `isStale`). Ein Abruf, der nichts
+  geladen hat, etwa ohne Netz, zählt nicht, so dass die nächste Rückkehr es
+  erneut versucht.
 - Schlägt der Abruf fehl, bleibt der manuelle Fallbackkurs. Die Stückzahl zum
   Stichtag wird trotzdem verwendet.
 - Unter den Sparplänen öffnet **Anteile** ein Kreisdiagramm.
@@ -1548,6 +1602,42 @@ anderen Girokontos erscheinen nicht.
     Depotliste.
   - 1.000 € ETF, 500 € Tesla und 500 € Amazon sind 50 %, 25 % und 25 %.
   - Ein Tipp auf ein Stück zeigt den Namen, den Eurobetrag und den Prozentwert.
+
+**Stand-Zeile des Depots.** Das Depot-Vermögen zeigt die Kurszeiten des
+Anbieters aus der letzten Kursaktualisierung als Spanne von der ältesten bis
+zur neuesten Position. Gleiche Minute: eine Zeit. Gleicher Tag: ein Datum mit
+zwei Zeiten. Verschiedene Tage: beide vollen Daten. Die Regel steckt in
+`PriceTimeLine` (LififyFinance). ETF- und europäische Kurse sind der
+Börsenschluss um 17:30 Uhr, US-Aktien werden bis 22:00 Uhr gehandelt, und
+Trade Republic zeigt abends Live-Kurse von Lang & Schwarz bis 23:00 Uhr;
+deshalb können Lifify und Trade Republic am Abend um etwa 0,5 bis 1 %
+abweichen. Die Zeiten sind ein Cache (`lifify.prices.oldestQuoteTime`,
+`lifify.prices.lastQuoteTime`) und nicht im Backup. Die Detailansicht jeder
+Position zeigt ihre eigene Kurszeit als „Kursstand“.
+
+### Derivate-Verkäufe
+
+Knock-outs und andere Derivate haben keine eigene ISIN und keine Lots. Lifify
+liest sie deshalb aus ihren Buchungen (`DerivativeTrades`). Eine Buchung zählt,
+wenn ihr Titel ohne „Kauf:“/„Verkauf:“ (oder „Buy:“/„Sale:“) ein Derivat-Titel
+ist. Geld hinaus ist ein Kauf, Geld herein ein Verkauf; eine Depot-Umbuchung
+aus einer Bankmitteilung erkennt Lifify am Präfix. Kauf und Verkauf eines
+Produkts werden über den Titel gepaart (Groß-/Kleinschreibung, Akzente und
+Leerzeichen egal) und nach Datum verrechnet, bei gleichem Zeitpunkt Käufe
+zuerst. Ein Verkauf zieht den Durchschnittspreis ab: nach Stück (Kosten ×
+verkauft ÷ offene Stück), wenn alle Käufe der offenen Position und der Verkauf
+eine Zeile „Stück“/„Quantity“ haben, sonst schließt der Verkauf die ganze
+offene Position. Ergebnis = Verkaufsbetrag − abgezogene Kosten, Gebühren in
+beiden Beträgen enthalten. Ist nichts mehr offen, ist die Runde geschlossen und
+steht unter „Geschlossene Derivate“; der nächste Kauf beginnt eine neue.
+Beispiel: Kauf 100 €, Kauf 50 €, Verkauf 180 € → +30 €. Ein Verkauf ohne
+früheren Kauf zeigt kein Ergebnis. Aktien-Lots haben Vorrang, und die
+zeitgewichtete Depotrendite enthält keine Derivate.
+
+Eine Knock-out-Position ist nie ein Geschenk. Ihr Posten nutzt den
+durchschnittlichen Einstandskurs und das Datum des Kaufs in der Zeitleiste mit
+gleichem Produktnamen, weil die Zeile die ISIN des Basiswerts trägt. Ohne
+passende Zeile bekommt sie einen einfachen Bestandsposten.
 
 ### Sparpläne
 
@@ -2210,10 +2300,15 @@ Auszug nach einer Regeländerung neu importiert werden.
 - Ein ETF wird aus den Marktdaten erkannt und lässt sich von Hand korrigieren.
 - Hebel-ETFs nutzen ihre eigene Historie ohne Sonderrechnung.
 - Für heute ist „Heute“ die Änderung seit dem Schlusskurs des vorigen
-  Handelstags: Yahoos Vortageskurs, wenn Yahoo ihn schickt, sonst der
-  vorletzte Tagesschluss der geladenen Reihe (`MarketDataService.previousClose`).
-  Yahoos `chartPreviousClose` wird nicht genutzt, weil er bei einer Reihe über
-  Jahre der Kurs vor der ganzen Reihe ist.
+  Handelstags (`MarketDataService.previousClose`), in dieser Reihenfolge:
+  Yahoos Vortageskurs, wenn Yahoo ihn schickt; sonst, wenn die letzte
+  Tageskerze nicht von heute ist (in der Zeitzone der Börse), deren Schluss,
+  weil heute noch nichts gehandelt wurde und die Änderung null ist; sonst der
+  vorletzte Tagesschluss. Yahoos `chartPreviousClose` ist der Schluss vor der
+  ersten Kerze des abgefragten Zeitraums und gilt deshalb nur, wenn der
+  Zeitraum eine einzige Kerze hat; bei einer Reihe über Jahre wäre er ein Kurs
+  von vor Jahren. Ohne Zeitzone der Börse wird der Tag der Kerze nicht
+  verglichen.
 - In einem künftigen Zeitraum zeigt das Depot den Gewinn gegenüber allem
   Eingezahlten: heutiger Einstand plus jeder Sparplan-Betrag bis zum
   Zeitraumende. „Seit Kauf“ ist der Prognosewert minus diese Summe. „Heute“ ist
@@ -2257,7 +2352,13 @@ Auszug nach einer Regeländerung neu importiert werden.
   Länderanteil) um mehr als die Toleranz vom Ziel abweicht. Jede Länderzeile
   zeigt den heutigen Anteil und den Anteil mit der Zielaufteilung.
 - Ohne gespeicherte Klassenziele ist ein Klassenziel die Summe der Ziele
-  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Klassen-,
+  seiner Positionen; eine Aufteilung von vorher gilt also weiter. Der erste
+  Anteil, der innerhalb einer Klasse eingetippt wird, speichert diese Summen
+  vorher als Klassenziele (`ClassRebalancing.freezeClassTargets`); die Ziele
+  selbst ändern sich dabei nicht. Sonst würde jeder gespeicherte Anteil das
+  Klassenziel verschieben, auf das er sich bezieht. Die Zielfelder auf dieser
+  Seite speichern, wenn die Eingabe endet (Return oder Feld verlassen), nicht
+  bei jedem Tastendruck. Klassen-,
   Länderziele und Optionen sind Zeilen derselben Tabelle mit den Schlüsseln
   `class:<Klasse>`, `country:<ISO-Code>` und `option:<Name>`.
 - Positionsziele werden je ISIN gespeichert (`Rebalancing`, Modell `StoredRebalanceTarget`, im

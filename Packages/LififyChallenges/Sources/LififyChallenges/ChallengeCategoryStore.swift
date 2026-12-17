@@ -18,14 +18,20 @@ public struct CustomChallengeCategory: Codable, Equatable, Hashable, Identifiabl
 /// Sport and abstinence always stand alone. A custom category does too when it is marked separate.
 /// Everything else shares one section.
 public enum ChallengeSections {
-    /// A challenge, reduced for sectioning.
+    /// A challenge, reduced for sectioning and ordering.
     public struct Challenge: Equatable {
         public var id: UUID
         public var categoryRaw: String
+        /// The title that orders challenges of the same priority.
+        public var title: String
+        /// The priority that orders the challenges within a section.
+        public var priority: ChallengePriority
 
-        public init(id: UUID, categoryRaw: String) {
+        public init(id: UUID, categoryRaw: String, title: String = "", priority: ChallengePriority = .medium) {
             self.id = id
             self.categoryRaw = categoryRaw
+            self.title = title
+            self.priority = priority
         }
     }
 
@@ -62,42 +68,59 @@ public enum ChallengeSections {
         return UUID(uuidString: String(raw.dropFirst(prefix.count)))
     }
 
-    /// Sorts challenges into their sections.
-    public static func make(challenges: [Challenge], customs: [Custom]) -> [Section] {
-        var abstinence: [UUID] = []
-        var sport: [UUID] = []
-        var separate: [UUID: [UUID]] = [:]
-        var rest: [UUID] = []
-        let separateCustoms = Dictionary(uniqueKeysWithValues: customs.filter(\.separate).map { ($0.id, $0) })
-        for challenge in challenges {
-            if challenge.categoryRaw == ChallengeCategory.abstinence.rawValue {
-                abstinence.append(challenge.id)
-            } else if challenge.categoryRaw == ChallengeCategory.sport.rawValue {
-                sport.append(challenge.id)
-            } else if let customID = customID(from: challenge.categoryRaw), separateCustoms[customID] != nil {
-                separate[customID, default: []].append(challenge.id)
-            } else {
-                rest.append(challenge.id)
+    /// Orders challenges for a section: high priority first, then medium, then low; within one
+    /// priority by title in the user's sort order. Equal entries keep their given order.
+    public static func ordered(_ challenges: [Challenge]) -> [Challenge] {
+        challenges.enumerated().sorted { lhs, rhs in
+            if lhs.element.priority != rhs.element.priority {
+                return lhs.element.priority.rank > rhs.element.priority.rank
             }
+            let byTitle = lhs.element.title.localizedStandardCompare(rhs.element.title)
+            return byTitle == .orderedSame ? lhs.offset < rhs.offset : byTitle == .orderedAscending
         }
-        var sections: [Section] = []
-        if !abstinence.isEmpty {
-            sections.append(Section(id: "abstinence", showsTitle: true, challengeIDs: abstinence))
-        }
-        if !sport.isEmpty {
-            sections.append(Section(id: "sport", showsTitle: true, challengeIDs: sport))
-        }
-        let ordered = customs.filter(\.separate).sorted {
+        .map(\.element)
+    }
+
+    /// Sorts challenges into their sections, each ordered by `ordered(_:)`.
+    ///
+    /// - Parameters:
+    ///   - challenges: The challenges shown on the board, in any order.
+    ///   - customs: All own categories; only those marked separate get a section.
+    /// - Returns: Abstinence, sport, the separate own categories by name, then the rest.
+    public static func make(challenges: [Challenge], customs: [Custom]) -> [Section] {
+        let separateCustoms = customs.filter(\.separate).sorted {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
-        for custom in ordered {
-            guard let ids = separate[custom.id], !ids.isEmpty else { continue }
-            sections.append(Section(id: custom.id.uuidString, showsTitle: true, challengeIDs: ids))
+        let buckets = bucketed(ordered(challenges), separate: Set(separateCustoms.map(\.id)))
+        var sections: [Section] = []
+        for key in ["abstinence", "sport"] + separateCustoms.map(\.id.uuidString) {
+            guard let ids = buckets[key], !ids.isEmpty else { continue }
+            sections.append(Section(id: key, showsTitle: true, challengeIDs: ids))
         }
-        if !rest.isEmpty {
+        if let rest = buckets["rest"], !rest.isEmpty {
             sections.append(Section(id: "rest", showsTitle: !sections.isEmpty, challengeIDs: rest))
         }
         return sections
+    }
+
+    /// Puts each challenge's ID under its section ID, keeping the given order.
+    private static func bucketed(_ challenges: [Challenge], separate: Set<UUID>) -> [String: [UUID]] {
+        var buckets: [String: [UUID]] = [:]
+        for challenge in challenges {
+            buckets[sectionID(of: challenge, separate: separate), default: []].append(challenge.id)
+        }
+        return buckets
+    }
+
+    /// The section a challenge belongs to: abstinence, sport, a separate own category, or the rest.
+    private static func sectionID(of challenge: Challenge, separate: Set<UUID>) -> String {
+        switch challenge.categoryRaw {
+        case ChallengeCategory.abstinence.rawValue: return "abstinence"
+        case ChallengeCategory.sport.rawValue: return "sport"
+        default:
+            guard let customID = customID(from: challenge.categoryRaw), separate.contains(customID) else { return "rest" }
+            return customID.uuidString
+        }
     }
 }
 

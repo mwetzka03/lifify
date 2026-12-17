@@ -21,12 +21,16 @@ public enum NotificationTiming {
 public final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     public static let shared = NotificationCenterDelegate()
 
-    /// Presents a notification in the foreground.
+    /// Marks a notification the open app handles itself, such as the rest timer that plays its own chime.
+    public static let silentInForegroundKey = "lifify.silentInForeground"
+
+    /// Presents a notification in the foreground, unless the open app handles it itself.
     public func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+        let silent = notification.request.content.userInfo[Self.silentInForegroundKey] as? Bool ?? false
+        return silent ? [] : [.banner, .list, .sound]
     }
 
     /// Passes the screen a tapped notification should open to the app.
@@ -62,6 +66,9 @@ public enum NotificationRoute {
 }
 
 /// Local pushes for abstinence bonuses and the daily briefing.
+///
+/// Dated notices are planned together by `NoticeSchedule` (see `place`); `send` and `announceBonus`
+/// react to the person at once; the daily repeat is the person's own time.
 @MainActor
 public enum LififyNotifications {
     public nonisolated static let briefingEnabledKey = "lifify.briefingEnabled"
@@ -210,26 +217,17 @@ public enum LififyNotifications {
         deliver(id: id, title: title, body: body, at: nil, followsDeviceTimeZone: false)
     }
 
-    /// Schedules a notification. A time in the past is ignored.
-    public static func schedule(
-        id: String,
-        title: String,
-        body: String,
-        at date: Date,
-        followsDeviceTimeZone: Bool = false
-    ) {
-        guard date > Date() else { return }
-        deliver(id: id, title: title, body: body, at: date, followsDeviceTimeZone: followsDeviceTimeZone)
-    }
-
-    /// Sends a notification now. A tap opens the given route.
+    /// Sends a notification that reacts to the person's own action. A tap opens the given route.
+    ///
+    /// Several of them in a burst are spaced by ten seconds so they arrive one by one.
+    /// During the quiet hours the notice waits and arrives when they end.
     public static func send(id: String, title: String, body: String, route: String) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
         content.userInfo = [NotificationRoute.key: route]
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil), withCompletionHandler: nil)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: immediateTrigger()), withCompletionHandler: nil)
     }
 
     /// Schedules a notice every day at a wall-clock time; a tap opens the given route.
@@ -249,31 +247,8 @@ public enum LififyNotifications {
     }
 
     /// Replaces all scheduled briefings.
-    public static func replaceBriefings(_ items: [(id: String, title: String, body: String, date: Date)]) async {
-        await replace(prefix: briefingPrefix, items: items, followsDeviceTimeZone: true)
-    }
-
-    /// Replaces all pending notifications with a prefix.
-    ///
-    /// - Parameters:
-    ///   - prefix: The identifier prefix of the group.
-    ///   - items: The new notifications.
-    ///   - followsDeviceTimeZone: Whether times follow the device's time zone.
-    public static func replace(
-        prefix: String,
-        items: [(id: String, title: String, body: String, date: Date)],
-        followsDeviceTimeZone: Bool
-    ) async {
-        await cancel(idPrefix: prefix)
-        for item in items {
-            schedule(
-                id: item.id,
-                title: item.title,
-                body: item.body,
-                at: item.date,
-                followsDeviceTimeZone: followsDeviceTimeZone
-            )
-        }
+    public static func replaceBriefings(_ drafts: [NoticeDraft]) async {
+        await replace(prefix: briefingPrefix, drafts: drafts)
     }
 
     /// Cancels pending notifications with a prefix, except the kept ones.
@@ -297,7 +272,7 @@ public enum LififyNotifications {
         await cancel(idPrefix: briefingPrefix)
     }
 
-    /// Hands a notification to the system. Without a date it is delivered at once.
+    /// Hands a notification to the system. Without a date it is delivered at once, or after the quiet hours.
     ///
     /// - Parameters:
     ///   - id: The notification identifier.
@@ -321,7 +296,7 @@ public enum LififyNotifications {
             let parts = NotificationTiming.components(for: date, followsDeviceTimeZone: followsDeviceTimeZone)
             trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         } else {
-            trigger = nil
+            trigger = immediateTrigger()
         }
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)

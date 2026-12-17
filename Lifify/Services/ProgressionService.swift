@@ -75,6 +75,9 @@ enum ProgressionService {
                 LififyNotifications.send(id: "milestone-\(ladder.id.uuidString)-\(step)", title: text.title, body: text.body, route: ProgressionNotices.route)
             }
         }
+        if let level = LevelCelebration.levelToCelebrate(paidLevels: levels, isFirstCheck: firstMilestoneCheck) {
+            LevelCelebration.shared.announce(level)
+        }
         for level in levels {
             let text = ProgressionNotices.level(level)
             LififyNotifications.send(id: "level-\(level)", title: text.title, body: text.body, route: ProgressionNotices.route)

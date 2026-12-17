@@ -30,6 +30,11 @@ struct AppStyleColors {
     var appearance: AppAppearance { AppAppearance(scheme) }
     /// The style's accent, used for tints, links, and highlights.
     var accent: Color { AppLook.accent(appearance, palette: palette).color() }
+    /// The style's second color (its alt orb, fully opaque), to tell an area from one in the accent.
+    var secondaryAccent: Color {
+        let orb = AppLook.orb(appearance, index: 1, palette: palette)
+        return Color(red: orb.red, green: orb.green, blue: orb.blue)
+    }
     /// The fill of cards and rows.
     var cardFill: Color { AppLook.cardFill(appearance, palette: palette).color() }
     /// The border of cards and rows.

@@ -1,11 +1,24 @@
 import LififyCore
 import SwiftUI
 
-/// A number input that keeps its own text while typing and hands each valid value over at once.
+/// When a ``LiveNumberField`` hands its value over.
+enum NumberCommitMode {
+    /// Every valid keystroke is saved at once. For values that are simply stored.
+    case whileTyping
+    /// The value is saved on return, on focus loss, or when the field goes away while
+    /// it holds typed text. For values whose saving recomputes other values, where an
+    /// intermediate "0" or "3" on the way to "35" would already change the rest.
+    case whenDone
+}
+
+/// A number input that keeps its own text while typing and hands valid values over.
 ///
 /// The text is never rewritten while the field has focus, so "0," stays "0," on the way to
-/// "0,22". Saving on each keystroke matters: a field that saved only on focus loss lost its value
-/// when the person went back with the keyboard still open. Percent and euro fields share it.
+/// "0,22". A field must not lose typed text when the person goes back with the keyboard still
+/// open: in ``NumberCommitMode/whileTyping`` every keystroke is already saved, in
+/// ``NumberCommitMode/whenDone`` the pending text is saved when the field goes away. Text the
+/// person did not type (the formatted stored value) is never written back, so a row that only
+/// scrolls out of view changes nothing. Percent and euro fields share it.
 struct LiveNumberField<Value: Equatable>: View {
     /// The stored value, or `nil` while none is set.
     let value: Value?
@@ -17,10 +30,14 @@ struct LiveNumberField<Value: Equatable>: View {
     let format: (Value?) -> String
     /// Reads text: `.some(nil)` for an empty field, `nil` for text that is no number.
     let parse: (String) -> Value??
+    /// When typed values are handed over.
+    var mode: NumberCommitMode = .whileTyping
     /// Receives the typed value; an empty field gives `nil`.
     let onCommit: (Value?) -> Void
 
     @State private var text = ""
+    /// Whether the text holds typed input that has not been handed over yet.
+    @State private var pending = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -30,7 +47,7 @@ struct LiveNumberField<Value: Equatable>: View {
                 .multilineTextAlignment(.trailing)
                 .frame(width: width)
                 .focused($focused)
-                .onSubmit(commit)
+                .onSubmit { focused = false }
             Text(unit).foregroundStyle(.secondary)
         }
         .onAppear { text = format(value) }
@@ -38,12 +55,12 @@ struct LiveNumberField<Value: Equatable>: View {
             if !focused { text = format(stored) }
         }
         .onChange(of: text) { _, typed in
-            if focused { handOver(typed) }
+            if focused { typedText(typed) }
         }
         .onChange(of: focused) { _, isFocused in
             if !isFocused { commit() }
         }
-        .onDisappear { handOver(text) }
+        .onDisappear { if pending { handOver(text) } }
         .toolbar {
             if focused {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -54,19 +71,32 @@ struct LiveNumberField<Value: Equatable>: View {
         }
     }
 
+    /// Reacts to a keystroke: saves it at once or keeps it pending, by the commit mode.
+    private func typedText(_ typed: String) {
+        switch mode {
+        case .whileTyping: handOver(typed)
+        case .whenDone: pending = true
+        }
+    }
+
     /// Hands over typed text that reads as a number and differs from the stored value.
     private func handOver(_ typed: String) {
+        pending = false
         guard let parsed = parse(typed), parsed != value else { return }
         onCommit(parsed)
     }
 
-    /// Hands over the typed value and tidies the text; text that is no number keeps the old value.
+    /// Hands over the typed value when editing ends and tidies the text; text that is no number
+    /// keeps the old value.
     private func commit() {
+        pending = false
         guard let parsed = parse(text) else {
             text = format(value)
             return
         }
         if parsed != value { onCommit(parsed) }
+        // Runs only after focus is gone (return ends editing too), so this rewrite does not
+        // count as typing.
         text = format(parsed)
     }
 }
@@ -77,11 +107,14 @@ struct PercentField: View {
     let percent: Double?
     /// The most decimals the field shows.
     var digits = 1
+    /// When typed values are handed over.
+    var mode: NumberCommitMode = .whileTyping
     /// Receives the typed percent; an empty field gives `nil`.
     let onCommit: (Double?) -> Void
 
     var body: some View {
-        LiveNumberField(value: percent, unit: "%", format: { Self.text($0, digits: digits) }, parse: Self.percent(from:), onCommit: onCommit)
+        LiveNumberField(value: percent, unit: "%", format: { Self.text($0, digits: digits) }, parse: Self.percent(from:),
+                        mode: mode, onCommit: onCommit)
     }
 
     /// A percent as text in the app's language; zero and `nil` show an empty field, so typing
@@ -105,8 +138,13 @@ struct PercentField: View {
 
 extension PercentField {
     /// A field for basis points (10,000 = 100 %), as the rebalancing stores its targets.
-    init(basisPoints: Int, onCommit: @escaping (Int) -> Void) {
-        self.init(percent: Double(basisPoints) / 100, digits: 2) { value in
+    ///
+    /// - Parameters:
+    ///   - basisPoints: The stored value.
+    ///   - mode: When typed values are handed over.
+    ///   - onCommit: Receives the typed value in basis points; an empty field gives 0.
+    init(basisPoints: Int, mode: NumberCommitMode = .whileTyping, onCommit: @escaping (Int) -> Void) {
+        self.init(percent: Double(basisPoints) / 100, digits: 2, mode: mode) { value in
             onCommit(Int(((value ?? 0) * 100).rounded()))
         }
     }

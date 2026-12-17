@@ -40,6 +40,7 @@ struct PortfolioView: View {
 
     var body: some View {
         let content = snapshot
+        let closed = DerivativeTrades.closedProducts(entries: entries)
         return List {
             valueSection(content)
             Section {
@@ -53,9 +54,10 @@ struct PortfolioView: View {
             .appGlassRow()
             linksSection(content)
             ForEach(content.rows) { holdingRow($0) }
+            closedDerivativesSection(closed)
         }
         .overlay {
-            if content.rows.isEmpty && savingsPlans.isEmpty {
+            if content.rows.isEmpty && savingsPlans.isEmpty && closed.isEmpty {
                 ContentUnavailableView(Strings.Finance.noHoldings, systemImage: "chart.line.uptrend.xyaxis")
             }
         }
@@ -96,6 +98,19 @@ struct PortfolioView: View {
                 if !content.rows.isEmpty {
                     NavigationLink(value: FinanceRoute.depotMore) { DepotTool.moreLabel }
                 }
+            }
+            .appGlassRow()
+        }
+    }
+
+    /// Derivative products whose position was sold completely, with the result of each round.
+    @ViewBuilder
+    private func closedDerivativesSection(_ closed: [ClosedDerivative]) -> some View {
+        if !closed.isEmpty {
+            Section {
+                ForEach(closed) { ClosedDerivativeRow(closed: $0) }
+            } header: {
+                InfoHeader(Strings.Finance.closedDerivatives, info: Strings.Finance.closedDerivativesInfo)
             }
             .appGlassRow()
         }
@@ -145,6 +160,26 @@ struct PortfolioView: View {
     }
 }
 
+/// One closed derivative product: name, closing day, and realized result.
+private struct ClosedDerivativeRow: View {
+    let closed: ClosedDerivative
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(closed.title)
+                    .lineLimit(1)
+                Text(AppDate.numeric(closed.closedOn))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(Money.signed(cents: closed.differenceCents))
+                .foregroundStyle(BookingClassification.differenceColor(closed.differenceCents))
+        }
+    }
+}
+
 /// A segmented control for one depot option, stored by raw value.
 struct PortfolioOptionPicker<Option: PortfolioOption>: View {
     let title: String
@@ -186,6 +221,7 @@ struct PortfolioValueHeader: View {
                 .foregroundStyle(.secondary)
             Text(Money.string(cents: content.marketValueCents))
                 .font(.title2.bold())
+                .rollingNumber(content.marketValueCents)
             PortfolioPerformanceLabel(performance: content.totals, basis: basis, unit: unit)
             if content.usesScenario {
                 Label(Strings.Finance.scenarioWithHistoricEtfReturn, systemImage: "chart.line.uptrend.xyaxis")

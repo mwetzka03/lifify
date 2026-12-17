@@ -601,19 +601,41 @@ public enum ChallengeService {
         transactions.reduce(0) { $0 + $1.amount }
     }
 
+    /// The coins a purchase costs: the fixed price, or the price of the chosen time for a reward bought by time.
+    public static func rewardPrice(_ reward: RewardItem, minutes: Int?) -> Int {
+        guard let curve = TimedRewardStore.curve(for: reward.id), let minutes else { return reward.price }
+        return TimedRewardPricing.price(minutes: minutes, pricePerHour: reward.price, curve: curve)
+    }
+
+    /// The title a purchase keeps: the reward's title, with the chosen time for a reward bought by time.
+    private static func rewardTitle(_ reward: RewardItem, minutes: Int?) -> String {
+        guard TimedRewardStore.curve(for: reward.id) != nil, let minutes else { return reward.title }
+        return Strings.Challenges.timedRewardTitle(reward.title, ChallengeTimeRules.durationText(minutes))
+    }
+
     /// Buys a reward, unless the shop is locked.
+    ///
+    /// - Parameters:
+    ///   - reward: The reward to buy.
+    ///   - minutes: The chosen time of a reward bought by time; ignored for a fixed price.
+    ///   - transactions: All coin bookings, to check the wallet.
+    ///   - context: The context the purchase and its booking go into.
+    /// - Returns: Whether the reward was bought.
     public static func purchase(
         reward: RewardItem,
+        minutes: Int? = nil,
         transactions: [CoinTransaction],
         context: ModelContext
     ) -> Bool {
-        guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: reward.price) == .open else { return false }
+        let price = rewardPrice(reward, minutes: minutes)
+        guard ShopAccess.check(balance: walletBalance(transactions: transactions), price: price) == .open else { return false }
         // An abstinence's limit keeps exceptions rare; the shop shows the button as used up.
         guard AbstinenceExceptionLimit.remaining(forReward: reward.id) != 0 else { return false }
-        let purchase = RewardPurchase(rewardID: reward.id, title: reward.title, price: reward.price)
+        let title = rewardTitle(reward, minutes: minutes)
+        let purchase = RewardPurchase(rewardID: reward.id, title: title, price: price)
         context.insert(purchase)
         SimulatedDayLedger.record(.purchase(id: purchase.id, rewardID: reward.id, rewardWasActive: reward.isActive))
-        SimulatedDayLedger.book(CoinTransaction(title: reward.title, amount: -reward.price, referenceID: purchase.id), in: context)
+        SimulatedDayLedger.book(CoinTransaction(title: title, amount: -price, referenceID: purchase.id), in: context)
         if !RewardPolicyStore.allowsMultiplePurchases(for: reward.id) {
             reward.isActive = false
         }

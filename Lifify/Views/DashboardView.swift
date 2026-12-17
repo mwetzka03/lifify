@@ -301,7 +301,8 @@ struct DashboardView: View {
             let change = overview.portfolioChange(basis: portfolioBasis, unit: portfolioUnit)
             NetWorthHeader(
                 cents: HoldingMaintenance.marketValue(of: holdings, through: period.depotValuationDay()),
-                caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true
+                caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true,
+                priceLine: MarketDataService.asOfLine
             )
             .financeCard()
             PortfolioElementsView(accountID: nil, showsValueHeader: false, path: path)
@@ -438,7 +439,7 @@ struct DashboardView: View {
         Group {
             if filters.showsDepot {
                 let change = overview.portfolioChange(basis: portfolioBasis, unit: portfolioUnit)
-                NetWorthHeader(cents: forecast.netWorth, caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true)
+                NetWorthHeader(cents: forecast.netWorth, caption: change.text, captionColor: Self.gainColor(change.cents), boldCaption: true, priceLine: MarketDataService.asOfLine)
             } else {
                 NetWorthHeader(cents: forecast.netWorth, caption: overview.netWorthCaption(period), captionColor: .secondary, boldCaption: false)
             }
@@ -518,6 +519,7 @@ struct DashboardView: View {
                 .lineLimit(2)
             Text(Money.string(cents: amount))
                 .font(.title3.weight(.semibold))
+                .rollingNumber(amount)
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
             if let liquid {
@@ -526,6 +528,7 @@ struct DashboardView: View {
                     .foregroundStyle(.secondary)
                 Text(Money.string(cents: liquid))
                     .font(.title3.weight(.semibold))
+                    .rollingNumber(liquid)
                     .lineLimit(1)
                     .minimumScaleFactor(0.55)
             }
@@ -648,6 +651,8 @@ private struct NetWorthHeader: View {
     let caption: String
     let captionColor: Color
     let boldCaption: Bool
+    /// The "as of" line of the depot's prices, shown small at the bottom right with an info button.
+    var priceLine: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -657,9 +662,19 @@ private struct NetWorthHeader: View {
             Text(Money.string(cents: cents))
                 .font(.largeTitle.bold())
                 .lineLimit(1)
+                .rollingNumber(cents)
             Text(caption)
                 .font(boldCaption ? .subheadline.bold() : .subheadline)
                 .foregroundStyle(captionColor)
+            if let priceLine {
+                HStack(spacing: 2) {
+                    Spacer()
+                    Text(priceLine)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    InfoButton(text: Strings.Finance.priceTimeInfo)
+                }
+            }
         }
     }
 }

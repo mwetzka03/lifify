@@ -38,6 +38,39 @@ extension LififyRuleTests {
             #expect(LevelRules.coins(for: 6) == 12)
         }
 
+        @Test func theCurveIsUnchangedUpToLevelFifty() {
+            for level in 1...50 {
+                let old = level > 1 ? Int((20 * pow(Double(level - 1), 1.6)).rounded()) : 0
+                #expect(LevelRules.xpToReach(level) == old)
+            }
+            #expect(LevelRules.xpToReach(50) == 10_124)
+        }
+
+        @Test func eachStepOfTheCurveContinuesFromItsStartWithASteeperExponent() {
+            for (start, exponent) in [(50, 1.7), (100, 1.8), (150, 1.9)] {
+                let grown = { (level: Int) in pow(Double(level - 1), exponent) - pow(Double(start - 1), exponent) }
+                #expect(LevelRules.xpToReach(start + 1) == LevelRules.xpToReach(start) + Int((20 * grown(start + 1)).rounded()))
+                let gapBefore = LevelRules.xpToReach(start) - LevelRules.xpToReach(start - 1)
+                let gapAfter = LevelRules.xpToReach(start + 1) - LevelRules.xpToReach(start)
+                #expect(gapAfter > gapBefore)
+            }
+            #expect(LevelRules.xpToReach(100) == 44_570)
+            #expect(LevelRules.xpToReach(150) == 129_593)
+            #expect(LevelRules.xpToReach(200) == 326_887)
+        }
+
+        @Test func everyLevelCostsMoreThanTheOneBeforeUpToTheCap() {
+            var previousGap = 0
+            for level in 2...999 {
+                let gap = LevelRules.xpToReach(level) - LevelRules.xpToReach(level - 1)
+                #expect(gap > 0)
+                #expect(gap >= previousGap)
+                previousGap = gap
+            }
+            #expect(LevelRules.progress(totalXP: LevelRules.xpToReach(151)).level == 151)
+            #expect(LevelRules.progress(totalXP: Int.max / 2).level == 999)
+        }
+
         @Test func xpFollowCoinsAndDifficultyAndFallForRepeats() async throws {
             try await withTestStore { _ in
                 let reading = ChallengeItem(title: "Lesen", category: .habit, recurrence: .daily, rewardCoins: 10)

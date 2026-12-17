@@ -18,6 +18,7 @@ struct TransactionsView: View {
     @State private var newBookingCategory: BookingCategory?
     @State private var editing: LedgerEntry?
     @State private var selected: LedgerEntry?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The bookings in the chosen scope.
     private var list: BookingList {
@@ -65,6 +66,8 @@ struct TransactionsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        // Added and deleted bookings fade and slide in and out; the count is cheap to compare.
+        .animation(reduceMotion ? AppMotion.reduced : AppMotion.quick, value: filtered.count)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay {
             if filtered.isEmpty {
@@ -163,16 +166,9 @@ struct TransactionRow: View {
         )
     }
 
-    /// The realized sale result, or what remains of an expense after refunds.
+    /// The realized sale result of a stock or derivative, or what remains of an expense after refunds.
     private func difference(for category: BookingCategory) -> Int? {
-        switch category {
-        case .portfolioSale:
-            return HoldingMaintenance.saleEconomics(for: entry, holdings: holdings)?.differenceCents
-        case .expense:
-            return RefundLinkStore.realExpenseCents(of: entry, entries: ledgerEntries)
-        default:
-            return nil
-        }
+        SaleResult.differenceCents(for: entry, category: category, holdings: holdings, entries: ledgerEntries)
     }
 }
 

@@ -25,11 +25,16 @@ struct EveningWrapUpSection: View {
     /// The notice time as a date for the picker.
     private var time: Binding<Date> {
         Binding(
-            get: { Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: .now) ?? .now },
+            get: {
+                let chosen = EveningWrapUp.clamped(hour: hour, minute: minute)
+                return Calendar.current.date(bySettingHour: chosen.hour, minute: chosen.minute, second: 0, of: .now) ?? .now
+            },
             set: { date in
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                hour = parts.hour ?? 20
-                minute = parts.minute ?? 30
+                // The wrap-up is not offered before 20:00, so an earlier time is set to 20:00.
+                let chosen = EveningWrapUp.clamped(hour: parts.hour ?? 20, minute: parts.minute ?? 30)
+                hour = chosen.hour
+                minute = chosen.minute
             }
         )
     }

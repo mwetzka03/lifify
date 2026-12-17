@@ -1,10 +1,417 @@
-# Changes in 0.7.0
+# Changes in 0.7.x
 
 [English](#english) · [Deutsch](#deutsch)
 
 ## English
 
-### Overview
+### 0.7.1
+
+#### Overview
+
+Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a setting for the opening mode), adds a confirmation before shop purchases and a refund for them in the Wallet, shows the muscle group in running workouts, rounds their exercise cards, asks before a workout is cancelled from the X, and suggests weights by one rule, offers the evening wrap-up from 20:00 to 03:00, shows the span of the depot's price times, spreads notifications one by one over the afternoon and evening, adds short animations across the app, books bought knock-outs as purchases, makes the rest timer heard over music and in the background, lets rewards be bought by time, keeps typed rebalancing targets, reloads depot prices on return, orders the next training by rested muscles, lets later levels take longer, prices the abstinence exception by the whole run, shows the result of derivative sales, asks for an import after bank notices, gives challenges a priority that orders the list, puts the shop's exceptions and streak freezes in collapsed sections with gradient reward colours, and reads the info bubbles in lines with bold key words.
+
+#### All changes
+
+- **Notifications arrive one by one, mostly in the afternoon.** Before, all
+  open-challenge reminders ("Waiting for its check") were set for 20:00 and
+  arrived together. One planner (`NoticeSchedule`, LififyCore) now places all
+  pending notices together:
+  - No notice arrives during the quiet hours. They default to 00:00 to 06:00
+    and may cross midnight; a notice that would fall into them moves to their
+    end or later.
+  - Quiet hours and the hourly limit are adjustable in Settings > General >
+    Notifications > "Quiet hours and pace": quiet from and until (full hours;
+    equal values mean no quiet hours) and notices per hour (1 to 4, default 2).
+    Changing a setting plans all pending notices again.
+  - At least 60 / N minutes lie between two planned notices, and at most N
+    within any 60 minutes (N is the notices-per-hour setting; by default 30
+    minutes and two per hour), across all kinds (briefing, challenge reminders,
+    streak warnings, bonuses, contract and birthday notices, review). Reaction
+    notices do not count toward this limit.
+  - Most come between 14:00 and 22:00; this window stays fixed. A notice
+    wanted outside that span moves into it; only notices with a natural
+    morning time (birthday, contract notice) may stay between 06:00 and 22:00.
+  - A sport challenge linked to a calendar event reminds 15 minutes before the
+    event start, to the minute. If that minute falls into the quiet hours, the
+    reminder comes the evening before at 20:00.
+  - Fixed times: the briefing and the daily evening wrap-up are delivered
+    exactly at the time the person set, also inside the quiet hours. They are
+    never moved, but they keep their slot so other notices keep their
+    distance. The rest timer of a running workout stays exact. The start of a
+    linked event can still be nudged by the planner.
+  - Reaction notices (bonuses, level and milestone notices, budget warnings,
+    price rises) answer the person's own action. Sent during quiet hours, they
+    wait and arrive when the quiet hours end (calendar time), spaced 10 seconds
+    apart; they stay outside the hourly limit.
+  - When a day is full, reminders that only matter on their day are dropped,
+    least important first (streak warning, open challenge, day summary).
+    Bonuses, reviews, and reminders roll over to the next day, up to two days.
+  - The daily evening wrap-up keeps the person's own time; other notices keep
+    their distance from it.
+
+  Every new or re-planned notice is planned together with all pending ones, so
+  the limits hold across kinds. Each planned notice carries its kind and wanted
+  time in its content (`lifify.noticeKind`, `lifify.noticeWanted`), so a
+  re-plan stays stable.
+
+  *Why:* the person's own times must hold, reactions at night disturbed, and
+  the limits are personal. *Effect:* with the defaults nothing changes except
+  that the briefing is never moved and night-time reactions wait until 06:00.
+
+  *Storage:* new keys `lifify.quietStartHour`, `lifify.quietEndHour`, and
+  `lifify.noticesPerHour` (defaults equal the former behavior), part of the
+  entire-app backup (`BackupDefaults.appKeys`). No database change.
+
+  *Tests:* `NoticeScheduleTests` (briefing never moves, reaction waits for the
+  end of quiet hours, window across midnight, cap 1 and 4, defaults, backup key
+  list, and quiet hours, spacing, two per hour, 14 to 22 window, sport before
+  event, rollover, drop priority, rest timer untouched, burst spacing) and the
+  existing `BackupCompletenessTests` round trip, which seeds every app key.
+
+- **Home: header, budget, and calendar rearranged; Week is the default mode.**
+  Home shows its own large title "Home" (DE "Übersicht") close to the top,
+  without the system bar's extra space, and below it one tile: "Welcome back,
+  <first name>" with the level and, when there are any, the notices (import
+  reminder, evening wrap-up, freeze, rewards). The large period label (salary
+  period or month) and the two chevron arrows are gone; `HomePeriodTitle` and
+  its tests are removed. The setting "salary period / calendar month" is
+  unchanged and still drives the budget. Below the tile come two areas, each
+  with its own small title and symbol in the accent colour: "Budget" (card
+  in the style's second colour) and "Calendar" (mode picker, strip or grid,
+  day card). The budget card sits above the calendar again. *Navigation without
+  arrows:* in day mode a swipe on the day card changes the day with the same
+  directional slide (Reduce Motion: fade), and a tap on the weekday and date
+  title jumps back to today. The week strip and the month grid change week and
+  month by a horizontal swipe; the swipe rule is `HomeCalendar.swipeStep`.
+  *Day figures:* in every mode the bookings, steps, and trainings below belong
+  to the selected day. In month mode the steps card also shows the month total
+  and the daily average over days with data; today, which is not finished, is
+  left out, as in the step statistics. The rules are in `HomeBookings` and
+  `HomeSteps`. *New setting "Home view"* (Settings > Appearance): Day, Week,
+  or Month; the default is Week. Home opens in that mode, and switching on
+  Home does not change it. The key `lifify.home.defaultMode` is part of the
+  whole-app backup (`BackupDefaults.appKeys`); no schema change. *Why:* the
+  selected day should show its own figures, and Week should be the start view.
+  *Effect:* the figures follow the selected day in every mode; the setting
+  only chooses the mode Home opens in. *Tests:* `HomeCalendarTests` (default
+  mode, swipe step, bookings of the day, step figures, backup key); the
+  whole-app round-trip test and a membership test cover the key.
+
+- **Purchased rewards can be given back in the Wallet.** In Wallet >
+  Transactions, a swipe on a shop purchase shows "Delete". It refunds the
+  purchase: the coin booking and the purchase record are removed, so the coins
+  return; a single-use reward goes back to the shop; the abstinence exception
+  the purchase recorded is removed. Not refundable: earned coins and streak
+  freezes, because a freeze may already be used up and cannot be reverted
+  safely. *Why:* a purchase made by mistake could not be undone.
+  *Effect:* the refund is one swipe away. Logic:
+  `ChallengeService.refund(transaction:context:)` and `isRefundable` in
+  LififyChallenges. No schema or backup change. Tests: `RewardRefundTests`
+  (coins back, timed price, single-use reward back, exception removed, earned
+  coins and freezes refused).
+
+- **Buying a reward asks first.** A tap on "Redeem" for a reward with a fixed
+  price (also the abstinence exceptions) opens the same kind of sheet as the
+  timed rewards: title, price, "Redeem <reward> for <n> coins?" and Cancel.
+  *Why:* a stray tap booked coins at once. *Effect:* only the tap in the shop
+  asks; the automatic fast-food purchase still books without a dialog, and
+  streak freezes are unchanged. No storage change.
+
+- **Shop: exceptions, freezes, and gradient colours.** Streak freezes and
+  abstinence exceptions each get their own section in the shop, closed until
+  the header is tapped; only the other rewards stay in the grid, and a shop
+  with only exceptions is not empty. The Rewards section gets the same
+  collapsible header with a gift icon, open by default. Exceptions now come
+  only from the abstinence switch "Exception in the shop": the picker in the
+  reward form is gone, saving a reward no longer touches its link, deleting it
+  still clears it. Rewards that were linked through the old picker become that
+  abstinence's kept offer once at launch (Lifify sets title and price); an
+  abstinence that already keeps an offer leaves the extra reward linked as
+  before. Reward
+  colours are two-colour gradients (eight, like the app themes) instead of
+  single colours, and the form is ordered like the challenge form: title,
+  symbol, colour, then the rest; the form moved to its own file.
+  *Why:* the shop was long, and an exception was set up in two places.
+  *Effect:* old colours map to the gradient of the same place; the old default
+  still picks by id. *Storage:* no schema change; `RewardItem.colorHex` holds
+  `#RRGGBB,#RRGGBB` and still reads a single hex (`RewardColor`). The one-time
+  hand-over runs through `DataMigrationRecord` area `exceptionOffers.v7a`
+  (`LegacyDataMigration.adoptExceptionOffers`). Tests: `RewardExceptionTests`
+  (colour mapping, adoption, existing offer, twice, archived challenge, once).
+
+- **Challenges have a priority.** Each challenge is low, medium, or high, set
+  in its form right below the difficulty, with an "i" that explains the rule.
+  The XP a check-off pays moved into "More settings". On the challenge rows
+  the caption reads priority first, then the repetition, then the days or
+  time, and the minutes last, every part separated by " · ", e.g. "High ·
+  Weekly · Thu · 30 minutes"; a one-time challenge shows only its priority
+  and, if set, its minutes. Within every section of the list (abstinence,
+  sport, each separate own category, More) high stands first, then medium,
+  then low; within one priority the titles go from A to Z
+  (`ChallengeSections.ordered`). Before, the list followed the creation date,
+  newest first. Pinned challenges stay on top as before. *Why:* important
+  challenges should not drown among many others. The priority sits beside the
+  difficulty it belongs with, and XP is a detail most challenges do not need
+  in the main part of the form. *Effect:* the order of the list changes to
+  priority and title; existing challenges are medium, so they are sorted by
+  title until a priority is set. *Storage:* a new field
+  `ChallengeItem.priorityRaw` (default `medium`) in schema V10 with a
+  lightweight V9 → V10 stage; schemas V4 to V9 now use a frozen copy of the
+  0.7.0 challenge (`LififySchemaV4.ChallengeItem`), so older stores keep their
+  exact model. The challenge backup record carries the priority as its eighth
+  string; a backup without it restores medium. Test: `ChallengePriorityTests`
+  (order per section with pins untouched, 0.6.0 store opens with medium,
+  backup round trip, 0.6.0 backup gives medium), `ReleaseFixtureTests`,
+  `SchemaMigrationTests`, `DataMigrationTests`, `BackupCompletenessTests`.
+  *Caption order:* the minutes sat between the repetition and the days, and
+  the parts were joined by " - " in one place and " · " in another; now every
+  part is its own item and the duration is always last, with the minutes still
+  accented. Test: `ChallengeRowCaptionTests` (weekly on Thursday with five
+  minutes, one-time with minutes, daily without minutes, several days).
+
+- **Animations across the app.** Figures roll their digits when they change:
+  net worth, account totals, depot value, the Home budget card, coin balance
+  and shop prices, level, streaks, and steps. Checking off a challenge bounces
+  the check symbol, gives a light haptic, and moves the card into its done
+  state with a short spring. A shop purchase pulses the bought tile and plays
+  a success haptic, and the coin balance rolls down. Reaching a level shows a
+  short "Level N" overlay that springs in and fades out after about 1.5 s. In
+  a running workout a checked set tints its row green with a light haptic, and
+  the rest timer is a progress ring. Booking lists animate added and deleted
+  entries, and the steps charts and the depot benchmark chart draw in once on
+  first appearance. *Why:* the app should feel alive, in the same spirit as
+  the Day, Week, and Month switch. *Effect:* presentation only; no logic or
+  stored data changes. Each animation is short (about 0.25 to 0.4 s) and falls
+  back to a fade or nothing when Reduce Motion is on. The level overlay
+  appears only for a level whose reward is newly paid after the first check on
+  a device, never on app launch (`LevelCelebration.levelToCelebrate`).
+  *Storage:* none. *Tests:* `LevelCelebrationTests` (the first check never
+  celebrates, no level shows nothing, the highest of several levels, announce
+  and dismiss).
+
+- **Rewards bought by time.** A reward can be set to "Buy by time" in its
+  form. Its price then counts per hour, and redeeming it opens a card with a
+  slider from 5 minutes to 8 hours in 15-minute steps (5, 15, 30 … 480) that
+  shows the cost live. The price curve is chosen per reward: linear (default,
+  price × minutes ÷ 60, rounded up, at least 1 coin), discount (from 2 hours
+  90 %, from 4 hours 80 % of the hourly price), or surcharge (from 2 hours
+  125 %, from 4 hours 150 %). The purchase keeps the chosen time in its title,
+  such as "Gaming · 1 h 30 min". *Why:* a reward like gaming should cost by how
+  long it lasts. *Effect:* fixed-price rewards behave as before. The "Choose
+  time" sheet is as tall as its content, with no empty space below the buttons
+  (`fittingSheet()`).
+  *Storage:* a new link kind `rewardTiming` (reward → curve), no schema change;
+  it is part of the challenge backup and removed with its reward by
+  `LinkCleanup`. Test: `TimedRewardTests` (pricing, purchase, backup round
+  trip, clean-up).
+- **The rest timer is heard over music and with a locked phone.** The chime
+  used a system sound, which plays on the ringer channel: it did not reach
+  Bluetooth headphones while music played, and a suspended app rang only when
+  it was opened again. Now the chime plays through an audio session that ducks
+  other audio for the moment of the tone (`RestChimePlayer`), and each rest
+  hands its end to the system as a time-sensitive notification with the chosen
+  tone (`RestTimerAlert`). In the open app the notification stays silent and
+  the app plays the chime itself; a new rest, undoing the set, or leaving the
+  session removes it. *Effect:* the tone is heard in headphones and with the
+  app closed. *Side effect:* notifications must be allowed; with the mute
+  switch on, the notification vibrates instead of ringing.
+- **Rebalancing targets within a class keep the value typed.** A position's
+  share within its class turned into 0.1 % or 0.01 % after return and
+  scrolling, or the shares of a class added up to more than 100 %. Cause: with
+  no class targets stored, a class target is the sum of its positions'
+  targets, so every saved share changed the class target it was measured
+  against; the field also saved on every keystroke and again when its row
+  scrolled out of view, with the class target of an older state. Now the
+  first share typed within a class stores today's class targets first
+  (`ClassRebalancing.freezeClassTargets`), and the share is always converted
+  against the class target read at the moment of saving. The target fields of
+  the rebalancing page save when editing ends instead of on each keystroke,
+  and a number field no longer writes its shown value when it disappears; it
+  only saves text the person typed and has not saved yet. *Effect:* saving
+  the same share again gives the same target; the shares of a class stay at
+  the typed sum. Other number fields (fund costs, euro amounts) still save
+  while typing. *Side effect:* class targets that only followed from the
+  positions are now stored as `class:` rows with the same values, so they no
+  longer follow later position changes, as with class targets set by hand.
+  *Storage:* no schema or backup change; the rows already exist and are part
+  of the finance backup. Test: `ClassRebalancingTests` (one position, several
+  positions with repeated saves, freezing).
+- **Price times on the depot net worth, as a span.** The "Net worth" card of
+  the depot shows the provider's quote times of the last refresh from the
+  oldest to the newest position: "As of 16.12.2026 17:35" when both fall in
+  the same minute, "As of 16.12.2026 17:35–22:41" on the same day, and "As of
+  15.12.2026 17:35 – 16.12.2026 22:41" on different days. A single known time
+  stands alone. An "i" behind the line explains the times, the closing times
+  of the exchanges, and the difference to Trade Republic's evening prices.
+  *Why:* the line showed only the newest quote time. ETFs are priced at the
+  17:30 close and US stocks trade until 22:00, so one time suggested that all
+  prices came from the same moment, which they did not. *Effect:* the line
+  shows the real span of the prices. In the evening the values can differ from
+  Trade Republic by about 0.5 to 1 %, and the info bubble says so. *Storage:*
+  a new cache value `lifify.prices.oldestQuoteTime` in `AppDefaults`, next to
+  `lifify.prices.lastQuoteTime`. It is not a setting, not in the backup, and
+  needs no schema change or migration. Until the first refresh after the
+  update the line stays hidden; a refresh that gives no times keeps the
+  previous values. The detail view of a position shows "Price as of" with the
+  provider's quote time (Yahoo Finance `regularMarketTime`) instead of the
+  moment the refresh ran. A position's stored `updatedAt` now holds that
+  quote time; without one (manual price, provider gives no time) it keeps the
+  fetch time, and edits, trades, and imports still set it to now. Type and
+  backup slot stay, so no migration. *Tests:* `PriceTimeLineTests` (quote
+  time kept, fetch time as fallback, same minute, same day, different days, one time,
+  reversed arguments, empty cache, refresh keeps oldest and newest, refresh
+  without times keeps the previous ones; a position's quote time and the
+  fetch-time fallback); `LanguageFileTests` and `InfoTextTests`.
+
+- **Depot prices load again when the app returns.** Prices were loaded only
+  on a cold launch, by the button, and after a Trade Republic sync, so an app
+  kept in the background showed yesterday's prices all morning. Now a return
+  to the foreground loads them again when the last refresh that loaded prices
+  is at least 15 minutes old (`MarketDataService.refreshIfStale`); a refresh
+  that loaded nothing, such as offline, does not count. The cold launch keeps
+  loading prices after the first frame. "Today" also no longer compares with
+  the day before yesterday when today's first trade is still missing: when
+  the last daily candle is not from today in the exchange's time zone, its
+  close is the previous close; Yahoo's `chartPreviousClose` is read and used
+  only for a range with a single candle. *Effect:* the depot shows current
+  prices after unlocking the phone. *Side effect:* one more network request
+  to Yahoo Finance per return after 15 minutes. *Storage:* the time of the
+  last refresh is a cache entry in `AppDefaults` and not in the backup. Test:
+  `DepotBenchmarkTests` (previous close, staleness).
+- **Bought knock-outs are purchases, not gifts.** A Trade Republic knock-out
+  (e.g. "Long 25.447,4005 Pt.") was imported as a "Depotgeschenk" with a buy
+  price of 0.00 EUR and a wrong date. Cause: the timeline row of a derivative
+  carries the underlying's ISIN and is not a trade, so no buy matched the
+  product's own ISIN, and the position was treated as a gift dated by an
+  unrelated gift row. Now a derivative position gets one lot at its average
+  buy-in price and the date of its buy in the timeline, matched by product
+  title; without a matching row it gets a plain opening lot, never a gift. Its
+  cash booking is unchanged, and real gifts are still recognized. *Effect:* the
+  next Trade Republic sync replaces the earlier import completely, so syncing
+  again corrects wrong positions. *Storage:* no schema change. Tests:
+  `DerivativeDepotImportTests` (purchase at price and date, no gift without a
+  trade row, a true gift stays, a second sync is idempotent).
+
+- **Evening wrap-up offered from 20:00 to 03:00.** Home offers the wrap-up from
+  20:00 and keeps it open until 03:00 of the next morning. After midnight the
+  wrap-up is about the evening before: opened at 01:00, it rates and checks the
+  previous day (rating, meals, open challenges). *Why:* it was offered from
+  18:00 and always about "today". *Effect:* the rule is one function,
+  `EveningWrapUp.targetDay(at:)`, used by Home and the wrap-up. The notice time
+  stays selectable but never lies before 20:00: an earlier stored or entered
+  time counts as 20:00 (`EveningWrapUp.clamped`), and the notice time no longer
+  widens the window. Tests: `DayRatingTests` (19:59 closed, 20:00 and 02:59 of
+  the next day open for the day before, 03:00 closed; clamping). Settings keys
+  are unchanged, so there is no migration.
+
+- **Running workout: rounder cards, cancel dialog from the X, new weight
+  rule.** Each exercise is one rounded (continuous, 26 pt) solid card with an
+  accent-tinted outline, a faint accent wash, and a soft shadow, readable in
+  light and dark. Each card keeps its primary muscle group as a coloured tile
+  left of "Rest …". The cancel question now unfolds from the X button itself
+  (confirmation dialog attached to the button: from the button on iOS 26,
+  action sheet on iOS 17); confirming leaves without saving. The weight
+  suggestion follows one rule per exercise ("usual" = the most frequent
+  weight, highest over the sets): (1) after three stalled sessions a lighter
+  week still wins; (2) if the last session was lighter than the usual weight,
+  the usual weight is suggested, never more; (3) an increase is only suggested
+  if the usual weight was done with every target rep in each of the last three
+  sessions, or the last session beat the target reps on every set at its top
+  weight (reps in reserve still steer the step: none left holds, 3+ mean two
+  steps); (4) otherwise the weight stays. *Why:* a 24 kg session after
+  24/26/26 must not push the weight up. *Effect:* the sets are prefilled with
+  their usual weight; a suggestion row only appears for an increase or a
+  lighter week (hold and "back to usual" match the prefill and need no row).
+  *Rule:* `ProgressiveOverload.next(history:usualWeight:step:)`. *Storage:*
+  none. *Tests:* `ProgressiveOverloadTests`, `WorkoutStartWeightTests` (every
+  branch, incl. 24/26/26 with last 24×8 → usual weight).
+
+- **Later levels take longer.** The XP curve stays 20 × (level − 1)^1.6 up
+  to level 50, so no level up to 50 changes. From level 50 the exponent rises
+  to 1.7, from 100 to 1.8, and from 150 to 1.9. Each stretch continues from
+  the threshold where it starts, so there is no jump, and every level costs
+  more than the one before. *Why:* the high levels came too quickly.
+  *Effect:* level 75 now needs 25,294 XP (before 19,579), level 100 44,570
+  (31,192), level 150 129,593 (59,997), and level 200 326,887 (95,322).
+  *Side effect:* XP are derived, so someone already above level 50 may drop
+  a few levels; `LevelRewards.settle` takes back the coins of levels no
+  longer reached and pays them again when the level is reached again. No
+  storage or backup change. Test: `ProgressionTests` (unchanged up to 50,
+  continuous at 50/100/150, more XP per level after each step, rising up to
+  999).
+- **Abstinence exception priced by the whole run.** The shop exception now
+  costs the average coins of all steps reached in the running run (at
+  today's difficulty) times a factor that falls in a straight line from 5
+  with one step to 1 with all ten steps, rounded to whole coins. It still
+  costs at least the coins of the first three steps, which is also the price
+  before any step. *Why:* the old price (the last three steps) shot up at the
+  long steps. *Effect at medium:* 33 coins at the start, 68 after 24 hours,
+  107 after 7 days, and 218 with all steps (before up to 1,854). Existing
+  offers adjust their price at the next refresh. No storage or backup
+  change. Test: `AbstinenceSavingsTests`.
+- **Next training follows rested muscles, not plan names.** When several
+  plans share recurring events, the weekly slots and the detection of plans
+  done this week stay the same, but the open plans are ordered anew: the plan
+  whose target muscles have rested longest on average comes first; a plan
+  that shares more than half of the smaller muscle set with the training
+  before it never comes right after it, unless nothing else is open; each
+  planned slot counts its muscles as trained on its date; plans without known
+  muscles come last, by name. *Why:* open plans followed the alphabet, so
+  "Upper body B" came right after "Upper body A" and the same muscles were
+  trained twice in a row. *Effect:* Home and the widget's next training
+  alternate muscle groups, e.g. Upper A, Legs, Upper B. No storage or backup
+  change. Test: `TrainingRotationTests`, `TrainingAgendaTests`.
+- **Realized result of derivative sales.** A sale of a knock-out or other
+  derivative now shows its realized result on the booking (row, detail with
+  purchase price, sale price and difference, and the price-difference line in
+  the combined finance view), as stock sales do. The depot lists fully sold
+  products under "Closed derivatives" with the result of each round. *Why:*
+  derivatives reuse the underlying's ISIN and have no lots, so their sales
+  showed only the cash received. *Effect:* Lifify pairs buys and sales by
+  product title, e.g. "Long 126,39 $", and uses the average cost (rule in
+  FINANCE.md). *Side effect:* if buy and sale of one product carry different
+  titles, or the buy lies outside the imported period, no result is shown.
+  Nothing new is stored, so no migration and no backup change; stock sales
+  and the depot's time-weighted return are unchanged. Test:
+  `DerivativeSaleResultTests`.
+- **Import reminder after bank notices.** When Shortcuts books a Sparkasse
+  or Trade Republic notice (`RecordBankNoticeIntent` or `lifify://notice`),
+  Home shows one notice tile per account at the top with the number of
+  notices since the last import: "Trade Republic recognized" opens the Trade
+  Republic sign-in, "Import the statement" opens the statement import with
+  the account already chosen. The x hides the tile until that account's next
+  notice; a successful Trade Republic sync (live or PDF statement) or
+  statement import removes it and resets the count. PayPal shows nothing, as
+  it has no import yet. A new switch "Ask to import after notices" in
+  Shortcuts and notices (on by default) turns it off. *Why:* a notice only
+  books a preview, and the real rows come with the import, so data stays
+  incomplete when the import is forgotten. *Effect:* in-app only, no system
+  notification; duplicates, ignored, or unreadable notices do not count.
+  *Storage:* a new link kind `importReminder` (account → JSON with bank, last
+  notice, count, time closed, last import), no schema change; links are
+  already in the finance backup and `LinkCleanup` removes it with its
+  account. The setting key `lifify.importReminder.enabled` joins the finance
+  settings in the backup; without it the reminder is on. Test:
+  `ImportReminderTests` (shows after a notice, x until the next notice,
+  import hides, setting off, PayPal and duplicates never, backup round trip),
+  `BackupCompletenessTests`, `MembershipTests`.
+
+- **No "linked to calendar" text on Home challenges.** The challenge rows in
+  the Home calendar no longer show "Linked to calendar …". *Why:* the event
+  rows already show the link. *Effect:* the challenges page keeps the text.
+
+- **Info bubbles in lines, with bold key words.** Every text behind an "i"
+  is split into lines (what it does, its rule, an example) and marks a few
+  key words bold. `InfoButton` now reads the inline Markdown of the language
+  files (`InfoText`, `**…**` for bold, `\n` for a line, whitespace kept);
+  VoiceOver reads the text without the marks. *Why:* the long one-block
+  explanations were hard to scan. *Effect:* only the look of the bubbles
+  changes; no stored data. Test: `InfoTextTests` (bold, line breaks, escaped
+  star, plain text unchanged).
+
+### 0.7.0
+
+#### Overview
 
 Version 0.7.0 gives records with their own life real database models,
 removes links of deleted records, and makes the data of 0.6.0 safe for every
@@ -20,7 +427,7 @@ styles, and every shown text in language files. The list below runs from the lar
 says what changed, why, and what it does; changes to storage or backup name
 their migration and test.
 
-### All changes
+#### All changes
 
 - **Records with their own life are real models (schema version 5).** Ten link
   kinds whose value was a whole record in JSON or text now have their own
@@ -648,7 +1055,451 @@ their migration and test.
 
 ## Deutsch
 
-### Überblick
+### 0.7.1
+
+#### Überblick
+
+Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster, Einstellung für den Startmodus), setzt vor Shop-Käufen eine Bestätigung und erlaubt deren Rückgabe im Wallet, zeigt im laufenden Training die Muskelgruppe, rundet die Übungskarten, fragt vor dem Abbrechen am X nach und schlägt Gewichte nach einer Regel vor, bietet den Tagesabschluss von 20:00 bis 3:00 an, zeigt die Spanne der Depot-Kurszeiten, verteilt Mitteilungen einzeln über Nachmittag und Abend, ergänzt kurze Animationen in der ganzen App, bucht gekaufte Knock-outs als Käufe, lässt den Pausen-Timer über Musik und im Hintergrund hören, lässt Belohnungen nach Zeit kaufen, behält eingetippte Rebalancing-Ziele, lädt Depotkurse bei der Rückkehr neu, richtet das nächste Training nach erholten Muskeln, lässt spätere Level länger dauern, kostet die Abstinenz-Ausnahme nach dem ganzen Lauf, zeigt das Ergebnis von Derivate-Verkäufen, fordert nach Bankmitteilungen zum Import auf, gibt Challenges eine Priorität, die die Liste ordnet, legt Shop-Ausnahmen und Streak-Freezes in zugeklappte Abschnitte mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
+
+#### Alle Änderungen
+
+- **Mitteilungen kommen einzeln und meist nachmittags.** Bisher waren alle
+  Erinnerungen an offene Challenges („Wartet auf Haken“) auf 20:00 gelegt und
+  kamen gleichzeitig. Jetzt plant ein gemeinsamer Planer (`NoticeSchedule`,
+  LififyCore) alle offenen Mitteilungen zusammen:
+  - In der Ruhezeit kommt nichts. Sie ist standardmäßig 00:00 bis 06:00 und
+    darf über Mitternacht gehen; eine Mitteilung, die dorthin fiele, rückt auf
+    deren Ende oder später.
+  - Ruhezeit und Stundengrenze sind unter Einstellungen > Allgemein >
+    Mitteilungen > „Ruhezeit und Takt“ einstellbar: Ruhezeit ab und bis (volle
+    Stunden; gleiche Werte heißen keine Ruhezeit) und Mitteilungen pro Stunde
+    (1 bis 4, Standard 2). Eine Änderung plant alle offenen Mitteilungen neu.
+  - Zwischen zwei geplanten Mitteilungen liegen mindestens 60 / N Minuten,
+    innerhalb von 60 Minuten höchstens N (N ist die Einstellung; standardmäßig
+    30 Minuten und zwei pro Stunde), über alle Arten hinweg (Briefing,
+    Challenge-Erinnerungen, Serien-Warnungen, Boni, Vertrags- und
+    Geburtstagshinweis, Rückblick). Reaktions-Mitteilungen zählen nicht dazu.
+  - Die meisten kommen zwischen 14:00 und 22:00; dieses Fenster bleibt fest.
+    Eine Mitteilung, die außerhalb gewünscht ist, rückt in diesen Bereich; nur
+    Hinweise mit natürlicher Morgenzeit (Geburtstag, Vertragshinweis) dürfen
+    zwischen 06:00 und 22:00 bleiben.
+  - Eine Sport-Challenge mit Kalendereintrag erinnert 15 Minuten vor dem Beginn
+    des Termins, auf die Minute genau. Fällt diese Minute in die Ruhezeit,
+    kommt die Erinnerung am Vorabend um 20:00.
+  - Feste Zeiten: Briefing und Abend-Rückblick kommen exakt zur eingestellten
+    Zeit, auch in der Ruhezeit. Sie werden nie verschoben, halten aber ihren
+    Platz, damit andere Mitteilungen Abstand halten. Der Pausen-Timer eines
+    laufenden Trainings bleibt exakt. Der Start eines verknüpften Termins darf
+    der Planer weiter leicht verschieben.
+  - Reaktions-Mitteilungen (Boni, Level- und Meilenstein-Hinweise,
+    Budget-Warnungen, Preiserhöhungen) antworten auf die eigene Aktion. In der
+    Ruhezeit warten sie und kommen zu deren Ende (Kalenderzeit), im Abstand von
+    10 Sekunden; sie bleiben außerhalb der Stundengrenze.
+  - Ist ein Tag voll, entfallen Erinnerungen, die nur an ihrem Tag zählen, die
+    unwichtigste zuerst (Serien-Warnung, offene Challenge, Tagesbilanz). Boni,
+    Rückblicke und Erinnerungen rutschen auf den nächsten Tag, bis zu zwei
+    Tage.
+  - Der tägliche Abend-Rückblick behält die eigene Zeit des Nutzers; andere
+    Mitteilungen halten Abstand zu ihm.
+
+  Jede neue oder neu geplante Mitteilung wird zusammen mit allen offenen
+  geplant, die Grenzen gelten also über alle Arten hinweg. Jede geplante
+  Mitteilung trägt Art und Wunschzeit im Inhalt (`lifify.noticeKind`,
+  `lifify.noticeWanted`), eine Neuplanung bleibt dadurch stabil.
+
+  *Warum:* Die eigene gewählte Zeit muss gelten; Reaktionen nachts störten; die
+  Grenzen sind persönlich. *Wirkung:* Mit Standardwerten ändert sich nur, dass
+  das Briefing nie verschoben wird und Reaktionen in der Nacht bis 06:00
+  warten.
+
+  *Speicher:* neue Schlüssel `lifify.quietStartHour`, `lifify.quietEndHour`
+  und `lifify.noticesPerHour` (Standard wie bisher), im Gesamt-Backup
+  (`BackupDefaults.appKeys`). Keine Datenbankänderung.
+
+  *Tests:* `NoticeScheduleTests` (Briefing wird nie verschoben, Reaktion wartet
+  bis zum Ende der Ruhezeit, Fenster über Mitternacht, Grenze 1 und 4,
+  Standardwerte, Backup-Schlüsselliste, dazu Ruhezeit, Abstand, zwei pro
+  Stunde, Fenster 14 bis 22, Sport vor Termin, Verschiebung in den Folgetag,
+  Reihenfolge bei vollem Tag, Pausen-Timer unberührt, Abstand bei Serien) und
+  die bestehende Rundreise in `BackupCompletenessTests`, die jeden App-Schlüssel
+  setzt.
+
+- **Home: Kopfbereich, Budget und Kalender neu geordnet; Woche ist der
+  Standard.** Home zeigt einen eigenen großen Titel „Übersicht“ (EN „Home“)
+  nah am oberen Rand, ohne den zusätzlichen Abstand der Systemleiste, und
+  darunter eine
+  Kachel: „Willkommen zurück, <Vorname>“ mit dem Level und, falls vorhanden,
+  den Mitteilungen (Import-Erinnerung, Tagesabschluss, Freeze, Belohnungen).
+  Das große Zeitraum-Label (Gehaltsperiode oder Monat) und die zwei Pfeile
+  entfallen; `HomePeriodTitle` und seine Tests sind entfernt. Die Einstellung
+  „Gehaltsperiode / Kalendermonat“ bleibt unverändert und steuert weiter das
+  Budget. Darunter zwei Bereiche mit eigener kleiner Überschrift und Symbol
+  in der Akzentfarbe: „Budget“ (Karte in der zweiten Farbe des Stils) und
+  „Kalender“ (Auswahl des Modus, Streifen oder Raster, Tageskarte). Die Budgetkarte steht
+  wieder über dem Kalender. *Navigation ohne Pfeile:* Im Tagesmodus wechselt
+  ein Wisch auf der Tageskarte den Tag mit derselben Schiebe-Animation
+  (Bewegung reduzieren: Einblenden); ein Tipp auf den Wochentag und das Datum
+  springt zu heute. Wochenstreifen und Monatsraster wechseln Woche und Monat
+  per Wisch; die Wischregel steht in `HomeCalendar.swipeStep`. *Tageswerte:*
+  In jedem Modus gehören Buchungen, Schritte und Trainings darunter zum
+  gewählten Tag. Im Monatsmodus zeigt die Schrittkarte zusätzlich die
+  Monatssumme und den Tagesdurchschnitt (über Tage mit Daten; der heutige,
+  noch unfertige Tag zählt nicht mit, wie in der Schrittstatistik). Regeln in
+  `HomeBookings` und `HomeSteps`. *Neue Einstellung „Ansicht auf Home“*
+  (Einstellungen › Erscheinungsbild): Tag, Woche oder Monat, Standard Woche.
+  Home öffnet sich in diesem Modus; Wechseln auf Home ändert ihn nicht. Der
+  Schlüssel `lifify.home.defaultMode` gehört zum Backup „ganze App“
+  (`BackupDefaults.appKeys`); keine Schemaänderung. *Warum:* Der gewählte Tag
+  soll seine eigenen Werte zeigen, und Woche soll die Startansicht sein.
+  *Auswirkung:* Die Werte folgen in jedem Modus dem gewählten Tag; die
+  Einstellung bestimmt nur den Modus beim Öffnen. *Tests:* `HomeCalendarTests`
+  (Standardmodus, Wischschritt, Buchungen des Tages, Schrittwerte,
+  Backup-Schlüssel); der Kreislauf-Test der ganzen App und ein
+  Mitgliedschaftstest decken den Schlüssel ab.
+
+- **Gekaufte Belohnungen lassen sich im Wallet zurückgeben.** Unter Wallet >
+  Transaktionen zeigt ein Wischen auf einen Shop-Kauf „Löschen“. Das gibt den
+  Kauf zurück: Coin-Buchung und Kaufeintrag verschwinden, die Coins kommen
+  zurück; eine einmalige Belohnung kehrt in den Shop zurück, und die
+  Abstinenz-Ausnahme, die der Kauf erfasst hat, wird entfernt. Nicht
+  zurückgebbar: verdiente Coins und Streak-Freezes (ein Freeze kann schon
+  verbraucht sein und ist nicht sicher umkehrbar). *Warum:* Ein versehentlicher
+  Kauf ließ sich nicht rückgängig machen. *Auswirkung:* Die Rückgabe liegt ein
+  Wischen entfernt. Logik: `ChallengeService.refund(transaction:context:)` und
+  `isRefundable` in LififyChallenges. Keine Schema- oder Backup-Änderung. Tests:
+  `RewardRefundTests` (Coins zurück, Zeitpreis, einmalige Belohnung zurück,
+  Ausnahme entfernt, verdiente Coins und Freezes abgelehnt).
+
+- **Der Kauf einer Belohnung fragt zuerst.** Ein Tipp auf „Einlösen“ bei einer
+  Belohnung mit festem Preis (auch Abstinenz-Ausnahmen) öffnet dasselbe Fenster
+  wie bei Zeit-Belohnungen: Titel, Preis, „<Belohnung> für <n> Coins einlösen?“
+  und Abbrechen. *Warum:* Ein versehentlicher Tipp buchte sofort Coins.
+  *Auswirkung:* Nur der Tipp im Shop fragt; der automatische Fast-Food-Kauf
+  bucht weiter ohne Dialog, Streak-Freezes bleiben wie sie sind. Keine
+  Änderung am Speicher.
+
+- **Shop: Ausnahmen, Freezes und Verlaufsfarben.** Streak-Freezes und
+  Abstinenz-Ausnahmen haben je einen eigenen Abschnitt im Shop, zu bis zum
+  Tippen auf die Überschrift; nur die übrigen Belohnungen bleiben im Raster,
+  und ein Shop nur mit Ausnahmen ist nicht leer. Der Bereich „Belohnungen“
+  bekommt dieselbe einklappbare Überschrift mit Geschenk-Symbol, standardmäßig
+  offen. Ausnahmen entstehen nur noch über den Abstinenz-Schalter „Ausnahme im
+  Shop“: Die Auswahl im
+  Belohnungsformular entfällt, Speichern rührt die Verknüpfung nicht mehr an,
+  Löschen entfernt sie weiter. Belohnungen, die über die alte Auswahl
+  verknüpft waren, werden beim Start einmalig zum geführten Angebot ihrer
+  Abstinenz (Lifify setzt Titel und Preis); führt eine Abstinenz schon ein
+  Angebot, bleibt die weitere Belohnung wie bisher verknüpft. Belohnungsfarben
+  sind Verläufe aus zwei Farben (acht, wie die App-Themes) statt
+  Einzelfarben, und das Formular ist wie das Challenge-Formular geordnet:
+  Titel, Symbol, Farbe, dann der Rest; das Formular liegt in einer eigenen
+  Datei. *Warum:* Der Shop war lang, und eine Ausnahme ließ sich an zwei
+  Stellen anlegen. *Auswirkung:* Alte Farben ergeben den Verlauf an gleicher
+  Stelle; der alte Standard wählt weiter nach ID. *Speicher:* kein
+  Schemawechsel; `RewardItem.colorHex` enthält `#RRGGBB,#RRGGBB` und liest
+  weiter eine einzelne Farbe (`RewardColor`). Die einmalige Übergabe läuft über
+  `DataMigrationRecord` mit dem Bereich `exceptionOffers.v7a`
+  (`LegacyDataMigration.adoptExceptionOffers`). Tests: `RewardExceptionTests`
+  (Farbzuordnung, Übernahme, vorhandenes Angebot, zweimal, archivierte
+  Challenge, einmalig).
+
+- **Challenges haben eine Priorität.** Jede Challenge ist Niedrig, Mittel oder
+  Hoch, gesetzt im Formular direkt unter der Schwierigkeit, mit einem „i“, das
+  die Regel erklärt. Die XP, die ein Abhaken bringt, stehen jetzt unter
+  „Weitere Einstellungen“. In den Challenge-Zeilen steht zuerst die Priorität,
+  dann die Wiederholung, dann Tage oder Uhrzeit, und die Minuten zuletzt, alle
+  Teile getrennt durch „ · “, z. B. „Hoch · Wöchentlich · Do · 30 Minuten“;
+  eine einmalige Challenge zeigt nur ihre Priorität und, falls gesetzt, ihre
+  Minuten. In jedem Abschnitt der Liste (Abstinenz, Sport, jede eigene
+  separate Kategorie, Weitere) steht Hoch zuerst, dann Mittel, dann Niedrig;
+  bei gleicher Priorität gehen die Titel von A bis Z
+  (`ChallengeSections.ordered`). Vorher folgte die Liste dem Erstellungsdatum,
+  die neueste zuerst. Angeheftete Challenges bleiben wie bisher oben. *Warum:*
+  Wichtige Challenges sollen zwischen vielen anderen nicht untergehen. Die
+  Priorität steht neben der Schwierigkeit, zu der sie gehört, und die XP
+  braucht man selten im Hauptteil des Formulars. *Auswirkung:* Die Reihenfolge
+  der Liste richtet sich nach Priorität und Titel; bestehende Challenges sind
+  Mittel und stehen also nach Titel, bis eine Priorität gesetzt wird.
+  *Speicher:* ein neues Feld `ChallengeItem.priorityRaw` (Standard `medium`)
+  in Schema V10 mit einer leichtgewichtigen Stufe V9 → V10; die Schemas V4 bis
+  V9 nutzen jetzt eine eingefrorene Kopie der Challenge aus 0.7.0
+  (`LififySchemaV4.ChallengeItem`), so behalten ältere Stores ihr genaues
+  Modell. Der Backup-Satz einer Challenge trägt die Priorität als achten Text;
+  ein Backup ohne sie stellt Mittel her. Test: `ChallengePriorityTests`
+  (Reihenfolge je Abschnitt, Pins unberührt, 0.6.0-Store öffnet mit Mittel,
+  Backup-Kreislauf, 0.6.0-Backup ergibt Mittel), `ReleaseFixtureTests`,
+  `SchemaMigrationTests`, `DataMigrationTests`, `BackupCompletenessTests`.
+  *Reihenfolge der Zeile:* Die Minuten standen zwischen Wiederholung und
+  Tagen, und die Teile waren an einer Stelle mit „ - “, an einer anderen mit „
+  · “ verbunden; jetzt ist jeder Teil ein eigener Eintrag, die Dauer steht
+  immer zuletzt. Test: `ChallengeRowCaptionTests` (wöchentlich donnerstags mit
+  fünf Minuten, einmalig mit Minuten, täglich ohne Minuten, mehrere Tage).
+
+- **Animationen in der ganzen App.** Zahlen rollen ihre Ziffern, wenn sie sich
+  ändern: Nettovermögen, Kontosummen, Depotwert, die Budgetkarte auf Home,
+  Coin-Guthaben und Shop-Preise, Level, Streaks und Schritte. Beim Abhaken
+  einer Challenge hüpft das Haken-Symbol, es gibt ein leichtes Haptik-Signal,
+  und die Karte rückt mit einer kurzen Feder in den erledigten Zustand. Ein
+  Kauf im Shop lässt die Kachel einmal pulsieren und spielt ein
+  Erfolgs-Haptik-Signal; das Guthaben rollt nach unten. Beim Erreichen eines
+  Levels erscheint kurz „Level N“: es springt ein und blendet nach etwa 1,5 s
+  aus. Im laufenden Training färbt ein abgehakter Satz seine Zeile grün, mit
+  leichtem Haptik-Signal, und der Pausentimer ist ein Fortschrittsring.
+  Buchungslisten animieren neue und gelöschte Einträge; die Schritte-Diagramme
+  und das Depot-Vergleichsdiagramm zeichnen sich beim ersten Erscheinen einmal
+  ein. *Warum:* Die App soll sich lebendig anfühlen, im Geist des Umschalters
+  Tag, Woche, Monat. *Auswirkung:* nur Darstellung, keine Änderung an Logik
+  oder gespeicherten Daten. Jede Animation ist kurz (etwa 0,25 bis 0,4 s) und
+  wird bei „Bewegung reduzieren“ zu einer Überblendung oder entfällt. Das
+  Level-Overlay erscheint nur für ein Level, dessen Belohnung nach der ersten
+  Prüfung auf einem Gerät neu gutgeschrieben wird, nie beim App-Start
+  (`LevelCelebration.levelToCelebrate`). *Speicher:* keiner. *Tests:*
+  `LevelCelebrationTests` (die erste Prüfung feiert nie, kein Level zeigt
+  nichts, das höchste von mehreren Leveln, Ankündigung und Schließen).
+
+- **Belohnungen nach Zeit kaufen.** Eine Belohnung lässt sich in ihrem
+  Formular auf „Nach Zeit kaufen“ stellen. Ihr Preis gilt dann pro Stunde, und
+  Einlösen öffnet eine Karte mit einem Regler von 5 Minuten bis 8 Stunden in
+  15-Minuten-Schritten (5, 15, 30 … 480), die die Kosten sofort zeigt. Der
+  Preisverlauf wird je Belohnung gewählt: linear (Standard, Preis × Minuten ÷
+  60, aufgerundet, mindestens 1 Coin), Rabatt (ab 2 Stunden 90 %, ab 4 Stunden
+  80 % des Stundenpreises) oder Aufschlag (ab 2 Stunden 125 %, ab 4 Stunden
+  150 %). Der Kauf trägt die gewählte Zeit im Titel, etwa „Gaming · 1 h 30
+  min“. *Warum:* Eine Belohnung wie Gaming soll nach ihrer Dauer kosten.
+  *Auswirkung:* Belohnungen mit festem Preis bleiben wie bisher. Das Fenster
+  „Zeit wählen“ ist so hoch wie sein Inhalt, ohne Leerraum unter den Knöpfen
+  (`fittingSheet()`).
+  *Speicher:* eine neue Link-Art `rewardTiming` (Belohnung → Verlauf), kein
+  Schemawechsel; sie gehört zum Challenge-Backup und wird mit ihrer Belohnung
+  von `LinkCleanup` entfernt. Test: `TimedRewardTests` (Preis, Kauf,
+  Backup-Kreislauf, Aufräumen).
+- **Der Pausen-Timer ist über Musik und bei gesperrtem iPhone zu hören.** Der
+  Ton war ein Systemklang auf dem Klingelkanal: Er kam bei laufender Musik
+  nicht in Bluetooth-Kopfhörern an, und eine pausierte App klingelte erst beim
+  Öffnen. Jetzt spielt der Ton über eine Audio-Sitzung, die andere Audio für
+  den Moment des Tons leiser macht (`RestChimePlayer`), und jede Pause gibt
+  ihr Ende als zeitkritische Mitteilung mit dem gewählten Ton an das System
+  (`RestTimerAlert`). In der offenen App bleibt die Mitteilung stumm, und die
+  App spielt den Ton selbst; eine neue Pause, ein zurückgenommener Satz oder
+  das Verlassen der Session entfernt sie. *Auswirkung:* Der Ton ist im
+  Kopfhörer und bei geschlossener App zu hören. *Nebenwirkung:* Mitteilungen
+  müssen erlaubt sein; mit Stummschalter vibriert die Mitteilung nur.
+- **Rebalancing-Ziele innerhalb einer Klasse behalten den eingetippten
+  Wert.** Der Anteil einer Position in ihrer Klasse wurde nach Return und
+  Scrollen zu 0,1 % oder 0,01 %, oder die Anteile einer Klasse ergaben mehr
+  als 100 %. Ursache: Ohne gespeicherte Klassenziele ist ein Klassenziel die
+  Summe der Ziele seiner Positionen, also verschob jeder gespeicherte Anteil
+  das Klassenziel, an dem er gemessen wurde; zudem speicherte das Feld bei
+  jedem Tastendruck und noch einmal, wenn seine Zeile aus dem Bild scrollte,
+  mit dem Klassenziel eines älteren Stands. Jetzt speichert der erste Anteil,
+  der innerhalb einer Klasse eingetippt wird, vorher die heutigen Klassenziele
+  (`ClassRebalancing.freezeClassTargets`), und der Anteil wird immer gegen das
+  Klassenziel umgerechnet, das im Moment des Speicherns gilt. Die Zielfelder
+  der Rebalancing-Seite speichern, wenn die Eingabe endet, statt bei jedem
+  Tastendruck, und ein Zahlenfeld schreibt beim Verschwinden nicht mehr seinen
+  angezeigten Wert; es speichert nur noch eingetippten, nicht gespeicherten
+  Text. *Auswirkung:* Derselbe Anteil ergibt beim erneuten Speichern dasselbe
+  Ziel; die Anteile einer Klasse bleiben bei der eingetippten Summe. Andere
+  Zahlenfelder (Fondskosten, Eurobeträge) speichern weiter beim Tippen.
+  *Nebenwirkung:* Klassenziele, die nur aus den Positionen folgten, stehen
+  jetzt mit denselben Werten als `class:`-Zeilen gespeichert und folgen
+  späteren Positionsänderungen nicht mehr, wie von Hand gesetzte Klassenziele.
+  *Speicher:* kein Schema- oder Backup-Wechsel; die Zeilen gibt es schon, und
+  sie gehören zum Finanz-Backup. Test: `ClassRebalancingTests` (eine
+  Position, mehrere Positionen mit wiederholtem Speichern, Festschreiben).
+- **Kurszeiten am Depot-Gesamtvermögen als Spanne.** Die Karte
+  „Gesamtvermögen“ im Depot zeigt die Kurszeiten des Anbieters aus der letzten
+  Aktualisierung von der ältesten bis zur neuesten Position: „Stand 16.12.2026
+  17:35“, wenn beide Zeiten in derselben Minute liegen, „Stand 16.12.2026
+  17:35–22:41“ am selben Tag und „Stand 15.12.2026 17:35 – 16.12.2026 22:41“
+  an verschiedenen Tagen. Ist nur eine Zeit bekannt, steht sie allein da. Ein
+  „i“ hinter der Zeile erklärt die Zeiten, die Börsenschlusszeiten und den
+  Unterschied zu den Abendkursen von Trade Republic. *Warum:* Die Zeile zeigte
+  nur die neueste Kurszeit. ETFs haben den Schlusskurs um 17:30 Uhr, US-Aktien
+  werden bis 22:00 Uhr gehandelt; die eine Zeit ließ vermuten, alle Kurse
+  stammten aus demselben Moment, das ist nicht so. *Auswirkung:* Die Zeile
+  zeigt die echte Spanne der Kurse. Am Abend können die Werte um etwa 0,5 bis
+  1 % von Trade Republic abweichen; die Erklärung im „i“ sagt das. Die
+  Detailansicht einer Position zeigt „Kursstand“ mit der Kurszeit des
+  Anbieters (Yahoo Finance `regularMarketTime`) statt des Abrufzeitpunkts.
+  Das gespeicherte Feld `updatedAt` einer Position hält jetzt diese Kurszeit;
+  ohne sie (manueller Kurs, Anbieter ohne Zeit) bleibt die Abrufzeit, und
+  Bearbeiten, Käufe und Importe setzen es weiter auf jetzt. Typ und
+  Backup-Platz bleiben, daher keine Migration. *Speicher:* Neuer Cache-Wert
+  `lifify.prices.oldestQuoteTime` in den eigenen Defaults der App, neben
+  `lifify.prices.lastQuoteTime`. Keine Einstellung, nicht im Backup, keine
+  Schemaänderung, keine Migration. Bis zur ersten Aktualisierung nach dem
+  Update bleibt die Zeile ausgeblendet; eine Aktualisierung ohne Zeiten behält
+  die bisherigen Werte. *Tests:* `PriceTimeLineTests` (Kurszeit bleibt,
+  Abrufzeit als Ersatz, gleiche Minute, gleicher Tag, verschiedene Tage, eine Zeit, vertauschte Argumente, leerer
+  Cache, Aktualisierung behält älteste und neueste Zeit, Aktualisierung ohne
+  Zeiten behält die bisherigen; Kurszeit je Position mit Abrufzeit als
+  Ersatz); `LanguageFileTests` und `InfoTextTests`.
+
+- **Depotkurse laden bei der Rückkehr in die App neu.** Kurse luden nur beim
+  Kaltstart, über den Knopf und nach einem Trade-Republic-Abgleich, also
+  zeigte eine App im Hintergrund den ganzen Vormittag die Kurse von gestern.
+  Jetzt lädt die Rückkehr in den Vordergrund sie neu, wenn der letzte Abruf
+  mit geladenen Kursen mindestens 15 Minuten zurückliegt
+  (`MarketDataService.refreshIfStale`); ein Abruf, der nichts geladen hat,
+  etwa ohne Netz, zählt nicht. Der Kaltstart lädt Kurse weiter nach dem
+  ersten Bild. „Heute“ vergleicht außerdem nicht mehr mit vorgestern, solange
+  der erste Handel des Tages fehlt: Ist die letzte Tageskerze nicht von heute
+  (in der Zeitzone der Börse), ist ihr Schluss der Vortageskurs; Yahoos
+  `chartPreviousClose` wird gelesen und nur bei einem Zeitraum mit einer
+  einzigen Kerze genutzt. *Auswirkung:* Das Depot zeigt nach dem Entsperren
+  aktuelle Kurse. *Nebenwirkung:* eine Anfrage mehr an Yahoo Finance je
+  Rückkehr nach 15 Minuten. *Speicher:* die Zeit des letzten Abrufs ist ein
+  Cache-Eintrag in `AppDefaults` und nicht im Backup. Test:
+  `DepotBenchmarkTests` (Vortageskurs, Alter der Kurse).
+- **Gekaufte Knock-outs sind Käufe, keine Geschenke.** Ein
+  Trade-Republic-Knock-out (z. B. „Long 25.447,4005 Pt.“) wurde als
+  „Depotgeschenk“ mit Kaufpreis 0,00 EUR und falschem Datum importiert. Ursache:
+  Die Zeitleistenzeile eines Derivats trägt die ISIN des Basiswerts und ist kein
+  Handel; daher passte kein Kauf zur eigenen ISIN des Produkts, und die Position
+  galt als Geschenk, datiert nach einer fremden Geschenkzeile. Jetzt bekommt eine
+  Derivat-Position einen Posten zum durchschnittlichen Einstandskurs und zum
+  Datum ihres Kaufs in der Zeitleiste (Zuordnung über den Produktnamen); ohne
+  passende Zeile ein einfacher Bestandsposten, nie ein Geschenk. Die
+  Cash-Buchung bleibt, echte Geschenke werden weiter erkannt. *Auswirkung:* Die
+  nächste Trade-Republic-Synchronisierung ersetzt den früheren Import komplett;
+  falsche Positionen korrigieren sich also durch erneutes Synchronisieren.
+  *Speicher:* keine Schemaänderung. Tests: `DerivativeDepotImportTests` (Kauf zu
+  Kurs und Datum, kein Geschenk ohne Handelszeile, echtes Geschenk bleibt, zweiter
+  Abgleich idempotent).
+
+- **Tagesabschluss nur von 20:00 bis 03:00.** Home bietet den Tagesabschluss ab
+  20:00 an und lässt ihn bis 03:00 des Folgetags offen. Nach Mitternacht gilt er
+  für den Abend davor: um 01:00 geöffnet, bewertet und hakt er den Vortag ab
+  (Bewertung, Mahlzeiten, offene Challenges). *Warum:* Er kam ab 18:00 und immer
+  für „heute“. *Auswirkung:* Die Regel steht in einer Funktion,
+  `EveningWrapUp.targetDay(at:)`, die Home und der Tagesabschluss nutzen. Die
+  Uhrzeit der Mitteilung bleibt wählbar, liegt aber nie vor 20:00: eine frühere
+  gespeicherte oder eingegebene Zeit zählt als 20:00 (`EveningWrapUp.clamped`);
+  die Mitteilungszeit erweitert das Fenster nicht mehr. Tests:
+  `DayRatingTests` (19:59 geschlossen, 20:00 und 02:59 des Folgetags offen für
+  den Vortag, 03:00 geschlossen; Begrenzung). Einstellungsschlüssel unverändert,
+  keine Migration.
+
+- **Laufendes Training: runde Karten, Abbruchfrage am X, neue Gewichtsregel.**
+  Jede Übung ist eine abgerundete (continuous, 26 pt) feste Karte mit
+  akzentgetönter Kontur, leichtem Akzentverlauf und weichem Schatten, in Hell
+  und Dunkel lesbar. Jede Karte behält ihre Hauptmuskelgruppe als farbige
+  Kachel links von „Pause …“. Die Abbruchfrage klappt jetzt aus dem X-Knopf
+  selbst auf (Bestätigungsdialog am Knopf: ab iOS 26 aus dem Knopf, unter iOS
+  17 als Aktionsblatt); Bestätigen verlässt ohne Speichern. Der
+  Gewichtsvorschlag folgt je Übung einer Regel („üblich“ = häufigstes Gewicht,
+  höchstes über die Sätze): (1) nach drei Sessions ohne Fortschritt gewinnt
+  weiterhin die leichtere Woche; (2) war die letzte Session leichter als das
+  übliche Gewicht, wird das übliche Gewicht vorgeschlagen, nie mehr; (3) eine
+  Steigerung gibt es nur, wenn das übliche Gewicht in den letzten drei
+  Sessions mit allen Ziel-Wiederholungen geschafft wurde oder die letzte
+  Session bei jedem Satz am schwersten Gewicht mehr als die
+  Ziel-Wiederholungen hatte (Wiederholungen in Reserve steuern weiter die
+  Stufe: keine übrig = halten, 3+ = zwei Stufen); (4) sonst bleibt das
+  Gewicht. *Warum:* Eine Session mit 24 kg nach 24/26/26 darf das Gewicht
+  nicht hochsetzen. *Auswirkung:* Die Sätze sind mit ihrem üblichen Gewicht
+  vorbelegt; eine Vorschlagszeile erscheint nur für Steigerung oder leichtere
+  Woche (Halten und „zurück zum üblichen“ entsprechen der Vorbelegung und
+  brauchen keine Zeile). *Regel:*
+  `ProgressiveOverload.next(history:usualWeight:step:)`. *Speicher:* keine.
+  *Tests:* `ProgressiveOverloadTests`, `WorkoutStartWeightTests` (jeder Zweig,
+  mit 24/26/26 und letztem 24×8 → übliches Gewicht).
+
+- **Spätere Level dauern länger.** Die XP-Kurve bleibt bis Level 50 bei
+  20 × (Level − 1)^1,6; kein Level bis 50 ändert sich. Ab Level 50 steigt der
+  Exponent auf 1,7, ab 100 auf 1,8 und ab 150 auf 1,9. Jeder Abschnitt setzt
+  an der Schwelle an, wo er beginnt, also ohne Sprung, und jedes Level kostet
+  mehr als das vorige. *Warum:* Die hohen Level kamen zu schnell.
+  *Auswirkung:* Level 75 braucht jetzt 25.294 XP (vorher 19.579), Level 100
+  44.570 (31.192), Level 150 129.593 (59.997) und Level 200 326.887 (95.322).
+  *Nebenwirkung:* Weil XP abgeleitet sind, kann jemand über Level 50 ein paar
+  Level verlieren; `LevelRewards.settle` nimmt die Coins nicht mehr
+  erreichter Level zurück und zahlt sie beim erneuten Erreichen wieder. Keine
+  Änderung an Speicher oder Backup. Test: `ProgressionTests` (bis 50
+  unverändert, stetig an 50/100/150, mehr XP je Level nach jeder Stufe,
+  steigend bis 999).
+- **Preis der Abstinenz-Ausnahme aus dem ganzen Lauf.** Die Ausnahme im Shop
+  kostet jetzt den Durchschnitt der Coins aller im laufenden Lauf
+  geschafften Stufen (zur heutigen Schwierigkeit) mal einen Faktor, der
+  gleichmäßig von 5 bei einer Stufe auf 1 bei allen zehn Stufen fällt,
+  gerundet auf ganze Coins. Sie kostet weiter mindestens die Coins der ersten
+  drei Stufen; das ist auch der Preis vor der ersten Stufe. *Warum:* Der alte
+  Preis (die letzten drei Stufen) schoss bei den langen Stufen hoch.
+  *Auswirkung bei mittel:* 33 Coins zu Beginn, 68 nach 24 Stunden, 107 nach
+  7 Tagen und 218 mit allen Stufen (vorher bis 1.854). Bestehende Angebote
+  passen ihren Preis beim nächsten Abgleich an. Keine Änderung an Speicher
+  oder Backup. Test: `AbstinenceSavingsTests`.
+- **Nächstes Training richtet sich nach erholten Muskeln statt nach
+  Planname.** Teilen sich mehrere Pläne wiederkehrende Termine, bleiben die
+  Wochen-Slots und die Erkennung der diese Woche absolvierten Pläne gleich,
+  die offenen Pläne werden aber neu geordnet: Zuerst kommt der Plan, dessen
+  Zielmuskeln im Schnitt am längsten nicht trainiert wurden; ein Plan, der
+  mehr als die Hälfte der kleineren Muskelmenge mit dem vorigen Training
+  teilt, folgt nie direkt darauf, außer es ist kein anderer offen; jeder
+  geplante Slot zählt an seinem Datum als Training für seine Muskeln; Pläne
+  ohne bekannte Muskeln stehen am Ende, nach Name. *Warum:* Offene Pläne
+  folgten dem Alphabet, so kam „Oberkörper B“ direkt nach „Oberkörper A“ und
+  dieselben Muskeln waren zweimal hintereinander dran. *Auswirkung:* Home und
+  das nächste Training im Widget wechseln die Muskelgruppen, z. B.
+  Oberkörper A, Beine, Oberkörper B. Keine Änderung an Speicher oder Backup.
+  Test: `TrainingRotationTests`, `TrainingAgendaTests`.
+- **Realisiertes Ergebnis bei Derivate-Verkäufen.** Der Verkauf eines
+  Knock-outs oder anderen Derivats zeigt jetzt sein realisiertes Ergebnis an
+  der Buchung (Zeile, Detail mit Kaufpreis, Verkaufspreis und Differenz,
+  Kursdifferenz in der Gesamtansicht der Finanzen), wie bei Aktien. Das Depot
+  listet komplett verkaufte Produkte unter „Geschlossene Derivate“ mit dem
+  Ergebnis jeder Runde. *Warum:* Derivate nutzen die ISIN des Basiswerts und
+  haben keine Lots, ihre Verkäufe zeigten nur den Geldeingang. *Auswirkung:*
+  Lifify paart Kauf und Verkauf über den Produktnamen, z. B. „Long 126,39 $“,
+  und rechnet mit dem Durchschnittspreis (Regel in FINANCE.md).
+  *Nebenwirkung:* Tragen Kauf und Verkauf eines Produkts verschiedene Titel
+  oder liegt der Kauf vor dem importierten Zeitraum, erscheint kein Ergebnis.
+  Es wird nichts Neues gespeichert, also keine Migration und keine
+  Backup-Änderung; Aktienverkäufe und die zeitgewichtete Depotrendite bleiben
+  unverändert. Test: `DerivativeSaleResultTests`.
+- **Import-Hinweis nach Bankmitteilungen.** Bucht ein Kurzbefehl eine
+  Mitteilung der Sparkasse oder von Trade Republic (`RecordBankNoticeIntent`
+  oder `lifify://notice`), zeigt Home oben je Konto eine Hinweiskachel mit der
+  Zahl der Mitteilungen seit dem letzten Import: „Trade Republic erkannt“
+  öffnet die Anmeldung bei Trade Republic, „Kontoauszug importieren“ den
+  Kontoauszug-Import mit bereits gewähltem Konto. Das x blendet die Kachel bis
+  zur nächsten Mitteilung dieses Kontos aus; ein erfolgreicher Abgleich mit
+  Trade Republic (live oder PDF-Auszug) oder Import des Auszugs entfernt sie
+  und setzt die Zählung zurück. PayPal zeigt nichts, weil es noch keinen
+  Import gibt. Ein neuer Schalter „Nach Mitteilungen zum Import auffordern“
+  unter Kurzbefehle und Mitteilungen (standardmäßig an) schaltet ihn ab.
+  *Warum:* Eine Mitteilung bucht nur eine Vorschau, die echten Zeilen kommen
+  mit dem Import; wird er vergessen, bleiben die Daten unvollständig.
+  *Auswirkung:* nur in der App, keine Systemmitteilung; doppelte, ignorierte
+  oder unlesbare Mitteilungen zählen nicht. *Speicher:* eine neue Link-Art
+  `importReminder` (Konto → JSON mit Bank, letzter Mitteilung, Anzahl,
+  Zeitpunkt des Schließens, letztem Import), keine Schemaänderung; Links
+  sind schon im Finanz-Backup, und `LinkCleanup` entfernt den Eintrag mit
+  seinem Konto. Der Einstellungsschlüssel `lifify.importReminder.enabled`
+  kommt zu den Finanz-Einstellungen im Backup; ohne ihn ist der Hinweis an.
+  Test: `ImportReminderTests` (erscheint nach einer Mitteilung, x bis zur
+  nächsten Mitteilung, Import blendet aus, Schalter aus, PayPal und Dubletten
+  nie, Backup-Kreislauf), `BackupCompletenessTests`, `MembershipTests`.
+
+- **Kein Text „Mit Kalender … verknüpft“ bei Challenges auf Home.** Die
+  Challenge-Zeilen im Home-Kalender zeigen den Text nicht mehr. *Warum:* Die
+  Termin-Zeilen zeigen die Verknüpfung schon. *Auswirkung:* Auf der
+  Challenge-Seite bleibt der Text.
+
+- **Infoblasen in Zeilen, mit fetten Stichworten.** Jeder Text hinter einem
+  „i“ ist in Zeilen geteilt (was es tut, die Regel, ein Beispiel) und setzt
+  einige Stichworte fett. `InfoButton` liest dafür das Inline-Markdown der
+  Sprachdateien (`InfoText`, `**…**` für fett, `\n` für eine Zeile,
+  Leerraum bleibt); VoiceOver liest den Text ohne die Zeichen. *Warum:* Die
+  langen Erklärungen in einem Block waren schwer zu überfliegen.
+  *Auswirkung:* Nur das Aussehen der Blasen ändert sich; nichts wird
+  gespeichert. Test: `InfoTextTests` (fett, Zeilenumbrüche, maskierter Stern,
+  Klartext unverändert).
+
+### 0.7.0
+
+#### Überblick
 
 Version 0.7.0 gibt Datensätzen mit eigenem Lebenszyklus echte
 Datenbank-Modelle, entfernt Verknüpfungen gelöschter Datensätze und sichert die
@@ -666,7 +1517,7 @@ Sprachdateien. Die Liste unten beginnt mit der größten Änderung. Jeder Eintra
 was sich geändert hat, warum und was es bewirkt; Änderungen an Speicher oder
 Backup nennen ihre Migration und ihren Test.
 
-### Alle Änderungen
+#### Alle Änderungen
 
 - **Datensätze mit eigenem Lebenszyklus sind echte Modelle (Schema-Version 5).**
   Zehn Verknüpfungsarten, deren Wert ein ganzer Datensatz als JSON oder Text

@@ -67,6 +67,25 @@ public enum WorkoutProgress {
         return frequentWeight(weightsNewestFirst: weights, limit: limit)
     }
 
+    /// The weight a set starts with: its frequent weight.
+    ///
+    /// This matches ``ProgressiveOverload/next(history:usualWeight:step:)``: a last session lighter
+    /// than the usual weight suggests the usual weight, and an increase is only offered as a
+    /// separate suggestion, never prefilled. Without a frequent weight the last one is used, and
+    /// without history there is no value.
+    ///
+    /// - Parameters:
+    ///   - sessions: All finished sessions.
+    ///   - exerciseCode: The exercise.
+    ///   - setIndex: The set's position.
+    /// - Returns: The starting weight, or `nil` without a completed earlier set.
+    public static func startWeight(sessions: [WorkoutSession], exerciseCode: String, setIndex: Int) -> Double? {
+        guard let last = previousPerformance(sessions: sessions, exerciseCode: exerciseCode, setIndex: setIndex)?.weight
+        else { return nil }
+        let frequent = frequentWeight(sessions: sessions, exerciseCode: exerciseCode, setIndex: setIndex) ?? last
+        return WorkoutFormat.rounded(frequent)
+    }
+
     /// Says whether the last session allows a heavier weight.
     public static func readyToProgress(sessions: [WorkoutSession], planID: UUID, exerciseCode: String) -> Bool {
         let relevant = sessionsNewestFirst(sessions).filter { $0.planID == planID }

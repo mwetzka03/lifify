@@ -22,7 +22,15 @@ struct EveningWrapUpView: View {
     @State private var open: [ChallengeItem] = []
     @State private var sources: [AssignmentInbox.Source] = []
     @State private var reviewing = false
-    @State private var rating = DayRating(dayKey: AppClock.now.dayKey, mood: nil, energy: nil)
+    /// The day the wrap-up is about: the evening's day, also after midnight until 03:00.
+    private let day = EveningWrapUp.targetDay(at: AppClock.now) ?? Calendar.current.startOfDay(for: AppClock.now)
+    @State private var rating: DayRating
+
+    init(onOpenNutrition: @escaping () -> Void) {
+        self.onOpenNutrition = onOpenNutrition
+        let day = EveningWrapUp.targetDay(at: AppClock.now) ?? Calendar.current.startOfDay(for: AppClock.now)
+        _rating = State(initialValue: DayRating(dayKey: day.dayKey, mood: nil, energy: nil))
+    }
 
     var body: some View {
         NavigationStack {
@@ -67,7 +75,7 @@ struct EveningWrapUpView: View {
         }
         ForEach(open) { challenge in
             Button {
-                _ = SiriActions.checkOff(id: challenge.id, context: context)
+                _ = SiriActions.checkOff(id: challenge.id, context: context, now: day)
                 load()
             } label: {
                 Label(challenge.title, systemImage: "circle").foregroundStyle(.primary)
@@ -88,7 +96,7 @@ struct EveningWrapUpView: View {
     /// Today's meals, with a way to add the missing ones.
     @ViewBuilder
     private var mealStep: some View {
-        let meals = MealLog.all().filter { $0.dayKey == NutritionPlan.dayKey(AppClock.now) }
+        let meals = MealLog.all().filter { $0.dayKey == day.dayKey }
         if meals.isEmpty {
             Text(Strings.General.noMealIsLoggedTodayYet).foregroundStyle(.secondary)
         }
@@ -138,7 +146,7 @@ struct EveningWrapUpView: View {
 
     /// Reads the open challenges, the waiting assignments, and today's rating.
     private func load() {
-        open = SiriActions.openChallenges(context: context).filter(SiriActions.canCheckOff)
+        open = SiriActions.openChallenges(context: context, now: day).filter(SiriActions.canCheckOff)
         sources = AssignmentInbox.waitingSources(context: context)
         if let stored = DayRatingStore.rating(on: rating.dayKey) { rating = stored }
     }

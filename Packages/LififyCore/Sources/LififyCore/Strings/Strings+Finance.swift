@@ -143,6 +143,7 @@ public extension Strings {
         public static var priceForecast: String { Localizer.text("Finance", "priceForecast") }
         public static var price: String { Localizer.text("Finance", "price") }
         public static var purchasePrice: String { Localizer.text("Finance", "purchasePrice") }
+        /// Label of the time a position's price stands for (provider quote time).
         public static var updated: String { Localizer.text("Finance", "updated") }
         public static var unit: String { Localizer.text("Finance", "unit") }
         public static var individualPositions: String { Localizer.text("Finance", "individualPositions") }
@@ -614,5 +615,11 @@ public extension Strings {
         public static var readThePdfStatement: String { Localizer.text("Finance", "readThePdfStatement") }
         public static var fetchTheLiveDepotAndCurrent: String { Localizer.text("Finance", "fetchTheLiveDepotAndCurrent") }
         public static var pinAsInTheTradeRepublic: String { Localizer.text("Finance", "pinAsInTheTradeRepublic") }
+        public static var closedDerivatives: String { Localizer.text("Finance", "closedDerivatives") }
+        public static var closedDerivativesInfo: String { Localizer.text("Finance", "closedDerivativesInfo") }
+        public static func priceAsOf(_ v1: Any) -> String { Localizer.format("Finance", "priceAsOf", v1) }
+        public static func priceAsOfSameDay(_ v1: Any, _ v2: Any) -> String { Localizer.format("Finance", "priceAsOfSameDay", v1, v2) }
+        public static func priceAsOfRange(_ v1: Any, _ v2: Any) -> String { Localizer.format("Finance", "priceAsOfRange", v1, v2) }
+        public static var priceTimeInfo: String { Localizer.text("Finance", "priceTimeInfo") }
     }
 }

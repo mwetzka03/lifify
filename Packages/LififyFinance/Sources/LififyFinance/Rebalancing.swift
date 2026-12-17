@@ -185,14 +185,37 @@ public enum ClassRebalancing {
     ///
     /// - Parameter classes: The class of each position by ISIN.
     public static func classTargets(classes: [String: AssetClass]) -> [AssetClass: Int] {
-        let stored = RecordTable.map(StoredRebalanceTarget.self)
-        let explicit = AssetClass.allCases.reduce(into: [AssetClass: Int]()) { result, kind in
-            if let value = stored[RebalanceKey.classPrefix + kind.rawValue] { result[kind] = value }
-        }
+        let explicit = storedClassTargets()
         guard explicit.isEmpty else { return explicit }
         return Rebalancing.targets().reduce(into: [AssetClass: Int]()) { result, entry in
             if let kind = classes[entry.key] { result[kind, default: 0] += entry.value }
         }
+    }
+
+    /// The class targets stored under their own keys, without the ones that follow from positions.
+    static func storedClassTargets() -> [AssetClass: Int] {
+        let stored = RecordTable.map(StoredRebalanceTarget.self)
+        return AssetClass.allCases.reduce(into: [AssetClass: Int]()) { result, kind in
+            if let value = stored[RebalanceKey.classPrefix + kind.rawValue] { result[kind] = value }
+        }
+    }
+
+    /// Stores today's class targets under their own keys while they only follow from the
+    /// position targets, and returns them.
+    ///
+    /// A class target that follows from the positions would move with every position the owner
+    /// edits, and a share within the class would then refer to a different whole after each save.
+    /// Freezing keeps the whole fixed; the targets themselves do not change.
+    ///
+    /// - Parameter classes: The class of each position by ISIN.
+    /// - Returns: The class targets in basis points, now all stored.
+    @discardableResult
+    public static func freezeClassTargets(classes: [String: AssetClass]) -> [AssetClass: Int] {
+        let targets = classTargets(classes: classes)
+        if storedClassTargets().isEmpty {
+            for (kind, value) in targets { storeGroup(RebalanceKey.classPrefix + kind.rawValue, value) }
+        }
+        return targets
     }
 
     /// Sets a class target and spreads it over the class's positions.
@@ -217,11 +240,17 @@ public enum ClassRebalancing {
 
     /// Sets a position's share within its class.
     ///
+    /// The class target is read from storage at the moment of saving and frozen first (see
+    /// ``freezeClassTargets(classes:)``), so saving the same share again gives the same target,
+    /// and a value captured by a screen before an earlier save cannot leak in.
+    ///
     /// - Parameters:
     ///   - basisPoints: The share of the class, where 10,000 is the whole class.
     ///   - row: The position.
-    ///   - classTarget: The class's share of the depot.
-    public static func setShareInClass(_ basisPoints: Int, row: RebalanceRow, classTarget: Int) {
+    ///   - classes: The class of each position by ISIN.
+    public static func setShareInClass(_ basisPoints: Int, row: RebalanceRow, classes: [String: AssetClass]) {
+        guard let kind = classes[row.id] else { return }
+        let classTarget = freezeClassTargets(classes: classes)[kind] ?? 0
         Rebalancing.setTarget(ClassSplit.depotShare(classShare: basisPoints, classTarget: classTarget), for: row.id)
     }
 

@@ -47,26 +47,42 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func anExceptionCostsTheLastThreeReachedStepsAtLeastTheFirstThree() async throws {
+        @Test func anExceptionCostsTheReachedAverageTimesAFallingFactorAtLeastTheFirstThree() async throws {
             try await withTestStore { store in
                 let quit = ChallengeItem(title: "Bier", category: .abstinence, startDate: date(2026, 3, 1, 12), rewardCoins: 9)
                 store.context.insert(quit)
                 AbstinenceSettings.setDifficulty(.medium, for: quit.id)
-                let coins = { (steps: [AbstinenceMilestone]) in steps.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .medium) } }
-                let firstThree = coins(Array(AbstinenceMilestone.allCases.prefix(3)))
-                #expect(AbstinenceExceptionOffer.price(for: quit) == firstThree)
+                let all = AbstinenceMilestone.allCases
+                let reach = { (count: Int) in AbstinenceSettings.setAwarded(Set(all.prefix(count).map(\.rawValue)), for: quit.id) }
+                // Medium pays 6, 9, 18, ... per step; no step costs the first three, 33.
+                #expect(AbstinenceExceptionOffer.price(for: quit) == 33)
                 AbstinenceExceptionOffer.set(true, for: quit, context: store.context)
                 let reward = try #require(store.context.fetch(FetchDescriptor<RewardItem>()).first)
-                #expect(reward.price == firstThree)
+                #expect(reward.price == 33)
                 #expect(AbstinenceSettings.rewardLink(for: reward.id) == quit.id)
-                // Five steps reached: the last three of them.
-                let reached = Array(AbstinenceMilestone.allCases.prefix(5))
-                AbstinenceSettings.setAwarded(Set(reached.map(\.rawValue)), for: quit.id)
+                // One step: 6 × 5 = 30 stays at the floor of 33.
+                reach(1)
+                #expect(AbstinenceExceptionOffer.price(for: quit) == 33)
+                // Five steps: average 21 × (5 − 4 × 4 / 9) = 67.67, rounded to 68; refresh takes it over.
+                reach(5)
                 AbstinenceExceptionOffer.refresh(quit, context: store.context)
-                #expect(reward.price == coins(Array(reached.suffix(3))))
+                #expect(reward.price == 68)
+                // All steps: exactly the average, 2,175 / 10 = 217.5, rounded to 218.
+                reach(all.count)
+                let average = Double(all.reduce(0) { $0 + MilestoneBonus.abstinenceCoins($1, .medium) }) / Double(all.count)
+                #expect(AbstinenceExceptionOffer.price(for: quit) == Int(average.rounded()))
+                #expect(AbstinenceExceptionOffer.price(for: quit) == 218)
                 AbstinenceExceptionOffer.set(false, for: quit, context: store.context)
                 try #expect(store.context.fetch(FetchDescriptor<RewardItem>()).isEmpty)
             }
+        }
+
+        @Test func theExceptionFactorFallsFromFiveToOne() {
+            #expect(AbstinenceExceptionOffer.weightedAverage(of: [], stepCount: 10) == 0)
+            #expect(AbstinenceExceptionOffer.weightedAverage(of: [10], stepCount: 10) == 50)
+            #expect(AbstinenceExceptionOffer.weightedAverage(of: Array(repeating: 10, count: 10), stepCount: 10) == 10)
+            // Seven steps: 321 / 7 × (5 − 4 × 6 / 9) = 107 exactly.
+            #expect(AbstinenceExceptionOffer.weightedAverage(of: [6, 9, 18, 27, 45, 72, 144], stepCount: 10) == 107)
         }
 
         @Test func everyWalletBookingNamesItsKind() async throws {

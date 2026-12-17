@@ -39,8 +39,72 @@ extension LififyRuleTests {
                 #expect(ClassRebalancing.classTargets(classes: classes)[.etf] == 9_000)
                 #expect(ClassRebalancing.countryTargets() == ["US": 5_000])
                 let updated = Rebalancing.rows(positions: [("ETF1", "World", 800), ("ETF2", "EM", 200)], targets: Rebalancing.targets())
-                ClassRebalancing.setShareInClass(5_000, row: updated.first { $0.id == "ETF2" }!, classTarget: 9_000)
+                ClassRebalancing.setShareInClass(5_000, row: updated.first { $0.id == "ETF2" }!, classes: classes)
                 #expect(Rebalancing.targets()["ETF2"] == 4_500)
+            }
+        }
+
+        /// Saves a share within the class the way the screen does: rows and class targets read
+        /// fresh from storage before each save.
+        private func saveShare(_ share: Int, of isin: String, positions: [(isin: String, name: String, valueCents: Int)],
+                               classes: [String: AssetClass]) {
+            let rows = Rebalancing.rows(positions: positions, targets: Rebalancing.targets())
+            ClassRebalancing.setShareInClass(share, row: rows.first { $0.id == isin }!, classes: classes)
+        }
+
+        /// The share of a position within its class, as the screen shows it.
+        private func shownShare(of isin: String, classes: [String: AssetClass]) -> Int {
+            let classTarget = ClassRebalancing.classTargets(classes: classes)[classes[isin]!] ?? 0
+            return ClassSplit.classShare(depotShare: Rebalancing.targets()[isin] ?? 0, classTarget: classTarget)
+        }
+
+        @Test func typingAShareInAClassWithOnePositionKeepsTheClassTarget() async throws {
+            try await withTestStore { _ in
+                // Targets set before class targets existed: the class targets follow from them.
+                Rebalancing.setTarget(9_000, for: "W")
+                Rebalancing.setTarget(1_000, for: "B")
+                let classes: [String: AssetClass] = ["W": .etf, "B": .crypto]
+                let positions = [(isin: "W", name: "Welt", valueCents: 900), (isin: "B", name: "Bitcoin", valueCents: 100)]
+                // Saved again and again, as return, focus loss, and leaving the screen used to.
+                for _ in 0..<4 { saveShare(1_000, of: "B", positions: positions, classes: classes) }
+                #expect(ClassRebalancing.classTargets(classes: classes) == [.etf: 9_000, .crypto: 1_000])
+                #expect(Rebalancing.targets()["B"] == 100)
+                #expect(shownShare(of: "B", classes: classes) == 1_000)
+            }
+        }
+
+        @Test func typingSharesInAClassWithSeveralPositionsNeverGrowsPast100Percent() async throws {
+            try await withTestStore { _ in
+                Rebalancing.setTarget(4_000, for: "W")
+                Rebalancing.setTarget(2_000, for: "E")
+                Rebalancing.setTarget(2_000, for: "U")
+                Rebalancing.setTarget(2_000, for: "B")
+                let classes: [String: AssetClass] = ["W": .etf, "E": .etf, "U": .etf, "B": .crypto]
+                let positions = [(isin: "W", name: "Welt", valueCents: 400), (isin: "E", name: "EM", valueCents: 200),
+                                 (isin: "U", name: "USA", valueCents: 200), (isin: "B", name: "Bitcoin", valueCents: 200)]
+                for _ in 0..<3 {
+                    saveShare(6_000, of: "W", positions: positions, classes: classes)
+                    saveShare(2_000, of: "E", positions: positions, classes: classes)
+                    saveShare(2_000, of: "U", positions: positions, classes: classes)
+                }
+                #expect(ClassRebalancing.classTargets(classes: classes)[.etf] == 8_000)
+                #expect(Rebalancing.targets() == ["W": 4_800, "E": 1_600, "U": 1_600, "B": 2_000])
+                #expect(Rebalancing.targetSum(Rebalancing.targets()) == 10_000)
+                let shown = ["W", "E", "U"].map { shownShare(of: $0, classes: classes) }
+                #expect(shown == [6_000, 2_000, 2_000])
+            }
+        }
+
+        @Test func freezingKeepsStoredClassTargetsAndTheTargetsThemselves() async throws {
+            try await withTestStore { _ in
+                Rebalancing.setTarget(7_000, for: "W")
+                let classes: [String: AssetClass] = ["W": .etf]
+                #expect(ClassRebalancing.freezeClassTargets(classes: classes) == [.etf: 7_000])
+                Rebalancing.setTarget(5_000, for: "W")
+                // Now stored, the class target no longer follows the position, and freezing again
+                // leaves it as it is.
+                #expect(ClassRebalancing.freezeClassTargets(classes: classes) == [.etf: 7_000])
+                #expect(Rebalancing.targets() == ["W": 5_000])
             }
         }
 

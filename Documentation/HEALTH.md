@@ -8,10 +8,12 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 
 ### What you can do
 
-- **Training:** plans from a local exercise database, plus your own
-  exercises. A session runs a timer with sets and rest. A weight suggestion
-  rises by a set step after all target reps were reached. History, records, and
-  volume per exercise.
+- **Training:** plans from a local exercise database, plus your own exercises.
+  A session runs a timer with sets and rest. The end of a rest rings over
+  music (other audio is ducked for the tone) and, with the app in the
+  background or the phone locked, as a notification with the chosen tone. A
+  weight suggestion follows one rule per exercise (see Start weights).
+  History, records, and volume per exercise.
 - **Reps in reserve:** a checked set can carry how many reps were still left
   (0 to 5+, optional, stored in the training file). With a value on every set
   of the last session, the suggestion (`ProgressiveOverload`) goes up two
@@ -20,6 +22,19 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 - **Deload:** when an exercise's last three sessions kept the same top weight
   and none reached every target, the suggestion is a lighter week: 90 % of the
   weight, rounded down to the step (at least one step).
+- **Start weights and weight suggestion:** sets start at the usual weight of
+  the exercise, its most frequent weight (the highest over the sets). The
+  suggestion follows one rule per exercise: (1) after three sessions without
+  progress, a lighter week (Deload, above) still wins; (2) if the last session
+  was lighter than the usual weight, the usual weight is suggested, never
+  more; (3) an increase is only suggested if the usual weight was done with
+  every target rep in each of the last three sessions, or the last session
+  beat the target reps on every set at its top weight; (4) otherwise the
+  weight stays. Reps in reserve still steer the step size. The suggestion row
+  shows only for an increase or a lighter week. In a running workout, and in
+  the plan detail, each exercise shows its primary muscle group as a coloured
+  tile left of its rest line. The X asks "Are you sure you want to cancel the
+  current workout?", and confirming leaves without saving.
 - **Muscle groups:** a card on the training board lists this week's completed
   sets and volume per muscle group (`MuscleVolume`, target muscles from the
   exercise catalog; each set counts for every target muscle, cardio and own
@@ -52,7 +67,16 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   elsewhere it only appears when catching up takes longer than half a second.
 - **Weekly rotation:** when several plans are linked to the same recurring
   events, each plan is due once per week. Home and the widget show one plan per
-  event: finished plans on their day, then the open ones in name order.
+  event: finished plans on their day, then the open ones in this order
+  (`TrainingRotation`): first the plan whose target muscles have rested
+  longest on average (a muscle never trained counts as fully rested; ties by
+  name). A plan that shares more than half of its muscles with the training
+  before it, measured against the smaller of the two muscle sets, never comes
+  right after it unless it is the only plan left. Each planned event counts
+  as training on its date for the next pick. Plans without known muscles come
+  last, by name; cardio is not a muscle. Example: Upper A (chest, triceps,
+  upper back) and Upper B (chest, triceps, lats) share 2 of 3 muscles, so
+  after Upper A comes Legs, then Upper B.
 - **Live Activity:** the running workout on the Lock Screen and in the Dynamic
   Island, with exercise, set, time, and rest, and on the Lock Screen the
   picture of the current exercise on the right.
@@ -224,8 +248,10 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 ### Was möglich ist
 
 - **Training:** Pläne aus einer lokalen Übungsdatenbank, dazu eigene Übungen.
-  Eine Session läuft mit Timer, Sätzen und Pausen. Ein Gewichtsvorschlag steigt
-  um eine eingestellte Stufe, wenn alle Zielwiederholungen geschafft wurden.
+  Eine Session läuft mit Timer, Sätzen und Pausen. Das Ende einer Pause klingt
+  über Musik (andere Audio wird für den Ton leiser) und, mit App im
+  Hintergrund oder gesperrtem iPhone, als Mitteilung mit dem gewählten Ton.
+  Ein Gewichtsvorschlag folgt je Übung einer Regel (siehe Startgewichte).
   Verlauf, Bestleistungen und Volumen je Übung.
 - **Wiederholungen in Reserve:** Ein abgehakter Satz kann tragen, wie viele
   Wiederholungen noch gegangen wären (0 bis 5+, freiwillig, in der
@@ -237,6 +263,21 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   Höchstgewicht und erreichte keine alle Ziele, schlägt Lifify eine leichtere
   Woche vor: 90 % des Gewichts, auf die Stufe abgerundet (mindestens eine
   Stufe).
+- **Startgewichte und Gewichtsvorschlag:** Die Sätze starten beim üblichen
+  Gewicht der Übung, dem häufigsten, bei mehreren das höchste über die Sätze.
+  Der Vorschlag folgt je Übung einer Regel: (1) nach drei Sessions ohne
+  Fortschritt gewinnt weiterhin die leichtere Woche (Deload, oben); (2) war
+  die letzte Session leichter als das übliche Gewicht, wird das übliche
+  vorgeschlagen, nie mehr; (3) eine Steigerung gibt es nur, wenn das übliche
+  Gewicht in den letzten drei Sessions mit allen Ziel-Wiederholungen geschafft
+  wurde oder die letzte Session bei jedem Satz am schwersten Gewicht mehr als
+  die Ziel-Wiederholungen hatte; (4) sonst bleibt das Gewicht. Wiederholungen
+  in Reserve steuern weiter die Stufe. Die Vorschlagszeile erscheint nur bei
+  Steigerung oder leichterer Woche. Im laufenden Training (und in der
+  Plan-Detailansicht) zeigt jede Übung ihre Hauptmuskelgruppe als farbige
+  Kachel links von der Pausenzeile. Das X fragt „Bist du sicher, dass du das
+  aktuelle Training abbrechen willst?“, und Bestätigen verlässt ohne
+  Speichern.
 - **Muskelgruppen:** Eine Karte im Trainingsbereich listet die abgehakten
   Sätze und das Volumen dieser Woche je Muskelgruppe (`MuscleVolume`,
   Zielmuskeln aus dem Übungskatalog; jeder Satz zählt für jeden Zielmuskel,
@@ -269,7 +310,17 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   erscheint sie nur, wenn das Nachladen länger als eine halbe Sekunde dauert.
 - **Wochenrotation:** Hängen mehrere Pläne an denselben wiederkehrenden
   Terminen, ist jeder Plan einmal pro Woche fällig. Home und das Widget zeigen
-  je Termin einen Plan: erledigte an ihrem Tag, danach die offenen nach Namen.
+  je Termin einen Plan: erledigte an ihrem Tag, danach die offenen in dieser
+  Reihenfolge (`TrainingRotation`): zuerst der Plan, dessen Zielmuskeln im
+  Schnitt am längsten nicht trainiert wurden (ein nie trainierter Muskel gilt
+  als voll erholt; bei Gleichstand der Name). Ein Plan, der mehr als die
+  Hälfte seiner Muskeln mit dem vorigen Training teilt, gemessen an der
+  kleineren der beiden Muskelmengen, kommt nie direkt danach, außer er ist der
+  einzige übrige. Jeder geplante Termin zählt an seinem Datum als Training für
+  die nächste Wahl. Pläne ohne bekannte Muskeln kommen zuletzt, nach Namen;
+  Ausdauer zählt nicht als Muskel. Beispiel: Oberkörper A (Brust, Trizeps,
+  oberer Rücken) und Oberkörper B (Brust, Trizeps, Latissimus) teilen 2 von 3
+  Muskeln, also folgt auf Oberkörper A erst Beine, dann Oberkörper B.
 - **Live Activity:** das laufende Training auf Sperrbildschirm und Dynamic
   Island, mit Übung, Satz, Zeit und Pause, auf dem Sperrbildschirm rechts mit
   dem Bild der aktuellen Übung.

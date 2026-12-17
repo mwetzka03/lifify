@@ -11,6 +11,7 @@ struct WalletView: View {
     @Query(sort: \RewardPurchase.date, order: .reverse) private var purchases: [RewardPurchase]
     @Query private var challenges: [ChallengeItem]
     @Query private var completions: [ChallengeCompletion]
+    @Environment(\.modelContext) private var context
     @AppStyle private var style
 
     var body: some View {
@@ -41,6 +42,15 @@ struct WalletView: View {
                 )
                 ForEach(CoinLedgerOrder.sorted(transactions)) { transaction in
                     transactionRow(transaction, line: classifier.line(for: transaction))
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if ChallengeService.isRefundable(transaction, purchases: purchases) {
+                                Button(role: .destructive) {
+                                    ChallengeService.refund(transaction: transaction, context: context)
+                                } label: {
+                                    Label(Strings.General.delete, systemImage: "trash")
+                                }
+                            }
+                        }
                 }
             }
             .appGlassRow()

@@ -493,6 +493,16 @@ public enum BankNoticeURL {
 @MainActor
 public enum BankNoticeIntake {
     /// Plans and books a notice.
+    ///
+    /// A booked Sparkasse or Trade Republic notice is also noted for the Home reminder to import.
+    ///
+    /// - Parameters:
+    ///   - text: The notice text from Shortcuts or a link.
+    ///   - bank: The bank that sent the notice.
+    ///   - context: The database context.
+    ///   - now: The booking time.
+    ///   - onBooked: Called with the new booking once it is saved.
+    /// - Returns: The result text for Shortcuts.
     @discardableResult
     public static func commit(
         text: String,
@@ -506,48 +516,44 @@ public enum BankNoticeIntake {
         let accounts = (try? context.fetch(FetchDescriptor<Account>())) ?? []
         let entries = (try? context.fetch(FetchDescriptor<LedgerEntry>())) ?? []
         let named = accounts.map { NamedAccount(id: $0.id, name: $0.name, kind: $0.kind, isMain: $0.isMain) }
-        let existing = entries.flatMap(BankNotice.records)
         NoticeTemplateDefaults.install(accounts: named)
-        switch BankNotice.plan(
+        let plan = BankNotice.plan(
             text: text,
             bank: bank,
             accounts: named,
-            existing: existing,
+            existing: entries.flatMap(BankNotice.records),
             now: now,
             templates: NoticeTemplateStore.all()
-        ) {
+        )
+        let message = perform(plan, bank: bank, context: context, now: now, onBooked: onBooked)
+        if message == BankNoticeCopy.booked, let accountID = BankNoticeAccounts.resolve(bank, in: named) {
+            ImportReminders.recordNotice(bank: bank, accountID: accountID, now: now)
+        }
+        return message
+    }
+
+    /// Carries out a notice plan and returns the result text.
+    private static func perform(
+        _ plan: BankNoticePlan,
+        bank: BankNoticeBank,
+        context: ModelContext,
+        now: Date,
+        onBooked: ((LedgerEntry) -> Void)?
+    ) -> String {
+        switch plan {
         case .book(let accountID, let title, let amountCents, let kind):
-            let entry = LedgerEntry(
-                date: now,
-                title: title,
-                amountCents: amountCents,
-                kind: kind,
-                accountID: accountID
-            )
+            let entry = LedgerEntry(date: now, title: title, amountCents: amountCents, kind: kind, accountID: accountID)
             return save(entry, context: context, onBooked: onBooked)
         case .bookNoted(let accountID, let title, let amountCents, let kind, let notes):
-            let entry = LedgerEntry(
-                date: now,
-                title: title,
-                notes: notes,
-                amountCents: amountCents,
-                kind: kind,
-                accountID: accountID
-            )
+            let entry = LedgerEntry(date: now, title: title, notes: notes, amountCents: amountCents, kind: kind, accountID: accountID)
             return save(entry, context: context, onBooked: onBooked)
         case .bookTransfer(let fromAccountID, let toAccountID, let title, let amountCents):
             let entry = LedgerEntry(
-                date: now,
-                title: title,
-                amountCents: amountCents,
-                kind: .transfer,
-                fromAccountID: fromAccountID,
-                toAccountID: toAccountID
+                date: now, title: title, amountCents: amountCents, kind: .transfer,
+                fromAccountID: fromAccountID, toAccountID: toAccountID
             )
             let message = save(entry, context: context, onBooked: onBooked)
-            if message == BankNoticeCopy.booked {
-                BankImportApplier.relinkOwnAccounts(context: context)
-            }
+            if message == BankNoticeCopy.booked { BankImportApplier.relinkOwnAccounts(context: context) }
             return message
         case .duplicate:
             return BankNoticeCopy.duplicate

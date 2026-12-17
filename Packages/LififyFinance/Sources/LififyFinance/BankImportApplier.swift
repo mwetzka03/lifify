@@ -79,11 +79,19 @@ public enum BankImportApplier {
             run, created: checking.created + (portfolio?.created ?? []),
             markingCursorOf: fitted ? checking.account.id : nil, current: currentBalanceCents, context: context
         )
+        noteImport(document, checkingID: checking.account.id)
         let assigned = followUp(run, carried: carried, context: context)
         return run.result(
             checking: checking.account, createdSeparate: checking.createdSeparate,
             portfolioID: portfolio?.account.id, assigned: assigned
         )
+    }
+
+    /// Removes the Home reminder to import for the account the statement went to; a Trade Republic
+    /// statement removes every Trade Republic reminder, like a sync does.
+    static func noteImport(_ document: BankImportDocument, checkingID: UUID) {
+        ImportReminders.recordImport(accountID: checkingID)
+        if document.tradeRepublic != nil { ImportReminders.recordTradeRepublicSync() }
     }
 
     /// Prepares an import: replaces the previous Trade Republic statement, adds the opening

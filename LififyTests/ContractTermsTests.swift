@@ -48,7 +48,7 @@ extension LififyRuleTests {
                 ContractTermsStore.set(ContractTerms(termEnd: date(2026, 12, 31), noticeValue: 3), for: ended.id)
                 let reminders = ContractTermsStore.reminders(costs: [gym, ended], now: now)
                 #expect(reminders.map(\.id) == ["contract-\(gym.id.uuidString)"])
-                let parts = Calendar.current.dateComponents([.year, .month, .day, .hour], from: try #require(reminders.first).date)
+                let parts = Calendar.current.dateComponents([.year, .month, .day, .hour], from: try #require(reminders.first).wanted)
                 #expect(parts == DateComponents(year: 2026, month: 9, day: 16, hour: 9))
             }
         }

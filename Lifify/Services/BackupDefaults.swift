@@ -22,7 +22,8 @@ enum BackupDefaults {
         TradeAccountPreference.storageKey,
         TradeFeePreference.storageKey,
         EmergencyCoverage.yellowKey,
-        EmergencyCoverage.greenKey
+        EmergencyCoverage.greenKey,
+        ImportReminders.enabledKey
     ]
     static let financePrefixes: [String] = []
 
@@ -58,7 +59,11 @@ enum BackupDefaults {
         "portfolioPerformanceUnit",
         EveningWrapUp.enabledKey,
         EveningWrapUp.hourKey,
-        EveningWrapUp.minuteKey
+        EveningWrapUp.minuteKey,
+        HomeCalendarMode.defaultKey,
+        NoticeRules.quietStartKey,
+        NoticeRules.quietEndKey,
+        NoticeRules.perHourKey
     ]
 
     private static let revisionKeys = [

@@ -124,6 +124,33 @@ extension ChallengeCalendarEvent {
     }
 }
 
+/// How important a challenge is. It orders the challenges within each section of the board.
+public enum ChallengePriority: String, CaseIterable, Identifiable, Sendable {
+    case low
+    case medium
+    case high
+
+    public var id: String { rawValue }
+
+    /// The order on the board: a higher rank stands further up.
+    public var rank: Int {
+        switch self {
+        case .low: 0
+        case .medium: 1
+        case .high: 2
+        }
+    }
+
+    /// The name shown in the form.
+    public var label: String {
+        switch self {
+        case .low: Strings.Challenges.priorityLow
+        case .medium: Strings.Challenges.priorityMedium
+        case .high: Strings.Challenges.priorityHigh
+        }
+    }
+}
+
 /// A challenge with schedule, reward, and group membership.
 @Model
 public final class ChallengeItem {
@@ -143,10 +170,17 @@ public final class ChallengeItem {
     public var externalIdentifier: String?
     public var isReadOnly: Bool
     public var createdAt: Date
+    /// The stored priority (`ChallengePriority` raw value). Stores and backups from before 0.7.1 fill medium.
+    public var priorityRaw: String = "medium"
 
     public var category: ChallengeCategory {
         get { ChallengeCategory(rawValue: categoryRaw) ?? .other }
         set { categoryRaw = newValue.rawValue }
+    }
+    /// The priority that orders the challenge within its section; an unknown value reads as medium.
+    public var priority: ChallengePriority {
+        get { ChallengePriority(rawValue: priorityRaw) ?? .medium }
+        set { priorityRaw = newValue.rawValue }
     }
     public var recurrence: ChallengeRecurrence {
         get { ChallengeRecurrence(rawValue: recurrenceRaw) ?? .none }
@@ -182,7 +216,8 @@ public final class ChallengeItem {
         isArchived: Bool = false,
         externalIdentifier: String? = nil,
         isReadOnly: Bool = false,
-        createdAt: Date = .now
+        createdAt: Date = .now,
+        priority: ChallengePriority = .medium
     ) {
         self.id = id
         self.title = title
@@ -199,6 +234,7 @@ public final class ChallengeItem {
         self.externalIdentifier = externalIdentifier
         self.isReadOnly = isReadOnly
         self.createdAt = createdAt
+        self.priorityRaw = priority.rawValue
     }
 }
 /// One day a challenge was done, with the coins it earned.

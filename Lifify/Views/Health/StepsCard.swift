@@ -77,6 +77,7 @@ struct StepsCard: View {
             Text(value.map { $0.formatted() } ?? "–")
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
+                .rollingNumber(value ?? 0)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(title)
@@ -147,6 +148,7 @@ struct StepsCard: View {
             }
         }
         .frame(height: 160)
+        .chartDrawIn()
     }
 
     /// A swipe to the right shows older days, to the left newer ones.
@@ -191,6 +193,7 @@ struct StepsCard: View {
             }
         }
         .frame(height: 160)
+        .chartDrawIn()
     }
 }
 

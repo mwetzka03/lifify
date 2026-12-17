@@ -12,6 +12,7 @@ struct ChallengesView: View {
     @Query(sort: \ChallengeGroup.title) private var groups: [ChallengeGroup]
     @Query(sort: \ChallengeCalendarEvent.startDate) private var calendarEvents: [ChallengeCalendarEvent]
     @Query private var completions: [ChallengeCompletion]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var transactions: [CoinTransaction]
     /// Changes when a suggestion is dismissed, so the list refreshes.
     @State private var showsMilestones = false
@@ -52,6 +53,8 @@ struct ChallengesView: View {
             // A sideways swipe turns between challenges and milestones, like the switch above.
             TabView(selection: pageSelection) {
                 page { challengeBoard }
+                    // A check-off moves its card into the done state and section with a short spring.
+                    .animation(reduceMotion ? nil : AppMotion.quick, value: completions.count)
                     .overlay {
                         if visibleChallengesEmpty {
                             ContentUnavailableView(Strings.Challenges.noChallenges, systemImage: "target")
@@ -321,10 +324,13 @@ struct ChallengesView: View {
         ChallengeHistory.grouped(completions: historySource.filter { !abstinenceIDs.contains($0.challengeID) })
     }
 
+    /// The board's sections; each lists its challenges by priority, then by title.
     private var activeSections: [ChallengeSections.Section] {
         let _ = categoryRevision
         return ChallengeSections.make(
-            challenges: filteredChallenges.map { ChallengeSections.Challenge(id: $0.id, categoryRaw: $0.categoryRaw) },
+            challenges: filteredChallenges.map {
+                ChallengeSections.Challenge(id: $0.id, categoryRaw: $0.categoryRaw, title: $0.title, priority: $0.priority)
+            },
             customs: ChallengeCategoryStore.all().map {
                 ChallengeSections.Custom(id: $0.id, name: $0.name, separate: $0.separate)
             }
@@ -782,7 +788,7 @@ struct ChallengesView: View {
                 titleStyle: gray ? Color.secondary : Color.primary, pinned: ChallengePinStore.contains(challenge.id)
             ) {
                 if ChallengeBoard.showsCheckCircle(allowsHand: !handLocked) {
-                    Image(systemName: doneToday ? "checkmark.circle.fill" : "circle")
+                    CheckCircleSymbol(done: doneToday)
                         .foregroundStyle(gray ? Color.secondary : themeAccent)
                 }
             }
@@ -980,9 +986,13 @@ struct ChallengesView: View {
     /// The text column of a tile: schedule with minutes, the linked events, and the notes.
     private func metaLines(_ challenge: ChallengeItem, linked: [ChallengeCalendarEvent], note: String?, doneNote: String?) -> some View {
         let minutes = ChallengeTimeStore.minutes(for: challenge.id)
-        let schedule = ChallengeCardCopy.scheduleLine(recurrence: RecurrenceText.describe(challenge) ?? challenge.recurrence.label, minutes: minutes)
+        let caption = ChallengeRowCaption.text(
+            priority: challenge.priority,
+            recurrence: RecurrenceText.parts(for: challenge),
+            minutes: minutes
+        )
         return VStack(alignment: .leading, spacing: 2) {
-            scheduleText(schedule, minutes: minutes)
+            scheduleText(caption, minutes: minutes)
             if let caption = LinkCaption.calendar(
                 titles: linked.map(\.title),
                 count: linked.count,
@@ -1026,13 +1036,18 @@ struct ChallengesView: View {
         style.accent
     }
 
-    /// The schedule line with its minutes highlighted.
+    /// The caption line with its minutes highlighted. The minutes are always the last part, so
+    /// they are found from the last separator before them, or from the text alone as a fallback.
     @ViewBuilder
     private func scheduleText(_ schedule: String, minutes: Int?) -> some View {
-        let marker = " - "
-        if (minutes ?? 0) > 0, let range = schedule.range(of: marker) {
-            let head = String(schedule[..<range.lowerBound])
-            let tail = String(schedule[range.lowerBound...])
+        let label = minutes.map { ChallengeCardCopy.minutesLabel($0) } ?? ""
+        let start = label.isEmpty ? nil : (
+            schedule.range(of: ChallengeRowCaption.separator + label, options: .backwards)?.lowerBound
+                ?? schedule.range(of: label, options: .backwards)?.lowerBound
+        )
+        if let start {
+            let head = String(schedule[..<start])
+            let tail = String(schedule[start...])
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(head)
                 Text(tail)
@@ -1065,7 +1080,7 @@ private struct ChallengeRewardParts: View {
         if let streak {
             HStack(spacing: 2) {
                 Image(systemName: "flame.fill")
-                Text("\(streak)").monospacedDigit()
+                Text("\(streak)").monospacedDigit().rollingNumber(streak)
             }
             .foregroundStyle(.orange)
         }

@@ -28,15 +28,17 @@ public enum TrainingAgenda {
     ///
     /// An event with one linked plan shows that plan. Events that share several plans form a weekly
     /// rotation: each plan is due once per week, so every such event shows one plan, the finished ones
-    /// first and the open ones after them, instead of every plan at every event.
+    /// first and the open ones after them, instead of every plan at every event. Open plans follow
+    /// ``TrainingRotation``: longest rested muscles first, never a similar plan right after another.
     ///
     /// - Parameters:
     ///   - events: The calendar events.
-    ///   - plans: The training plans, in the order open plans are suggested.
+    ///   - plans: The training plans.
     ///   - sessions: The finished sessions.
     ///   - start: The first moment of the range.
     ///   - end: The first moment after the range.
     ///   - calendar: The calendar of the days and weeks.
+    ///   - muscles: The target muscles of an exercise code; the exercise catalog by default.
     /// - Returns: The trainings of the range.
     public static func items(
         events: [ChallengeCalendarEvent],
@@ -44,7 +46,8 @@ public enum TrainingAgenda {
         sessions: [WorkoutSession],
         from start: Date,
         to end: Date,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        muscles: @escaping (String) -> [String] = ExerciseCatalog.muscles(code:)
     ) -> [TrainingAgendaItem] {
         let weeks = weekRange(from: start, to: end, calendar: calendar)
         let linked = events
@@ -57,7 +60,7 @@ public enum TrainingAgenda {
         }
         return groups
             .flatMap { key, entries in
-                assign(events: entries.map(\.0), key: key, plans: plans, sessions: sessions, calendar: calendar)
+                assign(events: entries.map(\.0), key: key, plans: plans, sessions: sessions, calendar: calendar, muscles: muscles)
             }
             .filter { $0.date >= start && $0.date < end }
             .sorted { $0.date == $1.date ? $0.planName < $1.planName : $0.date < $1.date }
@@ -82,44 +85,67 @@ public enum TrainingAgenda {
     /// - Parameters:
     ///   - events: The events of the rotation, in time order.
     ///   - key: The week and the shared plans.
-    ///   - plans: All plans, for names and the order of open plans.
+    ///   - plans: All plans, for names and exercises.
     ///   - sessions: The finished sessions.
     ///   - calendar: The calendar of the days and weeks.
+    ///   - muscles: The target muscles of an exercise code.
     /// - Returns: One item per event, while plans are left; finished plans sit on their day when an event is there.
     private static func assign(
         events: [ChallengeCalendarEvent],
         key: RotationKey,
         plans: [WorkoutPlan],
         sessions: [WorkoutSession],
-        calendar: Calendar
+        calendar: Calendar,
+        muscles: @escaping (String) -> [String]
     ) -> [TrainingAgendaItem] {
-        let ordered = plans.filter { key.plans.contains($0.id) }
-        guard ordered.count > 1 else {
-            return events.compactMap { event in ordered.first.map { item(event: event, plan: $0, sessions: sessions, calendar: calendar) } }
+        let rotation = plans.filter { key.plans.contains($0.id) }
+        guard rotation.count > 1 else {
+            return events.compactMap { event in rotation.first.map { item(event: event, plan: $0, sessions: sessions, calendar: calendar) } }
         }
+        var slots = claimFinished(events: events, key: key, plans: rotation, sessions: sessions, calendar: calendar)
+        let done = Set(slots.values.map(\.id))
+        var open = rotation.filter { !done.contains($0.id) }
+        var order = TrainingRotation(sessions: sessions, muscles: muscles)
+        for event in events where slots[event.id] == nil {
+            guard let plan = order.next(from: open, at: event.startDate) else { break }
+            slots[event.id] = plan
+            open.removeAll { $0.id == plan.id }
+        }
+        return events.compactMap { event in
+            slots[event.id].map { plan in
+                TrainingAgendaItem(id: "\(event.id)-\(plan.id)", planID: plan.id, planName: plan.name, date: event.startDate, isDone: done.contains(plan.id))
+            }
+        }
+    }
+
+    /// Puts each plan finished in the rotation's week on an event, the one of its day when there is one.
+    ///
+    /// - Parameters:
+    ///   - events: The events of the rotation, in time order.
+    ///   - key: The week and the shared plans.
+    ///   - plans: The plans of the rotation.
+    ///   - sessions: The finished sessions.
+    ///   - calendar: The calendar of the days and weeks.
+    /// - Returns: The finished plan per event ID.
+    private static func claimFinished(
+        events: [ChallengeCalendarEvent],
+        key: RotationKey,
+        plans: [WorkoutPlan],
+        sessions: [WorkoutSession],
+        calendar: Calendar
+    ) -> [UUID: WorkoutPlan] {
         let week = calendar.dateInterval(of: .weekOfYear, for: key.week)
         let finished = sessions
             .filter { key.plans.contains($0.planID) && week?.contains($0.finishedAt) == true }
             .sorted { $0.finishedAt < $1.finishedAt }
         var slots: [UUID: WorkoutPlan] = [:]
-        var used = Set<UUID>()
-        for session in finished where !used.contains(session.planID) {
+        for session in finished where !slots.values.contains(where: { $0.id == session.planID }) {
             let free = events.filter { slots[$0.id] == nil }
             let event = free.first { calendar.isDate($0.startDate, inSameDayAs: session.finishedAt) } ?? free.first
-            guard let event, let plan = ordered.first(where: { $0.id == session.planID }) else { continue }
-            slots[event.id] = plan
-            used.insert(plan.id)
-        }
-        var open = ordered.filter { !used.contains($0.id) }.makeIterator()
-        for event in events where slots[event.id] == nil {
-            guard let plan = open.next() else { break }
+            guard let event, let plan = plans.first(where: { $0.id == session.planID }) else { continue }
             slots[event.id] = plan
         }
-        return events.compactMap { event in
-            slots[event.id].map { plan in
-                TrainingAgendaItem(id: "\(event.id)-\(plan.id)", planID: plan.id, planName: plan.name, date: event.startDate, isDone: used.contains(plan.id))
-            }
-        }
+        return slots
     }
 
     /// One event with its single plan, done when a session of the plan finished that day.

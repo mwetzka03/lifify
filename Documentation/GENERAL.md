@@ -4,7 +4,7 @@
 
 ## English
 
-Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs no account and no server. The areas are explained in [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md), and [HEALTH.md](HEALTH.md); what changed per version is in the CHANGES files in this folder.
+Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs no account and no server. The areas are explained in [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md), and [HEALTH.md](HEALTH.md); what changed per version is in the CHANGES files in this folder.
 
 ### Home
 
@@ -12,15 +12,42 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   with a pulse line, drawn for the app), and Settings. Settings uses the same
   two symbols for its Achievements and Health entries. Finance is built only while its tab is open, so it does no work in
   the background.
-- A budget ring with the remaining budget of the period, the next payday, and
-  the daily budget. A negative remaining budget is shown as negative. Tapping
-  it opens the breakdown.
-- A calendar by day, week, or month with events and the day's challenges.
-  Linked events can be checked off in the morning.
-- Under the calendar: steps and planned workouts of the chosen day, week, or
-  month. Workouts come from calendar events with a linked plan and get a check
-  once that plan was trained that day.
-- The bookings of the shown period.
+- Home opens with the large title "Overview" and one tile: "Welcome back,
+  <first name>" with the level, and the notices below it. Then two areas, each
+  with its own small title and symbol: **Budget** (the budget card, tinted in
+  the style's second colour) and **Calendar** (the Day / Week / Month picker,
+  the week strip or month grid, the card of the selected day, then the steps,
+  trainings, and bookings of that day).
+- **Opening mode:** Settings > Appearance > Home view sets the mode Home opens
+  in: Day, Week, or Month, default Week. Switching on Home does not change it.
+- **Day mode:** swipe the day card for the previous or next day, with the same
+  slide (with Reduce Motion it fades). A tap on the weekday and date title
+  returns to today. The card shows the events and challenges of the day.
+- **Week and month:** swipe the strip or the grid for the previous or next
+  week or month. A tap selects a day; in month mode the card below opens the
+  full calendar. The week strip is Monday-to-Sunday day pills with a dot under
+  days that have entries; the month grid is a set of day tiles, a filled dot
+  marking events and a hollow dot marking challenges.
+- **Figures of the selected day:** the steps, workouts, and bookings below
+  belong to the selected day in every mode. In month mode the steps also show
+  the month total and the daily average (days with data; today is left out, as
+  in the step statistics). Workouts come from calendar events with a linked
+  plan and get a check once that plan was trained that day.
+- Linked events can be checked off in the morning. Challenge rows show no
+  calendar-link text, because the event rows already show the link.
+- The budget card: a budget ring with the remaining budget of the period, the
+  next payday, and the daily budget. A negative remaining budget is shown as
+  negative. Tapping it opens the breakdown.
+- **Import reminder after bank notices:** when Shortcuts books a Sparkasse or
+  Trade Republic notice, the notices at the top of Home show one tile per
+  account with the number of notices since the last import. For Trade Republic
+  ("Trade Republic recognized") the tile opens the Trade Republic sign-in, for
+  Sparkasse ("Import the statement") the statement import with the account
+  already chosen. The x hides the tile until that account's next notice; a
+  successful Trade Republic sync or statement import removes it by itself and
+  starts the count again. PayPal asks nothing, as it has no import yet. The
+  tile is an in-app notice, not a system notification, and can be turned off
+  in Settings › Finance › Shortcuts and notices.
 
 ### Insights
 
@@ -39,8 +66,9 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ### Evening wrap-up
 
-- From 6 pm Home shows the tile "Evening wrap-up ready · Start here" until the
-  day is rated.
+- From 8 pm until 3 am of the next morning Home shows the tile "Evening
+  wrap-up ready · Start here" until the day is rated. After midnight the
+  wrap-up is about the day before.
 - A short flow in four steps, each one skippable: check off today's open
   challenges (the ones Siri may check too), check waiting assignments of
   imports and notices, see today's meals with a way to the nutrition board,
@@ -49,10 +77,11 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   tapping the chosen number again clears it (`DayRatingStore`, model
   `StoredDayRating`, schema version 9, in the full and Health backup as
   `dayRatings`). Only the insights use the values; there is no history screen.
-- It starts from a card on Home from 18:00 (or the earlier notice time) while
-  the day has no rating, or from a daily notice at a chosen time
-  (Settings › General › Notifications, off by default, 20:30; `EveningWrapUp`, keys
-  `lifify.wrapUp.*` in the full backup).
+- It starts from a card on Home from 20:00 until 03:00 of the next morning
+  while the day has no rating, or from a daily notice at a chosen time
+  (Settings › General › Notifications, off by default, 20:30; `EveningWrapUp`,
+  keys `lifify.wrapUp.*` in the full backup). A notice time earlier than 20:00
+  counts as 20:00, and the notice does not widen the window.
 
 ### Widgets, Siri, and notifications
 
@@ -75,9 +104,14 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 - **Loading:** a short start screen with the app name, and one loading
   animation without a box on every screen that loads: three rings in the style
   color turning at slightly different speeds.
+- **Animations:** figures roll when they change, check-offs bounce with a
+  light haptic, purchases pulse, a new level shows a short overlay, and the
+  workout rest timer is a ring. All animations are short and respect Reduce
+  Motion (fade or no movement).
 - **Siri and Shortcuts:** check off a challenge, log a meal, ask for the
   remaining budget, and book a bank notice in the background. Triggers such as
-  Wallet transactions, messages, or emails can run these.
+  Wallet transactions, messages, or emails can run these. A booked Sparkasse or
+  Trade Republic notice also brings the import reminder on Home (see Home).
 - **Notifications:** a daily briefing per weekday, challenge reminders, streak
   warnings, abstinence milestones, new levels, ranks, and milestone steps,
   price rises of fixed costs, the last day to cancel a contract, budget alerts at 80 % and 100 % and for the
@@ -87,6 +121,17 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   the evening note of an open challenge rotate between several wordings by
   day (`NoticeVoice`), so the same notice stays the same when it is scheduled
   again.
+
+- **When notices arrive:** all pending notices are planned together, one by
+  one and evenly spaced, at most N per hour (default 2), mostly between 14:00
+  and 22:00. Quiet hours (default 00:00 to 06:00, may cross midnight) and the
+  hourly limit (1 to 4) are set in Settings > General > Notifications > "Quiet
+  hours and pace". The morning briefing and the evening wrap-up are delivered
+  exactly at the time you set, also inside the quiet hours. Open-challenge
+  reminders still aim for 20:00 but spread around it. A sport challenge linked
+  to an event reminds 15 minutes before the event. Reaction notices (level,
+  milestone, price rise, budget alert, bonus) wait until the quiet hours end
+  and do not count toward the hourly limit. The rest timer is always exact.
 
 ### Settings and data
 
@@ -101,7 +146,9 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   has its symbol in a tinted circle, and the links of one level sit together
   in one table, like the first settings page. Every section has a title, and
   its explanation sits behind an "i" next to the title or at the end of the
-  row it explains, never in a row of its own.
+  row it explains, never in a row of its own. The bubble splits its text
+  into lines (what it does, its rule, an example) and sets a few key words
+  bold.
 - The look is playful rather than cool: rounded type throughout, cards with a
   faint wash and glow of the style color, and a third soft glow on the
   background. Tiles that start something (create a workout, the evening
@@ -155,6 +202,9 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
   "Add account"), bank import, Trade Republic, shortcuts and notices, the
   portfolio, budget alerts, the emergency fund's traffic light, the period
   review notice, and the finance lock.
+- Shortcuts and notices has the switch "Ask to import after notices" (on by
+  default) for the import reminder on Home; its "i" explains the rule with an
+  example. The switch goes into the finance backup once it is set.
 - Backup as JSON for the whole app or one area (finance, challenges, health).
   Photos, exercise pictures, price caches, and keychain items are not included.
 - Automatic backup (Data › Automatic backup): pick a folder once, such as one
@@ -196,7 +246,7 @@ Lifify 0.7.0 is a local iPhone app for money, challenges, and health. It needs n
 
 ## Deutsch
 
-Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Sie braucht kein Konto und keinen Server. Die Bereiche erklären [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md) und [HEALTH.md](HEALTH.md); was sich je Version geändert hat, steht in den CHANGES-Dateien in diesem Ordner.
+Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Sie braucht kein Konto und keinen Server. Die Bereiche erklären [FINANCE.md](FINANCE.md), [CHALLENGES.md](CHALLENGES.md) und [HEALTH.md](HEALTH.md); was sich je Version geändert hat, steht in den CHANGES-Dateien in diesem Ordner.
 
 ### Home
 
@@ -204,15 +254,48 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   (ein Herz mit Pulslinie, für die App gezeichnet) und Einstellungen. Die
   Einstellungen nutzen dieselben beiden Symbole für Erfolge und Gesundheit. Finanzen entsteht nur, solange sein Tab offen ist, und
   arbeitet daher nicht im Hintergrund.
-- Ein Budgetring mit dem Restbudget des Zeitraums, dem nächsten Gehalt und dem
-  Tagesbudget. Ein negatives Restbudget wird negativ gezeigt. Ein Tipp öffnet
-  die Aufschlüsselung.
-- Ein Kalender nach Tag, Woche oder Monat mit Terminen und den Challenges des
-  Tages. Verknüpfte Termine lassen sich morgens abhaken.
-- Unter dem Kalender: Schritte und geplante Trainings des gewählten Tages, der
-  Woche oder des Monats. Trainings kommen aus Kalenderterminen mit verknüpftem
-  Plan und bekommen einen Haken, sobald dieser Plan am Tag trainiert wurde.
-- Die Buchungen des gezeigten Zeitraums.
+- Home beginnt mit dem Titel „Übersicht“ und einer Kachel: „Willkommen zurück,
+  <Vorname>“ mit dem Level, darunter die Mitteilungen. Danach zwei Bereiche
+  mit eigener kleiner Überschrift und Symbol: **Budget** (die Budgetkarte, in
+  der zweiten Farbe des Stils getönt) und **Kalender** (Auswahl Tag / Woche /
+  Monat, Wochenleiste oder Monatsraster, die Karte des gewählten Tags, dann
+  Schritte, Trainings und Buchungen dieses Tages).
+- **Startansicht:** Einstellungen › Erscheinungsbild › Ansicht auf Home legt
+  fest, in welchem Modus Home öffnet: Tag, Woche oder Monat, Standard Woche.
+  Wechseln auf Home ändert ihn nicht.
+- **Tagesansicht:** Die Karte wischen für den vorigen oder nächsten Tag, mit
+  derselben Schiebe-Animation; mit „Bewegung reduzieren“ blendet sie nur ein.
+  Ein Tipp auf den Wochentag und das Datum führt zu heute. Die Karte zeigt die
+  Termine und Challenges des Tages.
+- **Woche und Monat:** Streifen oder Raster wischen für die vorige oder
+  nächste Woche bzw. den nächsten Monat. Ein Tipp wählt einen Tag; im
+  Monatsmodus öffnet die Karte darunter den vollen Kalender. Die Wochenleiste
+  zeigt Tages-Pillen von Montag bis Sonntag, unter Tagen mit Einträgen einen
+  Punkt; das Monatsraster Tageskacheln, ein voller Punkt markiert Termine, ein
+  hohler Challenges.
+- **Werte des gewählten Tags:** Schritte, Trainings und Buchungen darunter
+  gehören in jedem Modus zum gewählten Tag. Im Monatsmodus zeigen die Schritte
+  zusätzlich Monatssumme und Tagesdurchschnitt (über Tage mit Daten; der
+  heutige Tag bleibt außen vor, wie in der Schrittstatistik). Trainings kommen
+  aus Kalenderterminen mit verknüpftem Plan und bekommen einen Haken, sobald
+  dieser Plan an dem Tag trainiert wurde.
+- Verknüpfte Termine lassen sich morgens abhaken. Die Challenge-Zeilen zeigen
+  keinen Text zur Kalenderverknüpfung, weil die Termin-Zeilen sie schon
+  zeigen.
+- Die Budgetkarte: ein Budgetring mit dem Restbudget des Zeitraums, dem nächsten
+  Gehalt und dem Tagesbudget. Ein negatives Restbudget wird negativ gezeigt. Ein
+  Tipp öffnet die Aufschlüsselung.
+- **Import-Hinweis nach Bankmitteilungen:** Bucht ein Kurzbefehl eine
+  Mitteilung der Sparkasse oder von Trade Republic, zeigen die Hinweise oben
+  auf Home je Konto eine Kachel mit der Zahl der Mitteilungen seit dem letzten
+  Import. Bei Trade Republic („Trade Republic erkannt“) öffnet die Kachel die
+  Anmeldung bei Trade Republic, bei der Sparkasse („Kontoauszug importieren“)
+  den Kontoauszug-Import mit bereits gewähltem Konto. Das x blendet die Kachel
+  bis zur nächsten Mitteilung dieses Kontos aus; ein erfolgreicher Abgleich mit
+  Trade Republic oder Import des Auszugs entfernt sie von selbst und beginnt
+  die Zählung neu. PayPal fragt nicht, weil es noch keinen Import gibt. Die
+  Kachel ist ein Hinweis in der App, keine Systemmitteilung, und lässt sich
+  unter Einstellungen › Finanzen › Kurzbefehle und Mitteilungen abschalten.
 
 ### Erkenntnisse
 
@@ -231,8 +314,9 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 
 ### Tagesabschluss
 
-- Ab 18 Uhr zeigt Home die Kachel „Tagesabschluss verfügbar · Hier starten“,
-  bis der Tag bewertet ist.
+- Von 20 Uhr bis 3 Uhr des Folgetags zeigt Home die Kachel „Tagesabschluss
+  verfügbar · Hier starten“, bis der Tag bewertet ist. Nach Mitternacht gilt der
+  Tagesabschluss für den Vortag.
 - Ein kurzer Ablauf in vier Schritten, jeder überspringbar: offene Challenges
   von heute abhaken (die, die auch Siri abhaken darf), wartende Zuordnungen
   aus Importen und Mitteilungen prüfen, die Mahlzeiten von heute sehen, mit
@@ -242,11 +326,12 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   (`DayRatingStore`, Modell `StoredDayRating`, Schema-Version 9, im vollen und
   im Gesundheits-Backup als `dayRatings`). Nur die Erkenntnisse nutzen die
   Werte; eine Verlaufsansicht gibt es nicht.
-- Er startet über eine Karte auf Home ab 18 Uhr (oder der früheren
-  Mitteilungszeit), solange der Tag keine Bewertung hat, oder über eine
-  tägliche Mitteilung zur gewählten Zeit (Einstellungen › Allgemein
-  › Mitteilungen, standardmäßig aus, 20:30; `EveningWrapUp`, Schlüssel `lifify.wrapUp.*` im
-  vollen Backup).
+- Er startet über eine Karte auf Home von 20 Uhr bis 3 Uhr des Folgetags,
+  solange der Tag keine Bewertung hat, oder über eine tägliche Mitteilung zur
+  gewählten Zeit (Einstellungen › Allgemein › Mitteilungen, standardmäßig aus,
+  20:30; `EveningWrapUp`, Schlüssel `lifify.wrapUp.*` im vollen Backup). Eine
+  Mitteilungszeit vor 20:00 zählt als 20:00; die Mitteilung erweitert das
+  Fenster nicht.
 
 ### Widgets, Siri und Mitteilungen
 
@@ -270,9 +355,15 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 - **Laden:** ein kurzer Startbildschirm mit dem App-Namen und eine
   Ladeanimation ohne Box auf jedem Bildschirm, der lädt: drei Ringe in der
   Stilfarbe, die sich unterschiedlich schnell drehen.
+- **Animationen:** Zahlen rollen bei Änderung, Abhaken hüpft mit leichtem
+  Haptik-Signal, Käufe pulsieren, ein neues Level zeigt kurz ein Overlay, und
+  der Pausentimer im Training ist ein Ring. Alle Animationen sind kurz und
+  beachten „Bewegung reduzieren“ (Überblendung oder keine Bewegung).
 - **Siri und Kurzbefehle:** Challenge abhaken, Mahlzeit eintragen, Restbudget
   abfragen und eine Bankmitteilung im Hintergrund buchen. Auslöser wie
-  Wallet-Zahlungen, Nachrichten oder E-Mails können das starten.
+  Wallet-Zahlungen, Nachrichten oder E-Mails können das starten. Eine gebuchte
+  Mitteilung der Sparkasse oder von Trade Republic bringt außerdem den
+  Import-Hinweis auf Home (siehe Home).
 - **Mitteilungen:** ein Tagesbriefing je Wochentag, Challenge-Erinnerungen,
   Streak-Warnungen, Abstinenz-Meilensteine, neue Level, Ränge und
   Meilensteinstufen, Preiserhöhungen von Fixkosten, der letzte Kündigungstag
@@ -283,6 +374,19 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Titel des Briefings und der Abendstups einer offenen Challenge wechseln je
   Tag zwischen mehreren Fassungen (`NoticeVoice`); dieselbe Mitteilung bleibt
   gleich, wenn sie neu geplant wird.
+
+- **Wann Mitteilungen kommen:** Alle offenen Mitteilungen werden gemeinsam
+  geplant, einzeln und gleichmäßig verteilt, höchstens N pro Stunde (Standard
+  2), meist zwischen 14:00 und 22:00. Ruhezeit (Standard 00:00 bis 06:00,
+  auch über Mitternacht) und Stundengrenze (1 bis 4) stellst du unter
+  Einstellungen > Allgemein > Mitteilungen > „Ruhezeit und Takt“ ein.
+  Morgenbriefing und Abend-Rückblick kommen exakt zur eingestellten Zeit, auch
+  in der Ruhezeit. Erinnerungen an offene Challenges zielen weiter auf 20:00,
+  verteilen sich aber darum herum. Eine Sport-Challenge mit Kalendereintrag
+  erinnert 15 Minuten vor dem Termin. Reaktions-Mitteilungen (Stufe,
+  Meilenstein, Kursanstieg, Budget-Warnung, Bonus) warten bis zum Ende der
+  Ruhezeit und zählen nicht zur Stundengrenze. Der Pausen-Timer ist immer
+  exakt.
 
 ### Einstellungen und Daten
 
@@ -299,7 +403,8 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   einer Ebene stehen zusammen in einer Tabelle wie auf der ersten
   Einstellungsseite. Jeder Abschnitt hat eine Überschrift, und seine Erklärung
   liegt hinter einem „i“ neben der Überschrift oder am Ende der Zeile, die es
-  erklärt, nie in einer eigenen Zeile.
+  erklärt, nie in einer eigenen Zeile. Die Blase teilt ihren Text in Zeilen
+  (was es tut, die Regel, ein Beispiel) und setzt einige Stichworte fett.
 - Der Look ist verspielt statt kühl: runde Schrift überall, Karten mit einem
   leichten Schimmer und Schein in der Stilfarbe und ein dritter weicher
   Schein im Hintergrund. Kacheln, die etwas starten (Training anlegen,
@@ -358,6 +463,10 @@ Lifify 0.7.0 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Wischen löscht, „Konto anlegen“), Bankimport, Trade Republic, Kurzbefehle und
   Mitteilungen, Depot, Budget-Warnungen, Ampel des Notgroschens, Mitteilung zum
   Zeitraumsrückblick, Finanzsperre.
+- Kurzbefehle und Mitteilungen hat den Schalter „Nach Mitteilungen zum Import
+  auffordern“ (standardmäßig an) für den Import-Hinweis auf Home; sein „i“
+  erklärt die Regel mit einem Beispiel. Der Schalter kommt ins Finanz-Backup,
+  sobald er gesetzt ist.
 - Sicherung als JSON für die ganze App oder einen Bereich (Finanzen,
   Challenges, Gesundheit). Fotos, Übungsbilder, Kurs-Caches und Einträge im
   Schlüsselbund sind nicht enthalten.

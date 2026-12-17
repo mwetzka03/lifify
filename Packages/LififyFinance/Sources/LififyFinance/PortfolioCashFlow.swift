@@ -116,7 +116,14 @@ public enum PortfolioCashFlow {
                     lines: &lines
                 )
             } else if security {
-                appendCombinedSecurityLine(kind: kind, entry: entry, fromPortfolio: fromPortfolio, holdings: holdings, lines: &lines)
+                appendCombinedSecurityLine(
+                    kind: kind,
+                    entry: entry,
+                    fromPortfolio: fromPortfolio,
+                    holdings: holdings,
+                    entries: entries,
+                    lines: &lines
+                )
             }
         }
         return lines
@@ -171,34 +178,35 @@ public enum PortfolioCashFlow {
         }
     }
 
-    /// Adds the line of a security trade in the combined view.
+    /// Adds the line of a security trade in the combined view: only a sale's result counts.
+    ///
+    /// - Parameters:
+    ///   - kind: Income lists gains, expense lists losses.
+    ///   - entry: The transfer between the depot and an account.
+    ///   - fromPortfolio: Whether the money leaves the depot, which makes it a sale.
+    ///   - holdings: All positions, for the stock lots.
+    ///   - entries: All bookings, for the buys of a derivative.
+    ///   - lines: The list the result line is added to.
     private static func appendCombinedSecurityLine(
         kind: LedgerKind,
         entry: LedgerEntry,
         fromPortfolio: Bool,
         holdings: [PortfolioHolding],
+        entries: [LedgerEntry],
         lines: inout [Line]
     ) {
-        guard fromPortfolio, let gain = HoldingMaintenance.realizedGainCents(for: entry, holdings: holdings), gain != 0 else { return }
-        if gain > 0, kind == .income {
-            lines.append(Line(
-                id: "pnl-\(entry.id.uuidString)",
-                entry: entry,
-                title: entry.title,
-                signedCents: gain,
-                counts: true,
-                caption: Strings.Finance.priceDifference
-            ))
-        } else if gain < 0, kind == .expense {
-            lines.append(Line(
-                id: "pnl-\(entry.id.uuidString)",
-                entry: entry,
-                title: entry.title,
-                signedCents: gain,
-                counts: true,
-                caption: Strings.Finance.priceDifference
-            ))
-        }
+        guard fromPortfolio,
+              let gain = SaleResult.economics(for: entry, holdings: holdings, entries: entries)?.differenceCents,
+              gain != 0,
+              (gain > 0 && kind == .income) || (gain < 0 && kind == .expense) else { return }
+        lines.append(Line(
+            id: "pnl-\(entry.id.uuidString)",
+            entry: entry,
+            title: entry.title,
+            signedCents: gain,
+            counts: true,
+            caption: Strings.Finance.priceDifference
+        ))
     }
 
     /// Builds a line straight from a booking.

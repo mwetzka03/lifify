@@ -9,6 +9,7 @@ import SwiftUI
 struct ShortcutsSettingsView: View {
     @Query(sort: \Account.createdAt) private var accounts: [Account]
     @State private var templates: [NoticeTemplate] = NoticeTemplateStore.all()
+    @AppStorage(ImportReminders.enabledKey) private var asksToImport = true
     @State private var edited: NoticeTemplate?
     @State private var creatingFor: UUID?
 
@@ -46,6 +47,14 @@ struct ShortcutsSettingsView: View {
                 SettingLabel(title: "PayPal", detail: Strings.General.automationEmailInTheShortcutsApp)
             } header: {
                 Text(Strings.General.setup)
+            }
+            .appGlassRow()
+            Section {
+                Toggle(isOn: $asksToImport) {
+                    SettingLabel(title: Strings.General.askToImportAfterNotices, detail: Strings.General.askToImportAfterNoticesInfo)
+                }
+            } header: {
+                Text(Strings.General.importReminders)
             }
             .appGlassRow()
             if checking.isEmpty {

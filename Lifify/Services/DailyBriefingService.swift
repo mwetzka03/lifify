@@ -17,7 +17,7 @@ enum DailyBriefingService {
         guard await LififyNotifications.requestAccess() else { return }
         let calendar = Calendar.autoupdatingCurrent
         let today = calendar.startOfDay(for: Date())
-        var items: [(id: String, title: String, body: String, date: Date)] = []
+        var items: [NoticeDraft] = []
         for offset in 0..<7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
             let weekday = calendar.component(.weekday, from: day)
@@ -27,7 +27,7 @@ enum DailyBriefingService {
                   fire > Date()
             else { continue }
             let stamp = dayStamp(day, calendar: calendar)
-            items.append((
+            items.append(NoticeDraft(
                 id: "lifify.briefing.\(stamp)",
                 title: NoticeVoice.pick([
                     Strings.General.yourDayAtAGlance,
@@ -35,7 +35,8 @@ enum DailyBriefingService {
                     Strings.General.aQuickLookAtToday
                 ], seed: stamp),
                 body: body(for: day, context: context, calendar: calendar),
-                date: fire
+                wanted: fire,
+                kind: .briefing
             ))
         }
         await LififyNotifications.replaceBriefings(items)
@@ -69,7 +70,8 @@ enum DailyBriefingService {
                         items.append(ChallengeNudgeItem(
                             id: challenge.id,
                             title: challenge.title,
-                            clocks: ChallengeNudgePlan.clocks(from: linked.map(\.startDate), calendar: calendar)
+                            clocks: ChallengeNudgePlan.clocks(from: linked.map(\.startDate), calendar: calendar),
+                            isSport: challenge.category == .sport
                         ))
                     }
                 }
@@ -96,13 +98,12 @@ enum DailyBriefingService {
                 plans.append(ChallengeNudgeDay(day: day, items: items))
             }
         }
-        let nudges = ChallengeNudgePlan.requests(days: plans, now: now, calendar: calendar) + streaks
+        let nudges = ChallengeNudgePlan.requests(days: plans, now: now, calendar: calendar, rules: .current) + streaks
         await LififyNotifications.replace(
             prefix: ChallengeNudgePlan.nudgePrefix,
-            items: nudges.map { ($0.id, $0.title, $0.body, $0.fire) },
-            followsDeviceTimeZone: true
+            drafts: nudges.map { NoticeDraft(id: $0.id, title: $0.title, body: $0.body, wanted: $0.fire, kind: $0.kind) }
         )
-        var birthday: [(id: String, title: String, body: String, date: Date)] = []
+        var birthday: [NoticeDraft] = []
         if let birth = UserProfile.birth(),
            let fire = BirthdayCheer.nextFire(
                birth: birth,
@@ -111,17 +112,17 @@ enum DailyBriefingService {
                calendar: calendar
            ) {
             let year = calendar.component(.year, from: fire)
-            birthday.append((
-                "\(ChallengeNudgePlan.birthdayPrefix)\(year)",
-                BirthdayCheer.title(),
-                BirthdayCheer.body(),
-                fire
+            birthday.append(NoticeDraft(
+                id: "\(ChallengeNudgePlan.birthdayPrefix)\(year)",
+                title: BirthdayCheer.title(),
+                body: BirthdayCheer.body(),
+                wanted: fire,
+                kind: .reminder
             ))
         }
         await LififyNotifications.replace(
             prefix: ChallengeNudgePlan.birthdayPrefix,
-            items: birthday,
-            followsDeviceTimeZone: true
+            drafts: birthday
         )
     }
 
@@ -181,6 +182,7 @@ enum DailyBriefingService {
         let now = Date()
         let wanted = AbstinenceNoticePlan.ids(for: challenges, now: now)
         await LififyNotifications.cancel(matching: AbstinenceNoticePlan.isAbstinenceNotice, keeping: wanted)
+        var drafts: [NoticeDraft] = []
         for challenge in challenges where challenge.category == .abstinence && !challenge.isArchived {
             let start = challenge.startDate ?? challenge.createdAt
             let awarded = AbstinenceSettings.awarded(for: challenge.id)
@@ -189,14 +191,17 @@ enum DailyBriefingService {
                 let id = "\(challenge.id.uuidString)|\(milestone.rawValue)|\(start.timeIntervalSince1970)"
                 guard due > now else { continue }
                 let coins = MilestoneBonus.abstinenceCoins(milestone, AbstinenceSettings.difficulty(for: challenge.id))
-                LififyNotifications.schedule(
+                drafts.append(NoticeDraft(
                     id: id,
                     title: AbstinenceCheer.title(for: milestone),
                     body: AbstinenceCheer.body(challenge: challenge.title, milestone: milestone, coins: coins),
-                    at: due
-                )
+                    wanted: due,
+                    kind: .milestone,
+                    followsDeviceTimeZone: false
+                ))
             }
         }
+        await LififyNotifications.place(drafts)
     }
 
     /// Builds one day's briefing text.

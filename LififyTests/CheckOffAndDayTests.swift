@@ -11,12 +11,18 @@ extension LififyRuleTests {
     struct CheckOffAndDayTests {
         @Test func theQuestionNamesCoinsXPAndTheStreakStep() async throws {
             try await withTestStore { store in
-                let challenge = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: date(2026, 12, 1), rewardCoins: 10)
+                // The streak counts up to today, so the days are relative to it; fixed dates break once they lie in the past.
+                let calendar = Calendar.current
+                let today = calendar.startOfDay(for: AppClock.now)
+                let start = calendar.date(byAdding: .day, value: -14, to: today)!
+                let challenge = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: start, rewardCoins: 10)
                 store.context.insert(challenge)
                 StreakSettings.setEnabled(true, for: challenge.id)
-                let yesterday = ChallengeCompletion(challengeID: challenge.id, date: date(2026, 12, 13), earnedCoins: 10)
+                let yesterday = ChallengeCompletion(
+                    challengeID: challenge.id, date: calendar.date(byAdding: .day, value: -1, to: today)!, earnedCoins: 10
+                )
                 let preview = ChallengeFinish.preview(
-                    challenge: challenge, on: date(2026, 12, 14), completions: [yesterday], transactions: [], events: []
+                    challenge: challenge, on: today, completions: [yesterday], transactions: [], events: []
                 )
                 #expect(!preview.isUndo)
                 #expect(preview.coins > 0)
