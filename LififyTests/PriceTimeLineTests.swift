@@ -20,6 +20,17 @@ extension LififyRuleTests {
             return AppDate.calendar.date(from: parts) ?? .distantPast
         }
 
+        @Test func positionKeepsProviderQuoteTime() {
+            let quote = at(16, 17, 35)
+            let fetched = at(16, 22, 41)
+            #expect(MarketDataService.priceTime(quote: quote, fetchedAt: fetched) == quote)
+        }
+
+        @Test func positionFallsBackToFetchTimeWithoutQuoteTime() {
+            let fetched = at(16, 22, 41)
+            #expect(MarketDataService.priceTime(quote: nil, fetchedAt: fetched) == fetched)
+        }
+
         @Test func noKnownTimeGivesNoLine() {
             #expect(PriceTimeLine.text(oldest: nil, newest: nil) == nil)
         }

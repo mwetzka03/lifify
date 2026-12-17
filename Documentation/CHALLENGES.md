@@ -117,6 +117,10 @@
   in the iOS calendar.
 - A sport challenge with a linked training finishes only when the training
   ends, not by hand.
+- A challenge linked to a calendar event reminds at the event start ("It's
+  time"). A sport challenge reminds 15 minutes before the start instead, to
+  the minute; if that minute falls between 00:00 and 06:00, the reminder comes
+  the evening before at 20:00.
 
 ### Automatic challenges
 
@@ -459,6 +463,10 @@
   gelöscht, auch im iOS-Kalender.
 - Eine Sport-Challenge mit verknüpftem Training ist nur durch das Beenden des
   Trainings erledigt, nicht von Hand.
+- Eine Challenge mit Kalendereintrag erinnert zum Beginn des Termins („Es
+  ist soweit“). Eine Sport-Challenge erinnert stattdessen 15 Minuten vor dem
+  Beginn, auf die Minute genau; fällt diese Minute zwischen 00:00 und 06:00,
+  kommt die Erinnerung am Vorabend um 20:00.
 
 ### Automatische Challenges
 

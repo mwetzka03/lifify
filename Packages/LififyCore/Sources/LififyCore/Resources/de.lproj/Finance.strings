@@ -136,7 +136,7 @@
 "priceForecast" = "Kurs (Prognose)";
 "price" = "Kurs";
 "purchasePrice" = "Kaufkurs";
-"updated" = "Aktualisiert";
+"updated" = "Kursstand";
 "unit" = "Einheit";
 "individualPositions" = "Einzelpositionen";
 "buyMore" = "Nachkauf";

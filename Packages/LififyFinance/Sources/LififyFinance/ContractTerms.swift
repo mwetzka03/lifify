@@ -206,23 +206,25 @@ public enum ContractTermsStore {
     ///   - costs: All fixed costs.
     ///   - now: Today.
     /// - Returns: One reminder per fixed cost whose reminder day has not passed.
-    public static func reminders(costs: [FixedCost], now: Date = FinanceClock.now) -> [(id: String, title: String, body: String, date: Date)] {
+    public static func reminders(costs: [FixedCost], now: Date = FinanceClock.now) -> [NoticeDraft] {
         let terms = all()
         return costs.filter(\.isActive).compactMap { cost in
             guard let contract = terms[cost.id], let deadline = ContractRules.deadline(contract, now: now) else { return nil }
             let date = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: deadline.reminderDay) ?? deadline.reminderDay
             guard date > now else { return nil }
-            return (
+            return NoticeDraft(
                 id: "\(reminderPrefix)\(cost.id.uuidString)",
                 title: Strings.Finance.noticePeriodAhead(cost.name),
                 body: Strings.Finance.stillWantedCancelByOrThe(AppDate.numeric(deadline.lastCancelDay), AppDate.numeric(deadline.termEnd)),
-                date: date
+                wanted: date,
+                kind: .reminder,
+                followsDeviceTimeZone: false
             )
         }
     }
 
     /// Replaces the scheduled cancellation reminders.
     public static func scheduleReminders(costs: [FixedCost]) async {
-        await LififyNotifications.replace(prefix: reminderPrefix, items: reminders(costs: costs), followsDeviceTimeZone: false)
+        await LififyNotifications.replace(prefix: reminderPrefix, drafts: reminders(costs: costs))
     }
 }

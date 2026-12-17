@@ -362,7 +362,8 @@ European prices are the exchange close at 17:30, US stocks trade until 22:00,
 and Trade Republic shows live evening prices from Lang & Schwarz until 23:00,
 so in the evening Lifify and Trade Republic can differ by about 0.5 to 1 %.
 The times are a cache (`lifify.prices.oldestQuoteTime`,
-`lifify.prices.lastQuoteTime`) and are not part of the backup.
+`lifify.prices.lastQuoteTime`) and are not part of the backup. Each position's
+detail view shows its own quote time as "Price as of".
 
 ### Derivative sales
 
@@ -1611,7 +1612,8 @@ Börsenschluss um 17:30 Uhr, US-Aktien werden bis 22:00 Uhr gehandelt, und
 Trade Republic zeigt abends Live-Kurse von Lang & Schwarz bis 23:00 Uhr;
 deshalb können Lifify und Trade Republic am Abend um etwa 0,5 bis 1 %
 abweichen. Die Zeiten sind ein Cache (`lifify.prices.oldestQuoteTime`,
-`lifify.prices.lastQuoteTime`) und nicht im Backup.
+`lifify.prices.lastQuoteTime`) und nicht im Backup. Die Detailansicht jeder
+Position zeigt ihre eigene Kurszeit als „Kursstand“.
 
 ### Derivate-Verkäufe
 

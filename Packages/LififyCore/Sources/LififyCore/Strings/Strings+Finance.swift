@@ -143,6 +143,7 @@ public extension Strings {
         public static var priceForecast: String { Localizer.text("Finance", "priceForecast") }
         public static var price: String { Localizer.text("Finance", "price") }
         public static var purchasePrice: String { Localizer.text("Finance", "purchasePrice") }
+        /// Label of the time a position's price stands for (provider quote time).
         public static var updated: String { Localizer.text("Finance", "updated") }
         public static var unit: String { Localizer.text("Finance", "unit") }
         public static var individualPositions: String { Localizer.text("Finance", "individualPositions") }

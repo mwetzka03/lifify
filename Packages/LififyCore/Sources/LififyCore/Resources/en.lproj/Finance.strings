@@ -136,7 +136,7 @@
 "priceForecast" = "Price (forecast)";
 "price" = "Price";
 "purchasePrice" = "Purchase price";
-"updated" = "Updated";
+"updated" = "Price as of";
 "unit" = "Unit";
 "individualPositions" = "Individual positions";
 "buyMore" = "Buy more";

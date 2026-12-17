@@ -207,11 +207,11 @@ public enum BudgetAlertService {
         guard let message = BudgetAlerts.message(for: result.alerts),
               await LififyNotifications.requestAccess()
         else { return }
-        LififyNotifications.schedule(
+        LififyNotifications.send(
             id: "lifify.budgetAlert.\(UUID().uuidString)",
             title: message.title,
             body: message.body,
-            at: FinanceClock.now.addingTimeInterval(1)
+            route: ""
         )
     }
 

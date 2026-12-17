@@ -122,6 +122,14 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   day (`NoticeVoice`), so the same notice stays the same when it is scheduled
   again.
 
+- **When notices arrive:** all pending notices are planned together. None
+  arrive between 00:00 and 06:00; two notices are at least 30 minutes apart
+  and never more than two in an hour; most come between 14:00 and 22:00.
+  Open-challenge reminders still aim for 20:00 but spread around it. A sport
+  challenge linked to an event reminds 15 minutes before the event. The rest
+  timer and notices that answer your own action (e.g. a bonus you just earned)
+  arrive at once.
+
 ### Settings and data
 
 - Settings keep each area short and put the details on pages of their own:
@@ -363,6 +371,15 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Titel des Briefings und der Abendstups einer offenen Challenge wechseln je
   Tag zwischen mehreren Fassungen (`NoticeVoice`); dieselbe Mitteilung bleibt
   gleich, wenn sie neu geplant wird.
+
+- **Wann Mitteilungen kommen:** Alle offenen Mitteilungen werden gemeinsam
+  geplant. Zwischen 00:00 und 06:00 kommt nichts; zwei Mitteilungen liegen
+  mindestens 30 Minuten auseinander, höchstens zwei pro Stunde; die meisten
+  kommen zwischen 14:00 und 22:00. Erinnerungen an offene Challenges zielen
+  weiter auf 20:00, verteilen sich aber darum herum. Eine Sport-Challenge mit
+  Kalendereintrag erinnert 15 Minuten vor dem Termin. Der Pausen-Timer und
+  Mitteilungen auf die eigene Aktion (z. B. ein gerade verdienter Bonus)
+  kommen sofort.
 
 ### Einstellungen und Daten
 

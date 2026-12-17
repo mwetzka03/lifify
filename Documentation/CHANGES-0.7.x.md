@@ -8,9 +8,43 @@
 
 #### Overview
 
-Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a setting for the opening mode), adds a confirmation before shop purchases and a refund for them in the Wallet, shows the muscle group in running workouts, rounds their exercise cards, asks before a workout is cancelled from the X, and suggests weights by one rule, offers the evening wrap-up from 20:00 to 03:00, shows the span of the depot's price times, adds short animations across the app, books bought knock-outs as purchases, makes the rest timer heard over music and in the background, lets rewards be bought by time, keeps typed rebalancing targets, reloads depot prices on return, orders the next training by rested muscles, lets later levels take longer, prices the abstinence exception by the whole run, shows the result of derivative sales, asks for an import after bank notices, gives challenges a priority that orders the list, puts the shop's exceptions and streak freezes in collapsed sections with gradient reward colours, and reads the info bubbles in lines with bold key words.
+Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a setting for the opening mode), adds a confirmation before shop purchases and a refund for them in the Wallet, shows the muscle group in running workouts, rounds their exercise cards, asks before a workout is cancelled from the X, and suggests weights by one rule, offers the evening wrap-up from 20:00 to 03:00, shows the span of the depot's price times, spreads notifications one by one over the afternoon and evening, adds short animations across the app, books bought knock-outs as purchases, makes the rest timer heard over music and in the background, lets rewards be bought by time, keeps typed rebalancing targets, reloads depot prices on return, orders the next training by rested muscles, lets later levels take longer, prices the abstinence exception by the whole run, shows the result of derivative sales, asks for an import after bank notices, gives challenges a priority that orders the list, puts the shop's exceptions and streak freezes in collapsed sections with gradient reward colours, and reads the info bubbles in lines with bold key words.
 
 #### All changes
+
+- **Notifications arrive one by one, mostly in the afternoon.** Before, all
+  open-challenge reminders ("Waiting for its check") were set for 20:00 and
+  arrived together. One planner (`NoticeSchedule`, LififyCore) now places all
+  pending notices together:
+  - None arrives between 00:00 and 06:00; a notice that would fall there moves
+    to 06:00 or later.
+  - At least 30 minutes lie between two notices, and at most two within any 60
+    minutes, across all kinds (briefing, challenge reminders, streak warnings,
+    bonuses, contract and birthday notices, review).
+  - Most come between 14:00 and 22:00. A notice wanted outside that span moves
+    into it; only notices with a natural morning time (birthday, contract
+    notice) may stay between 06:00 and 22:00.
+  - A sport challenge linked to a calendar event reminds 15 minutes before the
+    event start, to the minute. If that minute falls between 00:00 and 06:00,
+    the reminder comes the evening before at 20:00.
+  - Fixed times: the rest timer of a running workout and notices that answer
+    the person's own action (bonuses, level and milestone notices, budget
+    warnings, price rises) are never planned or moved; a burst of them is
+    spaced by 10 seconds. A time the person chose (briefing, event start) is
+    kept and moves 30 minutes later only when it collides with another notice.
+  - When a day is full, reminders that only matter on their day are dropped,
+    least important first (streak warning, open challenge, day summary).
+    Bonuses, reviews, and reminders roll over to the next day, up to two days.
+  - The daily evening wrap-up keeps the person's own time; other notices keep
+    their distance from it.
+
+  Every new or re-planned notice is planned together with all pending ones, so
+  the limits hold across kinds. Each planned notice carries its kind and
+  wanted time (`lifify.noticeKind`, `lifify.noticeWanted`), so a re-plan stays
+  stable. *Storage:* none; notification content only, no database, setting, or
+  backup change. *Tests:* `NoticeScheduleTests` (quiet hours, spacing, two per
+  hour, 14 to 22 window, sport before event, rollover, drop priority, rest
+  timer untouched, burst spacing).
 
 - **Home: header, budget, and calendar rearranged; Week is the default mode.**
   Home shows the large title "Overview" and below it one tile: "Welcome back,
@@ -195,10 +229,16 @@ Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a
   `lifify.prices.lastQuoteTime`. It is not a setting, not in the backup, and
   needs no schema change or migration. Until the first refresh after the
   update the line stays hidden; a refresh that gives no times keeps the
-  previous values. *Tests:* `PriceTimeLineTests` (same minute, same day,
-  different days, one time, reversed arguments, empty cache, refresh keeps
-  oldest and newest, refresh without times keeps the previous ones);
-  `LanguageFileTests` and `InfoTextTests`.
+  previous values. The detail view of a position shows "Price as of" with the
+  provider's quote time (Yahoo Finance `regularMarketTime`) instead of the
+  moment the refresh ran. A position's stored `updatedAt` now holds that
+  quote time; without one (manual price, provider gives no time) it keeps the
+  fetch time, and edits, trades, and imports still set it to now. Type and
+  backup slot stay, so no migration. *Tests:* `PriceTimeLineTests` (quote
+  time kept, fetch time as fallback, same minute, same day, different days, one time,
+  reversed arguments, empty cache, refresh keeps oldest and newest, refresh
+  without times keeps the previous ones; a position's quote time and the
+  fetch-time fallback); `LanguageFileTests` and `InfoTextTests`.
 
 - **Depot prices load again when the app returns.** Prices were loaded only
   on a cold launch, by the button, and after a Trade Republic sync, so an app
@@ -996,9 +1036,49 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster, Einstellung für den Startmodus), setzt vor Shop-Käufen eine Bestätigung und erlaubt deren Rückgabe im Wallet, zeigt im laufenden Training die Muskelgruppe, rundet die Übungskarten, fragt vor dem Abbrechen am X nach und schlägt Gewichte nach einer Regel vor, bietet den Tagesabschluss von 20:00 bis 3:00 an, zeigt die Spanne der Depot-Kurszeiten, ergänzt kurze Animationen in der ganzen App, bucht gekaufte Knock-outs als Käufe, lässt den Pausen-Timer über Musik und im Hintergrund hören, lässt Belohnungen nach Zeit kaufen, behält eingetippte Rebalancing-Ziele, lädt Depotkurse bei der Rückkehr neu, richtet das nächste Training nach erholten Muskeln, lässt spätere Level länger dauern, kostet die Abstinenz-Ausnahme nach dem ganzen Lauf, zeigt das Ergebnis von Derivate-Verkäufen, fordert nach Bankmitteilungen zum Import auf, gibt Challenges eine Priorität, die die Liste ordnet, legt Shop-Ausnahmen und Streak-Freezes in zugeklappte Abschnitte mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
+Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster, Einstellung für den Startmodus), setzt vor Shop-Käufen eine Bestätigung und erlaubt deren Rückgabe im Wallet, zeigt im laufenden Training die Muskelgruppe, rundet die Übungskarten, fragt vor dem Abbrechen am X nach und schlägt Gewichte nach einer Regel vor, bietet den Tagesabschluss von 20:00 bis 3:00 an, zeigt die Spanne der Depot-Kurszeiten, verteilt Mitteilungen einzeln über Nachmittag und Abend, ergänzt kurze Animationen in der ganzen App, bucht gekaufte Knock-outs als Käufe, lässt den Pausen-Timer über Musik und im Hintergrund hören, lässt Belohnungen nach Zeit kaufen, behält eingetippte Rebalancing-Ziele, lädt Depotkurse bei der Rückkehr neu, richtet das nächste Training nach erholten Muskeln, lässt spätere Level länger dauern, kostet die Abstinenz-Ausnahme nach dem ganzen Lauf, zeigt das Ergebnis von Derivate-Verkäufen, fordert nach Bankmitteilungen zum Import auf, gibt Challenges eine Priorität, die die Liste ordnet, legt Shop-Ausnahmen und Streak-Freezes in zugeklappte Abschnitte mit Verlaufsfarben für Belohnungen, und die Infoblasen lesen sich in Zeilen mit fetten Stichworten.
 
 #### Alle Änderungen
+
+- **Mitteilungen kommen einzeln und meist nachmittags.** Bisher waren alle
+  Erinnerungen an offene Challenges („Wartet auf Haken“) auf 20:00 gelegt und
+  kamen gleichzeitig. Jetzt plant ein gemeinsamer Planer (`NoticeSchedule`,
+  LififyCore) alle offenen Mitteilungen zusammen:
+  - Zwischen 00:00 und 06:00 kommt nichts; eine Mitteilung, die dorthin fiele,
+    rückt auf 06:00 oder später.
+  - Zwischen zwei Mitteilungen liegen mindestens 30 Minuten, innerhalb von 60
+    Minuten höchstens zwei, über alle Arten hinweg (Briefing,
+    Challenge-Erinnerungen, Serien-Warnungen, Boni, Vertrags- und
+    Geburtstagshinweis, Rückblick).
+  - Die meisten kommen zwischen 14:00 und 22:00. Eine Mitteilung, die
+    außerhalb gewünscht ist, rückt in diesen Bereich; nur Hinweise mit
+    natürlicher Morgenzeit (Geburtstag, Vertragshinweis) dürfen zwischen 06:00
+    und 22:00 bleiben.
+  - Eine Sport-Challenge mit Kalendereintrag erinnert 15 Minuten vor dem
+    Beginn des Termins, auf die Minute genau. Fällt diese Minute zwischen
+    00:00 und 06:00, kommt die Erinnerung am Vorabend um 20:00.
+  - Feste Zeiten: Der Pausen-Timer eines laufenden Trainings und Mitteilungen,
+    die auf eine eigene Aktion reagieren (Boni, Level- und
+    Meilenstein-Hinweise, Budget-Warnungen, Preiserhöhungen), werden nie
+    geplant oder verschoben; mehrere davon hintereinander kommen im Abstand
+    von 10 Sekunden. Eine selbst gewählte Zeit (Briefing, Beginn eines
+    Termins) bleibt; sie rückt nur in 30-Minuten-Schritten nach hinten, wenn
+    sie mit einer anderen Mitteilung kollidiert.
+  - Ist ein Tag voll, entfallen Erinnerungen, die nur an ihrem Tag zählen, die
+    unwichtigste zuerst (Serien-Warnung, offene Challenge, Tagesbilanz). Boni,
+    Rückblicke und Erinnerungen rutschen auf den nächsten Tag, bis zu zwei
+    Tage.
+  - Der tägliche Abend-Rückblick behält die eigene Zeit des Nutzers; andere
+    Mitteilungen halten Abstand zu ihm.
+
+  Jede neue oder neu geplante Mitteilung wird zusammen mit allen offenen
+  geplant, die Grenzen gelten also über alle Arten hinweg. Jede geplante
+  Mitteilung trägt Art und Wunschzeit im Inhalt (`lifify.noticeKind`,
+  `lifify.noticeWanted`), eine Neuplanung bleibt dadurch stabil. *Speicher:*
+  keiner; nur Mitteilungsinhalt, keine Datenbank-, Einstellungs- oder
+  Backup-Änderung. *Tests:* `NoticeScheduleTests` (Ruhezeit, Abstand, zwei pro
+  Stunde, Fenster 14 bis 22, Sport vor Termin, Verschiebung in den Folgetag,
+  Reihenfolge bei vollem Tag, Pausen-Timer unberührt, Abstand bei Serien).
 
 - **Home: Kopfbereich, Budget und Kalender neu geordnet; Woche ist der
   Standard.** Home zeigt den großen Titel „Übersicht“ und darunter eine
@@ -1193,15 +1273,22 @@ Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster
   werden bis 22:00 Uhr gehandelt; die eine Zeit ließ vermuten, alle Kurse
   stammten aus demselben Moment, das ist nicht so. *Auswirkung:* Die Zeile
   zeigt die echte Spanne der Kurse. Am Abend können die Werte um etwa 0,5 bis
-  1 % von Trade Republic abweichen; die Erklärung im „i“ sagt das. *Speicher:*
-  Neuer Cache-Wert `lifify.prices.oldestQuoteTime` in den eigenen Defaults der
-  App, neben `lifify.prices.lastQuoteTime`. Keine Einstellung, nicht im
-  Backup, keine Schemaänderung, keine Migration. Bis zur ersten Aktualisierung
-  nach dem Update bleibt die Zeile ausgeblendet; eine Aktualisierung ohne
-  Zeiten behält die bisherigen Werte. *Tests:* `PriceTimeLineTests` (gleiche
-  Minute, gleicher Tag, verschiedene Tage, eine Zeit, vertauschte Argumente,
-  leerer Cache, Aktualisierung behält älteste und neueste Zeit, Aktualisierung
-  ohne Zeiten behält die bisherigen); `LanguageFileTests` und `InfoTextTests`.
+  1 % von Trade Republic abweichen; die Erklärung im „i“ sagt das. Die
+  Detailansicht einer Position zeigt „Kursstand“ mit der Kurszeit des
+  Anbieters (Yahoo Finance `regularMarketTime`) statt des Abrufzeitpunkts.
+  Das gespeicherte Feld `updatedAt` einer Position hält jetzt diese Kurszeit;
+  ohne sie (manueller Kurs, Anbieter ohne Zeit) bleibt die Abrufzeit, und
+  Bearbeiten, Käufe und Importe setzen es weiter auf jetzt. Typ und
+  Backup-Platz bleiben, daher keine Migration. *Speicher:* Neuer Cache-Wert
+  `lifify.prices.oldestQuoteTime` in den eigenen Defaults der App, neben
+  `lifify.prices.lastQuoteTime`. Keine Einstellung, nicht im Backup, keine
+  Schemaänderung, keine Migration. Bis zur ersten Aktualisierung nach dem
+  Update bleibt die Zeile ausgeblendet; eine Aktualisierung ohne Zeiten behält
+  die bisherigen Werte. *Tests:* `PriceTimeLineTests` (Kurszeit bleibt,
+  Abrufzeit als Ersatz, gleiche Minute, gleicher Tag, verschiedene Tage, eine Zeit, vertauschte Argumente, leerer
+  Cache, Aktualisierung behält älteste und neueste Zeit, Aktualisierung ohne
+  Zeiten behält die bisherigen; Kurszeit je Position mit Abrufzeit als
+  Ersatz); `LanguageFileTests` und `InfoTextTests`.
 
 - **Depotkurse laden bei der Rückkehr in die App neu.** Kurse luden nur beim
   Kaltstart, über den Knopf und nach einem Trade-Republic-Abgleich, also

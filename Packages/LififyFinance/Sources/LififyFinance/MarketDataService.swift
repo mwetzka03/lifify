@@ -435,9 +435,18 @@ public enum MarketDataService {
             if item.holding.currentPriceCents != item.priceCents {
                 item.holding.currentPriceCents = item.priceCents
             }
-            item.holding.updatedAt = now
+            item.holding.updatedAt = priceTime(quote: item.quoteTime, fetchedAt: now)
         }
         try? context.save()
+    }
+
+    /// The time a position's price stands for: the provider's quote time, or the
+    /// fetch time when the provider gives none.
+    ///
+    /// Since 0.7.1 a position's `updatedAt` holds this time, so the detail view shows
+    /// how current the price is rather than when the refresh ran.
+    public static func priceTime(quote: Date?, fetchedAt: Date) -> Date {
+        quote ?? fetchedAt
     }
 
     /// Gives savings plans that only carry an ISIN the fund's name from Yahoo Finance.

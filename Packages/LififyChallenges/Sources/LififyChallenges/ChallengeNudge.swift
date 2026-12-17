@@ -18,12 +18,15 @@ public struct ChallengeNudgeRequest: Equatable, Identifiable {
     public var title: String
     public var body: String
     public var fire: Date
+    /// What the reminder is for; the planner moves it by this kind.
+    public var kind: NoticeKind
 
-    public init(id: String, title: String, body: String, fire: Date) {
+    public init(id: String, title: String, body: String, fire: Date, kind: NoticeKind = .openChallenge) {
         self.id = id
         self.title = title
         self.body = body
         self.fire = fire
+        self.kind = kind
     }
 }
 
@@ -46,9 +49,19 @@ public struct ChallengeNudgeItem: Equatable, Identifiable {
     /// Replaces the plain evening reminder, for example with the day's calories.
     public var eveningTitle: String?
     public var eveningBody: String?
+    /// A sport challenge: its clock reminder comes shortly before the linked event, not at its start.
+    public var isSport: Bool
 
     /// Creates an item. Without an own evening text the reminder says the challenge is open.
-    public init(id: UUID, title: String, clocks: [NudgeClock], eveningTitle: String? = nil, eveningBody: String? = nil) {
+    public init(
+        id: UUID,
+        title: String,
+        clocks: [NudgeClock],
+        eveningTitle: String? = nil,
+        eveningBody: String? = nil,
+        isSport: Bool = false
+    ) {
+        self.isSport = isSport
         self.id = id
         self.title = title
         self.clocks = clocks
@@ -64,6 +77,8 @@ public enum ChallengeNudgePlan {
     public static let birthdayPrefix = "lifify.birthday."
     public static let evening = NudgeClock(hour: 20, minute: 0)
     public static let streakHour = 18
+    /// How long before its linked event a sport reminder comes.
+    public static let sportLeadMinutes = 15
 
     /// Lists the distinct times of the given starts.
     public static func clocks(from starts: [Date], calendar: Calendar) -> [NudgeClock] {
@@ -107,23 +122,51 @@ public enum ChallengeNudgePlan {
                         id: "\(nudgePrefix)evening.\(item.id.uuidString).\(stamp)",
                         title: item.eveningTitle ?? openTitle(seed: stamp + item.title),
                         body: item.eveningBody ?? openBody(item.title, seed: stamp + item.title),
-                        fire: fire
+                        fire: fire,
+                        kind: item.eveningTitle == nil ? .openChallenge : .daySummary
                     ))
                 }
                 var seen: Set<NudgeClock> = []
                 for clock in item.clocks where clock != evening && seen.insert(clock).inserted {
-                    guard let fire = fire(on: plan.day, clock: clock, calendar: calendar), fire > now else { continue }
-                    let time = String(format: "%02d:%02d", clock.hour, clock.minute)
-                    result.append(ChallengeNudgeRequest(
-                        id: "\(nudgePrefix)clock.\(item.id.uuidString).\(stamp).\(clock.hour).\(clock.minute)",
-                        title: Strings.Challenges.itSTime,
-                        body: Strings.Challenges.isUpAtStartNowSmile(item.title, time),
-                        fire: fire
-                    ))
+                    guard let start = fire(on: plan.day, clock: clock, calendar: calendar),
+                          let request = clockRequest(item, clock: clock, start: start, stamp: stamp, now: now, calendar: calendar)
+                    else { continue }
+                    result.append(request)
                 }
             }
         }
         return result
+    }
+
+    /// The reminder of a linked event: at its start, or for sport shortly before it.
+    ///
+    /// A sport reminder whose lead time falls into the quiet hours 00:00 to 06:00 comes the evening before instead.
+    private static func clockRequest(
+        _ item: ChallengeNudgeItem,
+        clock: NudgeClock,
+        start: Date,
+        stamp: String,
+        now: Date,
+        calendar: Calendar
+    ) -> ChallengeNudgeRequest? {
+        var time = start
+        var kind = NoticeKind.userTimed
+        if item.isSport {
+            time = start.addingTimeInterval(-Double(sportLeadMinutes) * 60)
+            kind = .beforeEvent
+            if NoticeSchedule.quietHours.contains(calendar.component(.hour, from: time)) {
+                time = calendar.date(byAdding: .day, value: -1, to: start).flatMap { fire(on: $0, clock: evening, calendar: calendar) } ?? time
+                kind = .openChallenge
+            }
+        }
+        guard time > now else { return nil }
+        return ChallengeNudgeRequest(
+            id: "\(nudgePrefix)clock.\(item.id.uuidString).\(stamp).\(clock.hour).\(clock.minute)",
+            title: Strings.Challenges.itSTime,
+            body: Strings.Challenges.isUpAtStartNowSmile(item.title, String(format: "%02d:%02d", clock.hour, clock.minute)),
+            fire: time,
+            kind: kind
+        )
     }
 
     /// Weeks run Monday through Sunday, the same split the streak uses.
@@ -163,7 +206,8 @@ public enum ChallengeNudgePlan {
             id: "\(nudgePrefix)streak.\(id.uuidString).\(dayStamp(date, calendar: calendar))",
             title: Strings.Challenges.yourStreakIsWobbling,
             body: Strings.Challenges.inARowOneCheckToday(title, streak),
-            fire: fire
+            fire: fire,
+            kind: .streakWarning
         )
     }
 
