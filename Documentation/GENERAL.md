@@ -122,13 +122,16 @@ Lifify 0.7.1 is a local iPhone app for money, challenges, and health. It needs n
   day (`NoticeVoice`), so the same notice stays the same when it is scheduled
   again.
 
-- **When notices arrive:** all pending notices are planned together. None
-  arrive between 00:00 and 06:00; two notices are at least 30 minutes apart
-  and never more than two in an hour; most come between 14:00 and 22:00.
-  Open-challenge reminders still aim for 20:00 but spread around it. A sport
-  challenge linked to an event reminds 15 minutes before the event. The rest
-  timer and notices that answer your own action (e.g. a bonus you just earned)
-  arrive at once.
+- **When notices arrive:** all pending notices are planned together, one by
+  one and evenly spaced, at most N per hour (default 2), mostly between 14:00
+  and 22:00. Quiet hours (default 00:00 to 06:00, may cross midnight) and the
+  hourly limit (1 to 4) are set in Settings > General > Notifications > "Quiet
+  hours and pace". The morning briefing and the evening wrap-up are delivered
+  exactly at the time you set, also inside the quiet hours. Open-challenge
+  reminders still aim for 20:00 but spread around it. A sport challenge linked
+  to an event reminds 15 minutes before the event. Reaction notices (level,
+  milestone, price rise, budget alert, bonus) wait until the quiet hours end
+  and do not count toward the hourly limit. The rest timer is always exact.
 
 ### Settings and data
 
@@ -373,13 +376,17 @@ Lifify 0.7.1 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   gleich, wenn sie neu geplant wird.
 
 - **Wann Mitteilungen kommen:** Alle offenen Mitteilungen werden gemeinsam
-  geplant. Zwischen 00:00 und 06:00 kommt nichts; zwei Mitteilungen liegen
-  mindestens 30 Minuten auseinander, höchstens zwei pro Stunde; die meisten
-  kommen zwischen 14:00 und 22:00. Erinnerungen an offene Challenges zielen
-  weiter auf 20:00, verteilen sich aber darum herum. Eine Sport-Challenge mit
-  Kalendereintrag erinnert 15 Minuten vor dem Termin. Der Pausen-Timer und
-  Mitteilungen auf die eigene Aktion (z. B. ein gerade verdienter Bonus)
-  kommen sofort.
+  geplant, einzeln und gleichmäßig verteilt, höchstens N pro Stunde (Standard
+  2), meist zwischen 14:00 und 22:00. Ruhezeit (Standard 00:00 bis 06:00,
+  auch über Mitternacht) und Stundengrenze (1 bis 4) stellst du unter
+  Einstellungen > Allgemein > Mitteilungen > „Ruhezeit und Takt“ ein.
+  Morgenbriefing und Abend-Rückblick kommen exakt zur eingestellten Zeit, auch
+  in der Ruhezeit. Erinnerungen an offene Challenges zielen weiter auf 20:00,
+  verteilen sich aber darum herum. Eine Sport-Challenge mit Kalendereintrag
+  erinnert 15 Minuten vor dem Termin. Reaktions-Mitteilungen (Stufe,
+  Meilenstein, Kursanstieg, Budget-Warnung, Bonus) warten bis zum Ende der
+  Ruhezeit und zählen nicht zur Stundengrenze. Der Pausen-Timer ist immer
+  exakt.
 
 ### Einstellungen und Daten
 

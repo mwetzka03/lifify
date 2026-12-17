@@ -155,6 +155,90 @@ extension LififyRuleTests {
             #expect(reminder.kind == .userTimed)
         }
 
+        @Test func theBriefingIsNeverMovedEvenOnACollision() {
+            let briefing = NoticeSchedule.Item(id: "briefing", kind: .briefing, wanted: time(11, 8))
+            let event = NoticeSchedule.Item(id: "event", kind: .userTimed, wanted: time(11, 8))
+            let sport = NoticeSchedule.Item(id: "sport", kind: .beforeEvent, wanted: time(11, 8, 10))
+            let result = plan([event, sport, briefing])
+            #expect(result.times["briefing"] == time(11, 8))
+            #expect(result.times["event"] != time(11, 8))
+        }
+
+        @Test func aBriefingInTheQuietHoursStillArrivesAtItsTime() {
+            let briefing = NoticeSchedule.Item(id: "briefing", kind: .briefing, wanted: time(11, 5))
+            #expect(plan([briefing]).times["briefing"] == time(11, 5))
+        }
+
+        @Test func aReactionInTheQuietHoursWaitsForTheirEnd() {
+            let rules = NoticeRules.standard
+            let result = NoticeSchedule.immediate(now: time(11, 3), nextFree: .distantPast, rules: rules, calendar: calendar)
+            #expect(result.fire == time(11, 6))
+            let second = NoticeSchedule.immediate(now: time(11, 3), nextFree: result.nextFree, rules: rules, calendar: calendar)
+            #expect(second.fire == time(11, 6).addingTimeInterval(NoticeSchedule.immediateSpacing))
+        }
+
+        @Test func aReactionOutsideTheQuietHoursIsImmediate() {
+            let result = NoticeSchedule.immediate(now: time(11, 15), nextFree: .distantPast, rules: .standard, calendar: calendar)
+            #expect(result.fire == time(11, 15))
+        }
+
+        @Test func quietHoursMayCrossMidnight() {
+            let rules = NoticeRules(quietStart: 22, quietEnd: 7, perHour: 2)
+            #expect(rules.isQuiet(hour: 23) && rules.isQuiet(hour: 3) && !rules.isQuiet(hour: 7) && !rules.isQuiet(hour: 21))
+            let late = NoticeSchedule.immediate(now: time(10, 23), nextFree: .distantPast, rules: rules, calendar: calendar)
+            #expect(late.fire == time(11, 7))
+            let night = NoticeSchedule.immediate(now: time(11, 3), nextFree: .distantPast, rules: rules, calendar: calendar)
+            #expect(night.fire == time(11, 7))
+            let reminder = NoticeSchedule.Item(id: "r", kind: .userTimed, wanted: time(10, 23))
+            let planned = NoticeSchedule.plan([reminder], now: now, calendar: calendar, rules: rules)
+            #expect(planned.times["r"] == time(11, 7))
+        }
+
+        @Test func equalStartAndEndMeansNoQuietHours() {
+            let rules = NoticeRules(quietStart: 5, quietEnd: 5, perHour: 2)
+            #expect((0..<24).allSatisfy { !rules.isQuiet(hour: $0) })
+            #expect(rules.quietEnd(after: now, calendar: calendar) == nil)
+        }
+
+        @Test func aCapOfOneSpacesNoticesAnHourApart() {
+            let rules = NoticeRules(quietStart: 0, quietEnd: 6, perHour: 1)
+            let result = NoticeSchedule.plan(evenings(4), now: now, calendar: calendar, rules: rules)
+            let sorted = result.times.values.sorted()
+            #expect(sorted.count == 4)
+            for pair in zip(sorted, sorted.dropFirst()) { #expect(pair.1.timeIntervalSince(pair.0) >= 3600) }
+        }
+
+        @Test func aCapOfFourAllowsFourWithinAnHour() {
+            let rules = NoticeRules(quietStart: 0, quietEnd: 6, perHour: 4)
+            let result = NoticeSchedule.plan(evenings(8), now: now, calendar: calendar, rules: rules)
+            let sorted = result.times.values.sorted()
+            #expect(sorted.count == 8)
+            #expect(sorted[3].timeIntervalSince(sorted[0]) < 3600)
+            for pair in zip(sorted, sorted.dropFirst()) { #expect(pair.1.timeIntervalSince(pair.0) >= 15 * 60) }
+            for index in 0..<(sorted.count - 4) { #expect(sorted[index + 4].timeIntervalSince(sorted[index]) >= 3600) }
+        }
+
+        @Test func rulesPullValuesIntoRange() {
+            let rules = NoticeRules(quietStart: -3, quietEnd: 40, perHour: 9)
+            #expect(rules.quietStart == 0 && rules.quietEnd == 23 && rules.perHour == 4)
+        }
+
+        @Test func storedRulesDefaultToToday() async throws {
+            try await withTestStore { store in
+                #expect(NoticeRules.current == .standard)
+                store.defaults.set(22, forKey: NoticeRules.quietStartKey)
+                store.defaults.set(7, forKey: NoticeRules.quietEndKey)
+                store.defaults.set(3, forKey: NoticeRules.perHourKey)
+                #expect(NoticeRules.current == NoticeRules(quietStart: 22, quietEnd: 7, perHour: 3))
+            }
+        }
+
+        @MainActor @Test func theLimitsGoIntoTheBackup() {
+            for key in [NoticeRules.quietStartKey, NoticeRules.quietEndKey, NoticeRules.perHourKey] {
+                #expect(BackupDefaults.appKeys.contains(key))
+            }
+        }
+
         @Test func theRestTimerIsNotAPlannedKind() {
             #expect(NoticeKind.restTimer.placement == .untouched)
             #expect(NoticeKind.reaction.placement == .untouched)

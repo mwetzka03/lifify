@@ -465,3 +465,11 @@
 "homeOverview" = "Übersicht";
 "homeStartView" = "Ansicht auf Home";
 "homeStartViewInfo" = "Legt fest, in welcher Ansicht Home sich öffnet: **Tag**, **Woche** oder **Monat**.\nWechselst du auf Home die Ansicht, ändert das diese Einstellung nicht; sie gilt erst beim nächsten Öffnen von Home.\n**Beispiel:** Mit **Woche** öffnet Home den Wochenstreifen mit dem heutigen Tag.";
+"noticeLimits" = "Ruhezeit und Takt";
+"noticeLimitsInfo" = "Legt fest, wann Lifify dir keine Mitteilungen schickt und wie viele pro Stunde ankommen.\nMitteilungen kommen immer **einzeln** und hauptsächlich zwischen **14 und 22 Uhr**; dieses Fenster ist fest.\n**Ausnahme:** Die Uhrzeit, die du selbst für den **Morgenbericht** oder den **Tagesrückblick** wählst, gilt immer, auch in der Ruhezeit.";
+"quietHoursFrom" = "Ruhezeit ab";
+"quietHoursFromInfo" = "Ab dieser Uhrzeit kommen keine Mitteilungen mehr.\nDie Ruhezeit darf über Mitternacht gehen, zum Beispiel **22 bis 7 Uhr**. Sind Beginn und Ende gleich, gibt es keine Ruhezeit.\nStandard: **00:00 bis 06:00 Uhr**.";
+"quietHoursUntil" = "Ruhezeit bis";
+"quietHoursUntilInfo" = "Ab dieser Uhrzeit dürfen wieder Mitteilungen kommen.\nMitteilungen, die auf eine Aktion von dir reagieren (Stufe, Meilenstein, Kursanstieg, Budget-Warnung), warten in der Ruhezeit und kommen zu dieser Uhrzeit, einzeln im Abstand von Sekunden.\n**Beispiel:** Ruhezeit bis **7 Uhr**: Ein Level-Up um 3 Uhr erscheint um 7:00 Uhr.";
+"noticesPerHour" = "Mitteilungen pro Stunde";
+"noticesPerHourInfo" = "Wie viele geplante Mitteilungen höchstens innerhalb einer Stunde ankommen, **1 bis 4**. Sie kommen gleichmäßig verteilt: bei 2 im Abstand von 30 Minuten, bei 1 im Abstand von 60 Minuten.\nMitteilungen, die sofort auf eine Aktion von dir reagieren, und der Pausentimer zählen nicht mit.\nStandard: **2**.";

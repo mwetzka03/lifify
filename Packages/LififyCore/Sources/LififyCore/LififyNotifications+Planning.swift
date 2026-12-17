@@ -53,11 +53,11 @@ final class NoticeGate {
         }
     }
 
-    /// Reserves the next free moment for an immediate notice and returns how long to wait.
-    func reserveImmediateDelay(now: Date = Date()) -> TimeInterval {
-        let result = NoticeSchedule.stagger(now: now, nextFree: nextImmediate)
+    /// Reserves the next free moment for an immediate notice and returns when to deliver it.
+    func reserveImmediate(now: Date = Date(), rules: NoticeRules, calendar: Calendar = .autoupdatingCurrent) -> Date {
+        let result = NoticeSchedule.immediate(now: now, nextFree: nextImmediate, rules: rules, calendar: calendar)
         nextImmediate = result.nextFree
-        return result.delay
+        return result.fire
     }
 }
 
@@ -75,9 +75,63 @@ extension NoticeSchedule {
         let start = max(now, nextFree)
         return (start.timeIntervalSince(now), start.addingTimeInterval(immediateSpacing))
     }
+
+    /// When a notice that reacts to the person is delivered: at once, or at the end of the quiet hours.
+    ///
+    /// Such notices stay outside the hourly cap but are still spaced, also after the quiet hours.
+    ///
+    /// - Parameters:
+    ///   - now: The current time.
+    ///   - nextFree: The first moment the last immediate notice has made free.
+    ///   - rules: The person's quiet hours.
+    ///   - calendar: The calendar whose zone defines the hours.
+    /// - Returns: The delivery time, and the new first free moment.
+    public static func immediate(now: Date, nextFree: Date, rules: NoticeRules, calendar: Calendar) -> (fire: Date, nextFree: Date) {
+        var start = now
+        if rules.isQuiet(hour: calendar.component(.hour, from: now)), let end = rules.quietEnd(after: now, calendar: calendar) {
+            start = end
+        }
+        let result = stagger(now: start, nextFree: nextFree)
+        return (start.addingTimeInterval(result.delay), result.nextFree)
+    }
+}
+
+extension NoticeRules {
+    public nonisolated static let quietStartKey = "lifify.quietStartHour"
+    public nonisolated static let quietEndKey = "lifify.quietEndHour"
+    public nonisolated static let perHourKey = "lifify.noticesPerHour"
+
+    /// The limits the person set; a missing value keeps today's behavior.
+    public nonisolated static var current: NoticeRules {
+        let store = AppDefaults.store
+        func value(_ key: String, _ fallback: Int) -> Int { store.object(forKey: key) as? Int ?? fallback }
+        return NoticeRules(
+            quietStart: value(quietStartKey, standard.quietStart),
+            quietEnd: value(quietEndKey, standard.quietEnd),
+            perHour: value(perHourKey, standard.perHour)
+        )
+    }
 }
 
 extension LififyNotifications {
+    /// The trigger of a notice that reacts to the person: none for now, a calendar time after the quiet hours.
+    ///
+    /// Bursts are spaced by ten seconds, also at the end of the quiet hours.
+    static func immediateTrigger(now: Date = Date()) -> UNNotificationTrigger? {
+        let calendar = Calendar.autoupdatingCurrent
+        let fire = NoticeGate.shared.reserveImmediate(now: now, rules: .current, calendar: calendar)
+        let delay = fire.timeIntervalSince(now)
+        guard delay >= 1 else { return nil }
+        if delay < 120 { return UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false) }
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fire)
+        return UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+    }
+
+    /// Plans every pending notice again, for example after the person changed the limits.
+    public static func replan() async {
+        await place([])
+    }
+
     /// The content field that holds the kind of a planned notice.
     static let kindKey = "lifify.noticeKind"
     /// The content field that holds the time a planned notice wanted, so a re-plan starts from it.
@@ -118,7 +172,7 @@ extension LififyNotifications {
                 break
             }
         }
-        let plan = NoticeSchedule.plan(items, occupied: occupied, now: now, calendar: .autoupdatingCurrent)
+        let plan = NoticeSchedule.plan(items, occupied: occupied, now: now, calendar: .autoupdatingCurrent, rules: .current)
         for draft in drafts {
             if let time = plan.times[draft.id] { add(draft, at: time) }
         }

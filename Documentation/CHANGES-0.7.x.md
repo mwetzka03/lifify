@@ -16,22 +16,33 @@ Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a
   open-challenge reminders ("Waiting for its check") were set for 20:00 and
   arrived together. One planner (`NoticeSchedule`, LififyCore) now places all
   pending notices together:
-  - None arrives between 00:00 and 06:00; a notice that would fall there moves
-    to 06:00 or later.
-  - At least 30 minutes lie between two notices, and at most two within any 60
-    minutes, across all kinds (briefing, challenge reminders, streak warnings,
-    bonuses, contract and birthday notices, review).
-  - Most come between 14:00 and 22:00. A notice wanted outside that span moves
-    into it; only notices with a natural morning time (birthday, contract
-    notice) may stay between 06:00 and 22:00.
+  - No notice arrives during the quiet hours. They default to 00:00 to 06:00
+    and may cross midnight; a notice that would fall into them moves to their
+    end or later.
+  - Quiet hours and the hourly limit are adjustable in Settings > General >
+    Notifications > "Quiet hours and pace": quiet from and until (full hours;
+    equal values mean no quiet hours) and notices per hour (1 to 4, default 2).
+    Changing a setting plans all pending notices again.
+  - At least 60 / N minutes lie between two planned notices, and at most N
+    within any 60 minutes (N is the notices-per-hour setting; by default 30
+    minutes and two per hour), across all kinds (briefing, challenge reminders,
+    streak warnings, bonuses, contract and birthday notices, review). Reaction
+    notices do not count toward this limit.
+  - Most come between 14:00 and 22:00; this window stays fixed. A notice
+    wanted outside that span moves into it; only notices with a natural
+    morning time (birthday, contract notice) may stay between 06:00 and 22:00.
   - A sport challenge linked to a calendar event reminds 15 minutes before the
-    event start, to the minute. If that minute falls between 00:00 and 06:00,
-    the reminder comes the evening before at 20:00.
-  - Fixed times: the rest timer of a running workout and notices that answer
-    the person's own action (bonuses, level and milestone notices, budget
-    warnings, price rises) are never planned or moved; a burst of them is
-    spaced by 10 seconds. A time the person chose (briefing, event start) is
-    kept and moves 30 minutes later only when it collides with another notice.
+    event start, to the minute. If that minute falls into the quiet hours, the
+    reminder comes the evening before at 20:00.
+  - Fixed times: the briefing and the daily evening wrap-up are delivered
+    exactly at the time the person set, also inside the quiet hours. They are
+    never moved, but they keep their slot so other notices keep their
+    distance. The rest timer of a running workout stays exact. The start of a
+    linked event can still be nudged by the planner.
+  - Reaction notices (bonuses, level and milestone notices, budget warnings,
+    price rises) answer the person's own action. Sent during quiet hours, they
+    wait and arrive when the quiet hours end (calendar time), spaced 10 seconds
+    apart; they stay outside the hourly limit.
   - When a day is full, reminders that only matter on their day are dropped,
     least important first (streak warning, open challenge, day summary).
     Bonuses, reviews, and reminders roll over to the next day, up to two days.
@@ -39,12 +50,23 @@ Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a
     their distance from it.
 
   Every new or re-planned notice is planned together with all pending ones, so
-  the limits hold across kinds. Each planned notice carries its kind and
-  wanted time (`lifify.noticeKind`, `lifify.noticeWanted`), so a re-plan stays
-  stable. *Storage:* none; notification content only, no database, setting, or
-  backup change. *Tests:* `NoticeScheduleTests` (quiet hours, spacing, two per
-  hour, 14 to 22 window, sport before event, rollover, drop priority, rest
-  timer untouched, burst spacing).
+  the limits hold across kinds. Each planned notice carries its kind and wanted
+  time in its content (`lifify.noticeKind`, `lifify.noticeWanted`), so a
+  re-plan stays stable.
+
+  *Why:* the person's own times must hold, reactions at night disturbed, and
+  the limits are personal. *Effect:* with the defaults nothing changes except
+  that the briefing is never moved and night-time reactions wait until 06:00.
+
+  *Storage:* new keys `lifify.quietStartHour`, `lifify.quietEndHour`, and
+  `lifify.noticesPerHour` (defaults equal the former behavior), part of the
+  entire-app backup (`BackupDefaults.appKeys`). No database change.
+
+  *Tests:* `NoticeScheduleTests` (briefing never moves, reaction waits for the
+  end of quiet hours, window across midnight, cap 1 and 4, defaults, backup key
+  list, and quiet hours, spacing, two per hour, 14 to 22 window, sport before
+  event, rollover, drop priority, rest timer untouched, burst spacing) and the
+  existing `BackupCompletenessTests` round trip, which seeds every app key.
 
 - **Home: header, budget, and calendar rearranged; Week is the default mode.**
   Home shows the large title "Overview" and below it one tile: "Welcome back,
@@ -1044,26 +1066,34 @@ Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster
   Erinnerungen an offene Challenges („Wartet auf Haken“) auf 20:00 gelegt und
   kamen gleichzeitig. Jetzt plant ein gemeinsamer Planer (`NoticeSchedule`,
   LififyCore) alle offenen Mitteilungen zusammen:
-  - Zwischen 00:00 und 06:00 kommt nichts; eine Mitteilung, die dorthin fiele,
-    rückt auf 06:00 oder später.
-  - Zwischen zwei Mitteilungen liegen mindestens 30 Minuten, innerhalb von 60
-    Minuten höchstens zwei, über alle Arten hinweg (Briefing,
+  - In der Ruhezeit kommt nichts. Sie ist standardmäßig 00:00 bis 06:00 und
+    darf über Mitternacht gehen; eine Mitteilung, die dorthin fiele, rückt auf
+    deren Ende oder später.
+  - Ruhezeit und Stundengrenze sind unter Einstellungen > Allgemein >
+    Mitteilungen > „Ruhezeit und Takt“ einstellbar: Ruhezeit ab und bis (volle
+    Stunden; gleiche Werte heißen keine Ruhezeit) und Mitteilungen pro Stunde
+    (1 bis 4, Standard 2). Eine Änderung plant alle offenen Mitteilungen neu.
+  - Zwischen zwei geplanten Mitteilungen liegen mindestens 60 / N Minuten,
+    innerhalb von 60 Minuten höchstens N (N ist die Einstellung; standardmäßig
+    30 Minuten und zwei pro Stunde), über alle Arten hinweg (Briefing,
     Challenge-Erinnerungen, Serien-Warnungen, Boni, Vertrags- und
-    Geburtstagshinweis, Rückblick).
-  - Die meisten kommen zwischen 14:00 und 22:00. Eine Mitteilung, die
-    außerhalb gewünscht ist, rückt in diesen Bereich; nur Hinweise mit
-    natürlicher Morgenzeit (Geburtstag, Vertragshinweis) dürfen zwischen 06:00
-    und 22:00 bleiben.
-  - Eine Sport-Challenge mit Kalendereintrag erinnert 15 Minuten vor dem
-    Beginn des Termins, auf die Minute genau. Fällt diese Minute zwischen
-    00:00 und 06:00, kommt die Erinnerung am Vorabend um 20:00.
-  - Feste Zeiten: Der Pausen-Timer eines laufenden Trainings und Mitteilungen,
-    die auf eine eigene Aktion reagieren (Boni, Level- und
-    Meilenstein-Hinweise, Budget-Warnungen, Preiserhöhungen), werden nie
-    geplant oder verschoben; mehrere davon hintereinander kommen im Abstand
-    von 10 Sekunden. Eine selbst gewählte Zeit (Briefing, Beginn eines
-    Termins) bleibt; sie rückt nur in 30-Minuten-Schritten nach hinten, wenn
-    sie mit einer anderen Mitteilung kollidiert.
+    Geburtstagshinweis, Rückblick). Reaktions-Mitteilungen zählen nicht dazu.
+  - Die meisten kommen zwischen 14:00 und 22:00; dieses Fenster bleibt fest.
+    Eine Mitteilung, die außerhalb gewünscht ist, rückt in diesen Bereich; nur
+    Hinweise mit natürlicher Morgenzeit (Geburtstag, Vertragshinweis) dürfen
+    zwischen 06:00 und 22:00 bleiben.
+  - Eine Sport-Challenge mit Kalendereintrag erinnert 15 Minuten vor dem Beginn
+    des Termins, auf die Minute genau. Fällt diese Minute in die Ruhezeit,
+    kommt die Erinnerung am Vorabend um 20:00.
+  - Feste Zeiten: Briefing und Abend-Rückblick kommen exakt zur eingestellten
+    Zeit, auch in der Ruhezeit. Sie werden nie verschoben, halten aber ihren
+    Platz, damit andere Mitteilungen Abstand halten. Der Pausen-Timer eines
+    laufenden Trainings bleibt exakt. Der Start eines verknüpften Termins darf
+    der Planer weiter leicht verschieben.
+  - Reaktions-Mitteilungen (Boni, Level- und Meilenstein-Hinweise,
+    Budget-Warnungen, Preiserhöhungen) antworten auf die eigene Aktion. In der
+    Ruhezeit warten sie und kommen zu deren Ende (Kalenderzeit), im Abstand von
+    10 Sekunden; sie bleiben außerhalb der Stundengrenze.
   - Ist ein Tag voll, entfallen Erinnerungen, die nur an ihrem Tag zählen, die
     unwichtigste zuerst (Serien-Warnung, offene Challenge, Tagesbilanz). Boni,
     Rückblicke und Erinnerungen rutschen auf den nächsten Tag, bis zu zwei
@@ -1074,11 +1104,24 @@ Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster
   Jede neue oder neu geplante Mitteilung wird zusammen mit allen offenen
   geplant, die Grenzen gelten also über alle Arten hinweg. Jede geplante
   Mitteilung trägt Art und Wunschzeit im Inhalt (`lifify.noticeKind`,
-  `lifify.noticeWanted`), eine Neuplanung bleibt dadurch stabil. *Speicher:*
-  keiner; nur Mitteilungsinhalt, keine Datenbank-, Einstellungs- oder
-  Backup-Änderung. *Tests:* `NoticeScheduleTests` (Ruhezeit, Abstand, zwei pro
+  `lifify.noticeWanted`), eine Neuplanung bleibt dadurch stabil.
+
+  *Warum:* Die eigene gewählte Zeit muss gelten; Reaktionen nachts störten; die
+  Grenzen sind persönlich. *Wirkung:* Mit Standardwerten ändert sich nur, dass
+  das Briefing nie verschoben wird und Reaktionen in der Nacht bis 06:00
+  warten.
+
+  *Speicher:* neue Schlüssel `lifify.quietStartHour`, `lifify.quietEndHour`
+  und `lifify.noticesPerHour` (Standard wie bisher), im Gesamt-Backup
+  (`BackupDefaults.appKeys`). Keine Datenbankänderung.
+
+  *Tests:* `NoticeScheduleTests` (Briefing wird nie verschoben, Reaktion wartet
+  bis zum Ende der Ruhezeit, Fenster über Mitternacht, Grenze 1 und 4,
+  Standardwerte, Backup-Schlüsselliste, dazu Ruhezeit, Abstand, zwei pro
   Stunde, Fenster 14 bis 22, Sport vor Termin, Verschiebung in den Folgetag,
-  Reihenfolge bei vollem Tag, Pausen-Timer unberührt, Abstand bei Serien).
+  Reihenfolge bei vollem Tag, Pausen-Timer unberührt, Abstand bei Serien) und
+  die bestehende Rundreise in `BackupCompletenessTests`, die jeden App-Schlüssel
+  setzt.
 
 - **Home: Kopfbereich, Budget und Kalender neu geordnet; Woche ist der
   Standard.** Home zeigt den großen Titel „Übersicht“ und darunter eine

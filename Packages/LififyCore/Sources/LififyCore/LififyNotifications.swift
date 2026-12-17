@@ -220,15 +220,14 @@ public enum LififyNotifications {
     /// Sends a notification that reacts to the person's own action. A tap opens the given route.
     ///
     /// Several of them in a burst are spaced by ten seconds so they arrive one by one.
+    /// During the quiet hours the notice waits and arrives when they end.
     public static func send(id: String, title: String, body: String, route: String) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
         content.userInfo = [NotificationRoute.key: route]
-        let delay = NoticeGate.shared.reserveImmediateDelay()
-        let trigger = delay >= 1 ? UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false) : nil
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: nil)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: immediateTrigger()), withCompletionHandler: nil)
     }
 
     /// Schedules a notice every day at a wall-clock time; a tap opens the given route.
@@ -273,7 +272,7 @@ public enum LififyNotifications {
         await cancel(idPrefix: briefingPrefix)
     }
 
-    /// Hands a notification to the system. Without a date it is delivered at once.
+    /// Hands a notification to the system. Without a date it is delivered at once, or after the quiet hours.
     ///
     /// - Parameters:
     ///   - id: The notification identifier.
@@ -297,7 +296,7 @@ public enum LififyNotifications {
             let parts = NotificationTiming.components(for: date, followsDeviceTimeZone: followsDeviceTimeZone)
             trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
         } else {
-            trigger = nil
+            trigger = immediateTrigger()
         }
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)

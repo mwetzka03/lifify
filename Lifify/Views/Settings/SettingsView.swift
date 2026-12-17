@@ -264,12 +264,20 @@ private struct NotificationSettingsView: View {
             }
             .appGlassRow()
             EveningWrapUpSection()
+            NoticeLimitsSection { Task { await replanNotices() } }
         }
         .onChange(of: briefingEnabled) { Task { await DailyBriefingService.refresh(context: context) } }
         .onChange(of: briefingRevision) { Task { await DailyBriefingService.refresh(context: context) } }
         .appGlassList()
         .navigationTitle(Strings.General.notifications)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Plans every pending notice again after the quiet hours or the hourly cap changed.
+    private func replanNotices() async {
+        await DailyBriefingService.refresh(context: context)
+        await DailyBriefingService.scheduleFollowUps(context: context)
+        await LififyNotifications.replan()
     }
 
     /// Binds a weekday's briefing time.

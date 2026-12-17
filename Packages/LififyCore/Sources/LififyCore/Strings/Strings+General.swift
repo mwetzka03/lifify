@@ -452,5 +452,13 @@ public extension Strings {
         public static var homeOverview: String { Localizer.text("General", "homeOverview") }
         public static var homeStartView: String { Localizer.text("General", "homeStartView") }
         public static var homeStartViewInfo: String { Localizer.text("General", "homeStartViewInfo") }
+        public static var noticeLimits: String { Localizer.text("General", "noticeLimits") }
+        public static var noticeLimitsInfo: String { Localizer.text("General", "noticeLimitsInfo") }
+        public static var quietHoursFrom: String { Localizer.text("General", "quietHoursFrom") }
+        public static var quietHoursFromInfo: String { Localizer.text("General", "quietHoursFromInfo") }
+        public static var quietHoursUntil: String { Localizer.text("General", "quietHoursUntil") }
+        public static var quietHoursUntilInfo: String { Localizer.text("General", "quietHoursUntilInfo") }
+        public static var noticesPerHour: String { Localizer.text("General", "noticesPerHour") }
+        public static var noticesPerHourInfo: String { Localizer.text("General", "noticesPerHourInfo") }
     }
 }

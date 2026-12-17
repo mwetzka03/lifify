@@ -60,7 +60,10 @@ enum BackupDefaults {
         EveningWrapUp.enabledKey,
         EveningWrapUp.hourKey,
         EveningWrapUp.minuteKey,
-        HomeCalendarMode.defaultKey
+        HomeCalendarMode.defaultKey,
+        NoticeRules.quietStartKey,
+        NoticeRules.quietEndKey,
+        NoticeRules.perHourKey
     ]
 
     private static let revisionKeys = [

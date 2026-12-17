@@ -465,3 +465,11 @@
 "homeOverview" = "Overview";
 "homeStartView" = "Home view";
 "homeStartViewInfo" = "Sets which view Home opens in: **Day**, **Week**, or **Month**.\nSwitching the view on Home does not change this setting; it only applies the next time Home opens.\n**Example:** With **Week**, Home opens on the week strip with today selected.";
+"noticeLimits" = "Quiet hours and pace";
+"noticeLimitsInfo" = "Sets when Lifify sends you no notices and how many arrive per hour.\nNotices always arrive **one by one** and mostly between **2 pm and 10 pm**; this window is fixed.\n**Exception:** The time you choose yourself for the **morning briefing** or the **evening wrap-up** always applies, also inside the quiet hours.";
+"quietHoursFrom" = "Quiet from";
+"quietHoursFromInfo" = "From this hour on, no notices arrive.\nThe quiet hours may cross midnight, for example **10 pm to 7 am**. When start and end are equal, there are no quiet hours.\nDefault: **12 am to 6 am**.";
+"quietHoursUntil" = "Quiet until";
+"quietHoursUntilInfo" = "From this hour on, notices may arrive again.\nNotices that react to something you did (level, milestone, price rise, budget alert) wait during the quiet hours and arrive at this hour, one by one a few seconds apart.\n**Example:** Quiet until **7 am**: a level-up at 3 am appears at 7:00 am.";
+"noticesPerHour" = "Notices per hour";
+"noticesPerHourInfo" = "How many planned notices may arrive within one hour at most, **1 to 4**. They are spread evenly: 30 minutes apart at 2, 60 minutes apart at 1.\nNotices that react at once to something you did, and the rest timer, do not count.\nDefault: **2**.";

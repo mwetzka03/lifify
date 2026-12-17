@@ -36,7 +36,7 @@ enum DailyBriefingService {
                 ], seed: stamp),
                 body: body(for: day, context: context, calendar: calendar),
                 wanted: fire,
-                kind: .userTimed
+                kind: .briefing
             ))
         }
         await LififyNotifications.replaceBriefings(items)
@@ -98,7 +98,7 @@ enum DailyBriefingService {
                 plans.append(ChallengeNudgeDay(day: day, items: items))
             }
         }
-        let nudges = ChallengeNudgePlan.requests(days: plans, now: now, calendar: calendar) + streaks
+        let nudges = ChallengeNudgePlan.requests(days: plans, now: now, calendar: calendar, rules: .current) + streaks
         await LififyNotifications.replace(
             prefix: ChallengeNudgePlan.nudgePrefix,
             drafts: nudges.map { NoticeDraft(id: $0.id, title: $0.title, body: $0.body, wanted: $0.fire, kind: $0.kind) }

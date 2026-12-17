@@ -112,7 +112,7 @@ public enum ChallengeNudgePlan {
     }
 
     /// One evening nudge, plus each linked clock that is not the same minute.
-    public static func requests(days: [ChallengeNudgeDay], now: Date, calendar: Calendar) -> [ChallengeNudgeRequest] {
+    public static func requests(days: [ChallengeNudgeDay], now: Date, calendar: Calendar, rules: NoticeRules = .standard) -> [ChallengeNudgeRequest] {
         var result: [ChallengeNudgeRequest] = []
         for plan in days {
             let stamp = dayStamp(plan.day, calendar: calendar)
@@ -129,7 +129,7 @@ public enum ChallengeNudgePlan {
                 var seen: Set<NudgeClock> = []
                 for clock in item.clocks where clock != evening && seen.insert(clock).inserted {
                     guard let start = fire(on: plan.day, clock: clock, calendar: calendar),
-                          let request = clockRequest(item, clock: clock, start: start, stamp: stamp, now: now, calendar: calendar)
+                          let request = clockRequest(item, clock: clock, start: start, stamp: stamp, now: now, calendar: calendar, rules: rules)
                     else { continue }
                     result.append(request)
                 }
@@ -140,21 +140,22 @@ public enum ChallengeNudgePlan {
 
     /// The reminder of a linked event: at its start, or for sport shortly before it.
     ///
-    /// A sport reminder whose lead time falls into the quiet hours 00:00 to 06:00 comes the evening before instead.
+    /// A sport reminder whose lead time falls into the person's quiet hours (default 00:00 to 06:00) comes the evening before instead.
     private static func clockRequest(
         _ item: ChallengeNudgeItem,
         clock: NudgeClock,
         start: Date,
         stamp: String,
         now: Date,
-        calendar: Calendar
+        calendar: Calendar,
+        rules: NoticeRules
     ) -> ChallengeNudgeRequest? {
         var time = start
         var kind = NoticeKind.userTimed
         if item.isSport {
             time = start.addingTimeInterval(-Double(sportLeadMinutes) * 60)
             kind = .beforeEvent
-            if NoticeSchedule.quietHours.contains(calendar.component(.hour, from: time)) {
+            if rules.isQuiet(hour: calendar.component(.hour, from: time)) {
                 time = calendar.date(byAdding: .day, value: -1, to: start).flatMap { fire(on: $0, clock: evening, calendar: calendar) } ?? time
                 kind = .openChallenge
             }

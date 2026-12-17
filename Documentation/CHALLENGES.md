@@ -119,8 +119,8 @@
   ends, not by hand.
 - A challenge linked to a calendar event reminds at the event start ("It's
   time"). A sport challenge reminds 15 minutes before the start instead, to
-  the minute; if that minute falls between 00:00 and 06:00, the reminder comes
-  the evening before at 20:00.
+  the minute; if that minute falls into the quiet hours (by default 00:00 to
+  06:00), the reminder comes the evening before at 20:00.
 
 ### Automatic challenges
 
@@ -465,8 +465,8 @@
   Trainings erledigt, nicht von Hand.
 - Eine Challenge mit Kalendereintrag erinnert zum Beginn des Termins („Es
   ist soweit“). Eine Sport-Challenge erinnert stattdessen 15 Minuten vor dem
-  Beginn, auf die Minute genau; fällt diese Minute zwischen 00:00 und 06:00,
-  kommt die Erinnerung am Vorabend um 20:00.
+  Beginn, auf die Minute genau; fällt diese Minute in die Ruhezeit
+  (standardmäßig 00:00 bis 06:00), kommt die Erinnerung am Vorabend um 20:00.
 
 ### Automatische Challenges
 
