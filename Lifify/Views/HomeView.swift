@@ -68,6 +68,12 @@ struct HomeView: View {
                 let _ = developerMode
                 let _ = developerDay
                 let _ = birthRaw
+                // Own title instead of the large navigation title: the system bar
+                // leaves too much room above it on Home.
+                Text(Strings.General.homeOverview)
+                    .font(.largeTitle.bold())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
                 welcomeBox(homePopups)
                 if let birth = UserProfile.birth(), BirthdayBonus.isBirthday(birth, on: AppClock.now) {
                     Label(
@@ -89,7 +95,7 @@ struct HomeView: View {
                         .background(Color.orange.opacity(0.16), in: Capsule())
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                HomeSectionTitle(title: Strings.General.budget, systemImage: "wallet.pass.fill", tint: style.secondaryAccent)
+                HomeSectionTitle(title: Strings.General.budget, systemImage: "wallet.pass.fill", tint: style.accent)
                 let snapshot = budget
                 NavigationLink {
                     BudgetBreakdownView()
@@ -117,7 +123,7 @@ struct HomeView: View {
         }
         .appGlassCanvas()
         .navigationTitle(Strings.General.homeOverview)
-        .navigationBarTitleDisplayMode(.large)
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             ChallengeService.commitFreezes(for: challenges, completions: completions, events: calendarEvents, on: AppClock.now)
             AbstinenceService.settle(context: context)

@@ -69,15 +69,16 @@ Version 0.7.1 rearranges the Home header and calendar (week strip, month grid, a
   existing `BackupCompletenessTests` round trip, which seeds every app key.
 
 - **Home: header, budget, and calendar rearranged; Week is the default mode.**
-  Home shows the large title "Overview" and below it one tile: "Welcome back,
+  Home shows its own large title "Home" (DE "Übersicht") close to the top,
+  without the system bar's extra space, and below it one tile: "Welcome back,
   <first name>" with the level and, when there are any, the notices (import
   reminder, evening wrap-up, freeze, rewards). The large period label (salary
   period or month) and the two chevron arrows are gone; `HomePeriodTitle` and
   its tests are removed. The setting "salary period / calendar month" is
   unchanged and still drives the budget. Below the tile come two areas, each
-  with its own small title and symbol: "Budget" (card in the style's second
-  colour) and "Calendar" (mode picker, strip or grid, day card; accent
-  colour). The budget card sits above the calendar again. *Navigation without
+  with its own small title and symbol in the accent colour: "Budget" (card
+  in the style's second colour) and "Calendar" (mode picker, strip or grid,
+  day card). The budget card sits above the calendar again. *Navigation without
   arrows:* in day mode a swipe on the day card changes the day with the same
   directional slide (Reduce Motion: fade), and a tap on the weekday and date
   title jumps back to today. The week strip and the month grid change week and
@@ -1124,15 +1125,17 @@ Version 0.7.1 gestaltet Home und seinen Kalender neu (Wochenleiste, Monatsraster
   setzt.
 
 - **Home: Kopfbereich, Budget und Kalender neu geordnet; Woche ist der
-  Standard.** Home zeigt den großen Titel „Übersicht“ und darunter eine
+  Standard.** Home zeigt einen eigenen großen Titel „Übersicht“ (EN „Home“)
+  nah am oberen Rand, ohne den zusätzlichen Abstand der Systemleiste, und
+  darunter eine
   Kachel: „Willkommen zurück, <Vorname>“ mit dem Level und, falls vorhanden,
   den Mitteilungen (Import-Erinnerung, Tagesabschluss, Freeze, Belohnungen).
   Das große Zeitraum-Label (Gehaltsperiode oder Monat) und die zwei Pfeile
   entfallen; `HomePeriodTitle` und seine Tests sind entfernt. Die Einstellung
   „Gehaltsperiode / Kalendermonat“ bleibt unverändert und steuert weiter das
-  Budget. Darunter zwei Bereiche mit eigener kleiner Überschrift und Symbol:
-  „Budget“ (Karte in der zweiten Farbe des Stils) und „Kalender“ (Auswahl des
-  Modus, Streifen oder Raster, Tageskarte; Akzentfarbe). Die Budgetkarte steht
+  Budget. Darunter zwei Bereiche mit eigener kleiner Überschrift und Symbol
+  in der Akzentfarbe: „Budget“ (Karte in der zweiten Farbe des Stils) und
+  „Kalender“ (Auswahl des Modus, Streifen oder Raster, Tageskarte). Die Budgetkarte steht
   wieder über dem Kalender. *Navigation ohne Pfeile:* Im Tagesmodus wechselt
   ein Wisch auf der Tageskarte den Tag mit derselben Schiebe-Animation
   (Bewegung reduzieren: Einblenden); ein Tipp auf den Wochentag und das Datum
