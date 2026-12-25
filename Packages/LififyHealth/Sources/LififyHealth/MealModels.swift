@@ -18,6 +18,8 @@ public final class StoredMeal {
     public var nutrientsData: Data
     public var kindRaw: String
     public var chargeID: UUID?
+    /// The meal's id in Yummai. Optional, so stores from 0.7.1 open with it empty.
+    public var yummaiID: String?
 
     /// Stores a meal.
     public init(_ meal: MealRecord) {
@@ -33,6 +35,7 @@ public final class StoredMeal {
         nutrientsData = (try? JSONEncoder().encode(meal.nutrients)) ?? Data("{}".utf8)
         kindRaw = meal.kindRaw
         chargeID = meal.chargeID
+        yummaiID = meal.yummaiID
     }
 
     /// Copies a meal's values.
@@ -48,6 +51,7 @@ public final class StoredMeal {
         nutrientsData = (try? JSONEncoder().encode(meal.nutrients)) ?? Data("{}".utf8)
         kindRaw = meal.kindRaw
         chargeID = meal.chargeID
+        yummaiID = meal.yummaiID
     }
 
     public var meal: MealRecord {
@@ -62,7 +66,8 @@ public final class StoredMeal {
             status: MealStatus(rawValue: statusRaw) ?? .draft,
             photoName: photoName,
             nutrients: (try? JSONDecoder().decode([String: Double].self, from: nutrientsData)) ?? [:],
-            chargeID: chargeID
+            chargeID: chargeID,
+            yummaiID: yummaiID
         )
         record.kindRaw = kindRaw
         return record

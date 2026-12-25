@@ -76,6 +76,38 @@ enum LififySchemaV3: VersionedSchema {
         ]
     }
 
+    /// The meal as stored up to 0.7.1, frozen so those stores can still be opened.
+    /// Versions 3 to 10 share it. Version 11 adds `yummaiID`.
+    @Model
+    final class StoredMeal {
+        @Attribute(.unique) var mealID: UUID
+        var dayKey: String
+        var title: String
+        var note: String
+        var correction: String
+        var createdAt: Date
+        var sourceRaw: String
+        var statusRaw: String
+        var photoName: String?
+        var nutrientsData: Data
+        var kindRaw: String
+        var chargeID: UUID?
+
+        /// Creates a stored meal with the columns of 0.7.1.
+        init(mealID: UUID = UUID(), dayKey: String, title: String, sourceRaw: String = "manual") {
+            self.mealID = mealID
+            self.dayKey = dayKey
+            self.title = title
+            note = ""
+            correction = ""
+            createdAt = .now
+            self.sourceRaw = sourceRaw
+            statusRaw = "confirmed"
+            nutrientsData = Data("{}".utf8)
+            kindRaw = "balanced"
+        }
+    }
+
     /// The challenge as stored up to 0.5.5, frozen so those stores can still be opened.
     /// Versions 2 and 3 share it. `groupID` is the column that version 4 removes.
     @Model
@@ -215,13 +247,23 @@ enum LififySchemaV10: VersionedSchema {
     }
 }
 
+/// Version 11 adds the optional Yummai id of a meal (`StoredMeal.yummaiID`, empty for every old meal).
+/// The stage is lightweight: the new column is empty in every existing row.
+enum LififySchemaV11: VersionedSchema {
+    static let versionIdentifier = Schema.Version(11, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        let frozen = ObjectIdentifier(LififySchemaV3.StoredMeal.self)
+        return LififySchemaV10.models.filter { ObjectIdentifier($0) != frozen } + [LififyHealth.StoredMeal.self]
+    }
+}
+
 /// The schema the app opens. Tests use it too.
-typealias LififySchemaCurrent = LififySchemaV10
+typealias LififySchemaCurrent = LififySchemaV11
 
 /// The upgrade path between all stored schema versions.
 enum LififyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self, LififySchemaV9.self, LififySchemaV10.self]
+        [LififySchemaV1.self, LififySchemaV2.self, LififySchemaV3.self, LififySchemaV4.self, LififySchemaV5.self, LififySchemaV6.self, LififySchemaV7.self, LififySchemaV8.self, LififySchemaV9.self, LififySchemaV10.self, LififySchemaV11.self]
     }
 
     static var stages: [MigrationStage] {
@@ -239,7 +281,8 @@ enum LififyMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: LififySchemaV6.self, toVersion: LififySchemaV7.self),
             .lightweight(fromVersion: LififySchemaV7.self, toVersion: LififySchemaV8.self),
             .lightweight(fromVersion: LififySchemaV8.self, toVersion: LififySchemaV9.self),
-            .lightweight(fromVersion: LififySchemaV9.self, toVersion: LififySchemaV10.self)
+            .lightweight(fromVersion: LififySchemaV9.self, toVersion: LififySchemaV10.self),
+            .lightweight(fromVersion: LififySchemaV10.self, toVersion: LififySchemaV11.self)
         ]
     }
 

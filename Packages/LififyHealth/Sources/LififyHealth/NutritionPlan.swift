@@ -271,6 +271,8 @@ public enum MealKind: String, Codable, CaseIterable, Identifiable, Sendable {
 public enum MealSource: String, Codable {
     case manual
     case photo
+    /// Read from Yummai. Such a meal is read-only in Lifify and is only replaced by the next sync.
+    case yummai
 }
 
 /// Whether a meal is confirmed.
@@ -293,6 +295,11 @@ public struct MealRecord: Codable, Identifiable, Equatable {
     public var nutrients: [String: Double]
     public var kindRaw: String
     public var chargeID: UUID?
+    /// The id of the meal in Yummai. Nil for every meal entered in Lifify.
+    public var yummaiID: String?
+
+    /// Yummai meals are only read in Lifify. They change when the sync replaces them.
+    public var isReadOnly: Bool { source == .yummai }
 
     public var kind: MealKind {
         get { MealKind.resolved(kindRaw) }
@@ -311,7 +318,8 @@ public struct MealRecord: Codable, Identifiable, Equatable {
         photoName: String? = nil,
         nutrients: [String: Double] = [:],
         kind: MealKind = .balanced,
-        chargeID: UUID? = nil
+        chargeID: UUID? = nil,
+        yummaiID: String? = nil
     ) {
         self.id = id
         self.dayKey = dayKey
@@ -325,6 +333,7 @@ public struct MealRecord: Codable, Identifiable, Equatable {
         self.nutrients = nutrients
         self.kindRaw = kind.rawValue
         self.chargeID = chargeID
+        self.yummaiID = yummaiID
     }
 
     /// Returns the amount of a nutrient.
@@ -334,7 +343,7 @@ public struct MealRecord: Codable, Identifiable, Equatable {
 
     /// The stored field names.
     private enum CodingKeys: String, CodingKey {
-        case id, dayKey, title, note, correction, createdAt, source, status, photoName, nutrients, kindRaw, chargeID
+        case id, dayKey, title, note, correction, createdAt, source, status, photoName, nutrients, kindRaw, chargeID, yummaiID
     }
 
     /// Decodes a meal. Fields missing from older versions get defaults.
@@ -352,6 +361,7 @@ public struct MealRecord: Codable, Identifiable, Equatable {
         nutrients = try box.decodeIfPresent([String: Double].self, forKey: .nutrients) ?? [:]
         kindRaw = try box.decodeIfPresent(String.self, forKey: .kindRaw) ?? MealKind.balanced.rawValue
         chargeID = try box.decodeIfPresent(UUID.self, forKey: .chargeID)
+        yummaiID = try box.decodeIfPresent(String.self, forKey: .yummaiID)
     }
 
     /// Encodes a meal.
@@ -369,6 +379,7 @@ public struct MealRecord: Codable, Identifiable, Equatable {
         try box.encode(nutrients, forKey: .nutrients)
         try box.encode(kindRaw, forKey: .kindRaw)
         try box.encodeIfPresent(chargeID, forKey: .chargeID)
+        try box.encodeIfPresent(yummaiID, forKey: .yummaiID)
     }
 }
 

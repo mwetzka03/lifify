@@ -224,6 +224,17 @@ the keychain on this device. It is not in backups and it is not logged.
 There is no Lifify account and no Lifify server for this. If the request
 fails, the photo stays, and the person can fill the values by hand.
 
+### Meals from Yummai
+
+With a Yummai key saved (Keychain, outside backups), the app loads the Yummai
+nutrition diary when it opens and keeps its meals in line with it. Yummai
+meals are read-only in Lifify; a meal deleted in Yummai disappears at the next
+sync, and meals entered by hand or by photo are never touched. The first start
+day is the day after the last older meal (at most 93 days back, at most today)
+and is stored; each opening loads from six days before the last sync, in blocks
+of at most 93 days. Only status 200 with `truncated` false replaces meals.
+The rules are in `YummaiSync` (LififyHealth).
+
 ### Which API the app calls
 
 The app calls Google **Gemini 2.5 Flash** at
@@ -475,6 +486,18 @@ steht. Der Schlüssel bleibt im Schlüsselbund auf diesem Gerät. Er steht nicht
 in Sicherungen und nicht in Protokollen. Dafür gibt es kein Lifify-Konto und
 keinen Lifify-Server. Schlägt die Anfrage fehl, bleibt das Foto, und die
 Person kann die Werte von Hand setzen.
+
+### Mahlzeiten aus Yummai
+
+Ist ein Yummai-Schlüssel gespeichert (Schlüsselbund, nicht in Sicherungen),
+lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch und gleicht ihre
+Mahlzeiten damit ab. Yummai-Mahlzeiten sind in Lifify nur lesbar; eine in
+Yummai gelöschte Mahlzeit verschwindet beim nächsten Abgleich, und Mahlzeiten
+von Hand oder per Foto bleiben unberührt. Das erste Startdatum ist der Tag nach
+der letzten alten Mahlzeit (höchstens 93 Tage zurück, höchstens heute) und wird
+gespeichert; jedes Öffnen lädt ab sechs Tage vor dem letzten Abgleich, in
+Blöcken von höchstens 93 Tagen. Nur Status 200 mit `truncated` false ersetzt
+Mahlzeiten. Die Regeln stehen in `YummaiSync` (LififyHealth).
 
 ### Welche API die App aufruft
 

@@ -4,7 +4,7 @@
 
 ## English
 
-Lifify 0.7.1 is a local iPhone app for finance, challenges, and training. It
+Lifify 0.7.2 is a local iPhone app for finance, challenges, and training. It
 is built with SwiftUI and SwiftData, and it needs neither a backend nor a user
 account. German and English, and light, dark, and system appearance, can be
 switched in Settings. Style adds Green, Blue, Bordeaux, Violet, and Brass, each with
@@ -13,7 +13,7 @@ wash and the same card fill, and it keeps its tile arrangement. Positive
 amounts stay green and negative amounts stay red. The links under More are
 a step larger than the tile titles.
 
-What the app can do and how it works is in the Documentation folder: [GENERAL.md](Documentation/GENERAL.md) (home, widgets, Siri, notifications, settings, data), [FINANCE.md](Documentation/FINANCE.md), [CHALLENGES.md](Documentation/CHALLENGES.md), and [HEALTH.md](Documentation/HEALTH.md) (training, steps, nutrition). What changed in 0.7.0 and 0.7.1 is in [CHANGES-0.7.x.md](Documentation/CHANGES-0.7.x.md). What changed in 0.6.0 is in [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md). What changed in 0.5.5 is in [CHANGES-0.5.5.md](Documentation/CHANGES-0.5.5.md). What changed in 0.4.0 is in [CHANGES-0.4.0.md](Documentation/CHANGES-0.4.0.md). What changed in 0.3.0 is in [CHANGES-0.3.0.md](Documentation/CHANGES-0.3.0.md). Each file is in English and German. How changes, checks, and the visual style are kept is in [CLAUDE.md](CLAUDE.md).
+What the app can do and how it works is in the Documentation folder: [GENERAL.md](Documentation/GENERAL.md) (home, widgets, Siri, notifications, settings, data), [FINANCE.md](Documentation/FINANCE.md), [CHALLENGES.md](Documentation/CHALLENGES.md), and [HEALTH.md](Documentation/HEALTH.md) (training, steps, nutrition). What changed in 0.7.0, 0.7.1, and 0.7.2 is in [CHANGES-0.7.x.md](Documentation/CHANGES-0.7.x.md). What changed in 0.6.0 is in [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md). What changed in 0.5.5 is in [CHANGES-0.5.5.md](Documentation/CHANGES-0.5.5.md). What changed in 0.4.0 is in [CHANGES-0.4.0.md](Documentation/CHANGES-0.4.0.md). What changed in 0.3.0 is in [CHANGES-0.3.0.md](Documentation/CHANGES-0.3.0.md). Each file is in English and German. How changes, checks, and the visual style are kept is in [CLAUDE.md](CLAUDE.md).
 
 ### Areas
 
@@ -75,7 +75,7 @@ briefing with its own time for each weekday, the workout chime, the default
 account and fee for the portfolio, accounts, import, backup, and calendar and
 reminders. Finance also holds the manual Trade Republic sign-in and the button
 that refreshes the depot from the saved session. The birthday pays 500 coins once that year. The version shown there
-is 0.7.1.
+is 0.7.2.
 
 ### First launch
 
@@ -175,7 +175,10 @@ symbol EUNL.DE; no data of the depot is sent. For the country and sector
 split of single stocks, the deep analysis looks up each stock's ISIN once in
 the same Yahoo Finance search. A scanned food barcode is sent
 to Open Food Facts (world.openfoodfacts.org) to load its nutrients; nothing
-else goes along. A meal photo
+else goes along. With a Yummai key saved under Health, the app loads the
+nutrition diary from Yummai (europe-west1-savora-76a31.cloudfunctions.net) when
+it opens; only the period goes along, and the key travels only in the
+Authorization header and stays in the keychain, outside a backup. A meal photo
 is sent to Gemini only when a key is saved under Health. The key stays in the
 keychain and is not part of a backup. Without a key, no photo leaves the device.
 With a key, the photo is sent together with height, weight, age, sex, training
@@ -217,7 +220,7 @@ notice do not both count.
 
 ## Deutsch
 
-Lifify 0.7.1 ist eine lokale iPhone-App für Finanzen, Challenges und Training.
+Lifify 0.7.2 ist eine lokale iPhone-App für Finanzen, Challenges und Training.
 Sie ist mit SwiftUI und SwiftData gebaut, braucht kein Backend und kein
 Benutzerkonto. Deutsch und Englisch sowie Hell, Dunkel und System lassen sich
 in den Einstellungen umschalten. Der Stil ergänzt Grün, Blau, Bordeaux, Violett
@@ -225,7 +228,7 @@ und Messing, jeweils mit eigener heller und dunkler Fläche. Die Karten behalten
 eine eigene Füllung. Finanzen nutzt dieselbe Fläche und dieselbe Kartenfarbe
 und behält die Anordnung der Kacheln. Positive Beträge bleiben grün, negative
 rot. Die Links unter Weitere Bereiche sind eine Stufe größer als die Kacheltitel.
-Was sich in 0.7.0 und 0.7.1 geändert hat, steht in [CHANGES-0.7.x.md](Documentation/CHANGES-0.7.x.md). Was sich in 0.6.0 geändert hat, steht in [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md). Was sich in 0.5.5 geändert hat, steht in [CHANGES-0.5.5.md](Documentation/CHANGES-0.5.5.md),
+Was sich in 0.7.0, 0.7.1 und 0.7.2 geändert hat, steht in [CHANGES-0.7.x.md](Documentation/CHANGES-0.7.x.md). Was sich in 0.6.0 geändert hat, steht in [CHANGES-0.6.0.md](Documentation/CHANGES-0.6.0.md). Was sich in 0.5.5 geändert hat, steht in [CHANGES-0.5.5.md](Documentation/CHANGES-0.5.5.md),
 was sich in 0.4.0 geändert hat in [CHANGES-0.4.0.md](Documentation/CHANGES-0.4.0.md),
 was sich in 0.3.0 geändert hat in [CHANGES-0.3.0.md](Documentation/CHANGES-0.3.0.md). Jede Datei auf Englisch und Deutsch.
 Wie Änderungen, Tests und der Stil gehalten werden, steht in [CLAUDE.md](CLAUDE.md).
@@ -299,7 +302,7 @@ Trainingsklingelton, Standardkonto und Gebühr fürs Depot, Konten, Import,
 Sicherung sowie Kalender und Erinnerungen. Unter Finanzen liegt außerdem die
 manuelle Anmeldung bei Trade Republic und der Knopf, der das Depot aus der
 gespeicherten Sitzung aktualisiert. Am Geburtstag gibt es einmal im
-Jahr 500 Coins. Die angezeigte Version ist 0.7.1.
+Jahr 500 Coins. Die angezeigte Version ist 0.7.2.
 
 ### Ersteinrichtung
 
@@ -401,7 +404,10 @@ Für die Länder- und Sektoraufteilung von Einzelaktien schlägt die
 Tiefenanalyse die ISIN jeder Aktie einmal in derselben Yahoo-Finance-Suche nach.
 Ein gescannter Lebensmittel-Barcode geht an Open Food Facts
 (world.openfoodfacts.org), um die Nährwerte zu laden; sonst nichts.
-Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel
+Steht unter Gesundheit ein Yummai-Schlüssel, lädt die App beim Öffnen das
+Ernährungs-Tagebuch von Yummai (europe-west1-savora-76a31.cloudfunctions.net);
+nur der Zeitraum geht mit, und der Schlüssel reist nur im Header
+Authorization und bleibt im Schlüsselbund, außerhalb einer Sicherung. Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel
 steht. Der Schlüssel bleibt im Schlüsselbund und gehört nicht zur Sicherung.
 Ohne Schlüssel verlässt kein Foto das Gerät. Mit Schlüssel gehen zusammen mit
 dem Foto Größe, Gewicht, Alter, Geschlecht, Trainingsstand und Körperziel mit,

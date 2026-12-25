@@ -4,6 +4,47 @@
 
 ## English
 
+### 0.7.2
+
+#### Overview
+
+Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it.
+
+#### All changes
+
+- **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
+  app loads the Yummai nutrition diary when it opens (`YummaiSync`,
+  `YummaiClient`, LififyHealth) and keeps Lifify's meals in line with it.
+  - The call follows the Yummai nutrition API guide: `GET` with the period
+    `from` and `to`, the key only in the `Authorization: Bearer` header, never
+    in the URL, in code, in a backup, or in a log. Only status 200 counts; the
+    other codes (400, 401, 429, 500) end the sync and change nothing.
+  - The first start day is the day after the last older meal, but not after
+    today and not more than 93 days back. It is stored, and nothing before it
+    is ever loaded, so older meals (also those from photos) stay as they are.
+  - On each opening the app loads from six days before the last successful
+    sync to today, in blocks of at most 93 days that follow each other, so a
+    long pause leaves no gap.
+  - A loaded period replaces only the Yummai meals inside it: a meal deleted in
+    Yummai disappears, a changed one is updated, and a second call adds no
+    duplicate (the match is the Yummai id). Meals entered by hand or by photo
+    are never touched. An answer with `truncated` true is never applied; the
+    block is halved and loaded again.
+  - A Yummai meal is read-only in Lifify (no edit, no delete). A meal deleted
+    in Yummai after the six-day window stays in Lifify.
+  - After a change the calorie challenge and the day rewards are settled
+    again; day totals and the widgets follow.
+  - Storage: `StoredMeal` gets the optional `yummaiID` (schema V11, lightweight
+    stage from V10, the old `StoredMeal` is frozen in `LififySchemaV3`);
+    `MealRecord` carries it in the backup as an optional field, and the new
+    source `yummai` reads back. Tests: `YummaiSyncTests` (deleted meal
+    disappears, manual meal stays, no duplicate, error changes nothing, long
+    pause without a gap), `YummaiClientTests`, and `YummaiStorageTests` (a
+    store written with the 0.7.1 schema opens and keeps its meals; backup
+    round trip). The start day and the last sync belong to the device and are
+    not part of a backup.
+  - The field for the key in the nutrition settings is built separately.
+
 ### 0.7.1
 
 #### Overview
@@ -1054,6 +1095,50 @@ their migration and test.
   - Effect: New one-time challenges wait on the board until they get a day; the check-off is one tap more but never by accident. The three copies of the check-off flow in Home, the board, and the calendar now share `ChallengeFinish.begin`. Storage: the optional `startDate` is now left empty for a one-time challenge without a day (no schema change; older versions read it as "no day" as well); the one-time repair is marked by the AppDefaults key `lifify.oneTimeDay.repaired`. Tests: `theQuestionNamesCoinsXPAndTheStreakStep`, `takingBackShowsTheBookedCoins`, `aOneTimeChallengeWithoutADayShowsOnNoDay`, `theCreationStampIsClearedOnceButChosenDaysStay`.
 
 ## Deutsch
+
+### 0.7.2
+
+#### Überblick
+
+Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm.
+
+#### Alle Änderungen
+
+- **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
+  Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch
+  (`YummaiSync`, `YummaiClient`, LififyHealth) und gleicht die Mahlzeiten in
+  Lifify damit ab.
+  - Der Abruf folgt der Yummai-Anleitung: `GET` mit dem Zeitraum `from` und
+    `to`, der Schlüssel nur im Header `Authorization: Bearer`, nie in der URL,
+    im Code, in einer Sicherung oder in einem Log. Nur Status 200 zählt; die
+    anderen Codes (400, 401, 429, 500) beenden den Abgleich und ändern nichts.
+  - Das erste Startdatum ist der Tag nach der letzten alten Mahlzeit, aber
+    nicht nach heute und höchstens 93 Tage zurück. Es wird gespeichert, und
+    davor wird nie etwas geladen. Ältere Mahlzeiten (auch die per Foto) bleiben
+    deshalb, wie sie sind.
+  - Bei jedem Öffnen lädt die App ab sechs Tage vor dem letzten erfolgreichen
+    Abgleich bis heute, in Blöcken von höchstens 93 Tagen, die lückenlos
+    aufeinander folgen. Nach einer langen Pause bleibt keine Lücke.
+  - Ein geladener Zeitraum ersetzt nur die Yummai-Mahlzeiten darin: Eine in
+    Yummai gelöschte Mahlzeit verschwindet, eine geänderte wird aktualisiert,
+    und ein zweiter Abruf legt kein Doppel an (Abgleich über die Yummai-Kennung).
+    Mahlzeiten von Hand oder per Foto bleiben unberührt. Eine Antwort mit
+    `truncated` true wird nie übernommen; der Block wird halbiert und neu geladen.
+  - Eine Yummai-Mahlzeit ist in Lifify nur lesbar (kein Ändern, kein Löschen).
+    Eine Mahlzeit, die in Yummai erst nach dem Sechs-Tage-Fenster gelöscht
+    wird, bleibt in Lifify stehen.
+  - Nach einer Änderung werden Kalorien-Challenge und Tagesbelohnungen neu
+    abgerechnet; Tagessummen und Widgets folgen.
+  - Speicher: `StoredMeal` bekommt die optionale `yummaiID` (Schema V11,
+    leichtgewichtige Stufe von V10, das alte `StoredMeal` ist in
+    `LififySchemaV3` eingefroren); `MealRecord` trägt sie als optionales Feld
+    in der Sicherung, und die neue Quelle `yummai` wird wieder gelesen. Tests:
+    `YummaiSyncTests` (gelöschte Mahlzeit verschwindet, manuelle bleibt, kein
+    Doppel, Fehler ändert nichts, lange Pause ohne Lücke), `YummaiClientTests`
+    und `YummaiStorageTests` (ein mit dem 0.7.1-Schema geschriebener Bestand
+    öffnet sich und behält seine Mahlzeiten; Sicherungs-Rundlauf). Startdatum
+    und letzter Abgleich gehören zum Gerät und stehen nicht in einer Sicherung.
+  - Das Feld für den Schlüssel in den Ernährungs-Einstellungen wird getrennt gebaut.
 
 ### 0.7.1
 

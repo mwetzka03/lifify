@@ -370,20 +370,22 @@ struct NutritionBoard: View {
                     Divider().padding(.leading, 14)
                 }
                 Button {
-                    edited = meal
+                    if !meal.isReadOnly { edited = meal }
                 } label: {
                     mealRow(meal)
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
                     favoriteButton(meal)
-                    Button(role: .destructive) {
-                        NutritionLedger.forget(meal, context: context)
-                        MealPhotoStore.remove(meal.photoName)
-                        MealLog.remove(id: meal.id)
-                        reload()
-                    } label: {
-                        Label(Strings.General.delete, systemImage: "trash")
+                    if !meal.isReadOnly {
+                        Button(role: .destructive) {
+                            NutritionLedger.forget(meal, context: context)
+                            MealPhotoStore.remove(meal.photoName)
+                            MealLog.remove(id: meal.id)
+                            reload()
+                        } label: {
+                            Label(Strings.General.delete, systemImage: "trash")
+                        }
                     }
                 }
             }
