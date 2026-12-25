@@ -457,5 +457,59 @@ public extension Strings {
         public static var quietHoursUntilInfo: String { Localizer.text("General", "quietHoursUntilInfo") }
         public static var noticesPerHour: String { Localizer.text("General", "noticesPerHour") }
         public static var noticesPerHourInfo: String { Localizer.text("General", "noticesPerHourInfo") }
+        public static var ultronAboutBookings: String { Localizer.text("General", "ultronAboutBookings") }
+        public static var ultronAboutBudgets: String { Localizer.text("General", "ultronAboutBudgets") }
+        public static var ultronAboutFixedCosts: String { Localizer.text("General", "ultronAboutFixedCosts") }
+        public static var ultronAboutExpectedIncome: String { Localizer.text("General", "ultronAboutExpectedIncome") }
+        public static var ultronAboutAccounts: String { Localizer.text("General", "ultronAboutAccounts") }
+        public static var ultronAboutPortfolio: String { Localizer.text("General", "ultronAboutPortfolio") }
+        public static var ultronAboutShopping: String { Localizer.text("General", "ultronAboutShopping") }
+        public static var ultronAboutDebts: String { Localizer.text("General", "ultronAboutDebts") }
+        public static var ultronAboutSharedExpenses: String { Localizer.text("General", "ultronAboutSharedExpenses") }
+        public static var ultronAboutChallenges: String { Localizer.text("General", "ultronAboutChallenges") }
+        public static var ultronAboutChallengeHistory: String { Localizer.text("General", "ultronAboutChallengeHistory") }
+        public static var ultronAboutCoins: String { Localizer.text("General", "ultronAboutCoins") }
+        public static var ultronAboutWorkouts: String { Localizer.text("General", "ultronAboutWorkouts") }
+        public static var ultronAboutMeals: String { Localizer.text("General", "ultronAboutMeals") }
+        public static var ultronAboutSteps: String { Localizer.text("General", "ultronAboutSteps") }
+        public static var ultronAboutAbstinence: String { Localizer.text("General", "ultronAboutAbstinence") }
+        public static var ultronAboutMood: String { Localizer.text("General", "ultronAboutMood") }
+        public static var ultronAboutBody: String { Localizer.text("General", "ultronAboutBody") }
+        public static var ultronAbstinenceTitle: String { Localizer.text("General", "ultronAbstinenceTitle") }
+        public static var ultronActionAddBooking: String { Localizer.text("General", "ultronActionAddBooking") }
+        public static var ultronActionChangeBooking: String { Localizer.text("General", "ultronActionChangeBooking") }
+        public static var ultronActionDeleteBooking: String { Localizer.text("General", "ultronActionDeleteBooking") }
+        public static var ultronActionAddChallenge: String { Localizer.text("General", "ultronActionAddChallenge") }
+        public static var ultronActionCheckChallenge: String { Localizer.text("General", "ultronActionCheckChallenge") }
+        public static var ultronActionAddShopping: String { Localizer.text("General", "ultronActionAddShopping") }
+        public static var ultronActionMarkShopping: String { Localizer.text("General", "ultronActionMarkShopping") }
+        public static var ultronActionAddDebt: String { Localizer.text("General", "ultronActionAddDebt") }
+        public static var ultronActionSettleDebt: String { Localizer.text("General", "ultronActionSettleDebt") }
+        public static var ultronLabelKind: String { Localizer.text("General", "ultronLabelKind") }
+        public static var ultronLabelTitle: String { Localizer.text("General", "ultronLabelTitle") }
+        public static var ultronLabelAmount: String { Localizer.text("General", "ultronLabelAmount") }
+        public static var ultronLabelDate: String { Localizer.text("General", "ultronLabelDate") }
+        public static var ultronLabelAccount: String { Localizer.text("General", "ultronLabelAccount") }
+        public static var ultronLabelToAccount: String { Localizer.text("General", "ultronLabelToAccount") }
+        public static var ultronLabelBudget: String { Localizer.text("General", "ultronLabelBudget") }
+        public static var ultronLabelId: String { Localizer.text("General", "ultronLabelId") }
+        public static var ultronLabelCategory: String { Localizer.text("General", "ultronLabelCategory") }
+        public static var ultronLabelRecurrence: String { Localizer.text("General", "ultronLabelRecurrence") }
+        public static var ultronLabelWeekdays: String { Localizer.text("General", "ultronLabelWeekdays") }
+        public static var ultronLabelCoins: String { Localizer.text("General", "ultronLabelCoins") }
+        public static var ultronLabelPrice: String { Localizer.text("General", "ultronLabelPrice") }
+        public static var ultronLabelGroup: String { Localizer.text("General", "ultronLabelGroup") }
+        public static var ultronLabelBought: String { Localizer.text("General", "ultronLabelBought") }
+        public static var ultronLabelPerson: String { Localizer.text("General", "ultronLabelPerson") }
+        public static var ultronLabelDirection: String { Localizer.text("General", "ultronLabelDirection") }
+        public static var ultronLabelSettled: String { Localizer.text("General", "ultronLabelSettled") }
+        public static var ultronAboutPositive: String { Localizer.text("General", "ultronAboutPositive") }
+        public static var ultronAboutDefaultToday: String { Localizer.text("General", "ultronAboutDefaultToday") }
+        public static var ultronAboutDefaultMainAccount: String { Localizer.text("General", "ultronAboutDefaultMainAccount") }
+        public static var ultronAboutOnlyTransfer: String { Localizer.text("General", "ultronAboutOnlyTransfer") }
+        public static var ultronAboutOnlyExpense: String { Localizer.text("General", "ultronAboutOnlyExpense") }
+        public static var ultronAboutWeekdayNumbers: String { Localizer.text("General", "ultronAboutWeekdayNumbers") }
+        public static var ultronAboutOwedToMe: String { Localizer.text("General", "ultronAboutOwedToMe") }
+        public static var ultronAboutPersonName: String { Localizer.text("General", "ultronAboutPersonName") }
     }
 }

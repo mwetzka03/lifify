@@ -73,6 +73,30 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   or a wrong additional data fails, a changed byte is detected, the guide's
   example reads, seals, and opens without loss). No change to storage or backup.
 
+- **The state for Ultron (second step).** `UltronStateBuilder` turns the database
+  into the content of `Lifify.box`: an overview, the areas the person switched on,
+  the actions that are allowed, and the last results. Every area has its own
+  switch; a switched-off area is missing from the file. Nothing is written to a
+  file yet.
+  - Never in the file: notes, IBANs (also inside titles, replaced by `[IBAN]`),
+    the names of people (replaced by "Person 1", "Person 2", stable per name on
+    this device, not in a backup), and the title of an abstinence challenge
+    outside its own area.
+  - Amounts are euros made from cents through `Decimal` (1,999,999 cents are
+    exactly 19999.99). `amount` is what Ultron adds; a move between own accounts,
+    a portfolio trade, and a balance correction carry `moved` instead. An expense
+    split over several budgets has one row per share with the same id.
+  - Areas: bookings (24 months), budgets, fixed costs, expected income, accounts,
+    depot, shopping list, debts, shared expenses, challenges, challenge history,
+    coins, training, meals, steps, abstinence, mood, and body. Accounts, depot,
+    abstinence, mood, and body carry `ask`; the last three are `local`. Same
+    names get a number ("Sparen", "Sparen (2)").
+  - The overview holds only values of switched-on areas and no balances.
+    `actions` lists only what is allowed and possible: nothing without the
+    switch "Ultron may enter", booking actions only with an account.
+  - New texts for the model and the questions to the person are in the language
+    files (`ultron…`). Tests: `UltronStateTests`.
+
 ### 0.7.1
 
 #### Overview
@@ -1199,6 +1223,32 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   Referenzbytes öffnen, falscher Code oder falsche Zusatzdaten scheitern, ein
   geändertes Byte fällt auf, das Beispiel der Anleitung lässt sich verlustfrei
   lesen, versiegeln und öffnen). Keine Änderung an Speicher oder Sicherung.
+
+- **Der Stand für Ultron (zweiter Schritt).** `UltronStateBuilder` macht aus der
+  Datenbank den Inhalt von `Lifify.box`: eine Übersicht, die Bereiche, die die
+  Person eingeschaltet hat, die erlaubten Aktionen und die letzten Ergebnisse.
+  Jeder Bereich hat einen eigenen Schalter; ein ausgeschalteter Bereich fehlt in
+  der Datei. Noch wird keine Datei geschrieben.
+  - Nie in der Datei: Notizen, IBANs (auch in Titeln, ersetzt durch `[IBAN]`),
+    die Namen von Personen (ersetzt durch „Person 1“, „Person 2“, je Name stabil
+    auf diesem Gerät, nicht in einer Sicherung) und der Titel einer
+    Abstinenz-Challenge außerhalb ihres eigenen Bereichs.
+  - Beträge sind Euro, aus Cent über `Decimal` gebildet (1.999.999 Cent sind genau
+    19999.99). `amount` ist, was Ultron addiert; eine Umbuchung zwischen eigenen
+    Konten, ein Depotkauf und eine Kontostandskorrektur tragen stattdessen
+    `moved`. Eine auf mehrere Budgets geteilte Ausgabe hat je Anteil eine Zeile
+    mit gleicher id.
+  - Bereiche: Buchungen (24 Monate), Budgets, Fixkosten, erwartete Einnahmen,
+    Konten, Depot, Einkaufsliste, Schulden, geteilte Ausgaben, Challenges,
+    Challenge-Verlauf, Coins, Training, Mahlzeiten, Schritte, Abstinenz,
+    Stimmung und Körper. Konten, Depot, Abstinenz, Stimmung und Körper tragen
+    `ask`; die letzten drei sind `local`. Gleiche Namen bekommen eine Nummer
+    („Sparen“, „Sparen (2)“).
+  - Die Übersicht enthält nur Werte eingeschalteter Bereiche und keine
+    Kontostände. `actions` nennt nur, was erlaubt und möglich ist: ohne den
+    Schalter „Ultron darf eintragen“ nichts, Buchungsaktionen nur mit einem Konto.
+  - Neue Texte für das Modell und die Rückfragen an die Person stehen in den
+    Sprachdateien (`ultron…`). Tests: `UltronStateTests`.
 
 ### 0.7.1
 
