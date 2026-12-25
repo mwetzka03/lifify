@@ -97,6 +97,24 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   - New texts for the model and the questions to the person are in the language
     files (`ultron…`). Tests: `UltronStateTests`.
 
+- **Lifify writes the state for Ultron (third step, logic only).** With a code and
+  a folder set, Lifify writes the encrypted file `Lifify.box` when the app goes to
+  the background (with extra time from iOS and the steps from Apple Health when
+  they are switched on), and after a booking made without the app on screen, at
+  most every 30 seconds. The settings page is built separately; it uses
+  `UltronSettings` (code, folder, one switch per area, "Ultron may enter",
+  last write, last error, disconnect) and `UltronFolder` (the chosen folder as a
+  bookmark, files written through a file coordinator like the automatic backup).
+  - Everything is off at first: no area is switched on and Ultron may not enter.
+    Without a code, a folder, or a switched-on area nothing is written.
+  - The code lives in the Keychain on this device. Folder, switches, dates,
+    person numbers, last results, and handled ids are device state and stay out of
+    backups. "Disconnect" removes the code, the folder, `Lifify.box`, and the
+    dates; the switches stay.
+  - A short update in the background keeps the steps of the last full write. A
+    missing folder is kept as the reason of the last failure.
+  - Tests: `UltronWriterTests`.
+
 ### 0.7.1
 
 #### Overview
@@ -1249,6 +1267,27 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     Schalter „Ultron darf eintragen“ nichts, Buchungsaktionen nur mit einem Konto.
   - Neue Texte für das Modell und die Rückfragen an die Person stehen in den
     Sprachdateien (`ultron…`). Tests: `UltronStateTests`.
+
+- **Lifify schreibt den Stand für Ultron (dritter Schritt, nur Logik).** Sind ein
+  Code und ein Ordner gesetzt, schreibt Lifify die verschlüsselte Datei
+  `Lifify.box`, wenn die App in den Hintergrund geht (mit Zusatzzeit von iOS und,
+  wenn eingeschaltet, den Schritten aus Apple Health), und nach einer Buchung ohne
+  sichtbare App, höchstens alle 30 Sekunden. Die Einstellungsseite wird getrennt
+  gebaut; sie nutzt `UltronSettings` (Code, Ordner, ein Schalter je Bereich,
+  „Ultron darf eintragen“, letzter Stand, letzter Fehler, Trennen) und
+  `UltronFolder` (der gewählte Ordner als Lesezeichen, Dateien über einen
+  File-Coordinator wie bei der automatischen Sicherung).
+  - Zuerst ist alles aus: kein Bereich ist eingeschaltet, Ultron darf nicht
+    eintragen. Ohne Code, Ordner oder eingeschalteten Bereich wird nichts
+    geschrieben.
+  - Der Code liegt im Schlüsselbund dieses Geräts. Ordner, Schalter, Daten,
+    Personennummern, letzte Ergebnisse und erledigte ids sind Gerätezustand und
+    stehen nicht in Sicherungen. „Trennen“ entfernt Code, Ordner, `Lifify.box` und
+    die Daten; die Schalter bleiben.
+  - Eine kurze Aktualisierung im Hintergrund behält die Schritte des letzten
+    vollen Schreibens. Ein fehlender Ordner wird als Grund des letzten Fehlschlags
+    gemerkt.
+  - Tests: `UltronWriterTests`.
 
 ### 0.7.1
 

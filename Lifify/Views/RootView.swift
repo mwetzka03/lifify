@@ -158,7 +158,10 @@ struct RootView: View {
         .task(id: scenePhase) {
             switch scenePhase {
             case .background, .inactive:
-                if scenePhase == .background { financeLock.lock() }
+                if scenePhase == .background {
+                    financeLock.lock()
+                    await UltronWriter.writeAtClose(context: context, workouts: workouts.sessions)
+                }
                 // The Face ID prompt makes the app inactive. That is not leaving the app.
                 guard scenePhase == .background || !financeLock.isAuthenticating else { break }
                 leftForeground = true

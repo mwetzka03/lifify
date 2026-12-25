@@ -22,6 +22,7 @@ enum WidgetPublisher {
     ///
     /// The rest of the snapshot, such as the next training, stays as the app last wrote it.
     static func refreshFinance(context: ModelContext, now: Date = .now) {
+        UltronWriter.refreshAfterBackgroundBooking(context: context, now: now)
         guard let folder = WidgetStore.directory, var snapshot = WidgetStore.read(in: folder) else { return }
         snapshot.finance = FinanceLockSettings.widgetsMayShowAmounts ? finance(context: context, now: now) : nil
         snapshot.generatedAt = now
