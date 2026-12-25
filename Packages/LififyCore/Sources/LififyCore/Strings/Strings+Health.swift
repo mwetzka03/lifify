@@ -74,7 +74,6 @@ public extension Strings {
         public static func workoutOnThisDayKcal(_ v1: Any) -> String { Localizer.format("Health", "workoutOnThisDayKcal", v1) }
         public static var addHeightAndWeightUnderUser: String { Localizer.text("Health", "addHeightAndWeightUnderUser") }
         public static func suggested(_ v1: Any, _ v2: Any) -> String { Localizer.format("Health", "suggested", v1, v2) }
-        public static var photo: String { Localizer.text("Health", "photo") }
         public static var favoritesAndRecentMeals: String { Localizer.text("Health", "favoritesAndRecentMeals") }
         public static var removeFromFavorites: String { Localizer.text("Health", "removeFromFavorites") }
         public static var addToFavorites: String { Localizer.text("Health", "addToFavorites") }
@@ -83,13 +82,6 @@ public extension Strings {
         public static var n0Coins: String { Localizer.text("Health", "n0Coins") }
         public static var fastFoodInTheShop: String { Localizer.text("Health", "fastFoodInTheShop") }
         public static var kind: String { Localizer.text("Health", "kind") }
-        public static var feedbackForRecognition: String { Localizer.text("Health", "feedbackForRecognition") }
-        public static var keepTheFeedbackOnly: String { Localizer.text("Health", "keepTheFeedbackOnly") }
-        public static var feedback: String { Localizer.text("Health", "feedback") }
-        public static var theFeedbackGoesBackToRecognition: String { Localizer.text("Health", "theFeedbackGoesBackToRecognition") }
-        public static var theFeedbackStaysOnTheDevice: String { Localizer.text("Health", "theFeedbackStaysOnTheDevice") }
-        public static var reviewPhoto: String { Localizer.text("Health", "reviewPhoto") }
-        public static var correct: String { Localizer.text("Health", "correct") }
         public static var steps: String { Localizer.text("Health", "steps") }
         public static var range: String { Localizer.text("Health", "range") }
         public static var avg7Days: String { Localizer.text("Health", "avg7Days") }
@@ -208,9 +200,6 @@ public extension Strings {
         public static var hearty: String { Localizer.text("Health", "hearty") }
         public static var sweet: String { Localizer.text("Health", "sweet") }
         public static var alcohol: String { Localizer.text("Health", "alcohol") }
-        public static var recognitionIsNotConnectedYet: String { Localizer.text("Health", "recognitionIsNotConnectedYet") }
-        public static var recognitionDidNotAnswerYouCan: String { Localizer.text("Health", "recognitionDidNotAnswerYouCan") }
-        public static var thePhotoIsBeingRead: String { Localizer.text("Health", "thePhotoIsBeingRead") }
         public static var noMealOnThisDayYet: String { Localizer.text("Health", "noMealOnThisDayYet") }
         public static var calorieDeficit: String { Localizer.text("Health", "calorieDeficit") }
         public static var holdCalories: String { Localizer.text("Health", "holdCalories") }

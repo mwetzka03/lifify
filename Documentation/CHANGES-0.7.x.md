@@ -45,6 +45,21 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     not part of a backup.
   - The field for the key in the nutrition settings is built separately.
 
+- **Meal photos and the Gemini reading are gone.** Meals now come from Yummai,
+  from a barcode, or by hand. Removed: the photo and library buttons of the
+  nutrition board, the photo review in the meal editor (feedback field, "Review
+  photo", "Correct"), the Gemini service with its prompt (`MealRecognition`),
+  the Gemini key and the "save new photos to the library" switch under Settings,
+  Health, and their texts in German and English. The Gemini request and its
+  Google address leave the app and the README. Older meals stay as they are:
+  `photoName`, `note`, and `correction` remain in the model, the database, and
+  backups, and a photo meal can still be changed and deleted (its photo file goes
+  with it). Kept on purpose: `CameraCapture` and `MealPhotoFit` (the profile
+  photo uses them), the camera permission (profile photo and barcode; its text
+  no longer names meals), and the barcode scanner. A Gemini key already in the
+  Keychain stays there unused. Tests: `ManualMealTests` (add, change, delete by
+  hand, fast-food refund, old photo meal keeps its fields and stays editable).
+
 ### 0.7.1
 
 #### Overview
@@ -1139,6 +1154,23 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     öffnet sich und behält seine Mahlzeiten; Sicherungs-Rundlauf). Startdatum
     und letzter Abgleich gehören zum Gerät und stehen nicht in einer Sicherung.
   - Das Feld für den Schlüssel in den Ernährungs-Einstellungen wird getrennt gebaut.
+
+- **Mahlzeitenfotos und die Gemini-Lesung sind weg.** Mahlzeiten kommen jetzt
+  aus Yummai, aus einem Barcode oder von Hand. Entfernt: die Knöpfe für Foto und
+  Galerie in der Ernährungsansicht, die Fotoprüfung im Mahlzeiten-Editor
+  (Rückmeldefeld, „Foto prüfen“, „Stimmt“), der Gemini-Dienst mit seinem Prompt
+  (`MealRecognition`), der Gemini-Schlüssel und der Schalter „neue Fotos in der
+  Galerie sichern“ unter Einstellungen, Gesundheit, sowie ihre Texte auf Deutsch
+  und Englisch. Die Gemini-Anfrage und ihre Google-Adresse verschwinden aus App
+  und README. Ältere Mahlzeiten bleiben, wie sie sind: `photoName`, `note` und
+  `correction` bleiben im Modell, in der Datenbank und in Sicherungen, und eine
+  Foto-Mahlzeit lässt sich weiter ändern und löschen (ihre Fotodatei geht mit).
+  Bewusst behalten: `CameraCapture` und `MealPhotoFit` (das Profilbild nutzt
+  sie), die Kameraberechtigung (Profilbild und Barcode; der Text nennt keine
+  Mahlzeiten mehr) und der Barcode-Scanner. Ein Gemini-Schlüssel, der schon im
+  Schlüsselbund liegt, bleibt dort ungenutzt. Tests: `ManualMealTests`
+  (anlegen, ändern, löschen von Hand, Fast-Food-Erstattung, alte Foto-Mahlzeit
+  behält ihre Felder und bleibt änderbar).
 
 ### 0.7.1
 

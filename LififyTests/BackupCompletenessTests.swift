@@ -292,7 +292,10 @@ extension LififyRuleTests {
                 let workouts = WorkoutStore(fileURL: WorkoutStore.defaultFileURL())
                 workouts.save(plan: WorkoutPlan(name: "Push"))
                 let id = UUID()
-                let photo = try #require(MealPhotoStore.save(Data("jpg".utf8), id: id))
+                let photo = "\(id.uuidString).jpg"
+                let photoURL = AppFiles.supportDirectory.appendingPathComponent("MealPhotos").appendingPathComponent(photo)
+                try FileManager.default.createDirectory(at: photoURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data("jpg".utf8).write(to: photoURL)
                 MealLog.upsert(MealRecord(id: id, dayKey: NutritionPlan.dayKey(.now), title: "Burger", source: .photo, status: .draft, photoName: photo, kind: .fastFood))
                 store.context.insert(CoinTransaction(title: "Start", amount: 40))
                 try store.context.save()
@@ -302,7 +305,7 @@ extension LififyRuleTests {
                 try BackupService.deleteHealthData(from: store.context)
 
                 #expect(MealLog.all().isEmpty)
-                #expect(MealPhotoStore.load(photo) == nil)
+                #expect(!FileManager.default.fileExists(atPath: photoURL.path))
                 try #expect(store.wallet() == 40)
                 try #expect(store.all(RewardPurchase.self).isEmpty)
                 #expect(WorkoutStore(fileURL: WorkoutStore.defaultFileURL()).plans.isEmpty)

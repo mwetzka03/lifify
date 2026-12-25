@@ -330,9 +330,6 @@ public extension Strings {
         public static var milestoneBonus: String { Localizer.text("General", "milestoneBonus") }
         public static var eachMilestoneStepReachedPaysXp: String { Localizer.text("General", "eachMilestoneStepReachedPaysXp") }
         public static var after: String { Localizer.text("General", "after") }
-        public static var saveNewPhotosToTheLibrary: String { Localizer.text("General", "saveNewPhotosToTheLibrary") }
-        public static var geminiKey: String { Localizer.text("General", "geminiKey") }
-        public static var mealPhotosStayInTheApp: String { Localizer.text("General", "mealPhotosStayInTheApp") }
         public static var chime: String { Localizer.text("General", "chime") }
         public static var weightStep: String { Localizer.text("General", "weightStep") }
         public static var theChimePlaysWhenTheRest: String { Localizer.text("General", "theChimePlaysWhenTheRest") }

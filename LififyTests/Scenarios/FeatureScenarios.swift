@@ -323,10 +323,7 @@ enum FeatureScenarios {
     }
 
     static func nutritionKeyDepotAndMealsFollowOneRule() -> RuleScenario {
-        let passed = !MealRecognition.connected(hasKey: false)
-            && MealRecognition.connected(hasKey: true)
-            && MealRecognition.model == "gemini-2.5-flash"
-            && !DepotLoad.shouldSpin(ready: true, opened: true)
+        let passed = !DepotLoad.shouldSpin(ready: true, opened: true)
             && DepotLoad.shouldSpin(ready: false, opened: true)
             && DepotLoad.showsBoard(ready: true)
             && MealScore.fastFoodPrice == 25
@@ -367,8 +364,6 @@ enum FeatureScenarios {
         let passed = rows.first?.symbol == "person.fill"
             && rows.first?.title == L("Nutzereinstellungen", "User settings")
             && rows.dropFirst().first?.symbol == "gearshape.fill"
-            && !MealCapture.keepsInLibrary(false)
-            && MealCapture.keepsInLibrary(true)
             && NutritionCopy.calorieChallenge == L("Kaloriendefizit", "Calorie deficit")
             && ChallengeCreateMenu.abstinence == L("Abstinenz", "Abstinence")
             && ChallengeCreateMenu.labels == [L("Challenge", "Challenge"), L("Meilenstein", "Milestone"), L("Gruppe", "Group")]

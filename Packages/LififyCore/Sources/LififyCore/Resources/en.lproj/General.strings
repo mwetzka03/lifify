@@ -323,9 +323,6 @@
 "milestoneBonus" = "Milestone bonus";
 "eachMilestoneStepReachedPaysXp" = "Each milestone step reached pays XP and coins times the factor of its difficulty.\nThis includes an abstinence's time steps.\nA changed factor also changes the XP of steps already reached; their **coins stay** as they were booked.";
 "after" = "After";
-"saveNewPhotosToTheLibrary" = "Save new photos to the library";
-"geminiKey" = "Gemini key";
-"mealPhotosStayInTheApp" = "Meal photos stay in the app; new shots reach the library only when the switch is on.\nWith your own Gemini key, Lifify estimates calories and nutrients from the photo; **only the photo** goes to Google.\nThe key sits in this device's keychain and in no backup.";
 "chime" = "Chime";
 "weightStep" = "Weight step";
 "theChimePlaysWhenTheRest" = "The chime plays when the rest between sets is over.\nThe weight step is how much Lifify raises an exercise's weight once you reached every rep in the last workout, such as **2.5 kg**.\nWhen an exercise stalls for three workouts, Lifify suggests a lighter week instead.";

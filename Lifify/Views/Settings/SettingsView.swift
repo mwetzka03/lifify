@@ -842,21 +842,10 @@ struct ProfileAvatar: View {
 /// Health settings.
 private struct HealthSettingsView: View {
     @AppStorage(RestChime.storageKey) private var restChimeID = 1005
-    @AppStorage(MealCapture.saveKey) private var saveMealPhotos = false
     @AppStorage(ProgressiveOverload.stepKey) private var overloadStep = ProgressiveOverload.defaultStepKg
-    @State private var geminiKey = ""
 
     var body: some View {
         AppForm {
-            Section {
-                Toggle(Strings.General.saveNewPhotosToTheLibrary, isOn: $saveMealPhotos)
-                SecureField(Strings.General.geminiKey, text: $geminiKey)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            } header: {
-                InfoHeader(Strings.General.nutrition, info: Strings.General.mealPhotosStayInTheApp)
-            }
-            .appGlassRow()
             Section {
                 NavigationLink {
                     RestChimePicker(selection: $restChimeID)
@@ -876,17 +865,6 @@ private struct HealthSettingsView: View {
         .appGlassList()
         .navigationTitle(Strings.General.health)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            geminiKey = KeychainStore.string(account: MealRecognition.keyAccount) ?? ""
-        }
-        .onChange(of: geminiKey) {
-            let trimmed = geminiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.isEmpty {
-                KeychainStore.remove(account: MealRecognition.keyAccount)
-            } else {
-                KeychainStore.set(trimmed, account: MealRecognition.keyAccount)
-            }
-        }
     }
 }
 

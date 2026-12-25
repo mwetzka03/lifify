@@ -86,7 +86,7 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   walking badge opens all badges (CHALLENGES.md). A daily step goal becomes a challenge with coins, streak,
   freezes, and an evening note.
 - **Nutrition:** a day board of meals with calories and nutrients, favorites,
-  and "recently eaten". A photo can be read by Gemini with your own key. The
+  and "recently eaten". Meals come from Yummai, by hand, or from a barcode. The
   calorie challenge follows the body goal and sends an evening note with the
   day's calories.
 - **Apple Health** (after you allow it): reads weight and steps, writes each
@@ -95,8 +95,8 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 ### Nutrition
 
 This is what the nutrition board is for. The board itself is in the app.
-Photo recognition calls Gemini 2.5 Flash when a key is saved under Settings,
-Health. Without that key, the photo stays on the device.
+Meals come from Yummai (see below), by hand, or from a scanned barcode. Taking or
+reading a photo of a meal was removed in 0.7.2; meals made that way earlier stay.
 
 Photo › Barcode reads a food barcode with the camera (VisionKit, on the
 device; the code can also be typed). Only the code goes to Open Food Facts
@@ -125,14 +125,9 @@ Protein, carbohydrate, and fat are large. The others are smaller. The goal
 is lose fat, maintain, or build muscle. A finished workout on that day adds
 250 kcal.
 
-A meal can be added by hand. A photo can be taken or chosen from the library.
-A new photo stays in the app and is not saved to the library unless Health,
-Nutrition, turns that on. The switch is off. With a Gemini key
-under Health, the photo is sent and the reading fills the meal. Without a
-key, the photo stays on the device and the values start empty. The meal stays
-a draft until Correct. The person can type the values, or write feedback and
-send the same photo again. Confirming stores the meal on that day. Deleting
-removes the meal and its photo.
+A meal can be added by hand. Tapping a meal opens it to change or delete.
+Confirming stores the meal on that day. Deleting removes the meal and, for an
+older meal that was made from a photo, its photo file.
 
 Tapping the date in the middle of the day bar opens a calendar. The arrows
 still move one day. A future day cannot be selected.
@@ -207,23 +202,6 @@ lands on 1448 kcal, or 1698 kcal if she trained that day.
 - Without a meal it names the day's target. The note follows each change of the
   meals.
 
-### What recognition does
-
-The main path is a photo of the plate. Gemini names the meal, picks a kind,
-estimates the portion, and fills the nutrients above. The person sees that
-reading before it is stored. If it is right, Correct stores it. If it is
-wrong, the correction goes back with the same photo. Example: the photo is
-pasta, the model says spaghetti bolognese, about one plate, and the person
-answers that it is only pasta with tomato sauce, half a plate. The revised
-reading is shown again before it is stored.
-
-Hand entry stays available. The body profile, the goal, and whether a workout
-was logged that day are part of the request, so the portion can use them.
-Nothing is sent until a Gemini key is saved under Health. The key stays in
-the keychain on this device. It is not in backups and it is not logged.
-There is no Lifify account and no Lifify server for this. If the request
-fails, the photo stays, and the person can fill the values by hand.
-
 ### Meals from Yummai
 
 With a Yummai key saved (Keychain, outside backups), the app loads the Yummai
@@ -234,23 +212,6 @@ day is the day after the last older meal (at most 93 days back, at most today)
 and is stored; each opening loads from six days before the last sync, in blocks
 of at most 93 days. Only status 200 with `truncated` false replaces meals.
 The rules are in `YummaiSync` (LififyHealth).
-
-### Which API the app calls
-
-The app calls Google **Gemini 2.5 Flash** at
-`generativelanguage.googleapis.com`, model `gemini-2.5-flash`, with the
-header `x-goog-api-key`. The photo is a JPEG whose long edge is at most 768
-pixels. The answer is one JSON object. A failed call is tried once more
-without the thinking setting. After 1 December 2026 Google routes that model
-name to Gemini 3.5 Flash-Lite at the same standard paid rate. The free tier
-is $0, and Google may use that content to improve its products. The paid
-rate is $0.30 per million input tokens and $2.50 per million output tokens.
-A personal month of a few meal photos is under $1 on the paid rate.
-
-OpenAI **GPT-4.1** is not connected. It remains the alternative if the Gemini
-reading is not good enough: $2 per million input tokens and $8 per million
-output tokens, or $0.40 and $1.60 for GPT-4.1 mini. ChatGPT Plus does not
-pay the API.
 
 ## Deutsch
 
@@ -342,8 +303,8 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   (CHALLENGES.md). Ein tägliches Schrittziel wird zur
   Challenge mit Coins, Streak, Freezes und Abendmitteilung.
 - **Ernährung:** eine Tagesansicht der Mahlzeiten mit Kalorien und Nährwerten,
-  Favoriten und „zuletzt gegessen“. Ein Foto kann mit eigenem Schlüssel von
-  Gemini gelesen werden. Die Kalorien-Challenge folgt dem Körperziel und schickt
+  Favoriten und „zuletzt gegessen“. Mahlzeiten kommen aus Yummai, von Hand oder
+  aus einem Barcode. Die Kalorien-Challenge folgt dem Körperziel und schickt
   abends eine Mitteilung mit dem Tagesstand.
 - **Apple Health** (nach Freigabe): liest Gewicht und Schritte, schreibt jedes
   beendete Training und aktualisiert die Schritte im Hintergrund etwa einmal pro
@@ -351,7 +312,7 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 
 ### Ernährung
 
-Dafür ist die Ernährungsansicht da. Die Bilderkennung ruft Gemini 2.5 Flash auf, wenn unter Einstellungen, Gesundheit ein Schlüssel gespeichert ist. Ohne Schlüssel bleibt das Foto auf dem Gerät.
+Dafür ist die Ernährungsansicht da. Mahlzeiten kommen aus Yummai (siehe unten), von Hand oder aus einem gescannten Barcode. Eine Mahlzeit per Foto aufnehmen oder lesen lassen entfiel in 0.7.2; früher so angelegte Mahlzeiten bleiben.
 
 Foto › Barcode liest den Barcode eines Lebensmittels mit der Kamera
 (VisionKit, auf dem Gerät; der Code lässt sich auch eintippen). Nur der Code
@@ -383,15 +344,10 @@ Eiweiß, Kohlenhydrate und Fett sind groß. Die übrigen sind kleiner. Das Ziel
 ist Fett verlieren, Halten oder Muskeln aufbauen. Ein abgeschlossenes
 Training an dem Tag gibt 250 kcal dazu.
 
-Eine Mahlzeit lässt sich von Hand anlegen. Ein Foto kann aufgenommen oder
-aus der Galerie gewählt werden. Eine Aufnahme bleibt in der App und kommt
-nicht in die Galerie, solange das unter Gesundheit, Ernährung, aus ist. Der
-Schalter ist aus. Mit einem Gemini-Schlüssel unter Gesundheit wird das Foto geschickt
-und die Lesung füllt die Mahlzeit. Ohne Schlüssel bleibt das Foto auf dem
-Gerät und die Werte starten leer. Die Mahlzeit bleibt ein Entwurf, bis Stimmt
-sie speichert. Die Person kann die Werte eintragen oder eine Rückmeldung
-schreiben und dasselbe Foto noch einmal schicken. Bestätigen speichert die
-Mahlzeit an dem Tag. Löschen entfernt die Mahlzeit und ihr Foto.
+Eine Mahlzeit lässt sich von Hand anlegen. Ein Tipp auf eine Mahlzeit öffnet
+sie zum Ändern oder Löschen. Bestätigen speichert die Mahlzeit an dem Tag.
+Löschen entfernt die Mahlzeit und, bei einer früher per Foto angelegten
+Mahlzeit, auch ihre Fotodatei.
 
 Ein Tipp auf das Datum in der Mitte der Tagesleiste öffnet einen Kalender.
 Die Pfeile wechseln weiter einen Tag. Ein späterer Tag geht nicht.
@@ -469,24 +425,6 @@ Tag trainiert hat.
 - Ohne Mahlzeit nennt sie das Tagesziel. Die Mitteilung folgt jeder Änderung
   der Mahlzeiten.
 
-### Was die Erkennung tut
-
-Der Hauptweg ist ein Foto vom Teller. Gemini nennt die Mahlzeit, wählt eine
-Art, schätzt die Portion und füllt die Nährstoffe oben. Die Person sieht
-diese Lesung, bevor sie gespeichert wird. Stimmt sie, speichert Stimmt sie.
-Stimmt sie nicht, geht die Korrektur mit demselben Foto zurück. Beispiel: das
-Foto zeigt Nudeln, das Modell sagt Spaghetti Bolognese, etwa ein Teller, und
-die Person antwortet, es seien nur Nudeln mit Tomatensauce, ein halber
-Teller. Die neue Lesung wird wieder gezeigt, bevor sie gespeichert wird.
-
-Die Eingabe von Hand bleibt. Das Körperprofil, das Ziel und ob an dem Tag ein
-Training gespeichert ist, gehören zur Anfrage, damit die Portion sie nutzen
-kann. Es wird nichts geschickt, bis unter Gesundheit ein Gemini-Schlüssel
-steht. Der Schlüssel bleibt im Schlüsselbund auf diesem Gerät. Er steht nicht
-in Sicherungen und nicht in Protokollen. Dafür gibt es kein Lifify-Konto und
-keinen Lifify-Server. Schlägt die Anfrage fehl, bleibt das Foto, und die
-Person kann die Werte von Hand setzen.
-
 ### Mahlzeiten aus Yummai
 
 Ist ein Yummai-Schlüssel gespeichert (Schlüsselbund, nicht in Sicherungen),
@@ -498,22 +436,3 @@ der letzten alten Mahlzeit (höchstens 93 Tage zurück, höchstens heute) und wi
 gespeichert; jedes Öffnen lädt ab sechs Tage vor dem letzten Abgleich, in
 Blöcken von höchstens 93 Tagen. Nur Status 200 mit `truncated` false ersetzt
 Mahlzeiten. Die Regeln stehen in `YummaiSync` (LififyHealth).
-
-### Welche API die App aufruft
-
-Die App ruft Google **Gemini 2.5 Flash** unter
-`generativelanguage.googleapis.com` auf, Modell `gemini-2.5-flash`, mit dem
-Header `x-goog-api-key`. Das Foto ist ein JPEG, dessen lange Kante höchstens
-768 Pixel hat. Die Antwort ist ein JSON-Objekt. Eine fehlgeschlagene Anfrage
-wird einmal ohne die Thinking-Einstellung wiederholt. Ab dem 1. Dezember 2026
-leitet Google diesen Modellnamen auf Gemini 3.5 Flash-Lite um, zum selben
-bezahlten Standardpreis. Die kostenlose Stufe ist 0 $, und Google darf diese
-Inhalte zur Verbesserung seiner Produkte nutzen. Der bezahlte Preis ist
-0,30 $ je Million Eingabe-Tokens und 2,50 $ je Million Ausgabe-Tokens. Ein
-persönlicher Monat mit wenigen Essensfotos liegt auf dem bezahlten Preis
-unter 1 $.
-
-OpenAI **GPT-4.1** ist nicht verbunden. Sie bleibt die Alternative, wenn die
-Gemini-Lesung nicht reicht: 2 $ je Million Eingabe-Tokens und 8 $ je Million
-Ausgabe-Tokens, oder 0,40 $ und 1,60 $ für GPT-4.1 mini. ChatGPT Plus zahlt
-die API nicht.

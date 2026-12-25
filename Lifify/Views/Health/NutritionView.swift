@@ -2,10 +2,8 @@ import LififyCore
 import LififyFinance
 import LififyChallenges
 import LififyHealth
-import PhotosUI
 import SwiftData
 import SwiftUI
-import UIKit
 
 /// The daily nutrition board.
 struct NutritionBoard: View {
@@ -22,12 +20,8 @@ struct NutritionBoard: View {
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var meals: [MealRecord] = []
     @State private var edited: MealRecord?
-    @State private var photoItem: PhotosPickerItem?
     @State private var showsBarcode = false
-    @State private var showsPhotoPicker = false
-    @State private var showsCamera = false
     @State private var showsDayPicker = false
-    @State private var recognizing = false
 
     var body: some View {
         let calendar = Calendar.current
@@ -94,25 +88,9 @@ struct NutritionBoard: View {
             }
             .presentationDetents([.medium])
         }
-        .onChange(of: photoItem) { _, item in
-            guard let item else { return }
-            Task { await attach(item, on: key) }
-        }
-        .sheet(isPresented: $showsCamera) {
-            CameraCapture { data in
-                showsCamera = false
-                Task { await storePhoto(data, on: key, fromCamera: true) }
-            } onCancel: {
-                showsCamera = false
-            }
-        }
         .sheet(item: $edited) { meal in
             MealEditor(
-                meal: meal,
-                trained: NutritionPlan.trained(
-                    on: NutritionPlan.date(from: meal.dayKey) ?? day,
-                    sessions: store.sessions
-                )
+                meal: meal
             ) { saved in
                 MealLog.upsert(saved)
                 reload()
@@ -275,27 +253,15 @@ struct NutritionBoard: View {
 
     private var addRow: some View {
         HStack(spacing: 10) {
-            Menu {
-                if CameraCapture.isAvailable {
-                    Button(Strings.General.takePhoto, systemImage: "camera") {
-                        showsCamera = true
-                    }
-                }
-                Button(Strings.General.library, systemImage: "photo.on.rectangle") {
-                    showsPhotoPicker = true
-                }
-                Button(Strings.Health.barcode, systemImage: "barcode.viewfinder") {
-                    showsBarcode = true
-                }
+            Button {
+                showsBarcode = true
             } label: {
-                Label(recognizing ? NutritionCopy.recognizing : Strings.Health.photo, systemImage: recognizing ? "hourglass" : "camera")
+                Label(Strings.Health.barcode, systemImage: "barcode.viewfinder")
                     .frame(maxWidth: .infinity)
                     .padding(14)
                     .appActionTile()
             }
             .buttonStyle(.bouncy)
-            .disabled(recognizing)
-            .photosPicker(isPresented: $showsPhotoPicker, selection: $photoItem, matching: .images)
             .sheet(isPresented: $showsBarcode) {
                 BarcodeScanView(dayKey: NutritionPlan.dayKey(day)) { edited = $0 }
             }
@@ -441,9 +407,6 @@ struct NutritionBoard: View {
         var parts = ["\(protein) \(Nutrient.protein.unit) \(Nutrient.protein.label)"]
         parts.append(meal.kind.label)
         if meal.status == .draft { parts.append(Strings.General.draft) }
-        if meal.source == .photo, !MealRecognition.isConnected {
-            parts.append(NutritionCopy.recognitionPending)
-        }
         return parts.joined(separator: " · ")
     }
 
@@ -523,70 +486,6 @@ struct NutritionBoard: View {
         meals = MealLog.all()
     }
 
-    /// Builds the data for the recognition.
-    private func person(on key: String) -> MealPerson {
-        let measures = UserBody.current()
-        let calendar = Calendar.current
-        let date = NutritionPlan.date(from: key, calendar: calendar) ?? day
-        let age = UserProfile.birth().map { NutritionPlan.age(birth: $0, on: date, calendar: calendar) } ?? 30
-        return MealPerson(
-            heightCm: measures.heightCm,
-            weightKg: measures.weightKg,
-            age: age,
-            sex: measures.sex.label,
-            goal: measures.goal.label,
-            trained: NutritionPlan.trained(on: date, sessions: store.sessions, calendar: calendar)
-        )
-    }
-
-    /// Loads a picked photo.
-    private func attach(_ item: PhotosPickerItem, on key: String) async {
-        let data = try? await item.loadTransferable(type: Data.self)
-        photoItem = nil
-        await storePhoto(data, on: key, fromCamera: false)
-    }
-
-    /// Stores a photo and starts the recognition.
-    private func storePhoto(_ data: Data?, on key: String, fromCamera: Bool) async {
-        if fromCamera,
-           MealCapture.keepsInLibrary(AppDefaults.store.bool(forKey: MealCapture.saveKey)),
-           let data,
-           let image = UIImage(data: data) {
-            MealCapture.saveToLibrary(image)
-        }
-        let id = UUID()
-        let photoName = data.flatMap { MealPhotoStore.save($0, id: id) }
-        var meal = MealRecord(
-            id: id,
-            dayKey: key,
-            title: Strings.Health.meal,
-            note: MealRecognition.isConnected ? NutritionCopy.recognizing : NutritionCopy.recognitionPending,
-            source: .photo,
-            status: .draft,
-            photoName: photoName
-        )
-        MealLog.upsert(meal)
-        photoItem = nil
-        reload()
-        guard MealRecognition.isConnected, let data else {
-            edited = meal
-            return
-        }
-        recognizing = true
-        let reading = await MealRecognition.read(image: data, person: person(on: key), correction: "")
-        recognizing = false
-        if let reading {
-            meal.title = reading.title
-            meal.kind = reading.kind
-            meal.note = reading.note
-            meal.nutrients = reading.nutrients
-        } else {
-            meal.note = NutritionCopy.recognitionFailed
-        }
-        MealLog.upsert(meal)
-        reload()
-        edited = meal
-    }
 }
 
 /// Edits a meal.
@@ -595,12 +494,10 @@ private struct MealEditor: View {
     @State private var meal: MealRecord
     @State private var amounts: [String: String]
     @State private var showsMore = false
-    @State private var rereading = false
-    let trained: Bool
     let onSave: (MealRecord) -> Void
     let onDelete: (MealRecord) -> Void
 
-    init(meal: MealRecord, trained: Bool, onSave: @escaping (MealRecord) -> Void, onDelete: @escaping (MealRecord) -> Void) {
+    init(meal: MealRecord, onSave: @escaping (MealRecord) -> Void, onDelete: @escaping (MealRecord) -> Void) {
         _meal = State(initialValue: meal)
         var text: [String: String] = [:]
         for nutrient in Nutrient.allCases {
@@ -608,7 +505,6 @@ private struct MealEditor: View {
             text[nutrient.rawValue] = value > 0 ? MealEditor.amountText(value) : ""
         }
         _amounts = State(initialValue: text)
-        self.trained = trained
         self.onSave = onSave
         self.onDelete = onDelete
     }
@@ -624,16 +520,10 @@ private struct MealEditor: View {
                     )) {
                         ForEach(MealKind.allCases) { Text($0.label).tag($0) }
                     }
-                    if meal.source == .photo {
-                        Text(MealRecognition.isConnected ? meal.note : NutritionCopy.recognitionPending)
+                    if meal.source == .photo, !meal.note.isEmpty {
+                        Text(meal.note)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        TextField(
-                            Strings.Health.feedbackForRecognition,
-                            text: $meal.correction,
-                            axis: .vertical
-                        )
-                        .lineLimit(2...4)
                     }
                 }
                 .appGlassRow()
@@ -649,22 +539,9 @@ private struct MealEditor: View {
                     }
                 }
                 .appGlassRow()
-                if meal.source == .photo, meal.status == .draft {
-                    Section {
-                        Button(rereading ? NutritionCopy.recognizing : Strings.Health.keepTheFeedbackOnly) {
-                            Task { await keepFeedback() }
-                        }
-                        .disabled(rereading)
-                    } header: {
-                        InfoHeader(Strings.Health.feedback, info: MealRecognition.isConnected
-                            ? Strings.Health.theFeedbackGoesBackToRecognition
-                            : Strings.Health.theFeedbackStaysOnTheDevice)
-                    }
-                    .appGlassRow()
-                }
             }
             .appGlassList()
-            .navigationTitle(meal.source == .photo ? Strings.Health.reviewPhoto : Strings.Health.meal)
+            .navigationTitle(Strings.Health.meal)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -679,7 +556,7 @@ private struct MealEditor: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(meal.source == .photo ? Strings.Health.correct : Strings.General.save) {
+                    Button(Strings.General.save) {
                         store(status: .confirmed)
                     }
                 }
@@ -708,42 +585,6 @@ private struct MealEditor: View {
             get: { amounts[nutrient.rawValue] ?? "" },
             set: { amounts[nutrient.rawValue] = $0 }
         )
-    }
-
-    /// Applies the written correction through a new recognition.
-    private func keepFeedback() async {
-        guard MealRecognition.isConnected,
-              let name = meal.photoName,
-              let data = MealPhotoStore.load(name)
-        else {
-            store(status: .draft)
-            return
-        }
-        rereading = true
-        let measures = UserBody.current()
-        let calendar = Calendar.current
-        let date = NutritionPlan.date(from: meal.dayKey, calendar: calendar) ?? .now
-        let person = MealPerson(
-            heightCm: measures.heightCm,
-            weightKg: measures.weightKg,
-            age: UserProfile.birth().map { NutritionPlan.age(birth: $0, on: date, calendar: calendar) } ?? 30,
-            sex: measures.sex.label,
-            goal: measures.goal.label,
-            trained: trained
-        )
-        if let reading = await MealRecognition.read(image: data, person: person, correction: meal.correction) {
-            meal.title = reading.title
-            meal.kind = reading.kind
-            meal.note = reading.note
-            for nutrient in Nutrient.allCases {
-                let value = reading.nutrients[nutrient.rawValue] ?? 0
-                amounts[nutrient.rawValue] = value > 0 ? MealEditor.amountText(value) : ""
-            }
-        } else {
-            meal.note = NutritionCopy.recognitionFailed
-        }
-        rereading = false
-        store(status: .draft)
     }
 
     /// Saves the meal with a status.

@@ -385,18 +385,6 @@ public struct MealRecord: Codable, Identifiable, Equatable {
 
 /// Texts of the nutrition area.
 public enum NutritionCopy {
-    public static var recognitionPending: String {
-        Strings.Health.recognitionIsNotConnectedYet
-    }
-
-    public static var recognitionFailed: String {
-        Strings.Health.recognitionDidNotAnswerYouCan
-    }
-
-    public static var recognizing: String {
-        Strings.Health.thePhotoIsBeingRead
-    }
-
     public static var emptyDay: String {
         Strings.Health.noMealOnThisDayYet
     }
@@ -423,27 +411,6 @@ public enum NutritionCopy {
             "Muskelaufbau", "Build muscle"
         ]
     }
-}
-
-/// A camera shot is kept in the app. It reaches the photo library only when this is on.
-public enum MealCapture {
-    public static let saveKey = "lifify.saveMealPhotos"
-
-    /// Says whether a photo is also saved to the library.
-    public static func keepsInLibrary(_ enabled: Bool) -> Bool { enabled }
-}
-
-/// Photo recognition follows the Gemini key stored under Health. See ERNAEHRUNG.md.
-public enum MealRecognition {
-    public static let keyAccount = "gemini.api.key"
-    public static let model = "gemini-2.5-flash"
-
-    public static var isConnected: Bool {
-        connected(hasKey: !(KeychainStore.string(account: keyAccount) ?? "").isEmpty)
-    }
-
-    /// Recognition needs a stored key.
-    public static func connected(hasKey: Bool) -> Bool { hasKey }
 }
 
 /// Coins for a day at or under the calorie target, and the shop price of fast food.
@@ -748,28 +715,8 @@ public enum MealLog {
     }
 }
 
-/// Stores meal photos on the device.
+/// The photos of older meals on the device. New photos are no longer taken; the files go when their meal goes.
 public enum MealPhotoStore {
-    /// Stores a photo and returns its name.
-    public static func save(_ data: Data, id: UUID) -> String? {
-        guard !data.isEmpty, data.count < 8_000_000 else { return nil }
-        let name = "\(id.uuidString).jpg"
-        let url = directory().appendingPathComponent(name)
-        do {
-            try FileManager.default.createDirectory(at: directory(), withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-            return name
-        } catch {
-            return nil
-        }
-    }
-
-    /// Loads a photo.
-    public static func load(_ name: String) -> Data? {
-        guard !name.isEmpty else { return nil }
-        return try? Data(contentsOf: directory().appendingPathComponent(name))
-    }
-
     /// Deletes a photo.
     public static func remove(_ name: String?) {
         guard let name, !name.isEmpty else { return }

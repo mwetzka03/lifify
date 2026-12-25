@@ -67,7 +67,6 @@
 "workoutOnThisDayKcal" = "Workout on this day: +%1$@ kcal.";
 "addHeightAndWeightUnderUser" = "Add height and weight under User settings. That sets the daily target.";
 "suggested" = "%1$@ %2$@ suggested";
-"photo" = "Photo";
 "favoritesAndRecentMeals" = "Favorites and recent meals";
 "removeFromFavorites" = "Remove from favorites";
 "addToFavorites" = "Add to favorites";
@@ -76,13 +75,6 @@
 "n0Coins" = "0 coins";
 "fastFoodInTheShop" = "Fast food in the shop";
 "kind" = "Kind";
-"feedbackForRecognition" = "Feedback for recognition";
-"keepTheFeedbackOnly" = "Keep the feedback only";
-"feedback" = "Feedback";
-"theFeedbackGoesBackToRecognition" = "The feedback goes back to recognition with the photo.\nCorrect keeps the values.";
-"theFeedbackStaysOnTheDevice" = "The feedback stays on the device.\nIt is sent only once a key is saved under Health.";
-"reviewPhoto" = "Review photo";
-"correct" = "Correct";
 "steps" = "Steps";
 "range" = "Range";
 "avg7Days" = "Avg 7 days";
@@ -158,7 +150,7 @@
 "atLeastKcal" = "at least %1$@ kcal";
 "aboutKcal" = "about %1$@ kcal";
 "hungryForData" = "Hungry for data? 🍽️";
-"noMealEnteredYetYourGoal" = "No meal entered yet. Your goal today: %1$@. A photo is enough.";
+"noMealEnteredYetYourGoal" = "No meal entered yet. Your goal today: %1$@.";
 "aLittleOver" = "A little over";
 "ofKcalKcalOverTheGoal" = "%1$@ of %2$@ kcal, %3$@ kcal over the goal. Tomorrow is a new day.";
 "nailingItSoFar" = "Nailing it so far 👌";
@@ -200,9 +192,6 @@
 "hearty" = "Hearty";
 "sweet" = "Sweet";
 "alcohol" = "Alcohol";
-"recognitionIsNotConnectedYet" = "Recognition is not connected yet.";
-"recognitionDidNotAnswerYouCan" = "Recognition did not answer. You can set the values yourself.";
-"thePhotoIsBeingRead" = "The photo is being read.";
 "noMealOnThisDayYet" = "No meal on this day yet.";
 "calorieDeficit" = "Calorie deficit";
 "holdCalories" = "Hold calories";

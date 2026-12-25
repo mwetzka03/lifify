@@ -75,7 +75,7 @@ Apple developer account are described to the owner, never guessed.
   how much, until when). Never shaming, never medical. Several wordings of the
   same notice rotate through `NoticeVoice.pick` with a stable seed. A new
   notification follows this voice.
-- Network only where needed: Yahoo Finance, Gemini with the person's key,
+- Network only where needed: Yahoo Finance, Yummai with the person's key,
   Trade Republic, the ETF holdings files of Xtrackers, VanEck, and
   iShares, and Open Food Facts for barcodes (from 0.7.0). Every external source is named in the README under privacy.
 - The database stays in the app's own folder. Widgets read a snapshot in the

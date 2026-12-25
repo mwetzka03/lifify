@@ -43,8 +43,7 @@ from a local database, including exercises you add yourself when they are not
 in that database. Exercise pictures drop a near-white background and sit on a
 tinted rounded tile. Nutrition is a day board for meals, calories, and the other
 nutrients. The arrows move one day, and tapping the date jumps to another day.
-A photo can be attached. With a Gemini key under Settings, Health, the photo
-is read and classified. Without a key it stays on the device. Fast food buys
+A meal is entered by hand, from a scanned barcode, or from Yummai. Fast food buys
 the Fast Food reward for 25 coins. The pinned nutrition challenge follows the
 goal: Calorie deficit, Hold calories, or Build muscle. It cannot be checked
 off by hand, and a later meal can take the coins back below zero. The requirements are in
@@ -69,8 +68,7 @@ A calorie day with no meals does not spend the two starting freezes.
 **Settings** start with your name and profile photo. The line under the name
 is User settings. That page holds the date of birth, height in centimetres, weight
 in kilograms, sex, and the goal. The title sits on one line. Health holds the
-Gemini key and the switch that saves a new photo to the library. The switch is
-off. General holds language, appearance, style, a daily
+the rest chime, the weight step, and Apple Health. General holds language, appearance, style, a daily
 briefing with its own time for each weekday, the workout chime, the default
 account and fee for the portfolio, accounts, import, backup, and calendar and
 reminders. Finance also holds the manual Trade Republic sign-in and the button
@@ -178,11 +176,7 @@ to Open Food Facts (world.openfoodfacts.org) to load its nutrients; nothing
 else goes along. With a Yummai key saved under Health, the app loads the
 nutrition diary from Yummai (europe-west1-savora-76a31.cloudfunctions.net) when
 it opens; only the period goes along, and the key travels only in the
-Authorization header and stays in the keychain, outside a backup. A meal photo
-is sent to Gemini only when a key is saved under Health. The key stays in the
-keychain and is not part of a backup. Without a key, no photo leaves the device.
-With a key, the photo is sent together with height, weight, age, sex, training
-state, and body goal, so the estimate fits you. Neither the Trade Republic
+Authorization header and stays in the keychain, outside a backup. Neither the Trade Republic
 session nor the PIN is stored; you sign in each time.
 
 Lifify reads calendars and reminders only after you explicitly allow it,
@@ -265,9 +259,8 @@ nicht in der Datenbank stehen. Übungsbilder verlieren einen fast weißen Grund
 und liegen auf einer gefärbten, abgerundeten Kachel. Ernährung ist eine
 Tagesansicht für Mahlzeiten, Kalorien und die übrigen Nährstoffe. Die Pfeile
 wechseln einen Tag, ein Tipp auf das Datum springt zu einem anderen Tag. Ein
-Foto kann angehängt werden. Mit einem Gemini-Schlüssel unter Einstellungen,
-Gesundheit, wird das Foto gelesen und eingeordnet. Ohne Schlüssel bleibt es
-auf dem Gerät. Fast Food kauft die Belohnung Fast Food für 25 Coins. Die
+Mahlzeit wird von Hand, aus einem gescannten Barcode oder aus Yummai eingetragen.
+Fast Food kauft die Belohnung Fast Food für 25 Coins. Die
 angepinnte Ernährungs-Challenge folgt dem Ziel: Kaloriendefizit, Kalorien
 halten oder Muskelaufbau. Sie lässt sich nicht von Hand abhaken, und eine
 spätere Mahlzeit kann die Coins wieder unter null abziehen. Die Anforderungen stehen in [HEALTH.md](Documentation/HEALTH.md).
@@ -294,8 +287,7 @@ Ein Tag ohne Mahlzeiten verbraucht die zwei Start-Freezes nicht.
 **Einstellungen** beginnen mit dem Namen und dem Profilbild. Darunter steht
 Nutzereinstellungen. Diese Seite hält Geburtsdatum, Größe in Zentimetern,
 Gewicht in Kilogramm, Geschlecht und das Ziel. Die Überschrift steht in einer
-Zeile. Gesundheit hält den Gemini-Schlüssel und den Schalter, ob eine
-Aufnahme in die Galerie kommt. Der Schalter ist aus. Allgemein hält Sprache,
+Zeile. Gesundheit hält den Pausenton, die Gewichtsstufe und Apple Health. Allgemein hält Sprache,
 Erscheinungsbild, den Stil, das
 tägliche Briefing mit einer eigenen Uhrzeit je Wochentag, den
 Trainingsklingelton, Standardkonto und Gebühr fürs Depot, Konten, Import,
@@ -407,11 +399,7 @@ Ein gescannter Lebensmittel-Barcode geht an Open Food Facts
 Steht unter Gesundheit ein Yummai-Schlüssel, lädt die App beim Öffnen das
 Ernährungs-Tagebuch von Yummai (europe-west1-savora-76a31.cloudfunctions.net);
 nur der Zeitraum geht mit, und der Schlüssel reist nur im Header
-Authorization und bleibt im Schlüsselbund, außerhalb einer Sicherung. Ein Essensfoto geht nur dann an Gemini, wenn unter Gesundheit ein Schlüssel
-steht. Der Schlüssel bleibt im Schlüsselbund und gehört nicht zur Sicherung.
-Ohne Schlüssel verlässt kein Foto das Gerät. Mit Schlüssel gehen zusammen mit
-dem Foto Größe, Gewicht, Alter, Geschlecht, Trainingsstand und Körperziel mit,
-damit die Schätzung zu dir passt. Weder die Trade-Republic-Sitzung noch die PIN
+Authorization und bleibt im Schlüsselbund, außerhalb einer Sicherung. Weder die Trade-Republic-Sitzung noch die PIN
 werden gespeichert; du meldest dich jedes Mal neu an.
 
 Kalender und Erinnerungen liest Lifify nur nach ausdrücklicher Freigabe über

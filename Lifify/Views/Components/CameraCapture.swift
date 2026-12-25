@@ -2,7 +2,6 @@ import LififyCore
 import LififyFinance
 import LififyChallenges
 import LififyHealth
-import Photos
 import SwiftUI
 import UIKit
 
@@ -58,17 +57,6 @@ struct CameraCapture: UIViewControllerRepresentable {
             MainActor.assumeIsolated {
                 self.onCancel()
             }
-        }
-    }
-}
-
-/// Saving meal photos.
-extension MealCapture {
-    /// Saves a photo to the library.
-    static func saveToLibrary(_ image: UIImage) {
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-            guard status == .authorized else { return }
-            UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
         }
     }
 }

@@ -11,7 +11,7 @@ import Foundation
 /// - UI refresh counters: every `…Revision` key
 /// - device and setup state: developer day, onboarding, store generation, the automatic backup's
 ///   folder bookmark and last run (`AutoBackup`), which only work on this device
-/// - Trade Republic extract and everything in the Keychain, such as the Gemini key
+/// - Trade Republic extract and everything in the Keychain, such as the Yummai key
 /// `market.*`, `icon.*`, and the other stores with their own record types are exported separately.
 @MainActor
 enum BackupDefaults {
@@ -32,7 +32,6 @@ enum BackupDefaults {
 
     /// Device-wide choices. Only a backup of the entire app carries them.
     static let appKeys: Set<String> = [
-        "lifify.saveMealPhotos",
         "lifify.briefingEnabled",
         "lifify.briefingHour",
         "lifify.briefingMinute",

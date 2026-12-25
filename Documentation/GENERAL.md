@@ -236,7 +236,7 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   main thread was blocked) to `Library/Caches/launch-trace.log`, so the start
   can be compared before and after a change. The file stays on the device,
   starts over from 100 KB, and is not part of a backup.
-- External requests: Yahoo Finance (ISIN or symbol), Gemini (photo, only with
+- External requests: Yahoo Finance (ISIN or symbol), Yummai (your nutrition diary, only with
   your key), Trade Republic (your sign-in), and the public ETF holdings files
   of Xtrackers, VanEck, and iShares (fund identifiers only), and Open Food
   Facts (only the scanned barcode).
@@ -503,7 +503,7 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Main-Thread blockiert war) an `Library/Caches/launch-trace.log` an, damit sich
   der Start vor und nach einer Änderung vergleichen lässt. Die Datei bleibt auf
   dem Gerät, beginnt ab 100 KB neu und gehört nicht zum Backup.
-- Externe Abrufe: Yahoo Finance (ISIN oder Symbol), Gemini (Foto, nur mit
+- Externe Abrufe: Yahoo Finance (ISIN oder Symbol), Yummai (dein Ernährungs-Tagebuch, nur mit
   deinem Schlüssel), Trade Republic (deine Anmeldung) und die öffentlichen
   Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen) sowie
   Open Food Facts (nur der gescannte Barcode).

@@ -323,9 +323,6 @@
 "milestoneBonus" = "Meilenstein-Bonus";
 "eachMilestoneStepReachedPaysXp" = "Jede erreichte Meilenstein-Stufe bringt XP und Coins mal dem Faktor ihrer Schwierigkeit.\nDas gilt auch für die Zeitstufen einer Abstinenz.\nÄnderst du einen Faktor, ändern sich auch die XP schon erreichter Stufen; ihre Coins bleiben, wie sie gebucht wurden.";
 "after" = "Nach";
-"saveNewPhotosToTheLibrary" = "Aufnahmen in der Galerie sichern";
-"geminiKey" = "Gemini-Schlüssel";
-"mealPhotosStayInTheApp" = "Fotos von Mahlzeiten bleiben in der App; in die Galerie kommen neue Aufnahmen nur, wenn der Schalter an ist.\nMit einem eigenen Gemini-Schlüssel schätzt Lifify Kalorien und Nährwerte aus dem Foto; dafür geht **nur das Foto** an Google.\nDer Schlüssel liegt im Schlüsselbund dieses Geräts und ist in keiner Sicherung.";
 "chime" = "Klingelton";
 "weightStep" = "Gewichtsstufe";
 "theChimePlaysWhenTheRest" = "Der Klingelton erklingt, wenn die Satzpause vorbei ist.\nDie Gewichtsstufe ist der Schritt, um den Lifify das Gewicht einer Übung erhöht, wenn du im letzten Training alle Wiederholungen geschafft hast, z. B. **2,5 kg**.\nStagniert eine Übung drei Trainings lang, schlägt Lifify stattdessen eine leichtere Woche vor.";
