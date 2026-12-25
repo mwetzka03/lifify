@@ -60,6 +60,19 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   Keychain stays there unused. Tests: `ManualMealTests` (add, change, delete by
   hand, fast-food refund, old photo meal keeps its fields and stays editable).
 
+- **Encrypted files for Ultron (first step).** `LififyCore` can now seal and
+  open the files Lifify and Ultron will share through iCloud Drive (no server).
+  Nothing is written or read yet; no screen uses it. The code is 26 characters
+  (`UltronCode`, shown as `ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2-3`); the key is SHA-256
+  over `lifify-ultron-1:` and the code; the method is ChaCha20-Poly1305 from
+  CryptoKit, so the file is nonce, cipher text, and tag (`UltronBox`). The
+  additional data is `state` for `Lifify.box` and `entry:<id>` for an entry, so a
+  file cannot be passed off as another. `UltronState` and `UltronEntry` carry the
+  JSON of the build guide; empty values are left out of the file and never
+  written as null. Tests: `UltronBoxTests` (the reference bytes open, a wrong code
+  or a wrong additional data fails, a changed byte is detected, the guide's
+  example reads, seals, and opens without loss). No change to storage or backup.
+
 ### 0.7.1
 
 #### Overview
@@ -1171,6 +1184,21 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   Schlüsselbund liegt, bleibt dort ungenutzt. Tests: `ManualMealTests`
   (anlegen, ändern, löschen von Hand, Fast-Food-Erstattung, alte Foto-Mahlzeit
   behält ihre Felder und bleibt änderbar).
+
+- **Verschlüsselte Dateien für Ultron (erster Schritt).** `LififyCore` kann jetzt
+  die Dateien versiegeln und öffnen, die Lifify und Ultron später über iCloud
+  Drive teilen (kein Server). Noch wird nichts geschrieben oder gelesen, keine
+  Ansicht nutzt es. Der Code hat 26 Zeichen (`UltronCode`, angezeigt als
+  `ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2-3`); der Schlüssel ist SHA-256 über
+  `lifify-ultron-1:` und den Code; das Verfahren ist ChaCha20-Poly1305 aus
+  CryptoKit, die Datei also Nonce, Geheimtext und Prüfwert (`UltronBox`). Die
+  Zusatzdaten sind `state` für `Lifify.box` und `entry:<id>` für einen Eintrag,
+  damit sich keine Datei als andere ausgeben lässt. `UltronState` und
+  `UltronEntry` tragen das JSON der Bauanleitung; leere Werte fehlen in der
+  Datei und werden nie als null geschrieben. Tests: `UltronBoxTests` (die
+  Referenzbytes öffnen, falscher Code oder falsche Zusatzdaten scheitern, ein
+  geändertes Byte fällt auf, das Beispiel der Anleitung lässt sich verlustfrei
+  lesen, versiegeln und öffnen). Keine Änderung an Speicher oder Sicherung.
 
 ### 0.7.1
 
