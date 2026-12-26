@@ -6,7 +6,7 @@ import SwiftData
 
 /// The shopping list and debt actions.
 extension UltronActions {
-    func addShopping(_ fields: UltronFields) throws -> String {
+    func addShopping(_ fields: UltronFields) throws -> UltronOutcome {
         let title = try fields.requiredText("title")
         let item = ShoppingItem(
             name: title,
@@ -16,10 +16,10 @@ extension UltronActions {
         )
         context.insert(item)
         try save()
-        return Strings.General.ultronDoneShoppingAdded(clean(title))
+        return UltronOutcome(Strings.General.ultronDoneShoppingAdded(clean(title)), undo: .deleteShopping(item.id))
     }
 
-    func markShopping(_ fields: UltronFields) throws -> String {
+    func markShopping(_ fields: UltronFields) throws -> UltronOutcome {
         let id = try fields.id()
         let bought = try fields.bool("bought")
         guard let item = all(ShoppingItem.self).first(where: { $0.id == id }) else { throw notFound() }
@@ -28,10 +28,10 @@ extension UltronActions {
         }
         item.isPurchased = bought
         try save()
-        return bought ? Strings.General.ultronDoneShoppingMarked(clean(item.name)) : Strings.General.ultronDoneShoppingUnmarked(clean(item.name))
+        return UltronOutcome(bought ? Strings.General.ultronDoneShoppingMarked(clean(item.name)) : Strings.General.ultronDoneShoppingUnmarked(clean(item.name)))
     }
 
-    func addDebt(_ fields: UltronFields) throws -> String {
+    func addDebt(_ fields: UltronFields) throws -> UltronOutcome {
         let person = UltronPeople.realName(for: try fields.requiredText("person"), names: people, defaults: defaults)
         let title = try fields.requiredText("title")
         let cents = try fields.requiredCents("amount")
@@ -44,15 +44,19 @@ extension UltronActions {
         let debt = DebtEntry(contactName: person, title: title, amountCents: cents, direction: direction, date: try fields.day("date") ?? now)
         context.insert(debt)
         try save()
-        return Strings.General.ultronDoneDebtAdded(clean(title), Money.string(cents: cents))
+        return UltronOutcome(
+            Strings.General.ultronDoneDebtAdded(clean(title), Money.string(cents: cents)),
+            locked: Strings.General.ultronDoneDebtAdded(clean(title), UltronNotice.hiddenAmount),
+            undo: .deleteDebt(debt.id)
+        )
     }
 
-    func settleDebt(_ fields: UltronFields) throws -> String {
+    func settleDebt(_ fields: UltronFields) throws -> UltronOutcome {
         let id = try fields.id()
         let settled = try fields.bool("settled")
         guard let debt = all(DebtEntry.self).first(where: { $0.id == id }) else { throw notFound() }
         debt.isSettled = settled
         try save()
-        return settled ? Strings.General.ultronDoneDebtSettled(clean(debt.title)) : Strings.General.ultronDoneDebtReopened(clean(debt.title))
+        return UltronOutcome(settled ? Strings.General.ultronDoneDebtSettled(clean(debt.title)) : Strings.General.ultronDoneDebtReopened(clean(debt.title)))
     }
 }

@@ -5,23 +5,23 @@ import SwiftData
 
 /// The challenge actions.
 extension UltronActions {
-    func checkChallenge(_ fields: UltronFields) throws -> String {
+    func checkChallenge(_ fields: UltronFields) throws -> UltronOutcome {
         let id = try fields.id()
         guard let challenge = all(ChallengeItem.self).first(where: { $0.id == id }) else { throw notFound() }
         guard SiriActions.canCheckOff(challenge) else { throw UltronRejection(message: Strings.General.ultronRefusedCannotCheck) }
         let title = clean(challenge.title)
         if ChallengeService.isCompleted(challenge, on: now, completions: all(ChallengeCompletion.self)) {
-            return Strings.General.ultronDoneChallengeAlreadyChecked(title)
+            return UltronOutcome(Strings.General.ultronDoneChallengeAlreadyChecked(title))
         }
         _ = SiriActions.checkOff(id: id, context: context, now: now)
         guard ChallengeService.isCompleted(challenge, on: now, completions: all(ChallengeCompletion.self)) else {
             throw UltronRejection(message: Strings.General.ultronRefusedCannotCheck)
         }
-        return Strings.General.ultronDoneChallengeChecked(title)
+        return UltronOutcome(Strings.General.ultronDoneChallengeChecked(title))
     }
 
     /// A new, plain challenge with the defaults of the form: no streak, medium difficulty, no reminder.
-    func addChallenge(_ fields: UltronFields) throws -> String {
+    func addChallenge(_ fields: UltronFields) throws -> UltronOutcome {
         let title = try fields.requiredText("title")
         let category = try choice(fields, "category", [ChallengeCategory.health, .habit, .sport, .todo, .other], default: .other)
         let recurrence = try choice(fields, "recurrence", [ChallengeRecurrence.none, .daily, .weekly, .monthly, .yearly], default: .none)
@@ -44,7 +44,7 @@ extension UltronActions {
         EventOffer.set(true, for: challenge.id)
         try save()
         if category != .sport { _ = ChallengeTimeService.resize(context: context) }
-        return Strings.General.ultronDoneChallengeAdded(clean(title))
+        return UltronOutcome(Strings.General.ultronDoneChallengeAdded(clean(title)), undo: .deleteChallenge(challenge.id))
     }
 
     private func choice<T: RawRepresentable>(_ fields: UltronFields, _ key: String, _ allowed: [T], default fallback: T) throws -> T where T.RawValue == String {

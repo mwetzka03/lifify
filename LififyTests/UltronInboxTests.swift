@@ -256,5 +256,111 @@ extension LififyRuleTests {
                 #expect(all(store, ChallengeCompletion.self).count == 1)
             }
         }
+
+        @Test func everyAppliedEntryLeavesOneNoticeWithUndoOnlyForNewRecords() async throws {
+            try await withTestStore { store in
+                let giro = setup(store)
+                let booking = LedgerEntry(date: now, title: "Kino", amountCents: -1_000, kind: .expense, accountID: giro.id)
+                store.context.insert(booking)
+                try store.context.save()
+                let inbox = MemoryInbox()
+                try put(inbox, "add_booking", ["kind": .string("expense"), "title": .string("REWE"), "amount": .number(12.5)])
+                try put(inbox, "change_booking", ["id": .string(booking.id.uuidString), "title": .string("Theater")])
+                try put(inbox, "add_shopping", ["title": .string("Milch")])
+                try put(inbox, "add_booking", ["kind": .string("expense"), "title": .string("x"), "amount": .number(-1)])
+                run(inbox, store)
+                let notices = UltronNoticeStore.pending
+                #expect(notices.count == 3)
+                #expect(notices.filter { $0.undo != nil }.count == 2)
+                #expect(notices.first { $0.message.contains("Theater") }?.undo == nil)
+                #expect(UltronNoticeStore.title == Strings.General.ultronNoticeTitle)
+            }
+        }
+
+        @Test func aLockedFinanceAreaShowsNoAmounts() async throws {
+            try await withTestStore { store in
+                _ = setup(store)
+                let inbox = MemoryInbox()
+                try put(inbox, "add_booking", ["kind": .string("expense"), "title": .string("REWE"), "amount": .number(12.5)])
+                try put(inbox, "add_debt", ["person": .string("Ben"), "title": .string("Bier"), "amount": .number(4), "direction": .string("i_owe")])
+                try put(inbox, "add_shopping", ["title": .string("Milch"), "price": .number(1.19)])
+                run(inbox, store)
+                for notice in UltronNoticeStore.pending {
+                    let hidden = notice.text(locked: true)
+                    #expect(!hidden.contains("12,50") && !hidden.contains("4,00") && !hidden.contains("12.50"))
+                }
+                let booking = try #require(UltronNoticeStore.pending.first { $0.message.contains("REWE") })
+                #expect(booking.message.contains("12") && booking.text(locked: true).contains(UltronNotice.hiddenAmount))
+                #expect(booking.text(locked: false) == booking.message)
+                let shopping = try #require(UltronNoticeStore.pending.first { $0.message.contains("Milch") })
+                #expect(shopping.text(locked: true) == shopping.message)
+            }
+        }
+
+        @Test func undoDeletesTheNewRecordsAndClosesTheNotice() async throws {
+            try await withTestStore { store in
+                _ = setup(store)
+                let inbox = MemoryInbox()
+                try put(inbox, "add_booking", ["kind": .string("expense"), "title": .string("REWE"), "amount": .number(12.5)])
+                try put(inbox, "add_challenge", ["title": .string("Dehnen"), "recurrence": .string("daily")])
+                try put(inbox, "add_shopping", ["title": .string("Milch")])
+                try put(inbox, "add_debt", ["person": .string("Ben"), "title": .string("Bier"), "amount": .number(4), "direction": .string("i_owe")])
+                run(inbox, store)
+                #expect(UltronNoticeStore.pending.count == 4)
+                for notice in UltronNoticeStore.pending {
+                    #expect(UltronNoticeStore.undo(notice.id, context: store.context))
+                }
+                #expect(UltronNoticeStore.pending.isEmpty)
+                #expect(all(store, LedgerEntry.self).isEmpty)
+                #expect(all(store, ChallengeItem.self).isEmpty)
+                #expect(all(store, ShoppingItem.self).isEmpty)
+                #expect(all(store, DebtEntry.self).isEmpty)
+            }
+        }
+
+        @Test func undoOfAGoneRecordOrANoticeWithoutUndoDeletesNothing() async throws {
+            try await withTestStore { store in
+                _ = setup(store)
+                let inbox = MemoryInbox()
+                try put(inbox, "add_shopping", ["title": .string("Milch")])
+                try put(inbox, "add_shopping", ["title": .string("Brot")])
+                run(inbox, store)
+                let notices = UltronNoticeStore.pending
+                let first = try #require(all(store, ShoppingItem.self).first { $0.name == "Milch" })
+                store.context.delete(first)
+                try store.context.save()
+                let milk = try #require(notices.first { $0.message.contains("Milch") })
+                #expect(!UltronNoticeStore.undo(milk.id, context: store.context))
+                #expect(!UltronNoticeStore.undo("unbekannt", context: store.context))
+                #expect(all(store, ShoppingItem.self).count == 1)
+                UltronNoticeStore.dismissAll()
+                #expect(UltronNoticeStore.pending.isEmpty)
+            }
+        }
+
+        @Test func onlyTheLast20NoticesAreKept() async throws {
+            try await withTestStore { _ in
+                for index in 0..<25 {
+                    UltronNoticeStore.add(UltronNotice(id: "n\(index)", message: "m", lockedMessage: nil, undo: nil, created: now))
+                }
+                #expect(UltronNoticeStore.pending.count == 20 && UltronNoticeStore.pending.first?.id == "n5")
+                UltronNoticeStore.dismiss("n5")
+                #expect(UltronNoticeStore.pending.count == 19)
+            }
+        }
+
+        @Test func deletingAChallengeRemovesItsCompletions() async throws {
+            try await withTestStore { store in
+                let inbox = MemoryInbox()
+                try put(inbox, "add_challenge", ["title": .string("Steuer"), "date": .string("2026-07-15")])
+                run(inbox, store)
+                let challenge = try #require(all(store, ChallengeItem.self).first)
+                try put(inbox, "check_challenge", ["id": .string(challenge.id.uuidString)])
+                run(inbox, store)
+                #expect(all(store, ChallengeCompletion.self).count == 1)
+                ChallengeDeletion.delete(challenge, context: store.context)
+                #expect(all(store, ChallengeItem.self).isEmpty && all(store, ChallengeCompletion.self).isEmpty)
+            }
+        }
     }
 }

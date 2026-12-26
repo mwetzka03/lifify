@@ -25,8 +25,8 @@ struct UltronActions {
         self.defaults = defaults
     }
 
-    /// Carries out the entry and returns the sentence for the result.
-    func apply(_ entry: UltronEntry) throws -> String {
+    /// Carries out the entry and returns what it did.
+    func apply(_ entry: UltronEntry) throws -> UltronOutcome {
         let fields = UltronFields(values: entry.data)
         switch entry.action {
         case "add_booking": try allow(.bookings); return try addBooking(fields)

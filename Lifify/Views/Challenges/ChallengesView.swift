@@ -854,28 +854,7 @@ struct ChallengesView: View {
 
     /// Deletes a challenge with its completions, coins, and links.
     private func deleteChallenge(_ challenge: ChallengeItem) {
-        for completion in completions.filter({ $0.challengeID == challenge.id }) {
-            transactions.filter { $0.referenceID == completion.id }.forEach(context.delete)
-            context.delete(completion)
-        }
-        IconPreferenceStore.remove(for: challenge.id)
-        ChallengePinStore.unpin(challenge.id)
-        for event in calendarEvents where event.linkedChallengeID == challenge.id {
-            event.linkedChallengeID = nil
-        }
-        ReminderLinkStore.remove(for: challenge.externalIdentifier)
-        StreakSettings.remove(for: challenge.id)
-        AbstinenceExceptionOffer.set(false, for: challenge, context: context)
-        WeeklyTarget.setManual(nil, for: challenge.id)
-        AbstinenceExceptionLimit.set(nil, for: challenge.id)
-        AbstinenceSettings.remove(for: challenge.id)
-        ChallengeTimeStore.removeChallenge(challenge.id)
-        MilestoneStore.syncChallengeLadder(challengeID: challenge.id, title: challenge.title, enabled: false)
-        LinkTable.set(.challengeDifficulty, key: challenge.id.uuidString, value: nil)
-        let challengeID = challenge.id.uuidString
-        context.delete(challenge)
-        try? context.save()
-        Task { await LififyNotifications.cancel(idPrefix: challengeID) }
+        ChallengeDeletion.delete(challenge, context: context)
     }
 
     /// Describes a group's linked event.

@@ -7,6 +7,20 @@ struct UltronRejection: Error {
     let message: String
 }
 
+/// What an entry did: the sentence for Ultron, a sentence without amounts for a locked finance area,
+/// and how to take a new record back.
+struct UltronOutcome {
+    var message: String
+    var lockedMessage: String?
+    var undo: UltronUndo?
+
+    init(_ message: String, locked: String? = nil, undo: UltronUndo? = nil) {
+        self.message = message
+        self.lockedMessage = locked
+        self.undo = undo
+    }
+}
+
 /// Reads the typed fields of an entry. A missing or wrongly typed field refuses the entry.
 struct UltronFields {
     let values: [String: JSONValue]

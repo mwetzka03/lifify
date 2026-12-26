@@ -18,7 +18,7 @@ extension UltronActions {
         }
     }
 
-    func addBooking(_ fields: UltronFields) throws -> String {
+    func addBooking(_ fields: UltronFields) throws -> UltronOutcome {
         let category: BookingCategory
         switch try fields.requiredText("kind") {
         case "expense": category = .expense
@@ -46,10 +46,14 @@ extension UltronActions {
             model.variableSplits = [SplitDraft(targetID: budget.id, amountText: model.amountText)]
         }
         try save(model)
-        return Strings.General.ultronDoneBookingAdded(clean(title), Money.string(cents: cents))
+        return UltronOutcome(
+            Strings.General.ultronDoneBookingAdded(clean(title), Money.string(cents: cents)),
+            locked: Strings.General.ultronDoneBookingAdded(clean(title), UltronNotice.hiddenAmount),
+            undo: .deleteBooking(model.id)
+        )
     }
 
-    func changeBooking(_ fields: UltronFields) throws -> String {
+    func changeBooking(_ fields: UltronFields) throws -> UltronOutcome {
         let entry = try bookingEntry(fields)
         let model = TransactionFormViewModel(entry: entry, splits: all(TransactionSplit.self))
         model.refineIfNeeded(accounts: all(Account.self))
@@ -73,14 +77,14 @@ extension UltronActions {
         }
         guard changed else { throw UltronRejection(message: Strings.General.ultronRefusedMissing("title")) }
         try save(model)
-        return Strings.General.ultronDoneBookingChanged(clean(model.title))
+        return UltronOutcome(Strings.General.ultronDoneBookingChanged(clean(model.title)))
     }
 
-    func deleteBooking(_ fields: UltronFields) throws -> String {
+    func deleteBooking(_ fields: UltronFields) throws -> UltronOutcome {
         let entry = try bookingEntry(fields)
         let title = entry.title
         BookingList.delete(entry, splits: all(TransactionSplit.self), context: context)
-        return Strings.General.ultronDoneBookingDeleted(clean(title))
+        return UltronOutcome(Strings.General.ultronDoneBookingDeleted(clean(title)))
     }
 
     /// The booking behind an id. Generated bookings (portfolio, interest, corrections) are left alone.

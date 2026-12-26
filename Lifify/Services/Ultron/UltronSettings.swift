@@ -84,6 +84,6 @@ enum UltronSettings {
     static func disconnect() {
         UltronFolder.removeState()
         KeychainStore.remove(account: codeAccount, service: keychainService)
-        [folderKey, lastWrittenKey, lastErrorKey, stepsCacheKey, unreadableKey].forEach { AppDefaults.store.removeObject(forKey: $0) }
+        [folderKey, lastWrittenKey, lastErrorKey, stepsCacheKey, unreadableKey, UltronNoticeStore.key].forEach { AppDefaults.store.removeObject(forKey: $0) }
     }
 }

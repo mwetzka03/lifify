@@ -140,6 +140,19 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     is gone, a double id, a crash between save and delete, too old, not allowed,
     an unreadable file).
 
+- **Notice "Entered by Ultron" with undo (fifth step, logic only).** Every entry
+  Lifify takes from Ultron leaves one notice (`UltronNoticeStore`) that stays open
+  until the person closes it; the last 20 are kept. A new booking, challenge,
+  shopping item, or debt can be taken back with `undo`, which deletes the record
+  the same way the lists do. A change, a check-off, or a mark has no undo. While
+  the finance area is locked, `UltronNotice.text(locked:)` shows bookings and debts
+  without the amount. The view that shows the notice is built separately.
+  - The deletion of a challenge moved from the challenge list into
+    `ChallengeDeletion`, so the list and the undo share it.
+  - Tests: `UltronInboxTests` (the notice per entry, no amounts while locked, undo
+    of all four new records, undo of a gone record, the limit of 20, deleting a
+    challenge with its completions).
+
 ### 0.7.1
 
 #### Overview
@@ -1342,6 +1355,20 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   - Tests: `UltronInboxTests` (13: jede Aktion gültig und ungültig, ein
     Datensatz, der weg ist, doppelte id, Absturz zwischen Speichern und Löschen,
     zu alt, nicht erlaubt, nicht lesbare Datei).
+
+- **Hinweis „Von Ultron eingetragen“ mit Rückgängig (fünfter Schritt, nur
+  Logik).** Jeder Eintrag, den Lifify von Ultron übernimmt, hinterlässt einen
+  Hinweis (`UltronNoticeStore`), der offen bleibt, bis die Person ihn schließt; die
+  letzten 20 bleiben. Eine neue Buchung, Challenge, Einkaufszeile oder Schuld lässt
+  sich mit `undo` zurücknehmen; das löscht den Datensatz so wie die Listen. Eine
+  Änderung, ein Abhaken oder eine Markierung hat kein Rückgängig. Ist der
+  Finanzbereich gesperrt, zeigt `UltronNotice.text(locked:)` Buchungen und Schulden
+  ohne Betrag. Die Ansicht, die den Hinweis zeigt, wird getrennt gebaut.
+  - Das Löschen einer Challenge ist aus der Challenge-Liste in
+    `ChallengeDeletion` gewandert, damit Liste und Rückgängig es teilen.
+  - Tests: `UltronInboxTests` (der Hinweis je Eintrag, keine Beträge bei Sperre,
+    Rückgängig aller vier neuen Datensätze, Rückgängig eines schon gelöschten,
+    die Grenze von 20, Challenge löschen samt Abhakungen).
 
 ### 0.7.1
 

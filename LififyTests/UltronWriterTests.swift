@@ -145,7 +145,8 @@ extension LififyRuleTests {
         @Test func theUltronKeysStayOutOfBackups() async throws {
             try await withTestStore { store in
                 for key in [UltronSettings.folderKey, UltronSettings.areasKey, UltronSettings.writingKey, UltronSettings.lastWrittenKey,
-                            UltronSettings.stepsCacheKey, UltronDoneStore.resultsKey, UltronDoneStore.handledKey, UltronPeople.storageKey] {
+                            UltronSettings.stepsCacheKey, UltronDoneStore.resultsKey, UltronDoneStore.handledKey, UltronPeople.storageKey,
+                            UltronNoticeStore.key, UltronSettings.unreadableKey] {
                     store.defaults.set("x", forKey: key)
                     #expect(!BackupDefaults.belongs(key, to: .all))
                 }

@@ -56,10 +56,11 @@ enum UltronInbox {
                 guard now.timeIntervalSince1970 - Double(entry.created) <= Double(maxAgeDays) * 86_400 else {
                     throw UltronRejection(message: Strings.General.ultronRefusedTooOld)
                 }
-                let message = try actions.apply(entry)
-                UltronDoneStore.record(UltronDone(id: entry.id, ok: true, message: message))
+                let outcome = try actions.apply(entry)
+                UltronDoneStore.record(UltronDone(id: entry.id, ok: true, message: outcome.message))
+                UltronNoticeStore.add(UltronNotice(id: entry.id, message: outcome.message, lockedMessage: outcome.lockedMessage, undo: outcome.undo, created: now))
                 result.applied += 1
-                result.messages.append(message)
+                result.messages.append(outcome.message)
             } catch let rejection as UltronRejection {
                 UltronDoneStore.record(UltronDone(id: entry.id, ok: false, message: rejection.message))
                 result.refused += 1
