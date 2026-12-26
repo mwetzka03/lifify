@@ -627,17 +627,19 @@ struct ChallengeForm: View {
             title: title,
             externalIdentifier: sourceRecommendation?.externalIdentifier
         )
-        challenge.title = title
-        challenge.details = details
-        challenge.categoryRaw = categoryKey
-        challenge.priority = priority
-        challenge.recurrence = abstinence ? .daily : recurrence
-        challenge.startDate = !abstinence && recurrence == .none && !hasDay ? nil : startDate
-        challenge.endDate = abstinence ? nil : (recurrence != .none && hasEndDate ? endDate : nil)
-        challenge.weekdaySet = !abstinence && recurrence == .weekly ? weekdays : []
-        challenge.rewardCoins = max(rewardCoins, 0)
-        challenge.streakTarget = 0
-        WeeklyTarget.setManual(!abstinence && recurrence == .weekly ? weeklyGoal : nil, for: challenge.id)
+        ChallengeFieldsWriter.apply(
+            to: challenge,
+            title: title,
+            details: details,
+            categoryKey: categoryKey,
+            priority: priority,
+            recurrence: abstinence ? .daily : recurrence,
+            startDate: !abstinence && recurrence == .none && !hasDay ? nil : startDate,
+            endDate: abstinence ? nil : (recurrence != .none && hasEndDate ? endDate : nil),
+            weekdays: !abstinence && recurrence == .weekly ? weekdays : [],
+            coins: rewardCoins,
+            weeklyGoal: !abstinence && recurrence == .weekly ? weeklyGoal : nil
+        )
         storeStreakSettings(of: challenge, abstinence: abstinence)
         if existing == nil, savedChallenge == nil {
             context.insert(challenge)

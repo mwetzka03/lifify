@@ -269,6 +269,7 @@ struct RootView: View {
     /// Refreshes calendar, bonuses, and notifications on return.
     private func resumeForegroundWork() async {
         await YummaiSyncService.syncIfConfigured(context: context, sessions: workouts.sessions)
+        UltronInbox.run(context: context)
         await AppleHealthSync.refreshTodaySteps()
         if StepChallenge.goal > 0, let steps = await AppleHealthSync.summary() {
             StepChallenge.settle(days: steps.steps, context: context)

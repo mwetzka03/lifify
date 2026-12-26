@@ -115,6 +115,31 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     missing folder is kept as the reason of the last failure.
   - Tests: `UltronWriterTests`.
 
+- **Lifify takes entries from Ultron (fourth step, logic only).** When the app
+  comes to the foreground, Lifify checks the folder `Eingang` (`UltronInbox.run`)
+  and carries out what Ultron left there: add, change, and delete a booking, add
+  and check off a challenge, add and mark a shopping item, add and settle a debt.
+  Then it writes `Lifify.box` again, so Ultron finds the result in `done`.
+  - Per file, in the order of the names: a file that cannot be opened (wrong code
+    or damaged) stays in the folder and is counted (`UltronSettings.unreadableEntries`).
+    An id handled before only deletes the file. An entry older than 30 days is
+    refused. The id is remembered before the change and the file is deleted after
+    it, so a crash in between loses one entry but never books it twice.
+  - Only what the person allowed: "Ultron may enter" and the area must be on, and
+    the fields must be complete and typed (text up to 200 characters, amounts up
+    to 10 million euros, days as `yyyy-MM-dd`). A refused entry changes nothing and
+    gets a sentence in `done`. The sentences hold no names and no IBAN.
+  - There is one booking logic: bookings go through `TransactionFormViewModel`
+    like the form, a check-off through `SiriActions`, a new challenge through the
+    new `ChallengeFieldsWriter`, which the challenge form uses for its plain fields,
+    too. A new challenge gets the defaults of the form (no streak, medium
+    difficulty, a milestone ladder when recurring) but no Apple reminder.
+    "Person n" maps back to the real name; generated bookings (portfolio,
+    interest, corrections) cannot be changed or deleted by Ultron.
+  - Tests: `UltronInboxTests` (13: every action valid and invalid, a record that
+    is gone, a double id, a crash between save and delete, too old, not allowed,
+    an unreadable file).
+
 ### 0.7.1
 
 #### Overview
@@ -1288,6 +1313,35 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     vollen Schreibens. Ein fehlender Ordner wird als Grund des letzten Fehlschlags
     gemerkt.
   - Tests: `UltronWriterTests`.
+
+- **Lifify übernimmt Einträge von Ultron (vierter Schritt, nur Logik).** Kommt
+  die App in den Vordergrund, prüft Lifify den Ordner `Eingang`
+  (`UltronInbox.run`) und führt aus, was Ultron dort ablegt: Buchung eintragen,
+  ändern und löschen, Challenge anlegen und abhaken, Einkauf eintragen und
+  markieren, Schuld eintragen und begleichen. Danach schreibt es `Lifify.box`
+  neu, damit Ultron das Ergebnis in `done` findet.
+  - Je Datei in der Reihenfolge der Namen: Eine Datei, die sich nicht öffnen lässt
+    (falscher Code oder beschädigt), bleibt im Ordner und wird gezählt
+    (`UltronSettings.unreadableEntries`). Eine schon erledigte id löscht nur die
+    Datei. Ein Eintrag über 30 Tage wird abgelehnt. Die id wird vor der Änderung
+    gemerkt, die Datei danach gelöscht; ein Absturz dazwischen verliert höchstens
+    einen Eintrag, bucht aber nie doppelt.
+  - Nur was die Person erlaubt hat: „Ultron darf eintragen“ und der Bereich
+    müssen an sein, die Felder vollständig und richtig getippt (Text bis 200
+    Zeichen, Beträge bis 10 Mio. Euro, Tage als `yyyy-MM-dd`). Ein abgelehnter
+    Eintrag ändert nichts und bekommt einen Satz in `done`. Die Sätze enthalten
+    keine Namen und keine IBAN.
+  - Es gibt eine Buchungslogik: Buchungen laufen wie im Formular über
+    `TransactionFormViewModel`, das Abhaken über `SiriActions`, eine neue
+    Challenge über den neuen `ChallengeFieldsWriter`, den auch das
+    Challenge-Formular für seine einfachen Felder nutzt. Eine neue Challenge
+    bekommt die Vorgaben des Formulars (keine Serie, mittlere Schwierigkeit, bei
+    Wiederholung eine Meilensteinleiter), aber keine Apple-Erinnerung.
+    „Person n“ wird zurück auf den echten Namen gelegt; erzeugte Buchungen
+    (Depot, Zinsen, Korrekturen) kann Ultron weder ändern noch löschen.
+  - Tests: `UltronInboxTests` (13: jede Aktion gültig und ungültig, ein
+    Datensatz, der weg ist, doppelte id, Absturz zwischen Speichern und Löschen,
+    zu alt, nicht erlaubt, nicht lesbare Datei).
 
 ### 0.7.1
 

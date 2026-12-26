@@ -511,5 +511,28 @@ public extension Strings {
         public static var ultronAboutWeekdayNumbers: String { Localizer.text("General", "ultronAboutWeekdayNumbers") }
         public static var ultronAboutOwedToMe: String { Localizer.text("General", "ultronAboutOwedToMe") }
         public static var ultronAboutPersonName: String { Localizer.text("General", "ultronAboutPersonName") }
+        public static func ultronDoneBookingAdded(_ v1: Any, _ v2: Any) -> String { Localizer.format("General", "ultronDoneBookingAdded", v1, v2) }
+        public static func ultronDoneBookingChanged(_ v1: Any) -> String { Localizer.format("General", "ultronDoneBookingChanged", v1) }
+        public static func ultronDoneBookingDeleted(_ v1: Any) -> String { Localizer.format("General", "ultronDoneBookingDeleted", v1) }
+        public static func ultronDoneChallengeAdded(_ v1: Any) -> String { Localizer.format("General", "ultronDoneChallengeAdded", v1) }
+        public static func ultronDoneChallengeChecked(_ v1: Any) -> String { Localizer.format("General", "ultronDoneChallengeChecked", v1) }
+        public static func ultronDoneChallengeAlreadyChecked(_ v1: Any) -> String { Localizer.format("General", "ultronDoneChallengeAlreadyChecked", v1) }
+        public static func ultronDoneShoppingAdded(_ v1: Any) -> String { Localizer.format("General", "ultronDoneShoppingAdded", v1) }
+        public static func ultronDoneShoppingMarked(_ v1: Any) -> String { Localizer.format("General", "ultronDoneShoppingMarked", v1) }
+        public static func ultronDoneShoppingUnmarked(_ v1: Any) -> String { Localizer.format("General", "ultronDoneShoppingUnmarked", v1) }
+        public static func ultronDoneDebtAdded(_ v1: Any, _ v2: Any) -> String { Localizer.format("General", "ultronDoneDebtAdded", v1, v2) }
+        public static func ultronDoneDebtSettled(_ v1: Any) -> String { Localizer.format("General", "ultronDoneDebtSettled", v1) }
+        public static func ultronDoneDebtReopened(_ v1: Any) -> String { Localizer.format("General", "ultronDoneDebtReopened", v1) }
+        public static var ultronRefusedNotAllowed: String { Localizer.text("General", "ultronRefusedNotAllowed") }
+        public static var ultronRefusedTooOld: String { Localizer.text("General", "ultronRefusedTooOld") }
+        public static var ultronRefusedUnknownAction: String { Localizer.text("General", "ultronRefusedUnknownAction") }
+        public static func ultronRefusedMissing(_ v1: Any) -> String { Localizer.format("General", "ultronRefusedMissing", v1) }
+        public static func ultronRefusedInvalid(_ v1: Any) -> String { Localizer.format("General", "ultronRefusedInvalid", v1) }
+        public static var ultronRefusedNotFound: String { Localizer.text("General", "ultronRefusedNotFound") }
+        public static var ultronRefusedNoAccount: String { Localizer.text("General", "ultronRefusedNoAccount") }
+        public static var ultronRefusedCannotCheck: String { Localizer.text("General", "ultronRefusedCannotCheck") }
+        public static func ultronRefusedBooking(_ v1: Any) -> String { Localizer.format("General", "ultronRefusedBooking", v1) }
+        public static var ultronRefusedFailed: String { Localizer.text("General", "ultronRefusedFailed") }
+        public static var ultronNoticeTitle: String { Localizer.text("General", "ultronNoticeTitle") }
     }
 }

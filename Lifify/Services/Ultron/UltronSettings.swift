@@ -19,6 +19,8 @@ enum UltronSettings {
     static let lastWrittenKey = "lifify.ultron.lastWritten"
     /// The reason the last write failed, cleared by the next success.
     static let lastErrorKey = "lifify.ultron.lastError"
+    /// How many files in `Eingang` could not be opened at the last check (wrong code or damaged).
+    static let unreadableKey = "lifify.ultron.unreadable"
     /// The steps of the last full write, so a short update in the background keeps them.
     static let stepsCacheKey = "lifify.ultron.steps"
 
@@ -74,11 +76,14 @@ enum UltronSettings {
     /// Why the last write failed.
     static var lastError: String? { AppDefaults.store.string(forKey: lastErrorKey) }
 
+    /// How many entries from Ultron could not be opened at the last check. They stay in the folder.
+    static var unreadableEntries: Int { AppDefaults.store.integer(forKey: unreadableKey) }
+
     /// Cuts the connection: the code, the folder, the file `Lifify.box`, and the dates go.
     /// The switches stay, and so do entries Ultron left in the folder.
     static func disconnect() {
         UltronFolder.removeState()
         KeychainStore.remove(account: codeAccount, service: keychainService)
-        [folderKey, lastWrittenKey, lastErrorKey, stepsCacheKey].forEach { AppDefaults.store.removeObject(forKey: $0) }
+        [folderKey, lastWrittenKey, lastErrorKey, stepsCacheKey, unreadableKey].forEach { AppDefaults.store.removeObject(forKey: $0) }
     }
 }
