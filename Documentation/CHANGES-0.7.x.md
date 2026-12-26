@@ -60,7 +60,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   Keychain stays there unused. Tests: `ManualMealTests` (add, change, delete by
   hand, fast-food refund, old photo meal keeps its fields and stays editable).
 
-- **Encrypted files for Ultron (first step).** `LififyCore` can now seal and
+- **Encrypted files for Ultron.** `LififyCore` can now seal and
   open the files Lifify and Ultron will share through iCloud Drive (no server).
   Nothing is written or read yet; no screen uses it. The code is 26 characters
   (`UltronCode`, shown as `ABCDE-FGHJK-LMNPQ-RSTUV-WXYZ2-3`); the key is SHA-256
@@ -73,7 +73,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   or a wrong additional data fails, a changed byte is detected, the guide's
   example reads, seals, and opens without loss). No change to storage or backup.
 
-- **The state for Ultron (second step).** `UltronStateBuilder` turns the database
+- **The state for Ultron.** `UltronStateBuilder` turns the database
   into the content of `Lifify.box`: an overview, the areas the person switched on,
   the actions that are allowed, and the last results. Every area has its own
   switch; a switched-off area is missing from the file. Nothing is written to a
@@ -97,7 +97,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   - New texts for the model and the questions to the person are in the language
     files (`ultron…`). Tests: `UltronStateTests`.
 
-- **Lifify writes the state for Ultron (third step, logic only).** With a code and
+- **Lifify writes the state for Ultron.** With a code and
   a folder set, Lifify writes the encrypted file `Lifify.box` when the app goes to
   the background (with extra time from iOS and the steps from Apple Health when
   they are switched on), and after a booking made without the app on screen, at
@@ -116,7 +116,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     missing folder is kept as the reason of the last failure.
   - Tests: `UltronWriterTests`.
 
-- **Lifify takes entries from Ultron (fourth step, logic only).** When the app
+- **Lifify takes entries from Ultron.** When the app
   comes to the foreground, Lifify checks the folder `Eingang` (`UltronInbox.run`)
   and carries out what Ultron left there: add, change, and delete a booking, add
   and check off a challenge, add and mark a shopping item, add and settle a debt.
@@ -141,7 +141,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     is gone, a double id, a crash between save and delete, too old, not allowed,
     an unreadable file).
 
-- **Notice "Entered by Ultron" with undo (fifth step).** Every entry
+- **Notice "Entered by Ultron" with undo.** Every entry
   Lifify takes from Ultron leaves one notice (`UltronNoticeStore`) that stays open
   until the person closes it; the last 20 are kept. A new booking, challenge,
   shopping item, or debt can be taken back with `undo`, which deletes the record
@@ -1268,7 +1268,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   (anlegen, ändern, löschen von Hand, Fast-Food-Erstattung, alte Foto-Mahlzeit
   behält ihre Felder und bleibt änderbar).
 
-- **Verschlüsselte Dateien für Ultron (erster Schritt).** `LififyCore` kann jetzt
+- **Verschlüsselte Dateien für Ultron.** `LififyCore` kann jetzt
   die Dateien versiegeln und öffnen, die Lifify und Ultron später über iCloud
   Drive teilen (kein Server). Noch wird nichts geschrieben oder gelesen, keine
   Ansicht nutzt es. Der Code hat 26 Zeichen (`UltronCode`, angezeigt als
@@ -1283,7 +1283,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   geändertes Byte fällt auf, das Beispiel der Anleitung lässt sich verlustfrei
   lesen, versiegeln und öffnen). Keine Änderung an Speicher oder Sicherung.
 
-- **Der Stand für Ultron (zweiter Schritt).** `UltronStateBuilder` macht aus der
+- **Der Stand für Ultron.** `UltronStateBuilder` macht aus der
   Datenbank den Inhalt von `Lifify.box`: eine Übersicht, die Bereiche, die die
   Person eingeschaltet hat, die erlaubten Aktionen und die letzten Ergebnisse.
   Jeder Bereich hat einen eigenen Schalter; ein ausgeschalteter Bereich fehlt in
@@ -1309,7 +1309,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   - Neue Texte für das Modell und die Rückfragen an die Person stehen in den
     Sprachdateien (`ultron…`). Tests: `UltronStateTests`.
 
-- **Lifify schreibt den Stand für Ultron (dritter Schritt, nur Logik).** Sind ein
+- **Lifify schreibt den Stand für Ultron.** Sind ein
   Code und ein Ordner gesetzt, schreibt Lifify die verschlüsselte Datei
   `Lifify.box`, wenn die App in den Hintergrund geht (mit Zusatzzeit von iOS und,
   wenn eingeschaltet, den Schritten aus Apple Health), und nach einer Buchung ohne
@@ -1331,7 +1331,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     gemerkt.
   - Tests: `UltronWriterTests`.
 
-- **Lifify übernimmt Einträge von Ultron (vierter Schritt, nur Logik).** Kommt
+- **Lifify übernimmt Einträge von Ultron.** Kommt
   die App in den Vordergrund, prüft Lifify den Ordner `Eingang`
   (`UltronInbox.run`) und führt aus, was Ultron dort ablegt: Buchung eintragen,
   ändern und löschen, Challenge anlegen und abhaken, Einkauf eintragen und
@@ -1360,7 +1360,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     Datensatz, der weg ist, doppelte id, Absturz zwischen Speichern und Löschen,
     zu alt, nicht erlaubt, nicht lesbare Datei).
 
-- **Hinweis „Von Ultron eingetragen“ mit Rückgängig (fünfter Schritt).** Jeder Eintrag, den Lifify von Ultron übernimmt, hinterlässt einen
+- **Hinweis „Von Ultron eingetragen“ mit Rückgängig.** Jeder Eintrag, den Lifify von Ultron übernimmt, hinterlässt einen
   Hinweis (`UltronNoticeStore`), der offen bleibt, bis die Person ihn schließt; die
   letzten 20 bleiben. Eine neue Buchung, Challenge, Einkaufszeile oder Schuld lässt
   sich mit `undo` zurücknehmen; das löscht den Datensatz so wie die Listen. Eine
