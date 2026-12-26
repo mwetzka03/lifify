@@ -57,6 +57,43 @@ extension LififyRuleTests {
             }
         }
 
+        private func meal(_ title: String, source: MealSource, calories: Double) -> MealRecord {
+            MealRecord(
+                dayKey: NutritionPlan.dayKey(now), title: title, source: source, status: .confirmed,
+                nutrients: ["calories": calories, "protein": 20], yummaiID: source == .yummai ? "y-\(title)" : nil
+            )
+        }
+
+        @Test func yummaiAndManualMealsStandTogetherInTheFile() async throws {
+            try await withTestStore { store in
+                MealLog.reset()
+                MealLog.upsert(meal("Nudeln", source: .yummai, calories: 640))
+                MealLog.upsert(meal("Apfel", source: .manual, calories: 95))
+                let meals = rows(build(store, [.meals]), .meals)
+                let byTitle = Dictionary(uniqueKeysWithValues: meals.compactMap { row -> (String, [String: JSONValue])? in
+                    guard case .string(let title)? = row["title"] else { return nil }
+                    return (title, row)
+                })
+                #expect(Set(byTitle.keys) == ["Nudeln", "Apfel"])
+                #expect(byTitle["Nudeln"]?["calories"] == .number(640))
+                #expect(byTitle["Apfel"]?["calories"] == .number(95))
+                #expect(byTitle["Apfel"]?["protein"] == .number(20))
+                MealLog.reset()
+            }
+        }
+
+        @Test func switchedOffMealsAreMissingFromTheFile() async throws {
+            try await withTestStore { store in
+                MealLog.reset()
+                MealLog.upsert(meal("Apfel", source: .manual, calories: 95))
+                let state = build(store, [.bookings])
+                #expect(state.areas["meals"] == nil)
+                let json = try text(state)
+                #expect(!json.contains("Apfel"))
+                MealLog.reset()
+            }
+        }
+
         @Test func aTransferCarriesMovedAndNoAmountAndCentsAreExact() async throws {
             try await withTestStore { store in
                 let giro = Account(name: "Giro", isMain: true)
