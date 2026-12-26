@@ -188,7 +188,7 @@ made from the code; the code stays in the keychain and is never written to the
 folder. Names become "Person n", IBANs and notes are left out. Lifify itself
 sends nothing over the network; iOS uploads the folder like any file in iCloud
 Drive. Ultron may only enter things when "Ultron may enter" is on. The settings:
-the gear in the tab bar (no label) → "Data" → "Ultron", directly below "Automatic backup".
+the gear in the tab bar (no label) → "Settings" → "Data" → "Ultron", directly below "Automatic backup".
 
 Lifify reads calendars and reminders only after you explicitly allow it,
 through the system. It does not store passwords for that.
@@ -423,7 +423,7 @@ Dateien sind mit einem aus dem Code gebildeten Schlüssel verschlüsselt
 geschrieben. Namen werden zu „Person n“, IBANs und Notizen bleiben weg. Lifify
 selbst sendet nichts über das Netz; iOS lädt den Ordner wie jede Datei in iCloud
 Drive hoch. Ultron darf nur eintragen, wenn „Ultron darf eintragen“ an ist. Die
-Einstellungen: Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt
+Einstellungen: Zahnrad in der Tableiste (ohne Text) → „Einstellungen“ → „Daten“ → „Ultron“, direkt
 unter „Automatische Sicherung“.
 
 Kalender und Erinnerungen liest Lifify nur nach ausdrücklicher Freigabe über

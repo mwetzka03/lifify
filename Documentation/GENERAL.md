@@ -216,7 +216,7 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   file like any file in iCloud Drive. Folder and last run stay on the device
   and are not part of a backup.
 - Ultron (settings, logic in `Services/Ultron`; the page:
-  the gear in the tab bar (no label) → "Data" → "Ultron", directly below
+  the gear in the tab bar (no label) → "Settings" → "Data" → "Ultron", directly below
   "Automatic backup"):
   with a code (Keychain) and the folder `iCloud Drive/Lifify` (bookmark, like the
   automatic backup), Lifify writes the encrypted file `Lifify.box` when the app
@@ -229,8 +229,8 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   record exists, not older than 30 days), carried out through the same code as
   the screens, and answered in `done`; the id is remembered for 60 days, so
   nothing is booked twice. A file that cannot be opened stays and is counted.
-  Every entry leaves a notice "Entered by Ultron" (the last 20); a new record can
-  be taken back, and amounts stay hidden while the finance area is locked.
+  Every entry leaves a notice "Entered by Ultron" (the last 20) at the top of the
+  Ultron page; a new record can be taken back, and amounts stay hidden while the finance area is locked.
   Names become "Person n", IBANs and notes are left out, and abstinence titles
   are hidden. Folder, switches, dates, results, and the code are device state and
   not part of a backup.
@@ -500,7 +500,7 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   Datei in iCloud Drive hoch. Ordner und letzter Lauf bleiben auf dem Gerät und
   gehören nicht zur Sicherung.
 - Ultron (Einstellungen, Logik in `Services/Ultron`; die Seite:
-  Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt unter
+  Zahnrad in der Tableiste (ohne Text) → „Einstellungen“ → „Daten“ → „Ultron“, direkt unter
   „Automatische Sicherung“): Mit einem Code (Schlüsselbund) und dem Ordner
   `iCloud Drive/Lifify`
   (Lesezeichen wie bei der automatischen Sicherung) schreibt Lifify die
@@ -515,7 +515,7 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   wie die Oberfläche ausgeführt und in `done` beantwortet; die id wird 60 Tage
   gemerkt, damit nichts doppelt gebucht wird. Eine Datei, die sich nicht öffnen
   lässt, bleibt liegen und wird gezählt. Jeder Eintrag hinterlässt einen Hinweis
-  „Von Ultron eingetragen“ (die letzten 20); ein neuer Datensatz lässt sich
+  „Von Ultron eingetragen“ (die letzten 20), oben auf der Ultron-Seite; ein neuer Datensatz lässt sich
   zurücknehmen, und Beträge bleiben bei gesperrtem Finanzbereich verborgen. Namen
   werden zu „Person n“, IBANs und Notizen bleiben weg, Abstinenz-Titel sind
   verborgen. Ordner, Schalter, Daten, Ergebnisse und der Code sind Gerätezustand

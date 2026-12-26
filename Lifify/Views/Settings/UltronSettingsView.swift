@@ -1,4 +1,5 @@
 import LififyCore
+import LififyFinance
 import LififyHealth
 import SwiftData
 import SwiftUI
@@ -8,9 +9,11 @@ import UniformTypeIdentifiers
 struct UltronSettingsView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var workouts: WorkoutStore
+    @Environment(FinanceLock.self) private var lock
+    @AppStorage(FinanceLockSettings.enabledKey) private var isLockEnabled = true
 
     // Mirrors of the stored settings; `reload` reads them again after each change.
-    @State private var code: String?
+    @State private var hasCode = false
     @State private var folderName: String?
     @State private var areas: Set<UltronAreaName> = []
     @State private var allowsWriting = false
@@ -18,6 +21,7 @@ struct UltronSettingsView: View {
     @State private var lastError: String?
     @State private var unreadable = 0
     @State private var hasYummaiKey = false
+    @State private var notices: [UltronNotice] = []
 
     @State private var typedCode = ""
     @State private var codeInvalid = false
@@ -28,6 +32,7 @@ struct UltronSettingsView: View {
 
     var body: some View {
         AppForm {
+            noticeSection
             codeSection
             folderSection
             areaSection
@@ -38,6 +43,10 @@ struct UltronSettingsView: View {
         .navigationTitle(Strings.General.ultronSettingsTitle)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
+        // Ultron's entries arrive after the Yummai sync, possibly while this page is already open.
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: DispatchQueue.main)) { _ in
+            notices = UltronNoticeStore.pending
+        }
         .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
             choose(result)
         }
@@ -48,12 +57,47 @@ struct UltronSettingsView: View {
         }
     }
 
+    @ViewBuilder
+    private var noticeSection: some View {
+        if !notices.isEmpty {
+            Section(UltronNoticeStore.title) {
+                ForEach(notices.reversed()) { notice in
+                    noticeRow(notice)
+                }
+            }
+        }
+    }
+
+    private func noticeRow(_ notice: UltronNotice) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(notice.text(locked: isLockEnabled && !lock.isUnlocked))
+                Text(notice.created.formatted(date: .abbreviated, time: .shortened))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if notice.undo != nil {
+                    Button(Strings.General.ultronUndo) { undo(notice) }
+                        .buttonStyle(.borderless)
+                }
+            }
+            Spacer()
+            Button {
+                UltronNoticeStore.dismiss(notice.id)
+                reload()
+            } label: {
+                Image(systemName: "xmark")
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Strings.General.closeNotice)
+        }
+    }
+
     private var codeSection: some View {
         Section {
-            if let code {
-                Text(code)
-                    .font(.body.monospaced())
-                    .privacySensitive()
+            if hasCode {
+                Text(Strings.General.ultronCodeStored)
+                    .foregroundStyle(.secondary)
             }
             TextField(Strings.General.ultronCode, text: $typedCode)
                 .textInputAutocapitalization(.characters)
@@ -130,7 +174,7 @@ struct UltronSettingsView: View {
                 Label(Strings.General.ultronUnreadable(String(unreadable)), systemImage: "questionmark.folder")
                     .foregroundStyle(.secondary)
             }
-            if code != nil || folderName != nil {
+            if hasCode || folderName != nil {
                 Button(role: .destructive) {
                     confirmingDisconnect = true
                 } label: {
@@ -176,7 +220,7 @@ struct UltronSettingsView: View {
     }
 
     private func reload() {
-        code = UltronSettings.displayCode
+        hasCode = UltronSettings.code != nil
         folderName = UltronFolder.name
         areas = UltronSettings.enabledAreas
         allowsWriting = UltronSettings.allowsWriting
@@ -184,6 +228,15 @@ struct UltronSettingsView: View {
         lastError = UltronSettings.lastError
         unreadable = UltronSettings.unreadableEntries
         hasYummaiKey = YummaiKey.isStored
+        notices = UltronNoticeStore.pending
+    }
+
+    /// Deletes what Ultron entered and writes the new state for it.
+    private func undo(_ notice: UltronNotice) {
+        if !UltronNoticeStore.undo(notice.id, context: context) {
+            message = Strings.General.ultronUndoFailed
+        }
+        apply()
     }
 
     /// Writes the state for Ultron at once, then reads the settings again.

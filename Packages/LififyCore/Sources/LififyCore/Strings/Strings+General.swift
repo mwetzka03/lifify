@@ -534,10 +534,13 @@ public extension Strings {
         public static func ultronRefusedBooking(_ v1: Any) -> String { Localizer.format("General", "ultronRefusedBooking", v1) }
         public static var ultronRefusedFailed: String { Localizer.text("General", "ultronRefusedFailed") }
         public static var ultronNoticeTitle: String { Localizer.text("General", "ultronNoticeTitle") }
+        public static var ultronUndo: String { Localizer.text("General", "ultronUndo") }
+        public static var ultronUndoFailed: String { Localizer.text("General", "ultronUndoFailed") }
         public static var ultronSettingsTitle: String { Localizer.text("General", "ultronSettingsTitle") }
         public static var ultronCode: String { Localizer.text("General", "ultronCode") }
         public static var ultronCodeInvalid: String { Localizer.text("General", "ultronCodeInvalid") }
         public static var ultronCodeInfo: String { Localizer.text("General", "ultronCodeInfo") }
+        public static var ultronCodeStored: String { Localizer.text("General", "ultronCodeStored") }
         public static var ultronFolderInfo: String { Localizer.text("General", "ultronFolderInfo") }
         public static var ultronAreas: String { Localizer.text("General", "ultronAreas") }
         public static var ultronAreasInfo: String { Localizer.text("General", "ultronAreasInfo") }

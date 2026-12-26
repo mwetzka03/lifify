@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it. The camera and AI capture of meals are gone. Lifify also gets the logic of the connection to Ultron: an encrypted state file, the entries Ultron leaves behind, and a notice with undo. Its settings page is reached through the gear in the tab bar (no label) → "Data" → "Ultron", directly below "Automatic backup".
+Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it. The camera and AI capture of meals are gone. Lifify also gets the logic of the connection to Ultron: an encrypted state file, the entries Ultron leaves behind, and a notice with undo. The settings page is built in: the gear in the tab bar (no label) → "Settings" → "Data" → "Ultron", directly below "Automatic backup".
 
 #### All changes
 
@@ -101,8 +101,8 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   a folder set, Lifify writes the encrypted file `Lifify.box` when the app goes to
   the background (with extra time from iOS and the steps from Apple Health when
   they are switched on), and after a booking made without the app on screen, at
-  most every 30 seconds. The settings page is reached through the gear in the tab
-  bar (no label) → "Data" → "Ultron", directly below "Automatic backup"; it uses
+  most every 30 seconds. The settings page is built in: the gear in the tab
+  bar (no label) → "Settings" → "Data" → "Ultron", directly below "Automatic backup"; it uses
   `UltronSettings` (code, folder, one switch per area, "Ultron may enter",
   last write, last error, disconnect) and `UltronFolder` (the chosen folder as a
   bookmark, files written through a file coordinator like the automatic backup).
@@ -141,13 +141,15 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     is gone, a double id, a crash between save and delete, too old, not allowed,
     an unreadable file).
 
-- **Notice "Entered by Ultron" with undo (fifth step, logic only).** Every entry
+- **Notice "Entered by Ultron" with undo (fifth step).** Every entry
   Lifify takes from Ultron leaves one notice (`UltronNoticeStore`) that stays open
   until the person closes it; the last 20 are kept. A new booking, challenge,
   shopping item, or debt can be taken back with `undo`, which deletes the record
   the same way the lists do. A change, a check-off, or a mark has no undo. While
   the finance area is locked, `UltronNotice.text(locked:)` shows bookings and debts
-  without the amount. The view that shows the notice is built separately.
+  without the amount. The open notices stand at the top
+  of the Ultron page, the newest first, each with its date, "Undo" (new records
+  only), and an x to close it; if the record is already gone, the page says so.
   - The deletion of a challenge moved from the challenge list into
     `ChallengeDeletion`, so the list and the undo share it.
   - Tests: `UltronInboxTests` (the notice per entry, no amounts while locked, undo
@@ -1209,7 +1211,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm. Die Foto- und KI-Erfassung von Mahlzeiten entfällt. Dazu bekommt Lifify die Logik der Verbindung zu Ultron: eine verschlüsselte Stand-Datei, die Einträge, die Ultron hinterlässt, und einen Hinweis mit Rückgängig. Die Einstellungsseite dafür liegt hier: Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt unter „Automatische Sicherung“.
+Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm. Die Foto- und KI-Erfassung von Mahlzeiten entfällt. Dazu bekommt Lifify die Logik der Verbindung zu Ultron: eine verschlüsselte Stand-Datei, die Einträge, die Ultron hinterlässt, und einen Hinweis mit Rückgängig. Die Einstellungsseite ist eingebaut: Zahnrad in der Tableiste (ohne Text) → „Einstellungen“ → „Daten“ → „Ultron“, direkt unter „Automatische Sicherung“.
 
 #### Alle Änderungen
 
@@ -1311,8 +1313,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   Code und ein Ordner gesetzt, schreibt Lifify die verschlüsselte Datei
   `Lifify.box`, wenn die App in den Hintergrund geht (mit Zusatzzeit von iOS und,
   wenn eingeschaltet, den Schritten aus Apple Health), und nach einer Buchung ohne
-  sichtbare App, höchstens alle 30 Sekunden. Die Einstellungsseite
-  liegt hier: Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt
+  sichtbare App, höchstens alle 30 Sekunden. Die Einstellungsseite ist eingebaut: Zahnrad in der Tableiste (ohne Text) → „Einstellungen“ → „Daten“ → „Ultron“, direkt
   unter „Automatische Sicherung“; sie nutzt `UltronSettings` (Code, Ordner, ein
   Schalter je Bereich,
   „Ultron darf eintragen“, letzter Stand, letzter Fehler, Trennen) und
@@ -1359,14 +1360,15 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     Datensatz, der weg ist, doppelte id, Absturz zwischen Speichern und Löschen,
     zu alt, nicht erlaubt, nicht lesbare Datei).
 
-- **Hinweis „Von Ultron eingetragen“ mit Rückgängig (fünfter Schritt, nur
-  Logik).** Jeder Eintrag, den Lifify von Ultron übernimmt, hinterlässt einen
+- **Hinweis „Von Ultron eingetragen“ mit Rückgängig (fünfter Schritt).** Jeder Eintrag, den Lifify von Ultron übernimmt, hinterlässt einen
   Hinweis (`UltronNoticeStore`), der offen bleibt, bis die Person ihn schließt; die
   letzten 20 bleiben. Eine neue Buchung, Challenge, Einkaufszeile oder Schuld lässt
   sich mit `undo` zurücknehmen; das löscht den Datensatz so wie die Listen. Eine
   Änderung, ein Abhaken oder eine Markierung hat kein Rückgängig. Ist der
   Finanzbereich gesperrt, zeigt `UltronNotice.text(locked:)` Buchungen und Schulden
-  ohne Betrag. Die Ansicht, die den Hinweis zeigt, wird getrennt gebaut.
+  ohne Betrag. Die offenen Hinweise stehen oben auf der Ultron-Seite, der neueste
+  zuerst, jeder mit Datum, „Rückgängig“ (nur bei neuen Datensätzen) und einem x
+  zum Schließen; ist der Datensatz schon weg, sagt die Seite das.
   - Das Löschen einer Challenge ist aus der Challenge-Liste in
     `ChallengeDeletion` gewandert, damit Liste und Rückgängig es teilen.
   - Tests: `UltronInboxTests` (der Hinweis je Eintrag, keine Beträge bei Sperre,

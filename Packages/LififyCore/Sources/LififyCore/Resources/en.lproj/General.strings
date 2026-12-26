@@ -547,10 +547,13 @@
 "ultronRefusedBooking" = "Refused: %1$@";
 "ultronRefusedFailed" = "Refused: the entry could not be saved.";
 "ultronNoticeTitle" = "Entered by Ultron";
+"ultronUndo" = "Undo";
+"ultronUndoFailed" = "The entry is no longer there.";
 "ultronSettingsTitle" = "Ultron";
 "ultronCode" = "Code from Ultron";
 "ultronCodeInvalid" = "Invalid code";
 "ultronCodeInfo" = "Ultron makes the code; you type it in here **once**.\nIt has 26 letters and digits; dashes, spaces, and lower case do not matter.\nThe code stays in the Keychain of this device and is in no backup.";
+"ultronCodeStored" = "Code saved ••••••••";
 "ultronFolderInfo" = "Choose the folder **Lifify** in iCloud Drive.\nLifify writes the encrypted file Lifify.box there; Ultron leaves its entries in the sub-folder **Eingang**.";
 "ultronAreas" = "What Ultron sees";
 "ultronAreasInfo" = "Only areas that are switched on are in the file for Ultron; at first all are off.\nWithout at least one area Lifify writes nothing.\nNames of people become “Person 1”, “Person 2”; IBANs, notes, and abstinence titles are left out.";
