@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it. The camera and AI capture of meals are gone. Lifify also gets the logic of the connection to Ultron: an encrypted state file, the entries Ultron leaves behind, and a notice with undo. The settings page for it follows separately.
+Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it. The camera and AI capture of meals are gone. Lifify also gets the logic of the connection to Ultron: an encrypted state file, the entries Ultron leaves behind, and a notice with undo. Its settings page is reached through the gear in the tab bar (no label) → "Data" → "Ultron", directly below "Automatic backup".
 
 #### All changes
 
@@ -43,7 +43,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     store written with the 0.7.1 schema opens and keeps its meals; backup
     round trip). The start day and the last sync belong to the device and are
     not part of a backup.
-  - The field for the key in the nutrition settings is built separately.
+  - The key field is at the bottom of the Ultron page.
 
 - **Meal photos and the Gemini reading are gone.** Meals now come from Yummai,
   from a barcode, or by hand. Removed: the photo and library buttons of the
@@ -101,7 +101,8 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   a folder set, Lifify writes the encrypted file `Lifify.box` when the app goes to
   the background (with extra time from iOS and the steps from Apple Health when
   they are switched on), and after a booking made without the app on screen, at
-  most every 30 seconds. The settings page is built separately; it uses
+  most every 30 seconds. The settings page is reached through the gear in the tab
+  bar (no label) → "Data" → "Ultron", directly below "Automatic backup"; it uses
   `UltronSettings` (code, folder, one switch per area, "Ultron may enter",
   last write, last error, disconnect) and `UltronFolder` (the chosen folder as a
   bookmark, files written through a file coordinator like the automatic backup).
@@ -1208,7 +1209,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm. Die Foto- und KI-Erfassung von Mahlzeiten entfällt. Dazu bekommt Lifify die Logik der Verbindung zu Ultron: eine verschlüsselte Stand-Datei, die Einträge, die Ultron hinterlässt, und einen Hinweis mit Rückgängig. Die Einstellungsseite dafür folgt getrennt.
+Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm. Die Foto- und KI-Erfassung von Mahlzeiten entfällt. Dazu bekommt Lifify die Logik der Verbindung zu Ultron: eine verschlüsselte Stand-Datei, die Einträge, die Ultron hinterlässt, und einen Hinweis mit Rückgängig. Die Einstellungsseite dafür liegt hier: Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt unter „Automatische Sicherung“.
 
 #### Alle Änderungen
 
@@ -1246,7 +1247,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     und `YummaiStorageTests` (ein mit dem 0.7.1-Schema geschriebener Bestand
     öffnet sich und behält seine Mahlzeiten; Sicherungs-Rundlauf). Startdatum
     und letzter Abgleich gehören zum Gerät und stehen nicht in einer Sicherung.
-  - Das Feld für den Schlüssel in den Ernährungs-Einstellungen wird getrennt gebaut.
+  - Das Schlüsselfeld liegt unten auf der Ultron-Seite.
 
 - **Mahlzeitenfotos und die Gemini-Lesung sind weg.** Mahlzeiten kommen jetzt
   aus Yummai, aus einem Barcode oder von Hand. Entfernt: die Knöpfe für Foto und
@@ -1310,8 +1311,10 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   Code und ein Ordner gesetzt, schreibt Lifify die verschlüsselte Datei
   `Lifify.box`, wenn die App in den Hintergrund geht (mit Zusatzzeit von iOS und,
   wenn eingeschaltet, den Schritten aus Apple Health), und nach einer Buchung ohne
-  sichtbare App, höchstens alle 30 Sekunden. Die Einstellungsseite wird getrennt
-  gebaut; sie nutzt `UltronSettings` (Code, Ordner, ein Schalter je Bereich,
+  sichtbare App, höchstens alle 30 Sekunden. Die Einstellungsseite
+  liegt hier: Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt
+  unter „Automatische Sicherung“; sie nutzt `UltronSettings` (Code, Ordner, ein
+  Schalter je Bereich,
   „Ultron darf eintragen“, letzter Stand, letzter Fehler, Trennen) und
   `UltronFolder` (der gewählte Ordner als Lesezeichen, Dateien über einen
   File-Coordinator wie bei der automatischen Sicherung).

@@ -67,6 +67,11 @@ struct DataManagementView: View {
                     SettingsCategoryLabel(title: Strings.General.automaticBackup, systemImage: "clock.arrow.circlepath",
                                           value: AutoBackup.shortStatus())
                 }
+                NavigationLink {
+                    UltronSettingsView()
+                } label: {
+                    SettingsCategoryLabel(title: Strings.General.ultronSettingsTitle, systemImage: "antenna.radiowaves.left.and.right")
+                }
             }
             .appGlassRow()
 

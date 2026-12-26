@@ -85,10 +85,10 @@ extension UltronStateBuilder {
         return "\(exercise.name) \(sets.count)x\(first.reps) \(weight) kg"
     }
 
-    /// Meals of the last 24 months, the Yummai ones included.
+    /// Confirmed meals of the last 24 months, the Yummai ones included. Drafts stay out.
     func mealsArea() -> UltronArea {
         let cutoff = NutritionPlan.dayKey(calendar.date(byAdding: .month, value: -24, to: input.now) ?? .distantPast, calendar: calendar)
-        let rows = MealLog.all().filter { $0.dayKey >= cutoff }.map { meal in
+        let rows = MealLog.all().filter { $0.dayKey >= cutoff && $0.status == .confirmed }.map { meal in
             Self.row([
                 "date": .string(meal.dayKey),
                 "title": .string(clean(meal.title)),

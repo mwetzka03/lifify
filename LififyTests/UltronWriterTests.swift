@@ -72,6 +72,46 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func switchingOffTheLastAreaRemovesTheFile() async throws {
+            try await connected { folder, store in
+                let file = folder.appendingPathComponent("Lifify.box")
+                UltronSettings.set(.shopping, enabled: true)
+                UltronSettings.set(.accounts, enabled: true)
+                UltronWriter.writeAfterSettingsChange(context: store.context, workouts: [])
+                let both = try box(folder).areas.keys
+                #expect(Set(both) == ["shopping", "accounts"])
+                UltronSettings.set(.accounts, enabled: false)
+                UltronWriter.writeAfterSettingsChange(context: store.context, workouts: [])
+                let one = try box(folder).areas.keys
+                #expect(Set(one) == ["shopping"])
+                UltronSettings.set(.shopping, enabled: false)
+                UltronWriter.writeAfterSettingsChange(context: store.context, workouts: [])
+                #expect(!FileManager.default.fileExists(atPath: file.path))
+                #expect(UltronSettings.lastWritten == nil && UltronSettings.lastError == nil)
+            }
+        }
+
+        @Test func onlyConfirmedMealsGoIntoTheFile() async throws {
+            try await connected { folder, store in
+                MealLog.reset()
+                defer { MealLog.reset() }
+                let today = NutritionPlan.dayKey(FinanceClock.now)
+                MealLog.upsert(MealRecord(dayKey: today, title: "Apfel", source: .manual, status: .confirmed))
+                MealLog.upsert(MealRecord(dayKey: today, title: "Entwurf", source: .photo, status: .draft))
+                let unreadable = StoredMeal(MealRecord(dayKey: today, title: "Unlesbar", source: .manual, status: .confirmed))
+                unreadable.statusRaw = "?"
+                let side = try #require(LififyDatabase.sideContext)
+                side.insert(unreadable)
+                try side.save()
+                MealLog.clearCache()
+                #expect(MealLog.all().count == 3)
+                UltronSettings.set(.meals, enabled: true)
+                #expect(UltronWriter.write(context: store.context, workouts: []))
+                let rows = try box(folder).areas["meals"]?.rows ?? []
+                #expect(rows.compactMap { $0["title"] } == [.string("Apfel")])
+            }
+        }
+
         @Test func theWritingSwitchOpensTheActions() async throws {
             try await connected { folder, store in
                 store.context.insert(Account(name: "Giro", isMain: true))

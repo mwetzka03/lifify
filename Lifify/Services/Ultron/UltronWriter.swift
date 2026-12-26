@@ -45,6 +45,18 @@ enum UltronWriter {
         }
     }
 
+    /// The write right after a switch in the settings changed. With no area left on, `Lifify.box` is removed,
+    /// so no data stays behind in the folder.
+    static func writeAfterSettingsChange(context: ModelContext, workouts: [WorkoutSession]) {
+        guard UltronSettings.enabledAreas.isEmpty else {
+            write(context: context, workouts: workouts)
+            return
+        }
+        UltronFolder.removeState()
+        AppDefaults.store.removeObject(forKey: UltronSettings.lastWrittenKey)
+        AppDefaults.store.removeObject(forKey: UltronSettings.lastErrorKey)
+    }
+
     /// The write when the app goes to the background: it asks for a little extra time, reads the steps from
     /// Apple Health when they are switched on, and then writes.
     static func writeAtClose(context: ModelContext, workouts: [WorkoutSession]) async {

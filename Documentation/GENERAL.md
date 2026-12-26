@@ -215,7 +215,9 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   it remembers the folder as a bookmark from the Files picker; iOS uploads the
   file like any file in iCloud Drive. Folder and last run stay on the device
   and are not part of a backup.
-- Ultron (settings, logic in `Services/Ultron`; the page itself is built separately):
+- Ultron (settings, logic in `Services/Ultron`; the page:
+  the gear in the tab bar (no label) → "Data" → "Ultron", directly below
+  "Automatic backup"):
   with a code (Keychain) and the folder `iCloud Drive/Lifify` (bookmark, like the
   automatic backup), Lifify writes the encrypted file `Lifify.box` when the app
   goes to the background and after a booking made without the app on screen (at
@@ -497,8 +499,10 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   deshalb als Lesezeichen aus der Dateien-Auswahl; iOS lädt die Datei wie jede
   Datei in iCloud Drive hoch. Ordner und letzter Lauf bleiben auf dem Gerät und
   gehören nicht zur Sicherung.
-- Ultron (Einstellungen, Logik in `Services/Ultron`; die Seite selbst wird getrennt
-  gebaut): Mit einem Code (Schlüsselbund) und dem Ordner `iCloud Drive/Lifify`
+- Ultron (Einstellungen, Logik in `Services/Ultron`; die Seite:
+  Zahnrad in der Tableiste (ohne Text) → „Daten“ → „Ultron“, direkt unter
+  „Automatische Sicherung“): Mit einem Code (Schlüsselbund) und dem Ordner
+  `iCloud Drive/Lifify`
   (Lesezeichen wie bei der automatischen Sicherung) schreibt Lifify die
   verschlüsselte Datei `Lifify.box`, wenn die App in den Hintergrund geht, und nach
   einer Buchung ohne sichtbare App (höchstens alle 30 Sekunden). Ein Schalter je

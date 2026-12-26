@@ -534,5 +534,44 @@ public extension Strings {
         public static func ultronRefusedBooking(_ v1: Any) -> String { Localizer.format("General", "ultronRefusedBooking", v1) }
         public static var ultronRefusedFailed: String { Localizer.text("General", "ultronRefusedFailed") }
         public static var ultronNoticeTitle: String { Localizer.text("General", "ultronNoticeTitle") }
+        public static var ultronSettingsTitle: String { Localizer.text("General", "ultronSettingsTitle") }
+        public static var ultronCode: String { Localizer.text("General", "ultronCode") }
+        public static var ultronCodeInvalid: String { Localizer.text("General", "ultronCodeInvalid") }
+        public static var ultronCodeInfo: String { Localizer.text("General", "ultronCodeInfo") }
+        public static var ultronFolderInfo: String { Localizer.text("General", "ultronFolderInfo") }
+        public static var ultronAreas: String { Localizer.text("General", "ultronAreas") }
+        public static var ultronAreasInfo: String { Localizer.text("General", "ultronAreasInfo") }
+        public static var ultronAreaBookings: String { Localizer.text("General", "ultronAreaBookings") }
+        public static var ultronAreaBudgets: String { Localizer.text("General", "ultronAreaBudgets") }
+        public static var ultronAreaFixedCosts: String { Localizer.text("General", "ultronAreaFixedCosts") }
+        public static var ultronAreaExpectedIncome: String { Localizer.text("General", "ultronAreaExpectedIncome") }
+        public static var ultronAreaAccounts: String { Localizer.text("General", "ultronAreaAccounts") }
+        public static var ultronAreaPortfolio: String { Localizer.text("General", "ultronAreaPortfolio") }
+        public static var ultronAreaShopping: String { Localizer.text("General", "ultronAreaShopping") }
+        public static var ultronAreaDebts: String { Localizer.text("General", "ultronAreaDebts") }
+        public static var ultronAreaSharedExpenses: String { Localizer.text("General", "ultronAreaSharedExpenses") }
+        public static var ultronAreaChallenges: String { Localizer.text("General", "ultronAreaChallenges") }
+        public static var ultronAreaChallengeHistory: String { Localizer.text("General", "ultronAreaChallengeHistory") }
+        public static var ultronAreaCoins: String { Localizer.text("General", "ultronAreaCoins") }
+        public static var ultronAreaWorkouts: String { Localizer.text("General", "ultronAreaWorkouts") }
+        public static var ultronAreaMeals: String { Localizer.text("General", "ultronAreaMeals") }
+        public static var ultronAreaSteps: String { Localizer.text("General", "ultronAreaSteps") }
+        public static var ultronAreaAbstinence: String { Localizer.text("General", "ultronAreaAbstinence") }
+        public static var ultronAreaMood: String { Localizer.text("General", "ultronAreaMood") }
+        public static var ultronAreaBody: String { Localizer.text("General", "ultronAreaBody") }
+        public static var ultronAllowsWriting: String { Localizer.text("General", "ultronAllowsWriting") }
+        public static var ultronAllowsWritingInfo: String { Localizer.text("General", "ultronAllowsWritingInfo") }
+        public static var ultronStatus: String { Localizer.text("General", "ultronStatus") }
+        public static var ultronStatusInfo: String { Localizer.text("General", "ultronStatusInfo") }
+        public static func ultronLastWritten(_ v1: Any) -> String { Localizer.format("General", "ultronLastWritten", v1) }
+        public static var ultronNeverWritten: String { Localizer.text("General", "ultronNeverWritten") }
+        public static func ultronLastError(_ v1: Any) -> String { Localizer.format("General", "ultronLastError", v1) }
+        public static func ultronUnreadable(_ v1: Any) -> String { Localizer.format("General", "ultronUnreadable", v1) }
+        public static var ultronDisconnect: String { Localizer.text("General", "ultronDisconnect") }
+        public static var ultronDisconnectQuestion: String { Localizer.text("General", "ultronDisconnectQuestion") }
+        public static var ultronDisconnectMessage: String { Localizer.text("General", "ultronDisconnectMessage") }
+        public static var yummaiKey: String { Localizer.text("General", "yummaiKey") }
+        public static var yummaiKeyStored: String { Localizer.text("General", "yummaiKeyStored") }
+        public static var yummaiKeyInfo: String { Localizer.text("General", "yummaiKeyInfo") }
     }
 }
