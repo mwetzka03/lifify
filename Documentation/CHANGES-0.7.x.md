@@ -8,7 +8,7 @@
 
 #### Overview
 
-Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it.
+Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition diary is loaded and the meals of Lifify follow it. The camera and AI capture of meals are gone. Lifify also gets the logic of the connection to Ultron: an encrypted state file, the entries Ultron leaves behind, and a notice with undo. The settings page for it follows separately.
 
 #### All changes
 
@@ -1208,7 +1208,7 @@ their migration and test.
 
 #### Überblick
 
-Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm.
+Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs-Tagebuch geladen, und die Mahlzeiten in Lifify folgen ihm. Die Foto- und KI-Erfassung von Mahlzeiten entfällt. Dazu bekommt Lifify die Logik der Verbindung zu Ultron: eine verschlüsselte Stand-Datei, die Einträge, die Ultron hinterlässt, und einen Hinweis mit Rückgängig. Die Einstellungsseite dafür folgt getrennt.
 
 #### Alle Änderungen
 

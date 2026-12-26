@@ -215,6 +215,23 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   it remembers the folder as a bookmark from the Files picker; iOS uploads the
   file like any file in iCloud Drive. Folder and last run stay on the device
   and are not part of a backup.
+- Ultron (settings, logic in `Services/Ultron`; the page itself is built separately):
+  with a code (Keychain) and the folder `iCloud Drive/Lifify` (bookmark, like the
+  automatic backup), Lifify writes the encrypted file `Lifify.box` when the app
+  goes to the background and after a booking made without the app on screen (at
+  most every 30 seconds). One switch per area decides what Ultron sees (18 areas,
+  all off at first); "Ultron may enter" (off at first) decides whether Ultron may
+  leave entries. Lifify reads `Eingang` when it opens: add, change, and delete a
+  booking, add and check off a challenge, add and mark a shopping item, add and
+  settle a debt. Each entry is opened with the code, checked (allowed, complete,
+  record exists, not older than 30 days), carried out through the same code as
+  the screens, and answered in `done`; the id is remembered for 60 days, so
+  nothing is booked twice. A file that cannot be opened stays and is counted.
+  Every entry leaves a notice "Entered by Ultron" (the last 20); a new record can
+  be taken back, and amounts stay hidden while the finance area is locked.
+  Names become "Person n", IBANs and notes are left out, and abstinence titles
+  are hidden. Folder, switches, dates, results, and the code are device state and
+  not part of a backup.
 - "Delete all data" keeps accounts and settings; "Reset app" removes them too
   and starts setup again.
 - Side data of a deleted record goes with it: at launch and after every saved
@@ -239,7 +256,8 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
 - External requests: Yahoo Finance (ISIN or symbol), Yummai (your nutrition diary, only with
   your key), Trade Republic (your sign-in), and the public ETF holdings files
   of Xtrackers, VanEck, and iShares (fund identifiers only), and Open Food
-  Facts (only the scanned barcode).
+  Facts (only the scanned barcode). Ultron is no network call: the files go through
+  the iCloud Drive folder you pick.
 - Calendar, reminders, and Apple Health are used only after you allow them.
 - The automatic backup writes only into the folder you pick. If it is in
   iCloud Drive, iOS uploads it to your iCloud; Lifify itself sends nothing.
@@ -479,6 +497,25 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   deshalb als Lesezeichen aus der Dateien-Auswahl; iOS lädt die Datei wie jede
   Datei in iCloud Drive hoch. Ordner und letzter Lauf bleiben auf dem Gerät und
   gehören nicht zur Sicherung.
+- Ultron (Einstellungen, Logik in `Services/Ultron`; die Seite selbst wird getrennt
+  gebaut): Mit einem Code (Schlüsselbund) und dem Ordner `iCloud Drive/Lifify`
+  (Lesezeichen wie bei der automatischen Sicherung) schreibt Lifify die
+  verschlüsselte Datei `Lifify.box`, wenn die App in den Hintergrund geht, und nach
+  einer Buchung ohne sichtbare App (höchstens alle 30 Sekunden). Ein Schalter je
+  Bereich bestimmt, was Ultron sieht (18 Bereiche, zuerst alle aus); „Ultron darf
+  eintragen“ (zuerst aus) bestimmt, ob Ultron Einträge hinterlassen darf. Lifify
+  liest `Eingang`, wenn es sich öffnet: Buchung eintragen, ändern und löschen,
+  Challenge anlegen und abhaken, Einkauf eintragen und markieren, Schuld eintragen
+  und begleichen. Jeder Eintrag wird mit dem Code geöffnet, geprüft (erlaubt,
+  vollständig, Datensatz vorhanden, nicht älter als 30 Tage), über denselben Code
+  wie die Oberfläche ausgeführt und in `done` beantwortet; die id wird 60 Tage
+  gemerkt, damit nichts doppelt gebucht wird. Eine Datei, die sich nicht öffnen
+  lässt, bleibt liegen und wird gezählt. Jeder Eintrag hinterlässt einen Hinweis
+  „Von Ultron eingetragen“ (die letzten 20); ein neuer Datensatz lässt sich
+  zurücknehmen, und Beträge bleiben bei gesperrtem Finanzbereich verborgen. Namen
+  werden zu „Person n“, IBANs und Notizen bleiben weg, Abstinenz-Titel sind
+  verborgen. Ordner, Schalter, Daten, Ergebnisse und der Code sind Gerätezustand
+  und gehören nicht zur Sicherung.
 - „Alle Daten löschen“ behält Konten und Einstellungen; „App zurücksetzen“
   entfernt auch diese und startet die Einrichtung neu.
 - Nebendaten eines gelöschten Datensatzes gehen mit: Beim Start und nach jedem
@@ -506,7 +543,8 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
 - Externe Abrufe: Yahoo Finance (ISIN oder Symbol), Yummai (dein Ernährungs-Tagebuch, nur mit
   deinem Schlüssel), Trade Republic (deine Anmeldung) und die öffentlichen
   Bestandslisten von Xtrackers, VanEck und iShares (nur Fonds-Kennungen) sowie
-  Open Food Facts (nur der gescannte Barcode).
+  Open Food Facts (nur der gescannte Barcode). Ultron ist kein Netzabruf: Die Dateien
+  laufen über den gewählten iCloud-Drive-Ordner.
 - Kalender, Erinnerungen und Apple Health werden nur nach deiner Freigabe
   genutzt.
 - Die automatische Sicherung schreibt nur in den gewählten Ordner. Liegt er in

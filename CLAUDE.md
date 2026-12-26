@@ -2,7 +2,7 @@
 
 These rules apply to every change in Lifify. Claude Code reads this file at the start of every session.
 
-Current work: version 0.7.1 on the branch `version0.7.1` (small fixes after 0.7.0; changelog in CHANGES-0.7.x.md).
+Current work: version 0.7.2 on the branch `version0.7.2` (Yummai meals and the Ultron connection; changelog in CHANGES-0.7.x.md).
 
 ## English
 
@@ -78,6 +78,9 @@ Apple developer account are described to the owner, never guessed.
 - Network only where needed: Yahoo Finance, Yummai with the person's key,
   Trade Republic, the ETF holdings files of Xtrackers, VanEck, and
   iShares, and Open Food Facts for barcodes (from 0.7.0). Every external source is named in the README under privacy.
+  Ultron is no network source of Lifify: the two sides exchange encrypted files in a folder of iCloud Drive that
+  the person picks (`Lifify.box`, `Eingang/<id>.box`); the code stays in the Keychain, and the key of Yummai and
+  the Ultron code never go into the repository, a test, a backup, or a log.
 - The database stays in the app's own folder. Widgets read a snapshot in the
   App Group; only the app books. A check-off in the widget books at once
   because its intent (`WidgetCheckOffIntent`, a `LiveActivityIntent`) runs in

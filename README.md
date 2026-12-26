@@ -179,6 +179,16 @@ it opens; only the period goes along, and the key travels only in the
 Authorization header and stays in the keychain, outside a backup. Neither the Trade Republic
 session nor the PIN is stored; you sign in each time.
 
+Lifify can share an encrypted state with Ultron, the person's desktop assistant, and
+take entries from it. This is off until you enter the code and pick the folder
+`iCloud Drive/Lifify`, and each area has its own switch (all off at first).
+Lifify writes `Lifify.box` there when the app goes to the background, and reads
+`Eingang` when it opens. The files are encrypted (ChaCha20-Poly1305) with a key
+made from the code; the code stays in the keychain and is never written to the
+folder. Names become "Person n", IBANs and notes are left out. Lifify itself
+sends nothing over the network; iOS uploads the folder like any file in iCloud
+Drive. Ultron may only enter things when "Ultron may enter" is on.
+
 Lifify reads calendars and reminders only after you explicitly allow it,
 through the system. It does not store passwords for that.
 
@@ -401,6 +411,17 @@ Ernährungs-Tagebuch von Yummai (europe-west1-savora-76a31.cloudfunctions.net);
 nur der Zeitraum geht mit, und der Schlüssel reist nur im Header
 Authorization und bleibt im Schlüsselbund, außerhalb einer Sicherung. Weder die Trade-Republic-Sitzung noch die PIN
 werden gespeichert; du meldest dich jedes Mal neu an.
+
+Lifify kann einen verschlüsselten Stand mit Ultron, dem Desktop-Assistenten der
+Person, teilen und Einträge von ihm übernehmen. Das ist aus, bis du den Code
+eingibst und den Ordner `iCloud Drive/Lifify` wählst; jeder Bereich hat einen
+eigenen Schalter (zuerst alle aus). Lifify schreibt dort `Lifify.box`, wenn die
+App in den Hintergrund geht, und liest `Eingang`, wenn sie sich öffnet. Die
+Dateien sind mit einem aus dem Code gebildeten Schlüssel verschlüsselt
+(ChaCha20-Poly1305); der Code bleibt im Schlüsselbund und wird nie in den Ordner
+geschrieben. Namen werden zu „Person n“, IBANs und Notizen bleiben weg. Lifify
+selbst sendet nichts über das Netz; iOS lädt den Ordner wie jede Datei in iCloud
+Drive hoch. Ultron darf nur eintragen, wenn „Ultron darf eintragen“ an ist.
 
 Kalender und Erinnerungen liest Lifify nur nach ausdrücklicher Freigabe über
 das System. Dafür werden keine Passwörter gespeichert.
