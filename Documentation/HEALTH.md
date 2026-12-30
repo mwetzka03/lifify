@@ -221,7 +221,7 @@ lands on 1448 kcal, or 1698 kcal if she trained that day.
 
 ### Meals from Yummai
 
-With a Yummai key saved (Keychain, outside backups), the app loads the Yummai
+With a Yummai key saved (Settings → Health; Keychain, outside backups), the app loads the Yummai
 nutrition diary when it opens and keeps its meals in line with it. Yummai
 meals are read-only in Lifify; a meal deleted in Yummai disappears at the next
 sync, and meals entered by hand or by photo are never touched. The first start
@@ -461,7 +461,7 @@ Tag trainiert hat.
 
 ### Mahlzeiten aus Yummai
 
-Ist ein Yummai-Schlüssel gespeichert (Schlüsselbund, nicht in Sicherungen),
+Ist ein Yummai-Schlüssel gespeichert (Einstellungen → Gesundheit; Schlüsselbund, nicht in Sicherungen),
 lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch und gleicht ihre
 Mahlzeiten damit ab. Yummai-Mahlzeiten sind in Lifify nur lesbar; eine in
 Yummai gelöschte Mahlzeit verschwindet beim nächsten Abgleich, und Mahlzeiten

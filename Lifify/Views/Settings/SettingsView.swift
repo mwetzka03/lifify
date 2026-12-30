@@ -861,6 +861,7 @@ private struct HealthSettingsView: View {
             }
             .appGlassRow()
             AppleHealthSection()
+            YummaiKeySection()
         }
         .appGlassList()
         .navigationTitle(Strings.General.health)

@@ -224,7 +224,7 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   automatic backup), Lifify writes the encrypted file `Lifify.box` when the app
   goes to the background and after a booking made without the app on screen (at
   most every 30 seconds). One switch per area decides what Ultron sees (18 areas,
-  all off at first); "Ultron may enter" (off at first) decides whether Ultron may
+  all off at first, in three groups with "All off" and no "All on"); "Ultron may enter" (off at first) decides whether Ultron may
   leave entries. Lifify reads `Eingang` when it opens: add, change, and delete a
   booking, add and check off a challenge, add and mark a shopping item, add and
   settle a debt. Each entry is opened with the code, checked (allowed, complete,
@@ -233,6 +233,9 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   nothing is booked twice. A file that cannot be opened stays and is counted.
   Every entry leaves a notice "Entered by Ultron" (the last 20) at the top of the
   Ultron page; a new record can be taken back, and amounts stay hidden while the finance area is locked.
+  Before code and folder are set the page shows only these two steps; afterwards
+  status, notices, switches, and a page "Connection" (replace code, change folder,
+  disconnect).
   Names become "Person n", IBANs and notes are left out, and abstinence titles
   are hidden. Folder, switches, dates, results, and the code are device state and
   not part of a backup.
@@ -509,7 +512,7 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   (Lesezeichen wie bei der automatischen Sicherung) schreibt Lifify die
   verschlüsselte Datei `Lifify.box`, wenn die App in den Hintergrund geht, und nach
   einer Buchung ohne sichtbare App (höchstens alle 30 Sekunden). Ein Schalter je
-  Bereich bestimmt, was Ultron sieht (18 Bereiche, zuerst alle aus); „Ultron darf
+  Bereich bestimmt, was Ultron sieht (18 Bereiche in drei Gruppen mit „Alle aus“, ohne „Alle an“, zuerst alle aus); „Ultron darf
   eintragen“ (zuerst aus) bestimmt, ob Ultron Einträge hinterlassen darf. Lifify
   liest `Eingang`, wenn es sich öffnet: Buchung eintragen, ändern und löschen,
   Challenge anlegen und abhaken, Einkauf eintragen und markieren, Schuld eintragen
@@ -523,6 +526,9 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   werden zu „Person n“, IBANs und Notizen bleiben weg, Abstinenz-Titel sind
   verborgen. Ordner, Schalter, Daten, Ergebnisse und der Code sind Gerätezustand
   und gehören nicht zur Sicherung.
+  Vor Code und Ordner zeigt die Seite nur diese zwei Schritte; danach Status,
+  Hinweise, Schalter und eine Seite „Verbindung“ (Code ersetzen, Ordner ändern,
+  Trennen).
 - „Alle Daten löschen“ behält Konten und Einstellungen; „App zurücksetzen“
   entfernt auch diese und startet die Einrichtung neu.
 - Nebendaten eines gelöschten Datensatzes gehen mit: Beim Start und nach jedem

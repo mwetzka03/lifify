@@ -97,7 +97,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     store written with the 0.7.1 schema opens and keeps its meals; backup
     round trip). The start day and the last sync belong to the device and are
     not part of a backup.
-  - The key field is at the bottom of the Ultron page.
+  - The key field is in Settings → Health.
 
 - **Meal photos and the Gemini reading are gone.** Meals now come from Yummai,
   from a barcode, or by hand. Removed: the photo and library buttons of the
@@ -150,6 +150,19 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     switch "Ultron may enter", booking actions only with an account.
   - New texts for the model and the questions to the person are in the language
     files (`ultron…`). Tests: `UltronStateTests`.
+
+- **The Ultron page is sorted by state, and the Yummai key moves to Health.**
+  Before the code and the folder are set, the page shows only two steps: the
+  code, then the folder. Once both are set it shows the status ("Connected",
+  last write, errors), the notices, "Ultron may enter", and the areas in three
+  groups (Finance, Challenges, Health), each with an "All off" button. There is
+  no "All on", so one tap never releases more than the person chose. Code,
+  folder, and "Disconnect" moved to a page "Connection" below the groups.
+  - The Yummai key field is now in Settings → Health, in its own section. The
+    key stays in the Keychain under the same name (`YummaiKey.account`), so a
+    key stored before is found without a migration.
+  - No storage or backup change. Tests: `UltronAreaGroupTests` (each area is in
+    exactly one group, "All off" leaves other groups alone, setup state).
 
 - **Lifify writes the state for Ultron.** With a code and
   a folder set, Lifify writes the encrypted file `Lifify.box` when the app goes to
@@ -1362,7 +1375,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     und `YummaiStorageTests` (ein mit dem 0.7.1-Schema geschriebener Bestand
     öffnet sich und behält seine Mahlzeiten; Sicherungs-Rundlauf). Startdatum
     und letzter Abgleich gehören zum Gerät und stehen nicht in einer Sicherung.
-  - Das Schlüsselfeld liegt unten auf der Ultron-Seite.
+  - Das Schlüsselfeld liegt unter Einstellungen → Gesundheit.
 
 - **Mahlzeitenfotos und die Gemini-Lesung sind weg.** Mahlzeiten kommen jetzt
   aus Yummai, aus einem Barcode oder von Hand. Entfernt: die Knöpfe für Foto und
@@ -1421,6 +1434,22 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     Schalter „Ultron darf eintragen“ nichts, Buchungsaktionen nur mit einem Konto.
   - Neue Texte für das Modell und die Rückfragen an die Person stehen in den
     Sprachdateien (`ultron…`). Tests: `UltronStateTests`.
+
+- **Die Ultron-Seite ist nach Zustand sortiert, der Yummai-Schlüssel zieht zu
+  Gesundheit.** Solange Code und Ordner nicht gesetzt sind, zeigt die Seite nur
+  zwei Schritte: erst den Code, dann den Ordner. Sind beide gesetzt, stehen dort
+  der Status („Verbunden“, letzter Stand, Fehler), die Hinweise, „Ultron darf
+  eintragen“ und die Bereiche in drei Gruppen (Finanzen, Challenges, Gesundheit),
+  je mit einem Knopf „Alle aus“. „Alle an“ gibt es nicht, damit ein Tipp nie mehr
+  freigibt, als die Person gewählt hat. Code, Ordner und „Trennen“ liegen auf
+  einer Seite „Verbindung“ unter den Gruppen.
+  - Das Feld für den Yummai-Schlüssel steht jetzt unter Einstellungen →
+    Gesundheit in einem eigenen Abschnitt. Der Schlüssel bleibt unter demselben
+    Namen im Schlüsselbund (`YummaiKey.account`); ein früher gespeicherter
+    Schlüssel wird ohne Migration gefunden.
+  - Keine Änderung an Speicher oder Sicherung. Tests: `UltronAreaGroupTests`
+    (jeder Bereich liegt in genau einer Gruppe, „Alle aus“ lässt andere Gruppen
+    in Ruhe, Einrichtungszustand).
 
 - **Lifify schreibt den Stand für Ultron.** Sind ein
   Code und ein Ordner gesetzt, schreibt Lifify die verschlüsselte Datei
