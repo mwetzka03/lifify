@@ -64,6 +64,16 @@ extension LififyRuleTests {
             #expect(ProgressiveOverload.suggestion(sessions: down, exerciseCode: "bench", step: 2.5) == .init(weightKg: 70.5, lastWeightKg: 68, reason: .raised))
         }
 
+        /// A lighter session among the last three (68 kg between 70 kg sessions) blocks the increase,
+        /// even though 70 kg is the usual weight and stays prefilled.
+        @Test func aLighterSessionAmongTheLastThreeBlocksTheIncrease() {
+            let weights = [70.0, 68, 70]
+            let mixed = weights.enumerated().map { index, weight in
+                session(index + 1, sets: [(weight, 8, 8, true), (weight, 8, 8, true)])
+            }
+            #expect(ProgressiveOverload.suggestion(sessions: mixed, exerciseCode: "bench", step: 2.5) == .init(weightKg: 70, lastWeightKg: 70, reason: .hold))
+        }
+
         @Test func lighterSetsDoNotCountAgainstTheTopWeight() {
             let mixed = (1...3).map { session($0, sets: [(50, 8, 8, true), (70, 8, 8, true), (70, 8, 8, true)]) }
             #expect(ProgressiveOverload.suggestion(sessions: mixed, exerciseCode: "bench", step: 2.5)?.reason == .raised)
