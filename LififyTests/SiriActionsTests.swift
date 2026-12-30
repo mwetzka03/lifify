@@ -49,10 +49,9 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func logsAMealAndUsesAFavoritesValues() async throws {
+        @Test func logsAMealWithItsCalories() async throws {
             try await withTestStore { store in
-                MealFavorites.toggle(MealRecord(dayKey: "2026-03-01", title: "Müsli", source: .manual, status: .confirmed, nutrients: [Nutrient.calories.rawValue: 420]))
-                let answer = SiriActions.logMeal(title: "müsli", calories: nil, context: store.context, sessions: [], now: now)
+                let answer = SiriActions.logMeal(title: "Müsli", calories: 420, context: store.context, sessions: [], now: now)
                 #expect(answer.contains("420"))
                 #expect(MealLog.all().first?.status == .confirmed)
                 #expect(MealLog.all().first?.dayKey == NutritionPlan.dayKey(now))

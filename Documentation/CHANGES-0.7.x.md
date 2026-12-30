@@ -83,6 +83,15 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     projected end balance follow the same rule, and expenses without a budget
     change nothing (`remainingVariableCents`, `remainingVariable`). Effect: the
     forecast is more cautious when a budget is overspent. Test: `PeriodStartDayTests`.
+- **Meal favorites are gone from the app.** The quick-add chips above the meal
+  list (favorites, recently eaten), the heart on each meal and in its menu, and
+  the use of favorites by the Siri meal action are removed, with
+  `MealFavorites.recent`, `contains`, `toggle`, `meal(from:)`, and their texts.
+  *Why:* a meal is just an entry per day. *Effect:* Siri logs a meal with the
+  name and calories it is given. The stored favorites (`StoredMealFavorite`)
+  stay unused in the database and in backups, so no migration is needed and old
+  stores and backups still open; the backup round trip keeps its test
+  (`favoritesSurviveAHealthBackup`).
 
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
@@ -1398,6 +1407,16 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     mehr). Offener Betrag und Endsaldo folgen derselben Regel, Ausgaben ohne
     Budget ändern nichts (`remainingVariableCents`, `remainingVariable`). Wirkung:
     Die Prognose ist vorsichtiger, wenn ein Budget überzogen ist. Test: `PeriodStartDayTests`.
+- **Mahlzeiten-Favoriten sind aus der App entfernt.** Die Schnellauswahl über
+  der Mahlzeitenliste (Favoriten, zuletzt gegessen), das Herz an jeder Mahlzeit
+  und im Menü sowie die Nutzung der Favoriten durch die Siri-Mahlzeitenaktion
+  sind weg, ebenso `MealFavorites.recent`, `contains`, `toggle`, `meal(from:)`
+  und ihre Texte. *Warum:* Eine Mahlzeit ist nur ein Eintrag pro Tag. *Wirkung:*
+  Siri trägt eine Mahlzeit mit dem genannten Namen und den Kalorien ein. Die
+  gespeicherten Favoriten (`StoredMealFavorite`) bleiben ungenutzt in der
+  Datenbank und in Backups; keine Migration nötig, alte Stores und Backups
+  öffnen weiter, der Backup-Rundlauf behält seinen Test
+  (`favoritesSurviveAHealthBackup`).
 
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch

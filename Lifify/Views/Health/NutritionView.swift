@@ -47,7 +47,6 @@ struct NutritionBoard: View {
             dayBar(today: today, calendar: calendar)
             targetCard(target: target, meals: dayMeals, trained: trained, measures: measures)
             addRow
-            quickAddRow(dayKey: key)
             mealCard(dayMeals)
             NavigationLink(value: HealthRoute.mealPlan) {
                 Label(Strings.Health.mealPlan, systemImage: "calendar")
@@ -283,46 +282,6 @@ struct NutritionBoard: View {
         }
     }
 
-    /// Favorites and recent meals, entered again with one tap.
-    @ViewBuilder
-    private func quickAddRow(dayKey: String) -> some View {
-        let favorites = MealFavorites.all()
-        let recent = MealFavorites.recent(in: meals)
-        if !favorites.isEmpty || !recent.isEmpty {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(favorites) { quickAddChip($0, symbol: "heart.fill", dayKey: dayKey) }
-                    ForEach(recent) { quickAddChip($0, symbol: "clock.arrow.circlepath", dayKey: dayKey) }
-                }
-            }
-            .scrollIndicators(.hidden)
-            .accessibilityLabel(Strings.Health.favoritesAndRecentMeals)
-        }
-    }
-
-    /// One meal that is added to the shown day on tap.
-    private func quickAddChip(_ template: MealTemplate, symbol: String, dayKey: String) -> some View {
-        Button {
-            MealLog.upsert(MealFavorites.meal(from: template, dayKey: dayKey))
-            reload()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(template.title)
-                    .lineLimit(1)
-                Text("\(template.calories) kcal")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .appGlassCard(radius: 14)
-        }
-        .buttonStyle(.plain)
-    }
-
     /// The day's meals.
     private func mealCard(_ dayMeals: [MealRecord]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -342,7 +301,6 @@ struct NutritionBoard: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    favoriteButton(meal)
                     if !meal.isReadOnly {
                         Button(role: .destructive) {
                             NutritionLedger.forget(meal, context: context)
@@ -360,20 +318,6 @@ struct NutritionBoard: View {
         .appGlassCard(radius: 18)
     }
 
-    /// Adds a meal to the favorites or removes it.
-    private func favoriteButton(_ meal: MealRecord) -> some View {
-        let isFavorite = MealFavorites.contains(meal)
-        return Button {
-            MealFavorites.toggle(meal)
-            reload()
-        } label: {
-            Label(
-                isFavorite ? Strings.Health.removeFromFavorites : Strings.Health.addToFavorites,
-                systemImage: isFavorite ? "heart.slash" : "heart"
-            )
-        }
-    }
-
     /// One meal row.
     private func mealRow(_ meal: MealRecord) -> some View {
         HStack(alignment: .top, spacing: 12) {
@@ -387,15 +331,6 @@ struct NutritionBoard: View {
             Spacer(minLength: 8)
             Text("\(NutritionPlan.rounded(.calories, meals: [meal])) kcal")
                 .font(.body.weight(.semibold))
-            Button {
-                MealFavorites.toggle(meal)
-                reload()
-            } label: {
-                Image(systemName: MealFavorites.contains(meal) ? "heart.fill" : "heart")
-                    .foregroundStyle(MealFavorites.contains(meal) ? Color.red : Color.secondary)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Strings.Health.favorite)
         }
         .padding(14)
         .contentShape(Rectangle())
