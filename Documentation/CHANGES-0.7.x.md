@@ -240,6 +240,27 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   - Tests: `UltronInboxTests` (the notice per entry, no amounts while locked, undo
     of all four new records, undo of a gone record, the limit of 20, deleting a
     challenge with its completions).
+- **The check-off card lets you pick the day.** Before, a past day could only be
+  checked from the calendar or the challenge board. Now the card of a new
+  check-off (Home, board, calendar) has a day line: "Today", "Yesterday", and a
+  date picker for any earlier day, without a limit back and never into the
+  future. The title, coins, XP, and streak step follow the chosen day. Any day
+  works, due or not; streak and coins count as on that day (the streak up to
+  that day sets the multiplier), and a gap in the streak closes. Not offered for
+  automatic challenges (steps, calories), sport with a linked training, and
+  abstinence, nor when the tap would take a check-off back.
+  - A day that already has a check-off cannot be chosen (no second payout, no
+    silent undo), and a one-time challenge that is done on one day cannot be
+    checked on another.
+  - Fix: a check-off on an earlier day stored the used freezes only up to that
+    day, so freezes of later days looked free again. They are now counted up to
+    today (`ChallengeService.toggleCompletion`). A freeze that a closed gap no
+    longer needs comes back by itself, because freezes are derived from the
+    check-offs. Coins already paid on later days stay as paid.
+  - The three copies of the question code (Home, board, calendar) became one
+    `CheckOffRequest.make`; new rule `ChallengeFinish.dayChoice`.
+  - No storage or backup change. Tests: `CheckOffAndDayTests` (free day, same
+    day, one-time challenge, backdated check-off with stored freezes).
 
 ### 0.7.1
 
@@ -1553,6 +1574,30 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   - Tests: `UltronInboxTests` (der Hinweis je Eintrag, keine Beträge bei Sperre,
     Rückgängig aller vier neuen Datensätze, Rückgängig eines schon gelöschten,
     die Grenze von 20, Challenge löschen samt Abhakungen).
+- **Die Abhak-Karte lässt den Tag wählen.** Bisher ließ sich ein vergangener
+  Tag nur über Kalender oder Challenge-Board abhaken. Jetzt hat die Karte eines
+  neuen Abhakens (Home, Board, Kalender) eine Tageszeile: „Heute“, „Gestern“ und
+  eine Datumswahl für jeden früheren Tag, ohne Grenze zurück und nie in die
+  Zukunft. Titel, Coins, XP und Streak-Schritt folgen dem gewählten Tag. Jeder
+  Tag geht, fällig oder nicht; Streak und Coins zählen wie an diesem Tag (die
+  Streak bis zu diesem Tag bestimmt den Faktor), und eine Lücke in der Streak
+  schließt sich. Nicht angeboten bei automatischen Challenges (Schritte,
+  Kalorien), Sport mit verknüpftem Training und Abstinenz, und auch nicht, wenn
+  der Tipp ein Abhaken zurücknehmen würde.
+  - Ein Tag mit schon vorhandenem Haken ist nicht wählbar (keine zweite
+    Auszahlung, kein stilles Zurücknehmen); eine einmalige Challenge, die an
+    einem Tag erledigt ist, lässt sich nicht an einem anderen abhaken.
+  - Korrektur: Ein Abhaken an einem früheren Tag speicherte die verbrauchten
+    Freezes nur bis zu diesem Tag, die Freezes späterer Tage wirkten wieder frei.
+    Sie werden jetzt bis heute gezählt (`ChallengeService.toggleCompletion`). Ein
+    Freeze, den eine geschlossene Lücke nicht mehr braucht, kommt von selbst
+    zurück, weil Freezes aus den Haken abgeleitet werden. Schon gezahlte Coins
+    späterer Tage bleiben, wie sie sind.
+  - Die drei Kopien des Fragecodes (Home, Board, Kalender) wurden zu einem
+    `CheckOffRequest.make`; neue Regel `ChallengeFinish.dayChoice`.
+  - Keine Änderung an Speicher oder Backup. Tests: `CheckOffAndDayTests` (freier
+    Tag, gleicher Tag, einmalige Challenge, Abhaken rückwirkend mit gespeicherten
+    Freezes).
 
 ### 0.7.1
 

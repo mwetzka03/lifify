@@ -46,6 +46,56 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func anyDayTakesACheckOffButNeverASecondOneOnTheSameDay() async throws {
+            try await withTestStore { store in
+                let daily = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: date(2026, 12, 1), rewardCoins: 10)
+                let done = ChallengeCompletion(challengeID: daily.id, date: date(2026, 12, 10), earnedCoins: 10)
+                store.context.insert(daily)
+                // A day without a check-off is free, whether the challenge was due or not.
+                #expect(ChallengeFinish.dayChoice(challenge: daily, on: date(2026, 12, 9), completions: [done]) == .free)
+                #expect(ChallengeFinish.dayChoice(challenge: daily, on: date(2026, 12, 10, 20), completions: [done]) == .alreadyDone)
+            }
+        }
+
+        @Test func aOneTimeChallengeDoneOnADayBlocksEveryOtherDay() async throws {
+            try await withTestStore { store in
+                let once = ChallengeItem(title: "IKEA Alex aufbauen", recurrence: .none, startDate: nil, rewardCoins: 20)
+                store.context.insert(once)
+                #expect(ChallengeFinish.dayChoice(challenge: once, on: date(2026, 12, 9), completions: []) == .free)
+                let done = ChallengeCompletion(challengeID: once.id, date: date(2026, 12, 10), earnedCoins: 20)
+                #expect(ChallengeFinish.dayChoice(challenge: once, on: date(2026, 12, 9), completions: [done]) == .oneTimeDoneOn(done.date))
+            }
+        }
+
+        @Test func aBackdatedCheckOffPaysOnceAndKeepsTheFreezesOfLaterDaysStored() async throws {
+            try await withTestStore { store in
+                store.defaults.set(true, forKey: AppClock.modeKey)
+                defer { AppClock.resetSimulatedDay() }
+                let calendar = Calendar.current
+                let day = { (offset: Int) in calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: .now))! }
+                let challenge = ChallengeItem(title: "Lesen", recurrence: .daily, startDate: day(0), rewardCoins: 10)
+                store.context.insert(challenge)
+                StreakSettings.setEnabled(true, for: challenge.id)
+                var completions = [1, 2, 3, 7].map { ChallengeCompletion(challengeID: challenge.id, date: day($0), earnedCoins: 10) }
+                completions.forEach { store.context.insert($0) }
+                AppClock.setSimulatedDay(day(8))
+
+                // Day 5 is checked afterward, while days 4 and 6 stay open and use freezes.
+                ChallengeService.toggleCompletion(
+                    challenge: challenge, date: day(5), completions: completions, transactions: [], context: store.context
+                )
+                completions = (try? store.context.fetch(FetchDescriptor<ChallengeCompletion>())) ?? []
+                let booked = (try? store.context.fetch(FetchDescriptor<CoinTransaction>())) ?? []
+                #expect(completions.filter { calendar.isDate($0.date, inSameDayAs: day(5)) }.count == 1)
+                #expect(booked.filter { calendar.isDate($0.date, inSameDayAs: day(5)) }.count == 1)
+
+                // The stored freezes are those up to today, not only up to the checked day.
+                let derived = ChallengeService.status(for: challenge, endingOn: AppClock.now, completions: completions, events: []).freezeKeys
+                #expect(!derived.isEmpty)
+                #expect(StreakSettings.state(for: challenge.id)?.usedPeriodKeys.sorted() == derived.sorted())
+            }
+        }
+
         @Test func aOneTimeChallengeWithoutADayShowsOnNoDay() async throws {
             try await withTestStore { _ in
                 let open = ChallengeItem(title: "IKEA Alex aufbauen", recurrence: .none, startDate: nil)

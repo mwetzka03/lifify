@@ -23,8 +23,33 @@ public struct CheckOffPreview: Equatable, Sendable {
     }
 }
 
+/// Whether a day can take a new check-off of a challenge, for the day choice in the check-off card.
+public enum CheckOffDayChoice: Equatable, Sendable {
+    /// The day is free: a check-off books there.
+    case free
+    /// The challenge is already checked off on that day; the card does not take it back from there.
+    case alreadyDone
+    /// A one-time challenge that is already done on another day; a second day would pay twice.
+    case oneTimeDoneOn(Date)
+}
+
 @MainActor
 public extension ChallengeFinish {
+    /// Says whether a new check-off may go on a day: any day is allowed, but never a second check-off
+    /// on the same day, and never a second one for a one-time challenge.
+    ///
+    /// - Parameters:
+    ///   - challenge: The challenge to check off.
+    ///   - date: The chosen day.
+    ///   - completions: All check-offs.
+    /// - Returns: Whether the day is free, or why it is not.
+    static func dayChoice(challenge: ChallengeItem, on date: Date, completions: [ChallengeCompletion]) -> CheckOffDayChoice {
+        let own = completions.filter { $0.challengeID == challenge.id }
+        if own.contains(where: { Calendar.current.isDate($0.date, inSameDayAs: date) }) { return .alreadyDone }
+        if challenge.recurrence == .none, let first = own.min(by: { $0.date < $1.date }) { return .oneTimeDoneOn(first.date) }
+        return .free
+    }
+
     /// Works out what checking a challenge off on a day, or taking that check-off back, would bring.
     ///
     /// - Parameters:

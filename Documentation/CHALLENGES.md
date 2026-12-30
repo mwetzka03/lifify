@@ -93,7 +93,9 @@
 - When all challenges of an event are checked, the event moves to the real
   duration: the end is the last check, the start is the end minus the actual
   minutes. In the iOS calendar the old event is deleted and created anew.
-- Past days can be checked afterward.
+- Past days can be checked afterward, also from the check-off card itself: its
+  day line offers today, yesterday, or any earlier day (no limit back, never
+  the future). A day that is already checked cannot be picked.
 - The direct event link and the event's member list stay separate; only the
   direct link sets the streak target.
 
@@ -439,7 +441,9 @@
 - Sind alle Challenges eines Termins abgehakt, rückt der Termin auf die echte
   Dauer: Ende ist der letzte Haken, Start ist Ende minus Ist-Minuten. Im
   iOS-Kalender wird der alte Termin gelöscht und neu angelegt.
-- Vergangene Tage sind nachträglich abhakbar.
+- Vergangene Tage sind nachträglich abhakbar, auch direkt in der Abhak-Karte:
+  Die Tageszeile bietet heute, gestern oder jeden früheren Tag (ohne Grenze
+  zurück, nie die Zukunft). Ein schon abgehakter Tag ist nicht wählbar.
 - Direkte Terminverknüpfung und Mitgliederliste des Termins bleiben getrennt;
   nur die direkte Verknüpfung bestimmt das Streak-Soll.
 
