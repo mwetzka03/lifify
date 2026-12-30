@@ -47,6 +47,25 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   *Storage and backup:* none beyond the read-only legacy field `repsInReserve`
   (older files still decode). *Tests:* `ProgressiveOverloadTests`,
   `WorkoutStartWeightTests`.
+- **The salary period follows the real payment.** A period starts on the day
+  the salary was really booked, no longer only on the planned day (for example
+  "last bank day"). Why: salary that arrives a day early or late left the
+  period boundary wrong. Effect: finance periods, Home budget, and the first
+  period of a bank import use the same rule (`SalaryPaydays`, LififyFinance).
+  - Only an income booking assigned to the primary income counts (sender IBAN
+    at import, or by hand). Refunds, bookings in the future, and unassigned
+    bookings do not move anything.
+  - The booking must lie within 10 days before or after the planned day
+    (smaller where planned days are closer). Only the first such booking per
+    planned day counts, so a bonus after the salary changes nothing. Known
+    limit: an assigned payment *before* the salary starts the period.
+  - Without a real booking (not synced yet, only a forecast) the planned day
+    holds.
+  - Past periods follow too, so old periods move once: bookings between the
+    planned and the real day change period, and their closing balances shift.
+    Periods stay free of gaps and overlaps (the one before ends the day before).
+  - No stored data changes, so there is no migration. Tests: `SalaryPaydayTests`.
+
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
   `YummaiClient`, LififyHealth) and keeps Lifify's meals in line with it.
@@ -1288,6 +1307,27 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   Session soll das Gewicht nicht verschieben. *Speicher und Sicherung:* keine
   außer dem schreibgeschützten Altfeld `repsInReserve` (ältere Dateien öffnen
   weiter). *Tests:* `ProgressiveOverloadTests`, `WorkoutStartWeightTests`.
+- **Der Gehaltszeitraum folgt der echten Zahlung.** Ein Zeitraum beginnt an dem
+  Tag, an dem das Gehalt wirklich gebucht ist, nicht mehr nur am geplanten Tag
+  (zum Beispiel „letzter Bankarbeitstag“). Warum: Kam das Gehalt einen Tag zu
+  früh oder zu spät, stimmte die Zeitraumgrenze nicht. Wirkung: Finanzzeiträume,
+  Home-Budget und der erste Zeitraum eines Bankimports nutzen dieselbe Regel
+  (`SalaryPaydays`, LififyFinance).
+  - Nur eine Einnahme, die dem Haupteinkommen zugeordnet ist, zählt (Absender-IBAN
+    beim Import oder von Hand). Erstattungen, Buchungen in der Zukunft und
+    nicht zugeordnete Buchungen verschieben nichts.
+  - Die Buchung muss bis zu 10 Tage vor oder nach dem geplanten Tag liegen
+    (weniger, wenn geplante Tage näher beieinander liegen). Pro geplantem Tag
+    zählt nur die erste Buchung, ein Bonus nach dem Gehalt ändert also nichts.
+    Bekannte Grenze: Eine zugeordnete Zahlung *vor* dem Gehalt startet den Zeitraum.
+  - Ohne echte Buchung (noch nicht synchronisiert, nur Prognose) gilt der
+    geplante Tag.
+  - Vergangene Zeiträume folgen ebenfalls, alte Zeiträume verschieben sich also
+    einmalig: Buchungen zwischen geplantem und echtem Tag wechseln den Zeitraum,
+    Endsalden ändern sich. Zeiträume bleiben ohne Lücken und Überschneidungen
+    (der vorherige endet am Vortag).
+  - Es ändern sich keine gespeicherten Daten, also keine Migration. Tests: `SalaryPaydayTests`.
+
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch
   (`YummaiSync`, `YummaiClient`, LififyHealth) und gleicht die Mahlzeiten in

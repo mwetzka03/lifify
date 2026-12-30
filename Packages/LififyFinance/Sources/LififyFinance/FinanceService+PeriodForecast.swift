@@ -4,10 +4,18 @@ import LififyCore
 /// The finance periods and the forecast of one period: income, fixed and variable costs, balances.
 extension FinanceService {
     /// Builds the finance periods from the primary income or calendar months.
+    ///
+    /// - Parameters:
+    ///   - primary: The primary income, or `nil` for calendar months.
+    ///   - earliest: The first day of the first period.
+    ///   - latest: The last day the list must cover.
+    ///   - bookedPayments: The days real salary arrived (``SalaryPaydays/bookedDays(for:entries:now:)``).
+    ///     A period then starts on the real day instead of the planned one; without them the plan holds.
     public static func forecastPeriods(
         primary: IncomeForecast?,
         earliest: Date,
-        latest: Date
+        latest: Date,
+        bookedPayments: [Date] = []
     ) -> [ForecastPeriod] {
         let calendar = Calendar.current
         let floor = calendar.startOfDay(for: earliest)
@@ -15,7 +23,9 @@ extension FinanceService {
         guard let primary else {
             return monthPeriods(from: floor, through: horizon)
         }
-        let starts = salaryDays(of: primary, from: floor, through: horizon)
+        let starts = SalaryPaydays.adjust(
+            planned: salaryDays(of: primary, from: floor, through: horizon), booked: bookedPayments
+        )
         var periods: [ForecastPeriod] = []
         for (start, next) in zip(starts, starts.dropFirst()) {
             guard let end = calendar.date(byAdding: .day, value: -1, to: next) else { continue }

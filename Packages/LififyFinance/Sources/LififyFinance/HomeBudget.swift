@@ -122,8 +122,8 @@ public enum HomeBudget {
         dashboardPeriod: String,
         now: Date = FinanceClock.now
     ) -> HomeBudgetSnapshot {
-        let periodStart = budgetPeriodStart(now: now, forecasts: forecasts, dashboardPeriod: dashboardPeriod)
-        let periodEnd = budgetPeriodEnd(start: periodStart, forecasts: forecasts, dashboardPeriod: dashboardPeriod)
+        let periodStart = budgetPeriodStart(now: now, entries: entries, forecasts: forecasts, dashboardPeriod: dashboardPeriod)
+        let periodEnd = budgetPeriodEnd(start: periodStart, entries: entries, forecasts: forecasts, dashboardPeriod: dashboardPeriod)
         let today = Calendar.current.startOfDay(for: now)
         let income = incomeEntries(entries, accounts: accounts, from: periodStart, through: periodEnd)
         let upcoming = forecastLines(forecasts, from: today, through: periodEnd)
@@ -318,6 +318,7 @@ public enum HomeBudget {
     /// Finds the start of the current budget period.
     private static func budgetPeriodStart(
         now: Date,
+        entries: [LedgerEntry],
         forecasts: [IncomeForecast],
         dashboardPeriod: String
     ) -> Date {
@@ -330,13 +331,11 @@ public enum HomeBudget {
             return calendar.date(from: calendar.dateComponents([.year, .month], from: now))
                 ?? calendar.startOfDay(for: now)
         }
-        let occurrences = CalendarService.nextOccurrences(
-            firstDate: forecast.firstPaymentDate,
-            cadence: forecast.cadence,
-            rule: forecast.dueRule,
-            day: forecast.dayOfMonth,
-            endDate: forecast.endPaymentDate,
-            through: now
+        // Real salary bookings move the start, so Home agrees with the finance periods.
+        let occurrences = SalaryPaydays.effectiveDays(
+            of: forecast, entries: entries,
+            from: calendar.date(byAdding: .day, value: -70, to: now) ?? now,
+            through: calendar.date(byAdding: .day, value: 40, to: now) ?? now
         )
         if let latest = occurrences.last(where: { $0 <= now }) {
             return latest
@@ -362,6 +361,7 @@ public enum HomeBudget {
     /// Finds the end of the current budget period.
     private static func budgetPeriodEnd(
         start: Date,
+        entries: [LedgerEntry],
         forecasts: [IncomeForecast],
         dashboardPeriod: String
     ) -> Date {
@@ -375,15 +375,8 @@ public enum HomeBudget {
               let forecast = forecasts.first(where: { $0.id == id }),
               let limit = calendar.date(byAdding: .year, value: 2, to: start)
         else { return fallback }
-        let nextOccurrence = CalendarService.nextOccurrences(
-            firstDate: forecast.firstPaymentDate,
-            cadence: forecast.cadence,
-            rule: forecast.dueRule,
-            day: forecast.dayOfMonth,
-            endDate: forecast.endPaymentDate,
-            through: limit
-        )
-        .first { $0 > start }
+        let nextOccurrence = SalaryPaydays.effectiveDays(of: forecast, entries: entries, from: start, through: limit)
+            .first { $0 > start }
         guard let nextOccurrence else { return fallback }
         return calendar.date(byAdding: .second, value: -1, to: nextOccurrence) ?? fallback
     }

@@ -80,6 +80,7 @@ public enum FinancePeriods {
         var primaryCadence: String?
         var primaryRule: String?
         var primaryDay: Int?
+        var assignments: Int
     }
 
     private static var memo: (key: MemoKey, periods: [ForecastPeriod])?
@@ -99,7 +100,8 @@ public enum FinancePeriods {
             primaryFirstDate: primary?.firstPaymentDate,
             primaryCadence: primary?.cadenceRaw,
             primaryRule: primary?.dueRuleRaw,
-            primaryDay: primary?.dayOfMonth
+            primaryDay: primary?.dayOfMonth,
+            assignments: IncomeAssignmentStore.fingerprint()
         )
         let pending = entries.first?.modelContext?.hasChanges == true
         if !pending, let memo, memo.key == key {
@@ -122,10 +124,12 @@ public enum FinancePeriods {
         }
         guard let earliest = relevant.map(\.date).min() else { return [] }
         let latest = Calendar.current.date(byAdding: .month, value: 18, to: FinanceClock.now) ?? FinanceClock.now
+        let booked = primary.map { SalaryPaydays.bookedDays(for: $0, entries: entries) } ?? []
         return FinanceService.forecastPeriods(
             primary: primary,
             earliest: earliest,
-            latest: latest
+            latest: latest,
+            bookedPayments: booked
         )
     }
 

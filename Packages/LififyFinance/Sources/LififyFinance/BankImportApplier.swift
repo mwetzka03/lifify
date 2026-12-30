@@ -391,7 +391,10 @@ public enum BankImportApplier {
         let forecasts = (try? context.fetch(FetchDescriptor<IncomeForecast>())) ?? []
         let mode = DashboardPeriodMode(rawValue: AppDefaults.store.string(forKey: "dashboardPeriodMode") ?? "") ?? .calendarMonth
         let primary = mode == .salaryPeriod ? FinancePeriods.primaryForecast(in: forecasts) : nil
-        return FinanceService.forecastPeriods(primary: primary, earliest: earliest, latest: earliest).first
+        let booked = primary.map { SalaryPaydays.bookedDays(for: $0, entries: entries) } ?? []
+        return FinanceService.forecastPeriods(
+            primary: primary, earliest: earliest, latest: earliest, bookedPayments: booked
+        ).first
     }
 
     /// Calculates the statement balance before a day.
