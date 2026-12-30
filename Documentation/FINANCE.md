@@ -106,6 +106,9 @@ view, in transactions, and in the income and expense lists.
     day too; the previous period always ends the day before.
   - "Open" income is counted per forecast: a forecast is open until a booking is
     assigned to it (or it is covered or skipped). Other income never settles it.
+  - Variable budgets are open per budget: an overspent budget does not use up
+    another, and expenses without a budget change nothing. Open amount and
+    projected end balance use the same rule.
   - The Startsaldo of a period that starts today does not contain the stored
     current-balance pin of a bank import, because that stand already holds the
     day's bookings.
@@ -1346,6 +1349,9 @@ Finanzansicht, in den Buchungen und in den Listen für Einnahmen und Ausgaben.
   - „Offen“ bei den Einnahmen wird je Prognose gezählt: Eine Prognose ist offen,
     bis ihr eine Buchung zugeordnet ist (oder sie abgedeckt oder übersprungen
     ist). Andere Einnahmen erledigen sie nie.
+  - Variable Budgets sind je Budget offen: Ein überzogenes Budget verbraucht
+    kein anderes, Ausgaben ohne Budget ändern nichts. Offener Betrag und
+    Endsaldo nutzen dieselbe Regel.
   - Der Startsaldo eines Zeitraums, der heute beginnt, enthält die gespeicherte
     Stand-Korrektur eines Bankimports nicht, weil dieser Stand die Buchungen des
     Tages schon enthält.
