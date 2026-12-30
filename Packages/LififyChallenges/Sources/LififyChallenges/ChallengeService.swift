@@ -344,7 +344,9 @@ public enum ChallengeService {
             isNowCompleted = true
         }
         try? context.save()
-        commitFreezes(for: [challenge], completions: tracked, events: events, on: date)
+        // Freezes are counted up to today, not up to the checked day: a check-off on an earlier day may
+        // close a gap (its freeze comes back) and must not cut the stored list of later freezes short.
+        commitFreezes(for: [challenge], completions: tracked, events: events, on: max(date, AppClock.now))
         if ChallengeTimeRules.allowsTime(challenge.category) {
             ChallengeTimeService.resize(context: context, completions: tracked)
         }

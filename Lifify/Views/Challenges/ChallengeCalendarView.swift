@@ -119,10 +119,9 @@ struct ChallengeCalendarView: View {
 
     /// Asks before a tap checks a challenge off or takes the check-off back.
     private func askCheckOff(_ challenge: ChallengeItem, on date: Date) {
-        let preview = ChallengeFinish.preview(
+        checkOff = CheckOffRequest.make(
             challenge: challenge, on: date, completions: completions, transactions: transactions, events: events
         )
-        checkOff = CheckOffRequest(challenge: challenge, date: date, preview: preview)
     }
 
     /// Checks a challenge off after the yes, asking for minutes when a slot finishes.

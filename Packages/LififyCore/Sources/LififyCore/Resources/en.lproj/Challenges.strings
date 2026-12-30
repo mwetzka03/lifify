@@ -367,6 +367,9 @@
 "checkOffBrings" = "That brings you +%1$@ coins and +%2$@ XP.";
 "checkOffLoses" = "The %1$@ coins and %2$@ XP for it go away again.";
 "streakMoves" = "Streak: %1$@ → %2$@";
+"checkOffDayYesterday" = "Yesterday";
+"checkOffDayAlreadyDone" = "Already checked off on this day.";
+"checkOffDayOneTimeDone" = "One-time challenge, already done on %1$@.";
 "checkOff" = "Check off";
 "takeBack" = "Take back";
 "timedRewardTitle" = "%1$@ · %2$@";

@@ -294,6 +294,9 @@ public extension Strings {
         public static func checkOffBrings(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "checkOffBrings", v1, v2) }
         public static func checkOffLoses(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "checkOffLoses", v1, v2) }
         public static func streakMoves(_ v1: Any, _ v2: Any) -> String { Localizer.format("Challenges", "streakMoves", v1, v2) }
+        public static var checkOffDayYesterday: String { Localizer.text("Challenges", "checkOffDayYesterday") }
+        public static var checkOffDayAlreadyDone: String { Localizer.text("Challenges", "checkOffDayAlreadyDone") }
+        public static func checkOffDayOneTimeDone(_ v1: Any) -> String { Localizer.format("Challenges", "checkOffDayOneTimeDone", v1) }
         public static var checkOff: String { Localizer.text("Challenges", "checkOff") }
         public static var takeBack: String { Localizer.text("Challenges", "takeBack") }
         /// The title of a purchase bought by time, such as "Gaming · 1 h 30 min".
