@@ -51,6 +51,7 @@ public extension Strings {
         public static var noMatches: String { Localizer.text("Health", "noMatches") }
         public static var database: String { Localizer.text("Health", "database") }
         public static var searchExercise: String { Localizer.text("Health", "searchExercise") }
+        public static var suggestedExercises: String { Localizer.text("Health", "suggestedExercises") }
         public static var nameForExampleBenchPress: String { Localizer.text("Health", "nameForExampleBenchPress") }
         public static var createExercise: String { Localizer.text("Health", "createExercise") }
         public static var exerciseName: String { Localizer.text("Health", "exerciseName") }

@@ -111,7 +111,7 @@ struct WorkoutEditorView: View {
                 }
             }
             .sheet(isPresented: $showingSearch) {
-                ExerciseSearchView { exercise in
+                ExerciseSearchView(suggestions: suggestions) { exercise in
                     add(exercise)
                 }
             }
@@ -241,6 +241,14 @@ struct WorkoutEditorView: View {
     }
 
     /// Adds an exercise.
+    /// Exercises of the other plans that are not in this plan yet.
+    private var suggestions: [WorkoutExerciseInfo] {
+        ExerciseSuggestions.suggestions(
+            from: store.plans.filter { $0.id != plan.id },
+            excluding: Set(plan.exercises.map(\.code))
+        )
+    }
+
     private func add(_ exercise: WorkoutExerciseInfo) {
         let sets = (0..<3).map { _ in WorkoutPlanSet() }
         for set in sets {

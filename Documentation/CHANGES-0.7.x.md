@@ -28,6 +28,7 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
   (the tone choice `restChimeSoundID` is unchanged). *Tests:* `TimedRewardTests`
   (timing, late tone, silent WAV file). The audio session itself is not
   covered by a test.
+- **The exercise search suggests exercises from existing plans.** A "Suggested" section on top lists the exercises of the other plans (also custom ones), most used first, then alphabetical, so they can be added quickly to a new plan or a running training. Exercises already in the plan or training are left out, and the section is hidden while a search is typed. *Storage and backup:* none. *Tests:* `ExerciseSuggestionsTests` (order, exclusion, custom exercises, limit).
 - **A running training can be changed for this one training.** Exercises can
   be reordered by dragging, removed, and added from the exercise search; the
   plan stays as it is (`WorkoutSessionEditing`). An added exercise starts with
@@ -1266,6 +1267,7 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
   Tonwahl `restChimeSoundID` bleibt). *Tests:* `TimedRewardTests` (Zeitplan,
   später Ton, stille WAV-Datei). Die Audio-Sitzung selbst ist nicht durch
   einen Test abgedeckt.
+- **Die Übungssuche empfiehlt Übungen aus vorhandenen Plänen.** Ein Abschnitt „Empfohlen“ oben listet die Übungen der anderen Pläne (auch eigene), die meistgenutzten zuerst, dann alphabetisch, damit sie schnell in einen neuen Plan oder ein laufendes Training kommen. Übungen, die schon im Plan oder Training sind, fehlen, und beim Suchen ist der Abschnitt ausgeblendet. *Speicher und Sicherung:* keine. *Tests:* `ExerciseSuggestionsTests` (Reihenfolge, Ausschluss, eigene Übungen, Grenze).
 - **Ein laufendes Training lässt sich für dieses eine Training ändern.**
   Übungen lassen sich per Ziehen umordnen, entfernen und über die Übungssuche
   hinzufügen; der Plan bleibt, wie er ist (`WorkoutSessionEditing`). Eine

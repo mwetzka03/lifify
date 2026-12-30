@@ -7,6 +7,7 @@ import SwiftUI
 /// Searches the exercise catalog.
 struct ExerciseSearchView: View {
     @Environment(\.dismiss) private var dismiss
+    var suggestions: [WorkoutExerciseInfo] = []
     var onPick: (WorkoutExerciseInfo) -> Void
     @State private var query = ""
     @State private var manualName = ""
@@ -37,6 +38,29 @@ struct ExerciseSearchView: View {
                     Text(Strings.Health.customExercise)
                 }
                 .appGlassRow()
+                if query.isEmpty, !suggestions.isEmpty {
+                    Section {
+                        ForEach(suggestions) { exercise in
+                            Button {
+                                onPick(exercise)
+                                dismiss()
+                            } label: {
+                                HStack(spacing: 12) {
+                                    ExerciseArtwork(code: exercise.code, name: exercise.name, side: 56)
+                                    Text(ExerciseName.formatted(exercise.name))
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                .padding(.vertical, 2)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Text(Strings.Health.suggestedExercises)
+                    }
+                    .appGlassRow()
+                }
                 Section {
                     if results.isEmpty {
                         Text(Strings.Health.noMatches)

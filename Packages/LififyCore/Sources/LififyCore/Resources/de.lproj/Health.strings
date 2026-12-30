@@ -44,6 +44,7 @@
 "noMatches" = "Keine Treffer";
 "database" = "Datenbank";
 "searchExercise" = "Übung suchen";
+"suggestedExercises" = "Empfohlen";
 "nameForExampleBenchPress" = "Name, z. B. Bench Press";
 "createExercise" = "Übung anlegen";
 "exerciseName" = "Name der Übung";

@@ -200,7 +200,9 @@ struct WorkoutSessionView: View {
             }
         }
         .sheet(isPresented: $showAddExercise) {
-            ExerciseSearchView { exercise in
+            ExerciseSearchView(
+                suggestions: ExerciseSuggestions.suggestions(from: store.plans, excluding: Set(draft.exercises.map(\.code)))
+            ) { exercise in
                 addExercise(exercise)
             }
         }

@@ -13,6 +13,7 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   chosen tone, with no notification (see Rest sound). A
   weight suggestion follows one rule per exercise (see Start weights).
   History, records, and volume per exercise.
+- **Suggested exercises:** The exercise search shows "Suggested" on top: the exercises of the other plans (also custom ones), most used first, then alphabetical, without those already in the plan or training. It is hidden while a search is typed. It applies when a plan is made and in a running training (`ExerciseSuggestions`).
 - **Change a running training:** in a running training the order of the
   exercises can be changed by dragging, one exercise can be removed, and
   another can be added from the exercise search. This holds for this one
@@ -240,6 +241,7 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   den gewählten Ton, ohne Mitteilung (siehe Pausenton). Ein Gewichtsvorschlag
   folgt je Übung einer Regel (siehe Startgewichte).
   Verlauf, Bestleistungen und Volumen je Übung.
+- **Empfohlene Übungen:** Die Übungssuche zeigt oben „Empfohlen“: die Übungen der anderen Pläne (auch eigene), die meistgenutzten zuerst, dann alphabetisch, ohne die, die schon im Plan oder Training sind. Beim Suchen ist der Abschnitt aus. Gilt beim Anlegen eines Plans und im laufenden Training (`ExerciseSuggestions`).
 - **Laufendes Training ändern:** Im laufenden Training lässt sich die
   Reihenfolge der Übungen per Ziehen ändern, eine Übung entfernen und eine
   andere über die Übungssuche hinzufügen. Das gilt nur für dieses eine
