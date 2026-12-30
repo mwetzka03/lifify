@@ -45,17 +45,31 @@ struct WorkoutSessionView: View {
     var body: some View {
         List {
             Section {
-                Text(plan.name)
-                    .font(.largeTitle.bold())
-                    .listRowBackground(Color.clear)
                 TimelineView(.periodic(from: draft.startedAt, by: 1)) { context in
                     let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt).rounded(.down)))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(WorkoutFormat.duration(seconds: elapsed))
-                            .font(.system(.largeTitle, design: .rounded).monospacedDigit().bold())
-                        Text(Strings.Health.duration)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                    let time = WorkoutFormat.duration(seconds: elapsed)
+                    // The name comes first and wraps; the time sits to its right, and moves below the
+                    // name only when both do not fit (long name or large text).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(plan.name)
+                                .font(.largeTitle.bold())
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
+                                .layoutPriority(1)
+                            Spacer(minLength: 8)
+                            Text(time)
+                                .font(.system(.title2, design: .rounded).monospacedDigit().bold())
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(plan.name)
+                                .font(.largeTitle.bold())
+                            Text(time)
+                                .font(.system(.title2, design: .rounded).monospacedDigit().bold())
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -677,7 +691,8 @@ private struct ExerciseCardRow: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .listRowInsets(EdgeInsets(top: 8, leading: 30, bottom: 8, trailing: 30))
+            // The last row gets more room below, so its content does not touch the card's edge.
+            .listRowInsets(EdgeInsets(top: 8, leading: 30, bottom: edge.roundsBottom ? 20 : 8, trailing: 30))
             .listRowSeparator(.hidden)
             .listRowBackground(ExerciseCardBackground(edge: edge))
     }

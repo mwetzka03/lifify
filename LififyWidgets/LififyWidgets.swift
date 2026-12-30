@@ -590,18 +590,18 @@ struct WorkoutLiveActivity: Widget {
     }
 }
 
-/// The inner card of the Live Activity on the Lock Screen: real Liquid Glass from iOS 26, a thin
-/// material before. It is private to the extension because the app's glass helpers are not shared.
+/// The inner card of the Live Activity on the Lock Screen: a thin material with a fine outline.
+///
+/// `glassEffect` is not used here: in a widget extension it drew an empty glass surface on the
+/// device and left out the content. The system already draws the Lock Screen background of a
+/// Live Activity as glass, so a material card keeps the look and the text stays readable.
 private struct LiveActivityGlassCard: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
-        } else {
-            content
-                .background(.ultraThinMaterial, in: shape)
-                .overlay { shape.strokeBorder(Color.primary.opacity(0.12)) }
-        }
+        content
+            .foregroundStyle(.primary)
+            .background(.ultraThinMaterial, in: shape)
+            .overlay { shape.strokeBorder(Color.primary.opacity(0.12)) }
     }
 }
 
