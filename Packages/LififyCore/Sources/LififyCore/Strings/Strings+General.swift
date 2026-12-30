@@ -541,6 +541,12 @@ public extension Strings {
         public static var ultronCodeInvalid: String { Localizer.text("General", "ultronCodeInvalid") }
         public static var ultronCodeInfo: String { Localizer.text("General", "ultronCodeInfo") }
         public static var ultronCodeStored: String { Localizer.text("General", "ultronCodeStored") }
+        public static var ultronStepCode: String { Localizer.text("General", "ultronStepCode") }
+        public static var ultronStepFolder: String { Localizer.text("General", "ultronStepFolder") }
+        public static var ultronReplaceCode: String { Localizer.text("General", "ultronReplaceCode") }
+        public static var ultronConnected: String { Localizer.text("General", "ultronConnected") }
+        public static var ultronConnection: String { Localizer.text("General", "ultronConnection") }
+        public static var ultronAllOff: String { Localizer.text("General", "ultronAllOff") }
         public static var ultronFolderInfo: String { Localizer.text("General", "ultronFolderInfo") }
         public static var ultronAreas: String { Localizer.text("General", "ultronAreas") }
         public static var ultronAreasInfo: String { Localizer.text("General", "ultronAreasInfo") }

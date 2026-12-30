@@ -1,11 +1,13 @@
 import LififyCore
 import LififyFinance
-import LififyHealth
 import SwiftData
 import SwiftUI
-import UniformTypeIdentifiers
 
-/// Connects Lifify with Ultron (code, folder, areas, writing, state) and stores the Yummai key.
+/// Connects Lifify with Ultron.
+///
+/// Before the code and the folder are set the page shows only these two steps. Once connected it shows
+/// the status, the notices, whether Ultron may enter things, and what Ultron sees; code, folder, and
+/// disconnecting sit on the "Connection" page.
 struct UltronSettingsView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var workouts: WorkoutStore
@@ -13,32 +15,28 @@ struct UltronSettingsView: View {
     @AppStorage(FinanceLockSettings.enabledKey) private var isLockEnabled = true
 
     // Mirrors of the stored settings; `reload` reads them again after each change.
-    @State private var hasCode = false
+    @State private var needsSetup = true
     @State private var folderName: String?
     @State private var areas: Set<UltronAreaName> = []
     @State private var allowsWriting = false
     @State private var lastWritten: Date?
     @State private var lastError: String?
     @State private var unreadable = 0
-    @State private var hasYummaiKey = false
     @State private var notices: [UltronNotice] = []
-
-    @State private var typedCode = ""
-    @State private var codeInvalid = false
-    @State private var typedYummaiKey = ""
-    @State private var choosingFolder = false
-    @State private var confirmingDisconnect = false
     @State private var message: String?
 
     var body: some View {
         AppForm {
-            noticeSection
-            codeSection
-            folderSection
-            areaSection
-            writingSection
-            statusSection
-            yummaiSection
+            if needsSetup {
+                UltronCodeSection(title: Strings.General.ultronStepCode, onChange: reload)
+                UltronFolderSection(title: Strings.General.ultronStepFolder, onChange: reload)
+            } else {
+                statusSection
+                noticeSection
+                writingSection
+                areaSections
+                connectionSection
+            }
         }
         .navigationTitle(Strings.General.ultronSettingsTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -46,9 +44,6 @@ struct UltronSettingsView: View {
         // Ultron's entries arrive after the Yummai sync, possibly while this page is already open.
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: DispatchQueue.main)) { _ in
             notices = UltronNoticeStore.pending
-        }
-        .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
-            choose(result)
         }
         .alert(Strings.General.lifify, isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK") { message = nil }
@@ -93,57 +88,35 @@ struct UltronSettingsView: View {
         }
     }
 
-    private var codeSection: some View {
-        Section {
-            if hasCode {
-                Text(Strings.General.ultronCodeStored)
-                    .foregroundStyle(.secondary)
-            }
-            TextField(Strings.General.ultronCode, text: $typedCode)
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-                .onChange(of: typedCode) { codeInvalid = false }
-                .onSubmit(saveCode)
-            if codeInvalid {
-                Label(Strings.General.ultronCodeInvalid, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.red)
-            }
-            Button(Strings.General.save, action: saveCode)
-                .disabled(typedCode.trimmingCharacters(in: .whitespaces).isEmpty)
-        } header: {
-            InfoHeader(Strings.General.ultronCode, info: Strings.General.ultronCodeInfo)
-        }
-    }
-
-    private var folderSection: some View {
-        Section {
-            Button {
-                choosingFolder = true
-            } label: {
-                Label(folderName.map { Strings.General.folder($0) } ?? Strings.General.chooseFolder, systemImage: "folder")
-            }
-        } header: {
-            InfoHeader(Strings.General.folder2, info: Strings.General.ultronFolderInfo)
-        }
-    }
-
-    private var areaSection: some View {
-        Section {
-            ForEach(UltronAreaName.allCases, id: \.self) { area in
-                Toggle(area.title, isOn: Binding(
-                    get: { areas.contains(area) },
-                    set: { enabled in
-                        UltronSettings.set(area, enabled: enabled)
+    private var areaSections: some View {
+        ForEach(UltronAreaGroup.allCases, id: \.self) { group in
+            Section {
+                ForEach(group.areas, id: \.self) { area in
+                    Toggle(area.title, isOn: Binding(
+                        get: { areas.contains(area) },
+                        set: { enabled in
+                            UltronSettings.set(area, enabled: enabled)
+                            apply()
+                        }
+                    ))
+                }
+                if !areas.isDisjoint(with: group.areas) {
+                    Button(Strings.General.ultronAllOff) {
+                        UltronSettings.switchOff(group)
                         apply()
                     }
-                ))
-            }
-        } header: {
-            InfoHeader(Strings.General.ultronAreas, info: Strings.General.ultronAreasInfo)
-        } footer: {
-            // With every switch off Lifify writes nothing; the page says so without opening the info.
-            if areas.isEmpty {
-                Label(Strings.General.ultronAreasInfo, systemImage: "exclamationmark.circle")
+                }
+            } header: {
+                if group == .finance {
+                    InfoHeader("\(Strings.General.ultronAreas) · \(group.title)", info: Strings.General.ultronAreasInfo)
+                } else {
+                    Text(group.title)
+                }
+            } footer: {
+                // With every switch off Lifify writes nothing; the page says so without opening the info.
+                if group == .health && areas.isEmpty {
+                    Label(Strings.General.ultronAreasInfo, systemImage: "exclamationmark.circle")
+                }
             }
         }
     }
@@ -163,6 +136,8 @@ struct UltronSettingsView: View {
 
     private var statusSection: some View {
         Section {
+            Label(Strings.General.ultronConnected, systemImage: "checkmark.circle.fill")
+                .appAccentForeground()
             Text(lastWritten.map { Strings.General.ultronLastWritten($0.formatted(date: .abbreviated, time: .shortened)) }
                 ?? Strings.General.ultronNeverWritten)
                 .foregroundStyle(.secondary)
@@ -174,60 +149,30 @@ struct UltronSettingsView: View {
                 Label(Strings.General.ultronUnreadable(String(unreadable)), systemImage: "questionmark.folder")
                     .foregroundStyle(.secondary)
             }
-            if hasCode || folderName != nil {
-                Button(role: .destructive) {
-                    confirmingDisconnect = true
-                } label: {
-                    Label(Strings.General.ultronDisconnect, systemImage: "xmark.circle")
-                }
-                .confirmationDialog(Strings.General.ultronDisconnectQuestion, isPresented: $confirmingDisconnect, titleVisibility: .visible) {
-                    Button(Strings.General.ultronDisconnect, role: .destructive) {
-                        UltronSettings.disconnect()
-                        typedCode = ""
-                        reload()
-                    }
-                    Button(Strings.General.cancel, role: .cancel) {}
-                } message: {
-                    Text(Strings.General.ultronDisconnectMessage)
-                }
-            }
         } header: {
             InfoHeader(Strings.General.ultronStatus, info: Strings.General.ultronStatusInfo)
         }
     }
 
-    private var yummaiSection: some View {
+    private var connectionSection: some View {
         Section {
-            if hasYummaiKey {
-                Text(Strings.General.yummaiKeyStored)
-                    .foregroundStyle(.secondary)
+            NavigationLink {
+                UltronConnectionView()
+            } label: {
+                SettingsCategoryLabel(title: Strings.General.ultronConnection, systemImage: "link",
+                                      value: folderName ?? "")
             }
-            SecureField(Strings.General.yummaiKey, text: $typedYummaiKey)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .onSubmit(saveYummaiKey)
-            Button(Strings.General.save, action: saveYummaiKey)
-                .disabled(typedYummaiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            if hasYummaiKey {
-                Button(Strings.General.delete, role: .destructive) {
-                    YummaiKey.clear()
-                    reload()
-                }
-            }
-        } header: {
-            InfoHeader(Strings.General.yummaiKey, info: Strings.General.yummaiKeyInfo)
         }
     }
 
     private func reload() {
-        hasCode = UltronSettings.code != nil
+        needsSetup = UltronSettings.needsSetup
         folderName = UltronFolder.name
         areas = UltronSettings.enabledAreas
         allowsWriting = UltronSettings.allowsWriting
         lastWritten = UltronSettings.lastWritten
         lastError = UltronSettings.lastError
         unreadable = UltronSettings.unreadableEntries
-        hasYummaiKey = YummaiKey.isStored
         notices = UltronNoticeStore.pending
     }
 
@@ -244,30 +189,15 @@ struct UltronSettingsView: View {
         UltronWriter.writeAfterSettingsChange(context: context, workouts: workouts.sessions)
         reload()
     }
+}
 
-    private func saveCode() {
-        guard UltronSettings.setCode(typedCode) else {
-            codeInvalid = true
-            return
-        }
-        typedCode = ""
-        apply()
-    }
-
-    /// An empty field keeps the stored key; deleting has its own button.
-    private func saveYummaiKey() {
-        guard !typedYummaiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        YummaiKey.save(typedYummaiKey)
-        typedYummaiKey = ""
-        reload()
-    }
-
-    private func choose(_ result: Result<URL, Error>) {
-        do {
-            try UltronFolder.choose(result.get())
-            apply()
-        } catch {
-            message = error.localizedDescription
+private extension UltronAreaGroup {
+    /// The name of the group above its switches.
+    var title: String {
+        switch self {
+        case .finance: Strings.General.finance
+        case .challenges: Strings.General.challenges
+        case .health: Strings.General.health
         }
     }
 }
