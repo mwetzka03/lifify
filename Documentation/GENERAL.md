@@ -520,12 +520,12 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   lässt, bleibt liegen und wird gezählt. Jeder Eintrag hinterlässt einen Hinweis
   „Von Ultron eingetragen“ (die letzten 20), oben auf der Ultron-Seite; ein neuer Datensatz lässt sich
   zurücknehmen, und Beträge bleiben bei gesperrtem Finanzbereich verborgen. Namen
-  Vor Code und Ordner zeigt die Seite nur diese zwei Schritte; danach Status,
-  Hinweise, Schalter und eine Seite „Verbindung“ (Code ersetzen, Ordner ändern,
-  Trennen).
   werden zu „Person n“, IBANs und Notizen bleiben weg, Abstinenz-Titel sind
   verborgen. Ordner, Schalter, Daten, Ergebnisse und der Code sind Gerätezustand
   und gehören nicht zur Sicherung.
+  Vor Code und Ordner zeigt die Seite nur diese zwei Schritte; danach Status,
+  Hinweise, Schalter und eine Seite „Verbindung“ (Code ersetzen, Ordner ändern,
+  Trennen).
 - „Alle Daten löschen“ behält Konten und Einstellungen; „App zurücksetzen“
   entfernt auch diese und startet die Einrichtung neu.
 - Nebendaten eines gelöschten Datensatzes gehen mit: Beim Start und nach jedem
