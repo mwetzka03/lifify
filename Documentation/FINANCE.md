@@ -97,6 +97,13 @@ view, in transactions, and in the income and expense lists.
   registers.
 - Periods follow the primary income when the salary period is active.
   Otherwise they are calendar months.
+  - A salary period starts on the day the salary was really booked when that
+    booking lies within 10 days of the planned day (`SalaryPaydays`). Only
+    income assigned to the primary income counts; the first such booking per
+    planned day wins, so a bonus after the salary changes nothing, while an
+    assigned payment before the salary would start the period.
+  - Without a real booking the planned day holds. Past periods follow the real
+    day too; the previous period always ends the day before.
 - The first period begins with the bookings of the main account, including the
   opening-balance adjustment.
   - Its start is the cutoff date.
@@ -1323,6 +1330,14 @@ Finanzansicht, in den Buchungen und in den Listen für Einnahmen und Ausgaben.
 - Vor und zurück sowie Heute stehen über der Finanzliste, damit der Wechsel
   immer ankommt.
 - Zeiträume folgen der Haupteinnahme, wenn der Gehaltszeitraum aktiv ist.
+  - Ein Gehaltszeitraum beginnt an dem Tag, an dem das Gehalt wirklich gebucht
+    ist, wenn die Buchung höchstens 10 Tage vom geplanten Tag entfernt liegt
+    (`SalaryPaydays`). Nur Einnahmen, die dem Haupteinkommen zugeordnet sind,
+    zählen; pro geplantem Tag gewinnt die erste solche Buchung. Ein Bonus nach
+    dem Gehalt ändert also nichts, eine zugeordnete Zahlung vor dem Gehalt
+    würde den Zeitraum starten.
+  - Ohne echte Buchung gilt der geplante Tag. Vergangene Zeiträume folgen dem
+    echten Tag ebenfalls; der vorherige Zeitraum endet immer am Vortag.
   Sonst sind es Kalendermonate.
 - Der erste Zeitraum beginnt mit den Buchungen des Hauptkontos, inklusive der
   Saldo-Korrektur für den Eröffnungssaldo.
