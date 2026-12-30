@@ -78,7 +78,7 @@ extension LififyRuleTests {
                 let other = IncomeForecast(name: "Nebenjob", amountCents: 10_000, firstPaymentDate: date(2026, 1, 5), dayOfMonth: 5)
                 store.context.insert(forecast)
                 store.context.insert(other)
-                func entry(_ when: Date, assign: IncomeForecast?, kind: LedgerKind = .income) -> LedgerEntry {
+                @MainActor func entry(_ when: Date, assign: IncomeForecast?, kind: LedgerKind = .income) -> LedgerEntry {
                     let entry = LedgerEntry(date: when, title: "Gehalt", amountCents: 300_000, kind: kind)
                     store.context.insert(entry)
                     if let assign { IncomeAssignmentStore.assign(entryID: entry.id, to: assign.id) }
