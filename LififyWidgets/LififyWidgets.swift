@@ -512,12 +512,10 @@ struct WorkoutLiveActivity: Widget {
                 }
                 exercisePicture(context.state, side: 64)
             }
-            .padding(14)
-            .liveActivityGlassCard()
-            .padding(8)
-            // A translucent tint lets the Lock Screen show through, so the card reads as glass.
-            .activityBackgroundTint(tint.opacity(0.12))
-            .activitySystemActionForegroundColor(.primary)
+            // The content sits directly on the system's own glass surface: an inner card of our own
+            // was drawn opaque black on the device, and `glassEffect` hid the content.
+            .foregroundStyle(.primary)
+            .padding(16)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -575,6 +573,8 @@ struct WorkoutLiveActivity: Widget {
                     EmptyView()
                 }
                 .tint(tint)
+                .scaleEffect(x: 1, y: 2, anchor: .center)
+                .frame(height: 8)
             }
         }
     }
@@ -587,27 +587,5 @@ struct WorkoutLiveActivity: Widget {
         } else {
             Text(context.attributes.startedAt, style: .timer).monospacedDigit().frame(width: 44)
         }
-    }
-}
-
-/// The inner card of the Live Activity on the Lock Screen: a thin material with a fine outline.
-///
-/// `glassEffect` is not used here: in a widget extension it drew an empty glass surface on the
-/// device and left out the content. The system already draws the Lock Screen background of a
-/// Live Activity as glass, so a material card keeps the look and the text stays readable.
-private struct LiveActivityGlassCard: ViewModifier {
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        content
-            .foregroundStyle(.primary)
-            .background(.ultraThinMaterial, in: shape)
-            .overlay { shape.strokeBorder(Color.primary.opacity(0.12)) }
-    }
-}
-
-private extension View {
-    /// Draws this content on a glass card inside the Live Activity.
-    func liveActivityGlassCard() -> some View {
-        modifier(LiveActivityGlassCard())
     }
 }
