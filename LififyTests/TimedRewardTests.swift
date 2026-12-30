@@ -103,11 +103,31 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func theOpenAppSkipsAChimeThatWouldRingLate() {
+        @Test func aRestChimeThatWouldRingLateIsSkipped() {
             let end = date(2026, 12, 15, 18)
-            #expect(RestTimerAlert.shouldChimeInApp(end: end, now: end))
-            #expect(RestTimerAlert.shouldChimeInApp(end: end, now: end.addingTimeInterval(1)))
-            #expect(!RestTimerAlert.shouldChimeInApp(end: end, now: end.addingTimeInterval(30)))
+            #expect(!RestAudioTiming.isTooLate(end: end, now: end.addingTimeInterval(-5)))
+            #expect(!RestAudioTiming.isTooLate(end: end, now: end.addingTimeInterval(1)))
+            #expect(RestAudioTiming.isTooLate(end: end, now: end.addingTimeInterval(30)))
+        }
+
+        @Test func theRestSoundIsPlannedFromTheEnd() {
+            let now = date(2026, 12, 15, 18)
+            let plan = RestAudioTiming.plan(endsAt: now.addingTimeInterval(90), now: now)
+            #expect(plan == .init(duckAfter: 89.5, toneAfter: 90))
+            #expect(RestAudioTiming.plan(endsAt: now.addingTimeInterval(0.2), now: now)?.duckAfter == 0)
+            #expect(RestAudioTiming.plan(endsAt: now, now: now) == nil)
+            #expect(RestAudioTiming.plan(endsAt: now.addingTimeInterval(-4), now: now) == nil)
+        }
+
+        @Test func theSilentLoopIsAValidWAVFile() {
+            let data = RestAudioTiming.silentWAV(seconds: 1, sampleRate: 8_000)
+            #expect(data.count == 44 + 16_000)
+            #expect(String(decoding: data.prefix(4), as: UTF8.self) == "RIFF")
+            #expect(String(decoding: data[8..<12], as: UTF8.self) == "WAVE")
+            #expect(String(decoding: data[36..<40], as: UTF8.self) == "data")
+            #expect(data.dropFirst(44).allSatisfy { $0 == 0 })
+            let riffSize = data[4..<8].enumerated().reduce(0) { $0 + Int($1.element) << (8 * $1.offset) }
+            #expect(riffSize == data.count - 8)
         }
     }
 }

@@ -131,7 +131,9 @@ Lifify 0.7.2 is a local iPhone app for money, challenges, and health. It needs n
   reminders still aim for 20:00 but spread around it. A sport challenge linked
   to an event reminds 15 minutes before the event. Reaction notices (level,
   milestone, price rise, budget alert, bonus) wait until the quiet hours end
-  and do not count toward the hourly limit. The rest timer is always exact.
+  and do not count toward the hourly limit. The rest timer is not a
+  notification: its tone is played by the app itself while a training is open
+  (HEALTH.md, Rest sound).
 
 ### Settings and data
 
@@ -405,8 +407,9 @@ Lifify 0.7.2 ist eine lokale iPhone-App für Geld, Challenges und Gesundheit. Si
   verteilen sich aber darum herum. Eine Sport-Challenge mit Kalendereintrag
   erinnert 15 Minuten vor dem Termin. Reaktions-Mitteilungen (Stufe,
   Meilenstein, Kursanstieg, Budget-Warnung, Bonus) warten bis zum Ende der
-  Ruhezeit und zählen nicht zur Stundengrenze. Der Pausen-Timer ist immer
-  exakt.
+  Ruhezeit und zählen nicht zur Stundengrenze. Der Pausen-Timer ist keine
+  Mitteilung: Seinen Ton spielt die App selbst, solange ein Training offen ist
+  (HEALTH.md, Pausenton).
 
 ### Einstellungen und Daten
 

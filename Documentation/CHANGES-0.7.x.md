@@ -12,6 +12,40 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
 
 #### All changes
 
+- **The rest tone plays without a notification.** The end of a rest no longer
+  sends a notification. While a training is open, Lifify holds an audio
+  session (category playback that mixes with other audio) with a silent
+  loop; the `audio` background mode keeps the app running with the screen
+  locked, and the chosen tone starts at the exact time through the audio
+  hardware (`RestAudio`, `RestAudioTiming`, LififyHealth). It plays over the
+  mute switch, over Bluetooth, and over music, which is ducked only for the
+  tone. `RestTimerAlert`, its notification texts, and the foreground flag in
+  `NotificationCenterDelegate` are gone. *Why:* a pop-up for every rest was not
+  wanted. *Effect:* one tone per rest, also in the open app. *Side effects:*
+  the silent loop costs some battery during a training; after an interruption
+  (call, Siri) the loop restarts, and if iOS stops it, only the open app sounds
+  the tone; a tone more than 3 s late is skipped. *Storage and backup:* none
+  (the tone choice `restChimeSoundID` is unchanged). *Tests:* `TimedRewardTests`
+  (timing, late tone, silent WAV file). The audio session itself is not
+  covered by a test.
+- **A running training can be changed for this one training.** Exercises can
+  be reordered by dragging, removed, and added from the exercise search; the
+  plan stays as it is (`WorkoutSessionEditing`). An added exercise starts with
+  3 sets of 8 reps and a 90 s rest. *Storage and backup:* none. *Tests:*
+  `WorkoutSessionEditingTests` (set ids kept, default sets, Live Activity
+  follows the order, plan untouched).
+- **New rule for a heavier weight; reps in reserve removed.** The weight goes up
+  one step only when the last three sessions all had the same top weight and
+  every target rep was reached on every set at that weight. After going down in
+  weight, the count restarts at the new weight. One session that beat its
+  targets, and the suggestion to go back to the usual weight, are gone; the
+  deload after three stalled sessions stays. Reps in reserve are no longer
+  asked for or used; the stored field is only read for old data. This replaces
+  the 0.7.1 entries on the weight suggestion and on reps in reserve. *Why:*
+  one good session or one lighter session should not move the weight.
+  *Storage and backup:* none beyond the read-only legacy field `repsInReserve`
+  (older files still decode). *Tests:* `ProgressiveOverloadTests`,
+  `WorkoutStartWeightTests`.
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
   `YummaiClient`, LififyHealth) and keeps Lifify's meals in line with it.
@@ -1215,6 +1249,43 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
 
 #### Alle Änderungen
 
+- **Der Pausenton läuft ohne Mitteilung.** Das Ende einer Pause schickt keine
+  Mitteilung mehr. Solange ein Training offen ist, hält Lifify eine
+  Audio-Sitzung (Kategorie Wiedergabe, die mit anderem Audio mischt) mit einer
+  stillen Schleife; der Hintergrundmodus `audio` hält die App bei gesperrtem
+  Bildschirm am Laufen, und der gewählte Ton startet über die Audio-Hardware
+  zur genauen Zeit (`RestAudio`, `RestAudioTiming`, LififyHealth). Er läuft
+  trotz Stummschalter, über Bluetooth und über Musik, die nur für den Ton
+  leiser wird. `RestTimerAlert`, seine Mitteilungstexte und die
+  Vordergrund-Markierung im `NotificationCenterDelegate` entfallen. *Warum:*
+  Ein Pop-up bei jeder Pause war nicht gewollt. *Wirkung:* ein Ton je Pause,
+  auch in der offenen App. *Nebenwirkungen:* Die stille Schleife kostet im
+  Training etwas Akku; nach einer Unterbrechung (Anruf, Siri) startet sie neu,
+  und stoppt iOS sie, erklingt der Ton nur bei offener App; ein Ton, der mehr
+  als 3 s zu spät käme, entfällt. *Speicher und Sicherung:* keine (die
+  Tonwahl `restChimeSoundID` bleibt). *Tests:* `TimedRewardTests` (Zeitplan,
+  später Ton, stille WAV-Datei). Die Audio-Sitzung selbst ist nicht durch
+  einen Test abgedeckt.
+- **Ein laufendes Training lässt sich für dieses eine Training ändern.**
+  Übungen lassen sich per Ziehen umordnen, entfernen und über die Übungssuche
+  hinzufügen; der Plan bleibt, wie er ist (`WorkoutSessionEditing`). Eine
+  hinzugefügte Übung startet mit 3 Sätzen à 8 Wiederholungen und 90 s Pause.
+  *Speicher und Sicherung:* keine. *Tests:* `WorkoutSessionEditingTests`
+  (Satz-IDs bleiben, Standard-Sätze, Live Activity folgt der Reihenfolge,
+  Plan unberührt).
+- **Neue Regel für mehr Gewicht; Wiederholungen in Reserve entfernt.** Das
+  Gewicht steigt nur um eine Stufe, wenn die letzten drei Sessions dasselbe
+  Höchstgewicht hatten und bei jedem Satz mit diesem Gewicht alle
+  Ziel-Wiederholungen geschafft wurden. Nach einem Schritt nach unten beginnt
+  das Zählen beim neuen Gewicht neu. Eine einzelne Session über dem Ziel und
+  der Vorschlag, zum üblichen Gewicht zurückzugehen, entfallen; der Deload nach
+  drei Sessions ohne Fortschritt bleibt. Wiederholungen in Reserve werden nicht
+  mehr abgefragt oder genutzt; das gespeicherte Feld wird nur noch für alte
+  Daten gelesen. Das ersetzt die Einträge aus 0.7.1 zum Gewichtsvorschlag und
+  zu den Wiederholungen in Reserve. *Warum:* Eine gute oder eine leichtere
+  Session soll das Gewicht nicht verschieben. *Speicher und Sicherung:* keine
+  außer dem schreibgeschützten Altfeld `repsInReserve` (ältere Dateien öffnen
+  weiter). *Tests:* `ProgressiveOverloadTests`, `WorkoutStartWeightTests`.
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch
   (`YummaiSync`, `YummaiClient`, LififyHealth) und gleicht die Mahlzeiten in

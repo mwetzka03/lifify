@@ -166,6 +166,7 @@ public struct WorkoutSessionSet: Codable, Identifiable, Hashable {
     public var completed: Bool
     public var targetWeightKg: Double
     public var targetReps: Int
+    /// Read for old data only; no longer written or used.
     /// The reps the person could still have done (reps in reserve), or `nil` when not entered.
     /// Older training files have no value and read as `nil`.
     public var repsInReserve: Int? = nil

@@ -8,16 +8,12 @@ public enum ProgressiveOverload {
 
     /// Why the suggested weight is what it is.
     public enum Reason: Equatable, Sendable {
-        /// Every target was reached: one step more.
+        /// The last three sessions kept the same top weight with every target rep on every set: one step more.
         case raised
-        /// Every target was reached with three or more reps in reserve: two steps more.
-        case raisedTwice
-        /// Hold the weight: a target was missed, or the last sets left no rep in reserve.
+        /// Hold the weight at the last session's top weight.
         case hold
         /// The exercise stalled for three sessions: a lighter week.
         case deload
-        /// The last session was lighter than the usual weight: back to the usual weight, no increase.
-        case frequent
     }
 
     /// The next weight, based on the last session with this exercise.
@@ -27,10 +23,10 @@ public enum ProgressiveOverload {
         public let reason: Reason
 
         /// Whether the weight goes up.
-        public var raised: Bool { reason == .raised || reason == .raisedTwice }
+        public var raised: Bool { reason == .raised }
 
         /// Whether the suggestion is worth a row of its own: only an increase or a lighter week
-        /// differs from the prefilled usual weights.
+        /// differs from holding the weight.
         public var changesWeight: Bool { raised || reason == .deload }
 
         /// Creates a suggestion.
@@ -59,40 +55,31 @@ public enum ProgressiveOverload {
         return stored > 0 ? stored : defaultStepKg
     }
 
-    /// Suggests the next weight of an exercise from its history and its usual weight.
-    ///
-    /// The usual weight is the exercise's most frequent weight (the highest over its sets).
+    /// Suggests the next weight of an exercise from its history.
     ///
     /// 1. After ``stallSessions`` sessions without progress a lighter week wins.
-    /// 2. A last session lighter than the usual weight suggests the usual weight, never more.
-    /// 3. Otherwise the weight goes up only if the usual weight was done with every target rep in
-    ///    each of the last ``stallSessions`` sessions, or the last session beat the target reps on
-    ///    every set at its top weight. Reps in reserve still steer the size of the step: none left
-    ///    on any set holds, three or more on every set mean two steps.
-    /// 4. In every other case the weight stays.
+    /// 2. The weight goes up one step only if the last ``stallSessions`` sessions all had the same
+    ///    top weight and every target rep was reached on every set at that weight. After the person
+    ///    went down in weight, the count starts again at the new weight.
+    /// 3. In every other case the weight stays at the last top weight.
+    ///
+    /// Reps in reserve play no role.
     ///
     /// - Parameters:
     ///   - history: The sets of each session with the exercise, newest first.
-    ///   - usualWeight: The most frequent recent weight, or `nil` if unknown.
     ///   - step: The weight increase.
     /// - Returns: The suggestion, or `nil` without a weighted set in the history.
-    public static func next(history: [[WorkoutSessionSet]], usualWeight: Double?, step: Double) -> Suggestion? {
+    public static func next(history: [[WorkoutSessionSet]], step: Double) -> Suggestion? {
         guard let sets = history.first else { return nil }
         let last = topWeight(sets)
         guard last > 0 else { return nil }
         if isStalled(history) {
             return Suggestion(weightKg: deloadWeight(last, step: step), lastWeightKg: last, reason: .deload)
         }
-        let usual = WorkoutFormat.rounded(usualWeight ?? last)
-        if last + 0.001 < usual {
-            return Suggestion(weightKg: usual, lastWeightKg: last, reason: .frequent)
-        }
-        guard earnedIncrease(history: history, usual: usual, last: last) else {
+        guard earnedIncrease(history: history, last: last) else {
             return Suggestion(weightKg: last, lastWeightKg: last, reason: .hold)
         }
-        let reason = reason(for: sets)
-        let steps = reason == .raisedTwice ? 2.0 : (reason == .raised ? 1.0 : 0)
-        return Suggestion(weightKg: WorkoutFormat.rounded(last + steps * step), lastWeightKg: last, reason: reason)
+        return Suggestion(weightKg: WorkoutFormat.rounded(last + step), lastWeightKg: last, reason: .raised)
     }
 
     /// Suggests the next weight of an exercise from the finished sessions.
@@ -101,36 +88,21 @@ public enum ProgressiveOverload {
     ///   - sessions: All finished sessions.
     ///   - exerciseCode: The exercise.
     ///   - step: The weight increase.
-    /// - Returns: The suggestion from ``next(history:usualWeight:step:)``, or `nil` without history.
+    /// - Returns: The suggestion from ``next(history:step:)``, or `nil` without history.
     public static func suggestion(sessions: [WorkoutSession], exerciseCode: String, step: Double) -> Suggestion? {
-        let history = setHistory(sessions: sessions, exerciseCode: exerciseCode)
-        let setCount = history.first?.count ?? 0
-        let usual = (0..<setCount)
-            .compactMap { WorkoutProgress.frequentWeight(sessions: sessions, exerciseCode: exerciseCode, setIndex: $0) }
-            .max()
-        return next(history: history, usualWeight: usual, step: step)
+        next(history: setHistory(sessions: sessions, exerciseCode: exerciseCode), step: step)
     }
 
-    /// Whether an increase is earned: three sessions at the usual weight with every target rep, or a
-    /// last session that beat the target reps on every set at its top weight.
-    static func earnedIncrease(history: [[WorkoutSessionSet]], usual: Double, last: Double) -> Bool {
+    /// Whether an increase is earned: the last ``stallSessions`` sessions all had `last` as top weight
+    /// and reached every target rep on every set at that weight.
+    static func earnedIncrease(history: [[WorkoutSessionSet]], last: Double) -> Bool {
         let recent = history.prefix(stallSessions)
-        let steady = recent.count == stallSessions && recent.allSatisfy { sets in
-            let atUsual = sets.filter { WorkoutFormat.rounded($0.weightKg) + 0.001 >= usual }
-            return !atUsual.isEmpty && reachedAll(atUsual)
+        guard recent.count == stallSessions else { return false }
+        return recent.allSatisfy { sets in
+            guard abs(topWeight(sets) - last) < 0.001 else { return false }
+            let atTop = sets.filter { WorkoutFormat.rounded($0.weightKg) + 0.001 >= last }
+            return !atTop.isEmpty && reachedAll(atTop)
         }
-        let atTop = (history.first ?? []).filter { WorkoutFormat.rounded($0.weightKg) + 0.001 >= last }
-        let beatTarget = !atTop.isEmpty && atTop.allSatisfy { $0.completed && $0.reps > $0.targetReps }
-        return steady || beatTarget
-    }
-
-    /// Raise, raise twice, or hold, from the targets and the reps in reserve of the last sets.
-    static func reason(for sets: [WorkoutSessionSet]) -> Reason {
-        guard reachedAll(sets) else { return .hold }
-        let reserves = sets.compactMap(\.repsInReserve)
-        guard reserves.count == sets.count, let lowest = reserves.min() else { return .raised }
-        if lowest >= 3 { return .raisedTwice }
-        return lowest == 0 ? .hold : .raised
     }
 
     /// Whether the newest sessions kept the same top weight and none of them reached every target.

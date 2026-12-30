@@ -496,20 +496,28 @@ struct CoinsLockWidget: Widget {
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
+            let tint = accent(WidgetStore.read())
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text(context.attributes.planName).font(.headline)
+                        Text(context.attributes.planName).font(.headline.weight(.bold))
                         Spacer()
-                        Text(context.attributes.startedAt, style: .timer).monospacedDigit()
+                        Text(context.attributes.startedAt, style: .timer)
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
                     }
                     Text("\(context.state.exercise) · \(context.state.setNumber)/\(context.state.setCount)")
-                        .font(.subheadline)
-                    restLine(context.state)
+                        .font(.subheadline.weight(.medium))
+                    restLine(context.state, tint: tint)
                 }
                 exercisePicture(context.state, side: 64)
             }
-            .padding()
+            .padding(14)
+            .liveActivityGlassCard()
+            .padding(8)
+            // A translucent tint lets the Lock Screen show through, so the card reads as glass.
+            .activityBackgroundTint(tint.opacity(0.12))
+            .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -521,7 +529,7 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(context.state.exercise) · \(context.state.setNumber)/\(context.state.setCount)")
-                        restLine(context.state)
+                        restLine(context.state, tint: .white)
                     }
                 }
             } compactLeading: {
@@ -549,16 +557,25 @@ struct WorkoutLiveActivity: Widget {
         }
     }
 
-    /// The rest countdown, while a rest is running.
+    /// The rest countdown with a linear bar that runs out, while a rest is running.
     @ViewBuilder
-    private func restLine(_ state: WorkoutActivityAttributes.ContentState) -> some View {
+    private func restLine(_ state: WorkoutActivityAttributes.ContentState, tint: Color) -> some View {
         if let end = state.restEndsAt, end > .now {
-            Label {
-                Text(timerInterval: Date.now...end, countsDown: true).monospacedDigit()
-            } icon: {
-                Image(systemName: "timer")
+            VStack(alignment: .leading, spacing: 4) {
+                Label {
+                    Text(timerInterval: Date.now...end, countsDown: true)
+                        .monospacedDigit()
+                } icon: {
+                    Image(systemName: "timer")
+                }
+                .font(.caption.weight(.semibold))
+                ProgressView(timerInterval: Date.now...end, countsDown: true) {
+                    EmptyView()
+                } currentValueLabel: {
+                    EmptyView()
+                }
+                .tint(tint)
             }
-            .font(.caption)
         }
     }
 
@@ -570,5 +587,27 @@ struct WorkoutLiveActivity: Widget {
         } else {
             Text(context.attributes.startedAt, style: .timer).monospacedDigit().frame(width: 44)
         }
+    }
+}
+
+/// The inner card of the Live Activity on the Lock Screen: real Liquid Glass from iOS 26, a thin
+/// material before. It is private to the extension because the app's glass helpers are not shared.
+private struct LiveActivityGlassCard: ViewModifier {
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content
+                .background(.ultraThinMaterial, in: shape)
+                .overlay { shape.strokeBorder(Color.primary.opacity(0.12)) }
+        }
+    }
+}
+
+private extension View {
+    /// Draws this content on a glass card inside the Live Activity.
+    func liveActivityGlassCard() -> some View {
+        modifier(LiveActivityGlassCard())
     }
 }

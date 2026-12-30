@@ -128,7 +128,11 @@ capabilities that signing must know:
    `group.com.mwetzka03.lifify` and that it is ticked. If it is red, press the
    refresh button next to it.
 3. In the **Lifify** target, check that **HealthKit** is listed.
-4. If Xcode reports that your team cannot use a capability, the account type
+4. Since 0.7.2 the **Lifify** target also needs **Background Modes** with
+   **Audio, AirPlay, and Picture in Picture** ticked: the rest tone of a
+   training plays through a silent background sound (no notification). Without
+   it the tone only sounds while the app is open.
+5. If Xcode reports that your team cannot use a capability, the account type
    does not include it. Without the App Group the app runs, and widgets stay
    empty.
 
@@ -361,7 +365,11 @@ Capabilities, die die Signatur kennen muss:
    `group.com.mwetzka03.lifify` steht und angehakt ist. Ist der Eintrag rot,
    den Aktualisieren-Knopf daneben drücken.
 3. Im Target **Lifify** prüfen, dass **HealthKit** aufgeführt ist.
-4. Meldet Xcode, dass das Team eine Capability nicht nutzen kann, enthält der
+4. Seit 0.7.2 braucht das Target **Lifify** auch **Background Modes** mit
+   angehaktem **Audio, AirPlay, and Picture in Picture**: Der Pausenton im
+   Training läuft über einen stillen Hintergrundton (keine Mitteilung). Ohne
+   ihn erklingt der Ton nur bei offener App.
+5. Meldet Xcode, dass das Team eine Capability nicht nutzen kann, enthält der
    Kontotyp sie nicht. Ohne App Group läuft die App, die Widgets bleiben leer.
 
 Widgets zeigen den Stand der letzten App-Aktualisierung. Ein Haken im Widget

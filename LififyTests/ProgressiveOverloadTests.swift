@@ -19,21 +19,16 @@ extension LififyRuleTests {
             return session
         }
 
-        @Test func beatingTheTargetRepsRaisesTheWeight() {
+        @Test func beatingTheTargetRepsOnceKeepsTheWeight() {
             let last = session(3, sets: [(60, 9, 8, true), (60, 10, 8, true)])
             let next = ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5)
-            #expect(next == .init(weightKg: 62.5, lastWeightKg: 60, reason: .raised))
+            #expect(next == .init(weightKg: 60, lastWeightKg: 60, reason: .hold))
         }
 
-        @Test func justReachingTheTargetOnceKeepsTheWeight() {
-            let last = session(3, sets: [(60, 8, 8, true), (60, 8, 8, true)])
-            #expect(ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5)?.reason == .hold)
-        }
-
-        @Test func threeSessionsWithEveryTargetRepRaiseTheWeight() {
-            let three = (1...3).map { session($0, sets: [(60, 8, 8, true), (60, 8, 8, true)]) }
+        @Test func threeSessionsAtTheSameWeightWithEveryTargetRepRaiseTheWeight() {
+            let three = (1...3).map { session($0, sets: [(70, 8, 8, true), (70, 8, 8, true), (70, 8, 8, true)]) }
             let next = ProgressiveOverload.suggestion(sessions: three, exerciseCode: "bench", step: 2.5)
-            #expect(next == .init(weightKg: 62.5, lastWeightKg: 60, reason: .raised))
+            #expect(next == .init(weightKg: 72.5, lastWeightKg: 70, reason: .raised))
             let two = Array(three.suffix(2))
             #expect(ProgressiveOverload.suggestion(sessions: two, exerciseCode: "bench", step: 2.5)?.reason == .hold)
         }
@@ -55,47 +50,58 @@ extension LififyRuleTests {
             #expect(ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5)?.raised == false)
         }
 
-        @Test func aLighterLastSessionSuggestsTheUsualWeightWithoutIncrease() {
-            // Even with reps beaten at the lighter weight, rule 1 wins: back to the usual weight.
-            let sets = [(24.0, 10, 8, true)]
-            let history = [sets, [(26.0, 8, 8, true)], [(26.0, 8, 8, true)]].map { entry in
-                entry.map { WorkoutSessionSet(weightKg: $0.0, reps: $0.1, completed: $0.3, targetWeightKg: $0.0, targetReps: $0.2) }
-            }
-            let next = ProgressiveOverload.next(history: history, usualWeight: 26, step: 2.5)
-            #expect(next == .init(weightKg: 26, lastWeightKg: 24, reason: .frequent))
-            #expect(next?.changesWeight == false)
+        @Test func goingDownRestartsTheCountAtTheNewWeight() {
+            let heavy = (1...3).map { session($0, sets: [(70, 8, 8, true), (70, 8, 8, true)]) }
+            let ready = ProgressiveOverload.suggestion(sessions: heavy, exerciseCode: "bench", step: 2.5)
+            #expect(ready == .init(weightKg: 72.5, lastWeightKg: 70, reason: .raised))
+            // One session at 68: hold at 68, no push back to 70 and no increase.
+            var down = heavy + [session(4, sets: [(68, 8, 8, true), (68, 8, 8, true)])]
+            #expect(ProgressiveOverload.suggestion(sessions: down, exerciseCode: "bench", step: 2.5) == .init(weightKg: 68, lastWeightKg: 68, reason: .hold))
+            // Two sessions at 68 still hold; the third raises.
+            down.append(session(5, sets: [(68, 8, 8, true), (68, 8, 8, true)]))
+            #expect(ProgressiveOverload.suggestion(sessions: down, exerciseCode: "bench", step: 2.5)?.reason == .hold)
+            down.append(session(6, sets: [(68, 8, 8, true), (68, 8, 8, true)]))
+            #expect(ProgressiveOverload.suggestion(sessions: down, exerciseCode: "bench", step: 2.5) == .init(weightKg: 70.5, lastWeightKg: 68, reason: .raised))
         }
 
-        @Test func aDeloadStillWinsOverTheUsualWeight() {
-            let stalled = [session(1, reserve: nil, reps: 7), session(3, reserve: nil, reps: 6), session(5, reserve: nil, reps: 7)]
+        @Test func lighterSetsDoNotCountAgainstTheTopWeight() {
+            let mixed = (1...3).map { session($0, sets: [(50, 8, 8, true), (70, 8, 8, true), (70, 8, 8, true)]) }
+            #expect(ProgressiveOverload.suggestion(sessions: mixed, exerciseCode: "bench", step: 2.5)?.reason == .raised)
+        }
+
+        @Test func aDeloadStillWinsWhenThreeSessionsStalled() {
+            let stalled = [session(1, reps: 7), session(3, reps: 6), session(5, reps: 7)]
             let history = stalled.reversed().map { $0.exercises[0].sets }
-            #expect(ProgressiveOverload.next(history: history, usualWeight: 70, step: 2.5)?.reason == .deload)
+            #expect(ProgressiveOverload.next(history: history, step: 2.5)?.reason == .deload)
         }
 
-        /// A session whose sets all carry the same reps in reserve.
-        private func session(_ day: Int, reserve: Int?, reps: Int = 9) -> WorkoutSession {
+        /// A session whose sets all carry the same reps in reserve, which no longer matters.
+        private func session(_ day: Int, reserve: Int? = nil, reps: Int = 9) -> WorkoutSession {
             var built = session(day, sets: [(60, reps, 8, true), (60, reps, 8, true)])
             for index in built.exercises[0].sets.indices { built.exercises[0].sets[index].repsInReserve = reserve }
             return built
         }
 
-        @Test func repsInReserveSteerTheIncrease() {
-            let suggest = { (last: WorkoutSession) in ProgressiveOverload.suggestion(sessions: [last], exerciseCode: "bench", step: 2.5) }
-            #expect(suggest(session(3, reserve: 3)) == .init(weightKg: 65, lastWeightKg: 60, reason: .raisedTwice))
-            #expect(suggest(session(3, reserve: 1)) == .init(weightKg: 62.5, lastWeightKg: 60, reason: .raised))
-            #expect(suggest(session(3, reserve: 0)) == .init(weightKg: 60, lastWeightKg: 60, reason: .hold))
-            var partly = session(3, reserve: 4)
-            partly.exercises[0].sets[1].repsInReserve = nil
-            #expect(suggest(partly)?.reason == .raised)
+        @Test func repsInReserveNoLongerMatter() {
+            let suggest = { (sessions: [WorkoutSession]) in ProgressiveOverload.suggestion(sessions: sessions, exerciseCode: "bench", step: 2.5) }
+            let plain = [1, 3, 5].map { session($0, reserve: nil, reps: 8) }
+            let none = [1, 3, 5].map { session($0, reserve: 0, reps: 8) }
+            let many = [1, 3, 5].map { session($0, reserve: 5, reps: 8) }
+            let expected = ProgressiveOverload.Suggestion(weightKg: 62.5, lastWeightKg: 60, reason: .raised)
+            #expect(suggest(plain) == expected)
+            #expect(suggest(none) == expected)
+            #expect(suggest(many) == expected)
+            #expect(suggest([session(3, reserve: 5)])?.reason == .hold)
+            #expect(suggest([session(3, reserve: 0)])?.reason == .hold)
         }
 
         @Test func threeStalledSessionsSuggestALighterWeek() {
-            let stalled = [session(1, reserve: nil, reps: 7), session(3, reserve: nil, reps: 6), session(5, reserve: nil, reps: 7)]
+            let stalled = [session(1, reps: 7), session(3, reps: 6), session(5, reps: 7)]
             let next = ProgressiveOverload.suggestion(sessions: stalled, exerciseCode: "bench", step: 2.5)
             #expect(next == .init(weightKg: 52.5, lastWeightKg: 60, reason: .deload))
             let twoOnly = ProgressiveOverload.suggestion(sessions: Array(stalled.prefix(2)), exerciseCode: "bench", step: 2.5)
             #expect(twoOnly?.reason == .hold)
-            let progressed = [session(1, reserve: nil, reps: 8)] + stalled.suffix(2)
+            let progressed = [session(1, reps: 8)] + stalled.suffix(2)
             #expect(ProgressiveOverload.suggestion(sessions: progressed, exerciseCode: "bench", step: 2.5)?.reason == .hold)
         }
 

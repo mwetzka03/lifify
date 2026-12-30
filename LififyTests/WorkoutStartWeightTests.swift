@@ -5,7 +5,7 @@ import Testing
 @testable import Lifify
 
 extension LififyRuleTests {
-    /// A last session lighter than the usual weight suggests the usual weight, and the prefill matches.
+    /// The prefilled start weight is the usual weight; a lighter last session only holds, and never suggests an increase.
     @Suite("Workout start weight")
     @MainActor
     struct WorkoutStartWeightTests {
@@ -26,9 +26,10 @@ extension LififyRuleTests {
             (1...4).map { session($0, weights: [24, 26, 26]) } + [session(10, weights: [24, 24, 24])]
         }
 
-        @Test func aLighterLastSessionSuggestsTheUsualWeightWithoutIncrease() {
+        @Test func aLighterLastSessionHoldsTheLastWeight() {
             let next = ProgressiveOverload.suggestion(sessions: history, exerciseCode: code, step: 2.5)
-            #expect(next == .init(weightKg: 26, lastWeightKg: 24, reason: .frequent))
+            #expect(next == .init(weightKg: 24, lastWeightKg: 24, reason: .hold))
+            #expect(next?.changesWeight == false)
         }
 
         @Test func theFrequentWeightIsHigherThanTheLastOne() {
@@ -45,8 +46,8 @@ extension LififyRuleTests {
             let sessions = (1...4).map { session($0, weights: [20]) } + [session(10, weights: [22])]
             #expect(WorkoutProgress.startWeight(sessions: sessions, exerciseCode: code, setIndex: 0) == 20)
             let next = ProgressiveOverload.suggestion(sessions: sessions, exerciseCode: code, step: 2.5)
-            // The usual 20 kg was done with every rep in the last three sessions: one step above the last 22.
-            #expect(next == .init(weightKg: 24.5, lastWeightKg: 22, reason: .raised))
+            // Only one session at 22 kg: hold, the three-session rule counts at the new weight.
+            #expect(next == .init(weightKg: 22, lastWeightKg: 22, reason: .hold))
         }
 
         @Test func withoutHistoryThereIsNoStartWeight() {

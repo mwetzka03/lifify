@@ -9,29 +9,45 @@ Health has two parts: training with steps and Apple Health, and nutrition.
 ### What you can do
 
 - **Training:** plans from a local exercise database, plus your own exercises.
-  A session runs a timer with sets and rest. The end of a rest rings over
-  music (other audio is ducked for the tone) and, with the app in the
-  background or the phone locked, as a notification with the chosen tone. A
+  A session runs a timer with sets and rest. The end of a rest plays the
+  chosen tone, with no notification (see Rest sound). A
   weight suggestion follows one rule per exercise (see Start weights).
   History, records, and volume per exercise.
-- **Reps in reserve:** a checked set can carry how many reps were still left
-  (0 to 5+, optional, stored in the training file). With a value on every set
-  of the last session, the suggestion (`ProgressiveOverload`) goes up two
-  steps when every set had 3 or more in reserve, one step at 1–2, and holds the
-  weight when any set had 0. Without values the old rule applies.
+- **Change a running training:** in a running training the order of the
+  exercises can be changed by dragging, one exercise can be removed, and
+  another can be added from the exercise search. This holds for this one
+  training only: the session is a copy of the plan, so the plan keeps its
+  exercises and order (`WorkoutSessionEditing`). An added exercise starts with
+  3 sets of 8 reps and a 90 s rest. The finished session keeps the new order
+  in the history. *Storage and backup:* no change.
+- **Rest sound:** while a training is open, Lifify plays a silent sound in
+  the background (audio mode "Audio", category playback that mixes with other
+  audio: music keeps playing). That keeps the app running with the screen
+  locked or another app open, so the chosen tone sounds exactly at the end of
+  the rest (`RestAudio`, started by the audio hardware at that moment). It
+  plays over the mute switch, over Bluetooth, and over music, which is ducked
+  only for the moment of the tone. There is no notification and no pop-up.
+  *Caveats:* the silent sound costs some battery while a training is open;
+  after a call, Siri, or another app that takes over the audio, Lifify
+  restarts it, but if iOS stops it, the tone sounds only while the app is
+  open (the old in-app chime), and a tone more than 3 s late is skipped.
+- **Reps in reserve:** removed. The field is no longer asked for, written, or
+  used; older training files that carry it still open.
 - **Deload:** when an exercise's last three sessions kept the same top weight
   and none reached every target, the suggestion is a lighter week: 90 % of the
   weight, rounded down to the step (at least one step).
 - **Start weights and weight suggestion:** sets start at the usual weight of
   the exercise, its most frequent weight (the highest over the sets). The
   suggestion follows one rule per exercise: (1) after three sessions without
-  progress, a lighter week (Deload, above) still wins; (2) if the last session
-  was lighter than the usual weight, the usual weight is suggested, never
-  more; (3) an increase is only suggested if the usual weight was done with
-  every target rep in each of the last three sessions, or the last session
-  beat the target reps on every set at its top weight; (4) otherwise the
-  weight stays. Reps in reserve still steer the step size. The suggestion row
-  shows only for an increase or a lighter week. In a running workout, and in
+  progress, a lighter week (Deload, above) still wins; (2) an increase of one
+  step is only suggested if the last three sessions all had the same top
+  weight W and every target rep was reached on every set at W; (3) otherwise
+  the weight stays at the last top weight. After going down in weight, the
+  count starts again at the new weight: 70, 70, 70 with all 3×8 suggests 70 +
+  step; after that, at 68, it suggests an increase only after three sessions
+  at 68. One session that beats its targets no longer raises the weight, and
+  there is no suggestion to go back to the old higher weight. The suggestion
+  row shows only for an increase or a lighter week. In a running workout, and in
   the plan detail, each exercise shows its primary muscle group as a coloured
   tile left of its rest line. The X asks "Are you sure you want to cancel the
   current workout?", and confirming leaves without saving.
@@ -220,17 +236,31 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 ### Was möglich ist
 
 - **Training:** Pläne aus einer lokalen Übungsdatenbank, dazu eigene Übungen.
-  Eine Session läuft mit Timer, Sätzen und Pausen. Das Ende einer Pause klingt
-  über Musik (andere Audio wird für den Ton leiser) und, mit App im
-  Hintergrund oder gesperrtem iPhone, als Mitteilung mit dem gewählten Ton.
-  Ein Gewichtsvorschlag folgt je Übung einer Regel (siehe Startgewichte).
+  Eine Session läuft mit Timer, Sätzen und Pausen. Das Ende einer Pause spielt
+  den gewählten Ton, ohne Mitteilung (siehe Pausenton). Ein Gewichtsvorschlag
+  folgt je Übung einer Regel (siehe Startgewichte).
   Verlauf, Bestleistungen und Volumen je Übung.
-- **Wiederholungen in Reserve:** Ein abgehakter Satz kann tragen, wie viele
-  Wiederholungen noch gegangen wären (0 bis 5+, freiwillig, in der
-  Trainingsdatei gespeichert). Hat jeder Satz der letzten Session einen Wert,
-  steigt der Vorschlag (`ProgressiveOverload`) um zwei Stufen, wenn jeder Satz
-  3 oder mehr in Reserve hatte, um eine bei 1–2, und hält das Gewicht, wenn
-  ein Satz 0 hatte. Ohne Werte gilt die bisherige Regel.
+- **Laufendes Training ändern:** Im laufenden Training lässt sich die
+  Reihenfolge der Übungen per Ziehen ändern, eine Übung entfernen und eine
+  andere über die Übungssuche hinzufügen. Das gilt nur für dieses eine
+  Training: Die Session ist eine Kopie des Plans, der Plan behält Übungen und
+  Reihenfolge (`WorkoutSessionEditing`). Eine hinzugefügte Übung startet mit
+  3 Sätzen à 8 Wiederholungen und 90 s Pause. Die beendete Session behält die
+  neue Reihenfolge im Verlauf. *Speicher und Sicherung:* keine Änderung.
+- **Pausenton:** Solange ein Training offen ist, spielt Lifify im Hintergrund
+  einen stillen Ton (Hintergrundmodus „Audio“, Kategorie Wiedergabe, die mit
+  anderem Audio mischt: Musik läuft weiter). So bleibt die App bei gesperrtem
+  Bildschirm oder anderer App aktiv, und der gewählte Ton erklingt genau zum
+  Ende der Pause (`RestAudio`, von der Audio-Hardware zu diesem Zeitpunkt
+  gestartet). Er läuft trotz Stummschalter, über Bluetooth und über Musik, die
+  nur für den Moment des Tons leiser wird. Es gibt keine Mitteilung und kein
+  Pop-up. *Einschränkungen:* Der stille Ton kostet etwas Akku, solange ein
+  Training offen ist; nach einem Anruf, Siri oder einer App, die das Audio
+  übernimmt, startet Lifify ihn neu. Stoppt iOS ihn dennoch, erklingt der Ton
+  nur bei offener App (der bisherige In-App-Ton), und ein Ton, der mehr als 3 s
+  zu spät käme, entfällt.
+- **Wiederholungen in Reserve:** entfernt. Das Feld wird nicht mehr abgefragt,
+  geschrieben oder genutzt; ältere Trainingsdateien mit dem Feld öffnen weiter.
 - **Deload:** Hielten die letzten drei Sessions einer Übung dasselbe
   Höchstgewicht und erreichte keine alle Ziele, schlägt Lifify eine leichtere
   Woche vor: 90 % des Gewichts, auf die Stufe abgerundet (mindestens eine
@@ -238,13 +268,15 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
 - **Startgewichte und Gewichtsvorschlag:** Die Sätze starten beim üblichen
   Gewicht der Übung, dem häufigsten, bei mehreren das höchste über die Sätze.
   Der Vorschlag folgt je Übung einer Regel: (1) nach drei Sessions ohne
-  Fortschritt gewinnt weiterhin die leichtere Woche (Deload, oben); (2) war
-  die letzte Session leichter als das übliche Gewicht, wird das übliche
-  vorgeschlagen, nie mehr; (3) eine Steigerung gibt es nur, wenn das übliche
-  Gewicht in den letzten drei Sessions mit allen Ziel-Wiederholungen geschafft
-  wurde oder die letzte Session bei jedem Satz am schwersten Gewicht mehr als
-  die Ziel-Wiederholungen hatte; (4) sonst bleibt das Gewicht. Wiederholungen
-  in Reserve steuern weiter die Stufe. Die Vorschlagszeile erscheint nur bei
+  Fortschritt gewinnt weiterhin die leichtere Woche (Deload, oben); (2) eine
+  Steigerung um eine Stufe gibt es nur, wenn die letzten drei Sessions
+  dasselbe Höchstgewicht W hatten und bei jedem Satz mit W alle
+  Ziel-Wiederholungen geschafft wurden; (3) sonst bleibt das Gewicht beim
+  letzten Höchstgewicht. Nach einem Schritt nach unten beginnt das Zählen beim
+  neuen Gewicht neu: 70, 70, 70 mit allen 3×8 schlägt 70 + Stufe vor; danach
+  gibt es bei 68 erst nach drei Sessions mit 68 wieder eine Steigerung. Eine
+  einzelne Session über dem Ziel hebt das Gewicht nicht mehr, und es gibt
+  keinen Vorschlag, zum alten höheren Gewicht zurückzugehen. Die Vorschlagszeile erscheint nur bei
   Steigerung oder leichterer Woche. Im laufenden Training (und in der
   Plan-Detailansicht) zeigt jede Übung ihre Hauptmuskelgruppe als farbige
   Kachel links von der Pausenzeile. Das X fragt „Bist du sicher, dass du das

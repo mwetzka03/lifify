@@ -21,16 +21,12 @@ public enum NotificationTiming {
 public final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     public static let shared = NotificationCenterDelegate()
 
-    /// Marks a notification the open app handles itself, such as the rest timer that plays its own chime.
-    public static let silentInForegroundKey = "lifify.silentInForeground"
-
-    /// Presents a notification in the foreground, unless the open app handles it itself.
+    /// Presents a notification in the foreground as a banner with its sound.
     public func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        let silent = notification.request.content.userInfo[Self.silentInForegroundKey] as? Bool ?? false
-        return silent ? [] : [.banner, .list, .sound]
+        [.banner, .list, .sound]
     }
 
     /// Passes the screen a tapped notification should open to the app.

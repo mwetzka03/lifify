@@ -10,7 +10,6 @@ import UIKit
 struct WorkoutSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var store: WorkoutStore
     let plan: WorkoutPlan
     @State private var draft: WorkoutSession
@@ -20,8 +19,9 @@ struct WorkoutSessionView: View {
     @State private var restTotal = 0
     @State private var restSetID: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var restToken = UUID()
     @State private var showDiscard = false
+    @State private var showReorder = false
+    @State private var showAddExercise = false
     @State private var didApplyFrequent = false
     @State private var finishSummary: WorkoutFinishSummary?
     @State private var liveActivity = WorkoutActivityController()
@@ -79,14 +79,7 @@ struct WorkoutSessionView: View {
                                 Label(Strings.Health.deleteExercise, systemImage: "trash")
                             }
                         }
-                    if WorkoutProgress.readyToProgress(
-                        sessions: store.sessions,
-                        planID: plan.id,
-                        exerciseCode: exercise.code
-                    ) {
-                        suggestion(index: index, exercise: exercise)
-                            .exerciseCardRow(.middle)
-                    } else if let next = ProgressiveOverload.suggestion(
+                    if let next = ProgressiveOverload.suggestion(
                         sessions: store.sessions,
                         exerciseCode: exercise.code,
                         step: ProgressiveOverload.stepKg
@@ -110,6 +103,17 @@ struct WorkoutSessionView: View {
                     exerciseSpacer
                 }
             }
+            Section {
+                Button { showAddExercise = true } label: {
+                    Label(Strings.Health.addExerciseOnce, systemImage: "plus.circle.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .appAccentTint()
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -126,6 +130,7 @@ struct WorkoutSessionView: View {
         .onAppear {
             WorkoutRunState.isRunning = true
             UIApplication.shared.isIdleTimerDisabled = true
+            RestAudio.begin()
             ExerciseActivityImage.prepare(code: activityState.exerciseCode)
             liveActivity.start(planName: plan.name, startedAt: draft.startedAt, state: activityState)
             guard !didApplyFrequent else { return }
@@ -136,11 +141,11 @@ struct WorkoutSessionView: View {
             WorkoutRunState.isRunning = false
             UIApplication.shared.isIdleTimerDisabled = false
             if finishSummary == nil { liveActivity.end() }
-            RestTimerAlert.cancel()
+            RestAudio.end()
         }
         .onChange(of: restEndsAt) {
-            // Every path that clears the rest only sets it to nil; the notice follows here.
-            if restEndsAt == nil { RestTimerAlert.cancel() }
+            // Every path that clears the rest only sets it to nil; the planned tone is dropped here.
+            if restEndsAt == nil { RestAudio.cancelScheduled() }
         }
         .onChange(of: activityState) {
             ExerciseActivityImage.prepare(code: activityState.exerciseCode)
@@ -159,6 +164,10 @@ struct WorkoutSessionView: View {
                         Button(Strings.Health.keepTraining, role: .cancel) {}
                     }
             }
+            ToolbarItem(placement: .primaryAction) {
+                Button(Strings.Health.reorder) { showReorder = true }
+                    .disabled(draft.exercises.count < 2)
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button(Strings.General.done2) { finish() }
                     .buttonStyle(.borderedProminent)
@@ -171,8 +180,15 @@ struct WorkoutSessionView: View {
                 }
             }
         }
-        .task(id: restToken) {
-            await chimeWhenRestEnds()
+        .sheet(isPresented: $showReorder) {
+            WorkoutReorderSheet(exercises: draft.exercises) { source, destination in
+                WorkoutSessionEditing.moveExercises(in: &draft, from: source, to: destination)
+            }
+        }
+        .sheet(isPresented: $showAddExercise) {
+            ExerciseSearchView { exercise in
+                addExercise(exercise)
+            }
         }
         .sheet(item: $finishSummary, onDismiss: { dismiss() }) { summary in
             WorkoutFinishSheet(summary: summary)
@@ -210,30 +226,6 @@ struct WorkoutSessionView: View {
         }
     }
 
-    /// The suggested weight.
-    private func suggestion(index: Int, exercise: WorkoutSessionExercise) -> some View {
-        let baseWeight = exercise.sets.first?.targetWeightKg ?? 0
-        let baseReps = exercise.sets.first?.targetReps ?? 0
-        let nextWeight = WorkoutFormat.rounded(baseWeight + 2.5)
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(Strings.Health.youHitThePlanThreeWorkouts)
-            .font(.subheadline)
-            HStack(spacing: 8) {
-                Button("\(WorkoutFormat.weight(nextWeight)) kg") {
-                    applyWeight(nextWeight, exerciseIndex: index)
-                }
-                .buttonStyle(.bordered)
-                Button("\(baseReps + 1) \(Strings.Health.reps2)") {
-                    applyReps(baseReps + 1, exerciseIndex: index)
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-    }
-
     /// The weight suggested from the last session, applied with one tap.
     private func overloadRow(_ next: ProgressiveOverload.Suggestion, index: Int) -> some View {
         HStack(spacing: 8) {
@@ -257,10 +249,8 @@ struct WorkoutSessionView: View {
     private static func overloadCaption(_ reason: ProgressiveOverload.Reason) -> String {
         switch reason {
         case .raised: Strings.Health.youReachedEveryRepLastTime
-        case .raisedTwice: Strings.Health.everyRepWith3OrMore
         case .hold: Strings.Health.holdTheWeightUntilEveryRep
         case .deload: Strings.Health.threeWorkoutsWithoutProgressALighter
-        case .frequent: Strings.Health.backToUsualWeight
         }
     }
 
@@ -333,9 +323,6 @@ struct WorkoutSessionView: View {
                 }
                 .buttonStyle(.borderless)
             }
-            if set.completed {
-                reserveRow(set.id)
-            }
             if restSetID == set.id, let restEndsAt {
                 RestCountdown(endsAt: restEndsAt, total: restTotal)
             } else if setIndex < exercise.sets.count - 1 {
@@ -370,35 +357,6 @@ struct WorkoutSessionView: View {
         })
     }
 
-    /// The optional reps in reserve of a completed set, which the next weight suggestion uses.
-    private func reserveRow(_ id: UUID) -> some View {
-        HStack {
-            Text(Strings.Health.repsInReserve)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Picker(Strings.Health.repsInReserve, selection: reserveBinding(id)) {
-                Text("–").tag(Int?.none)
-                ForEach(0...5, id: \.self) { Text($0 == 5 ? "5+" : "\($0)").tag(Int?.some($0)) }
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .appAccentTint()
-        }
-    }
-
-    /// Binds a set's reps in reserve.
-    private func reserveBinding(_ id: UUID) -> Binding<Int?> {
-        Binding(get: {
-            draft.exercises.lazy.flatMap(\.sets).first { $0.id == id }?.repsInReserve
-        }, set: { value in
-            for exerciseIndex in draft.exercises.indices {
-                guard let setIndex = draft.exercises[exerciseIndex].sets.firstIndex(where: { $0.id == id }) else { continue }
-                draft.exercises[exerciseIndex].sets[setIndex].repsInReserve = value
-            }
-        })
-    }
-
     /// Binds a set's repetitions text.
     private func repsBinding(_ id: UUID) -> Binding<String> {
         Binding(get: { repsText[id] ?? "" }, set: { repsText[id] = $0.filter(\.isNumber) })
@@ -407,18 +365,33 @@ struct WorkoutSessionView: View {
     /// Prefills each set with the frequent weight, capped at what the last session used.
     private func applyFrequentWeights() {
         for exerciseIndex in draft.exercises.indices {
-            let code = draft.exercises[exerciseIndex].code
-            for setIndex in draft.exercises[exerciseIndex].sets.indices {
-                guard let start = WorkoutProgress.startWeight(
-                    sessions: store.sessions,
-                    exerciseCode: code,
-                    setIndex: setIndex
-                ) else { continue }
-                let id = draft.exercises[exerciseIndex].sets[setIndex].id
-                draft.exercises[exerciseIndex].sets[setIndex].weightKg = start
-                weightText[id] = WorkoutFormat.weight(start)
-            }
+            applyFrequentWeights(exerciseIndex: exerciseIndex)
         }
+    }
+
+    /// Prefills the sets of one exercise, so a newly added exercise does not overwrite edits of the others.
+    private func applyFrequentWeights(exerciseIndex: Int) {
+        let code = draft.exercises[exerciseIndex].code
+        for setIndex in draft.exercises[exerciseIndex].sets.indices {
+            guard let start = WorkoutProgress.startWeight(
+                sessions: store.sessions,
+                exerciseCode: code,
+                setIndex: setIndex
+            ) else { continue }
+            let id = draft.exercises[exerciseIndex].sets[setIndex].id
+            draft.exercises[exerciseIndex].sets[setIndex].weightKg = start
+            weightText[id] = WorkoutFormat.weight(start)
+        }
+    }
+
+    /// Adds an exercise to this training only; the plan stays as it is.
+    private func addExercise(_ info: WorkoutExerciseInfo) {
+        let ids = WorkoutSessionEditing.appendExercise(info, to: &draft)
+        for id in ids {
+            weightText[id] = WorkoutFormat.weight(0)
+            repsText[id] = String(WorkoutSessionEditing.defaultReps)
+        }
+        applyFrequentWeights(exerciseIndex: draft.exercises.count - 1)
     }
 
     /// Deletes an exercise.
@@ -472,20 +445,19 @@ struct WorkoutSessionView: View {
         draft.exercises[exerciseIndex].sets[setIndex].completed.toggle()
         let set = draft.exercises[exerciseIndex].sets[setIndex]
         if set.completed {
-            startRest(setID: set.id, seconds: draft.exercises[exerciseIndex].restSeconds, exercise: draft.exercises[exerciseIndex].name)
+            startRest(setID: set.id, seconds: draft.exercises[exerciseIndex].restSeconds)
         } else if restSetID == set.id {
             restEndsAt = nil
             restSetID = nil
         }
     }
 
-    /// Starts the rest timer and hands its end to the system, so it rings in the background too.
+    /// Starts the rest timer and plans its tone, which also sounds in the background.
     ///
     /// - Parameters:
     ///   - setID: The set whose rest runs.
     ///   - seconds: The rest length; zero clears the timer.
-    ///   - exercise: The exercise named in the notice.
-    private func startRest(setID: UUID, seconds: Int, exercise: String) {
+    private func startRest(setID: UUID, seconds: Int) {
         guard seconds > 0 else {
             restEndsAt = nil
             restSetID = nil
@@ -495,23 +467,7 @@ struct WorkoutSessionView: View {
         restSetID = setID
         let end = Date.now.addingTimeInterval(TimeInterval(seconds))
         restEndsAt = end
-        restToken = UUID()
-        RestTimerAlert.schedule(endsAt: end, exercise: exercise)
-    }
-
-    /// Plays the chime when the rest ends while the app is open.
-    ///
-    /// In the background the task is suspended and would ring late on return; there the
-    /// notification from `RestTimerAlert` has already rung, so a late chime is skipped.
-    private func chimeWhenRestEnds() async {
-        guard let end = restEndsAt else { return }
-        let delay = end.timeIntervalSinceNow
-        if delay > 0 {
-            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-        }
-        guard !Task.isCancelled, restEndsAt == end else { return }
-        guard scenePhase == .active, RestTimerAlert.shouldChimeInApp(end: end) else { return }
-        RestChime.play()
+        RestAudio.schedule(endsAt: end)
     }
 
     /// Stores typed values.
@@ -545,6 +501,7 @@ struct WorkoutSessionView: View {
         let records = WorkoutProgress.personalRecords(in: draft, sessions: store.sessions)
         let phrase = WorkoutProgress.motivation(for: grade, seed: draft.id.hashValue)
         store.save(session: draft)
+        RestAudio.end()
         liveActivity.end()
         let finished = draft
         let sessions = store.sessions
@@ -653,44 +610,64 @@ private struct WorkoutSwipeBackLock: UIViewControllerRepresentable {
     }
 }
 
-/// The running rest timer.
+/// The running rest timer: the time above a linear bar that fills as the rest runs out.
 private struct RestCountdown: View {
     let endsAt: Date
     let total: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             let remaining = max(0, endsAt.timeIntervalSince(context.date))
             let fraction = total == 0 ? 1 : min(1, max(0, 1 - remaining / Double(total)))
             let tint: Color = remaining <= 0 ? .green : .accentColor
-            HStack(spacing: 12) {
-                RestRing(fraction: fraction, tint: tint)
+            VStack(spacing: 4) {
                 Text(remaining <= 0 ? Strings.Health.restFinished : WorkoutFormat.rest(Int(remaining.rounded(.up))))
                     .font(.headline.monospacedDigit())
                     .foregroundStyle(tint)
-                Spacer(minLength: 0)
+                ProgressView(value: fraction)
+                    .tint(tint)
+                    // The timeline ticks four times a second; a linear step between ticks keeps the bar smooth.
+                    .animation(reduceMotion ? nil : .linear(duration: 0.25), value: fraction)
             }
             .padding(.vertical, 4)
         }
     }
 }
 
-/// The progress ring of the rest timer: it fills as the rest runs out and turns green when done.
-private struct RestRing: View {
-    let fraction: Double
-    let tint: Color
+/// The sheet that reorders the exercises of the running training by dragging.
+private struct WorkoutReorderSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let exercises: [WorkoutSessionExercise]
+    let onMove: (IndexSet, Int) -> Void
 
     var body: some View {
-        ZStack {
-            Circle().stroke(tint.opacity(0.2), lineWidth: 5)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                // The timeline ticks four times a second; a linear step between ticks keeps the ring smooth.
-                .animation(.linear(duration: 0.25), value: fraction)
+        NavigationStack {
+            List {
+                ForEach(exercises) { exercise in
+                    HStack(spacing: 12) {
+                        ExerciseArtwork(code: exercise.code, name: exercise.name)
+                        Text(ExerciseName.formatted(exercise.name))
+                            .font(.headline)
+                    }
+                    .appGlassRow()
+                }
+                .onMove(perform: onMove)
+            }
+            .environment(\.editMode, .constant(.active))
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .appGlassCanvas()
+            .navigationTitle(Strings.Health.reorder)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(Strings.General.done2) { dismiss() }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
         }
-        .frame(width: 30, height: 30)
+        .presentationDetents([.medium, .large])
     }
 }
 

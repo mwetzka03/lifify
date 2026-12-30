@@ -120,11 +120,9 @@
 "youHitThePlanThreeWorkouts" = "Drei Trainings in Folge geschafft. Steigere Gewicht oder Wiederholungen.";
 "reps2" = "Wdh.";
 "suggestion" = "Vorschlag";
-"youReachedEveryRepLastTime" = "Letztes Mal alle Wiederholungen geschafft.";
-"everyRepWith3OrMore" = "Alle Wiederholungen mit 3 oder mehr in Reserve: zwei Stufen mehr.";
-"holdTheWeightUntilEveryRep" = "Gewicht halten, bis alle Wiederholungen mit Reserve sitzen.";
+"youReachedEveryRepLastTime" = "Alle Wiederholungen in jedem Satz bei den letzten drei Trainings mit diesem Gewicht.";
+"holdTheWeightUntilEveryRep" = "Gewicht halten, bis drei Trainings in Folge alle Wiederholungen schaffen.";
 "threeWorkoutsWithoutProgressALighter" = "Drei Trainings ohne Fortschritt: eine leichtere Woche mit etwa 10 % weniger.";
-"repsInReserve" = "Wdh. in Reserve";
 "volume" = "Volumen";
 "noNewRecord" = "Kein neuer Rekord.";
 "workoutFinished" = "Training fertig";
@@ -231,10 +229,7 @@
 "muscle.serratus anterior" = "Sägemuskel";
 "muscle.adductors" = "Adduktoren";
 "muscle.levator scapulae" = "Schulterblattheber";
-"restOverTitle1" = "Pause vorbei! 💪";
-"restOverTitle2" = "Genug verschnauft 😤";
-"restOverTitle3" = "Die Hantel ruft 🏋️";
-"restOverBody" = "Weiter geht's mit %1$@: dein nächster Satz wartet.";
 "abortWorkoutQuestion" = "Bist du sicher, dass du das aktuelle Training abbrechen willst?";
 "abortWorkout" = "Training abbrechen";
-"backToUsualWeight" = "Zurück zum üblichen Gewicht: letztes Mal war es leichter.";
+"reorder" = "Reihenfolge";
+"addExerciseOnce" = "Übung hinzufügen (nur dieses Training)";

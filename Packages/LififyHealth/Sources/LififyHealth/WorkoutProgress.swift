@@ -69,10 +69,9 @@ public enum WorkoutProgress {
 
     /// The weight a set starts with: its frequent weight.
     ///
-    /// This matches ``ProgressiveOverload/next(history:usualWeight:step:)``: a last session lighter
-    /// than the usual weight suggests the usual weight, and an increase is only offered as a
-    /// separate suggestion, never prefilled. Without a frequent weight the last one is used, and
-    /// without history there is no value.
+    /// Without a frequent weight the last one is used, and without history there is no value.
+    /// An increase is never prefilled; it is offered as a separate suggestion
+    /// (``ProgressiveOverload/next(history:step:)``).
     ///
     /// - Parameters:
     ///   - sessions: All finished sessions.

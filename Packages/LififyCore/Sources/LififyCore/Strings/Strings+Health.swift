@@ -128,11 +128,8 @@ public extension Strings {
         public static var reps2: String { Localizer.text("Health", "reps2") }
         public static var suggestion: String { Localizer.text("Health", "suggestion") }
         public static var youReachedEveryRepLastTime: String { Localizer.text("Health", "youReachedEveryRepLastTime") }
-        public static var everyRepWith3OrMore: String { Localizer.text("Health", "everyRepWith3OrMore") }
         public static var holdTheWeightUntilEveryRep: String { Localizer.text("Health", "holdTheWeightUntilEveryRep") }
-        public static var backToUsualWeight: String { Localizer.text("Health", "backToUsualWeight") }
         public static var threeWorkoutsWithoutProgressALighter: String { Localizer.text("Health", "threeWorkoutsWithoutProgressALighter") }
-        public static var repsInReserve: String { Localizer.text("Health", "repsInReserve") }
         public static var volume: String { Localizer.text("Health", "volume") }
         public static var noNewRecord: String { Localizer.text("Health", "noNewRecord") }
         public static var workoutFinished: String { Localizer.text("Health", "workoutFinished") }
@@ -222,9 +219,9 @@ public extension Strings {
         public static var strongNowOneMore: String { Localizer.text("Health", "strongNowOneMore") }
         public static var thatSHowItSDone: String { Localizer.text("Health", "thatSHowItSDone") }
         /// The playful titles of the rest-over notice; `NoticeVoice.pick` rotates them.
-        public static var restOverTitles: [String] { [1, 2, 3].map { Localizer.text("Health", "restOverTitle\($0)") } }
-        public static func restOverBody(_ v1: Any) -> String { Localizer.format("Health", "restOverBody", v1) }
         public static var abortWorkoutQuestion: String { Localizer.text("Health", "abortWorkoutQuestion") }
+        public static var reorder: String { Localizer.text("Health", "reorder") }
+        public static var addExerciseOnce: String { Localizer.text("Health", "addExerciseOnce") }
         public static var abortWorkout: String { Localizer.text("Health", "abortWorkout") }
     }
 }

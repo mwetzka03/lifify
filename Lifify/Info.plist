@@ -17,6 +17,10 @@
 	<string>Lifify liest Gewicht und Schritte, um die Schritte unter Training zu zeigen und dein Kalorienziel aktuell zu halten.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Lifify sichert deine beendeten Trainings als Workouts in Apple Health.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
