@@ -512,10 +512,14 @@ struct WorkoutLiveActivity: Widget {
                 }
                 exercisePicture(context.state, side: 64)
             }
-            // The content sits directly on the system's own glass surface: an inner card of our own
-            // was drawn opaque black on the device, and `glassEffect` hid the content.
+            // The content sits directly on the system's surface, with no inner card: an inner material
+            // card was drawn opaque black on the device and `glassEffect` hid the content. The
+            // translucent tint is what makes the system draw this background as glass; without it
+            // the Lock Screen shows plain black.
             .foregroundStyle(.primary)
             .padding(16)
+            .activityBackgroundTint(tint.opacity(0.12))
+            .activitySystemActionForegroundColor(.primary)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
