@@ -1,5 +1,6 @@
 import LififyCore
 import LififyFinance
+import LififyHealth
 import SwiftData
 import SwiftUI
 
