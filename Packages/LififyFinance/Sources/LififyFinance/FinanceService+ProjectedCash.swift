@@ -78,6 +78,9 @@ extension FinanceService {
     }
 
     /// Sums income still expected before a day.
+    ///
+    /// Each forecast is open until a booking is assigned to it in its period, so a salary booked
+    /// today never hides another forecast. Bookings dated after `now` count as expected too.
     static func incomeStillToReceive(
         forecasts: [IncomeForecast],
         entries: [LedgerEntry],
@@ -87,20 +90,28 @@ extension FinanceService {
         periods: [ForecastPeriod],
         dividends: [DividendForecastPayment] = []
     ) -> Int {
-        let forecast = (incomeOccurrences(forecasts: forecasts, from: from, through: through)
+        let byID = Dictionary(forecasts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let planned = (incomeOccurrences(forecasts: forecasts, from: from, through: through)
             + dividendOccurrences(dividends, from: from, through: through))
             .filter { !forecastHidden(.income, id: $0.forecastID, on: $0.date, entries: entries, periods: periods) }
+            .filter { !incomeIsSettled(byID[$0.forecastID], on: $0.date, entries: entries, periods: periods) }
             .reduce(0) { $0 + $1.amount }
-        let bookedThroughTarget = signedSum(entries: entries, kind: .income, from: from, through: through)
-        let bookedInCash = entries
+        let start = Calendar.current.startOfDay(for: from)
+        let bookedAhead = entries
             .filter {
-                $0.kind == .income
-                    && !BookingClassification.isRefund($0)
-                    && $0.date >= Calendar.current.startOfDay(for: from)
-                    && $0.date <= now
+                $0.kind == .income && !BookingClassification.isRefund($0)
+                    && $0.date > now && $0.date >= start && $0.date <= endOfDay(through)
             }
             .reduce(0) { $0 + abs($1.amountCents) }
-        return max(0, max(forecast, bookedThroughTarget) - bookedInCash)
+        return planned + bookedAhead
+    }
+
+    /// Says whether a booking assigned to the forecast lies in the period of the date.
+    static func incomeIsSettled(
+        _ forecast: IncomeForecast?, on date: Date, entries: [LedgerEntry], periods: [ForecastPeriod]
+    ) -> Bool {
+        guard let forecast, let period = periods.first(where: { $0.contains(date) }) else { return false }
+        return ForecastSchedule.incomeIsBooked(forecast, entries: entries, period: period)
     }
 
     /// Sums fixed costs still to pay before a day.

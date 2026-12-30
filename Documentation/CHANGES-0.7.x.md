@@ -70,6 +70,12 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     day and already holds that day's salary, so a period starting on the import
     day counted the salary twice (`cashBalanceBeforePeriod`). An opening balance
     dated on the start day still stays in. Tests: `PeriodStartDayTests`.
+  - "Open" income is now counted per forecast. Before, all planned income was
+    set against all booked income, so a booked salary hid every other forecast
+    (for example insurance payouts or interest) and "Open" showed 0.00 €. Now a
+    forecast is open until a booking is assigned to it, and the end balance
+    follows the same rule (`incomeFigures`, `incomeStillToReceive`). Income that
+    no forecast claims counts as booked only. Tests: `PeriodStartDayTests`.
 
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
@@ -1350,6 +1356,13 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     Tages und enthält das Gehalt des Tages schon, ein Zeitraum am Importtag zählte
     es also doppelt (`cashBalanceBeforePeriod`). Ein Startsaldo am Starttag bleibt
     drin. Tests: `PeriodStartDayTests`.
+  - „Offen“ bei den Einnahmen wird jetzt je Prognose gezählt. Vorher wurde alles
+    geplante gegen alles gebuchte Einkommen verrechnet, ein gebuchtes Gehalt
+    verdeckte also jede andere Prognose (zum Beispiel Versicherungsauszahlungen
+    oder Zinsen), und „Offen“ zeigte 0,00 €. Jetzt ist eine Prognose offen, bis
+    ihr eine Buchung zugeordnet ist, und der Endsaldo folgt derselben Regel
+    (`incomeFigures`, `incomeStillToReceive`). Einnahmen, die keine Prognose
+    beansprucht, zählen nur als gebucht. Tests: `PeriodStartDayTests`.
 
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch

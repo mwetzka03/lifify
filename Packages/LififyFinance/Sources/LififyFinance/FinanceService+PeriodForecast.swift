@@ -225,22 +225,30 @@ extension FinanceService {
         }
     }
 
-    /// Compares planned and booked income. Skipped and already covered forecasts do not count.
+    /// Adds booked income to what each forecast still expects.
+    ///
+    /// A forecast is open until a booking is assigned to it (or it is covered or skipped), so a
+    /// salary never hides another forecast such as an insurance payout. Income that no forecast
+    /// claims counts as booked only.
     static func incomeFigures(
         _ scope: ForecastScope,
         predicate: ((LedgerEntry) -> Bool)?
     ) -> (total: Int, booked: Int, open: Int) {
         let period = scope.period
-        let planned = (incomeOccurrences(forecasts: scope.forecasts, from: period.start, through: period.end)
+        let settled = Dictionary(scope.forecasts.map { forecast in
+            (forecast.id, ForecastSchedule.incomeIsBooked(forecast, entries: scope.entries, period: period))
+        }, uniquingKeysWith: { first, _ in first })
+        let open = (incomeOccurrences(forecasts: scope.forecasts, from: period.start, through: period.end)
             + dividendOccurrences(scope.dividends, from: period.start, through: period.end))
             .filter { item in
                 if ForecastSkipStore.isSkipped(.income, id: item.forecastID, on: item.date) { return false }
+                if settled[item.forecastID] == true { return false }
                 return !ForecastPeriodLinkStore.covers(.income, id: item.forecastID, entries: scope.entries, period: period)
             }
             .reduce(0) { $0 + $1.amount }
         let source = predicate.map { test in scope.entries.filter { $0.kind != .income || test($0) } } ?? scope.entries
         let booked = signedSum(entries: source, kind: .income, from: period.start, through: period.end)
-        return (max(planned, booked), booked, max(0, planned - booked))
+        return (booked + open, booked, open)
     }
 
     /// Sums the fixed costs not yet paid, skipped, or covered.

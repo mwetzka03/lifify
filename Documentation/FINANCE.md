@@ -104,6 +104,11 @@ view, in transactions, and in the income and expense lists.
     assigned payment before the salary would start the period.
   - Without a real booking the planned day holds. Past periods follow the real
     day too; the previous period always ends the day before.
+  - "Open" income is counted per forecast: a forecast is open until a booking is
+    assigned to it (or it is covered or skipped). Other income never settles it.
+  - The Startsaldo of a period that starts today does not contain the stored
+    current-balance pin of a bank import, because that stand already holds the
+    day's bookings.
 - The first period begins with the bookings of the main account, including the
   opening-balance adjustment.
   - Its start is the cutoff date.
@@ -1338,6 +1343,12 @@ Finanzansicht, in den Buchungen und in den Listen für Einnahmen und Ausgaben.
     würde den Zeitraum starten.
   - Ohne echte Buchung gilt der geplante Tag. Vergangene Zeiträume folgen dem
     echten Tag ebenfalls; der vorherige Zeitraum endet immer am Vortag.
+  - „Offen“ bei den Einnahmen wird je Prognose gezählt: Eine Prognose ist offen,
+    bis ihr eine Buchung zugeordnet ist (oder sie abgedeckt oder übersprungen
+    ist). Andere Einnahmen erledigen sie nie.
+  - Der Startsaldo eines Zeitraums, der heute beginnt, enthält die gespeicherte
+    Stand-Korrektur eines Bankimports nicht, weil dieser Stand die Buchungen des
+    Tages schon enthält.
   Sonst sind es Kalendermonate.
 - Der erste Zeitraum beginnt mit den Buchungen des Hauptkontos, inklusive der
   Saldo-Korrektur für den Eröffnungssaldo.
