@@ -261,8 +261,9 @@ public enum ForecastSchedule {
         }
     }
 
-    /// Says whether the income is already booked.
-    private static func incomeIsBooked(_ forecast: IncomeForecast, entries: [LedgerEntry], period: ForecastPeriod) -> Bool {
+    /// Says whether the income is already booked: an entry assigned to the forecast, or one that
+    /// names its IBAN, lies in the period. Other income never settles it.
+    static func incomeIsBooked(_ forecast: IncomeForecast, entries: [LedgerEntry], period: ForecastPeriod) -> Bool {
         let ibans = IncomeAssignmentStore.ibans(for: forecast.id)
         return entries.contains { entry in
             guard entry.kind == .income, period.contains(entry.date) else { return false }

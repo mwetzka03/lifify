@@ -137,6 +137,35 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func aBookedSalaryDoesNotHideAnOpenForecast() async throws {
+            try await withTestStore { store in
+                let account = Account(name: "Giro", isMain: true)
+                let salary = IncomeForecast(
+                    name: "Gehalt", amountCents: 330_000, accountID: account.id, firstPaymentDate: date(2026, 12, 31), dayOfMonth: 31
+                )
+                let insurance = IncomeForecast(
+                    name: "Versicherung", amountCents: 25_820, accountID: account.id, firstPaymentDate: date(2027, 1, 4), dayOfMonth: 4
+                )
+                let opening = LedgerEntry(
+                    date: date(2026, 12, 1), title: "Startsaldo", amountCents: 100_000, kind: .adjustment,
+                    accountID: account.id, createdAt: date(2026, 12, 1)
+                )
+                let booking = LedgerEntry(date: date(2026, 12, 30, 9), title: "Gehalt", amountCents: 326_621, kind: .income, accountID: account.id)
+                IncomeAssignmentStore.assign(entryID: booking.id, to: salary.id)
+                let period = ForecastPeriod(
+                    start: Calendar.current.startOfDay(for: date(2026, 12, 30)),
+                    end: Calendar.current.startOfDay(for: date(2027, 1, 28))
+                )
+                let result = FinanceService.periodForecast(
+                    period: period, periods: [period], accounts: [account], entries: [opening, booking], holdings: [],
+                    fixedCosts: [], variableBudgets: [], splits: [], forecasts: [salary, insurance], shopping: [], now: now
+                )
+                #expect(result.bookedIncome == 326_621)
+                #expect(result.openIncome == 25_820)
+                #expect(result.income == 326_621 + 25_820)
+            }
+        }
+
         @Test func openingBalanceOnTheStartDayStaysInTheStartsaldo() async throws {
             try await withTestStore { _ in
                 let account = Account(name: "Giro", isMain: true)
