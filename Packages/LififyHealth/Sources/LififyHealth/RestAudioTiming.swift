@@ -15,6 +15,11 @@ public enum RestAudioTiming {
         public let duckAfter: TimeInterval
         /// The wait until the tone sounds.
         public let toneAfter: TimeInterval
+
+        public init(duckAfter: TimeInterval, toneAfter: TimeInterval) {
+            self.duckAfter = duckAfter
+            self.toneAfter = toneAfter
+        }
     }
 
     /// Plans the sound of a rest.

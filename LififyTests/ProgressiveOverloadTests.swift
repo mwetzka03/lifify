@@ -143,7 +143,10 @@ extension LififyRuleTests {
         @Test func aSessionWithoutTheExerciseIsSkipped() {
             let bench = session(1, sets: [(50, 9, 8, true)])
             let other = session(3, sets: [(20, 8, 8, true)], code: "row")
-            #expect(ProgressiveOverload.suggestion(sessions: [bench, other], exerciseCode: "bench", step: 5)?.weightKg == 55)
+            #expect(ProgressiveOverload.suggestion(sessions: [bench, other], exerciseCode: "bench", step: 5)?.weightKg == 50)
+            let benchTwo = session(5, sets: [(50, 9, 8, true)])
+            let benchThree = session(7, sets: [(50, 9, 8, true)])
+            #expect(ProgressiveOverload.suggestion(sessions: [bench, other, benchTwo, benchThree], exerciseCode: "bench", step: 5)?.weightKg == 55)
             #expect(ProgressiveOverload.suggestion(sessions: [other], exerciseCode: "bench", step: 5) == nil)
         }
 
