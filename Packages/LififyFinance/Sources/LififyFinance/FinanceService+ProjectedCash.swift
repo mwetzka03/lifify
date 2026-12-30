@@ -184,20 +184,29 @@ extension FinanceService {
         return periods.reduce(0) { partial, period in
             let include = chargeThroughEnd ? period.end <= day : period.end < day
             guard include, period.end >= today else { return partial }
-            let spent = period.start <= today
-                ? variableSpent(in: period, budgets: budgets, entries: entries, splits: splits, through: now)
-                : 0
-            let full = budgets.reduce(0) { $0 + abs($1.monthlyAmountCents) }
-            let suppressedFull = budgets.reduce(0) { sum, budget in
-                guard ForecastSkipStore.isSkipped(.variable, id: budget.id, on: period.end) else { return sum }
-                return sum + abs(budget.monthlyAmountCents)
-            }
-            let suppressed = full > 0 ? Int((Double(variablePlan) * Double(suppressedFull) / Double(full)).rounded()) : 0
-            return partial + max(variablePlan - spent - suppressed, 0)
+            return partial + remainingVariable(in: period, today: today, now: now, variablePlan: variablePlan,
+                                               budgets: budgets, entries: entries, splits: splits)
         }
     }
 
-    /// Lists income due dates in a period.
+    /// What the budgets still cost in one period, each budget on its own: one that went over its
+    /// amount does not use up another. A scoped plan is shared out by the budgets' amounts.
+    static func remainingVariable(
+        in period: ForecastPeriod, today: Date, now: Date, variablePlan: Int,
+        budgets: [VariableBudget], entries: [LedgerEntry], splits: [TransactionSplit]
+    ) -> Int {
+        let full = budgets.reduce(0) { $0 + abs($1.monthlyAmountCents) }
+        guard full > 0 else { return 0 }
+        return budgets.reduce(0) { partial, budget in
+            guard !ForecastSkipStore.isSkipped(.variable, id: budget.id, on: period.end) else { return partial }
+            let share = Int((Double(variablePlan) * Double(abs(budget.monthlyAmountCents)) / Double(full)).rounded())
+            let spent = period.start <= today
+                ? variableSpent(budgetID: budget.id, from: period.start, through: min(now, period.end), entries: entries, splits: splits)
+                : 0
+            return partial + max(share - spent, 0)
+        }
+    }
+
     /// Forecast interest on the depot's cash account, compounded monthly.
     ///
     /// Each month end's projected balance of that account earns a twelfth of the yearly rate,

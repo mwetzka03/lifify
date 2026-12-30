@@ -162,7 +162,7 @@ extension FinanceService {
             bookedExpenses: signedSum(entries: scope.entries, kind: .expense, from: period.start, through: period.end),
             bookedVariable: bookedVariable,
             remainingFixed: remainingFixedCents(fixedDates, scope: scope),
-            remainingVariable: remainingVariableCents(scope, booked: bookedVariable),
+            remainingVariable: remainingVariableCents(scope),
             bias: shoppingBias(shopping: scope.shopping, entries: scope.entries, period: period)
         )
     }
@@ -268,11 +268,12 @@ extension FinanceService {
             .reduce(0) { $0 + $1.amount }
     }
 
-    /// Returns the variable budget still open. A finished period has none.
-    static func remainingVariableCents(_ scope: ForecastScope, booked: Int) -> Int {
+    /// Returns the variable budget still open: each budget keeps its own remainder, so a budget that
+    /// went over its amount does not use up another one. A finished period has none.
+    static func remainingVariableCents(_ scope: ForecastScope) -> Int {
         guard scope.period.end >= scope.today else { return 0 }
-        let suppressed = scope.budgets.reduce(0) { partial, budget in
-            guard ForecastSkipStore.isSkipped(.variable, id: budget.id, on: scope.period.end) else { return partial }
+        return scope.budgets.reduce(0) { partial, budget in
+            guard !ForecastSkipStore.isSkipped(.variable, id: budget.id, on: scope.period.end) else { return partial }
             let plan = VariableBudgetAccounts.planCents(
                 budget: budget,
                 scopedAccountIDs: scope.scopedCashAccountIDs,
@@ -287,7 +288,6 @@ extension FinanceService {
             )
             return partial + max(plan - spent, 0)
         }
-        return max(scope.variablePlan - booked - suppressed, 0)
     }
 
     /// Calculates the opening and closing balance of the period.

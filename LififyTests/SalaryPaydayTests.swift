@@ -166,6 +166,33 @@ extension LififyRuleTests {
             }
         }
 
+        @Test func anOverspentBudgetDoesNotUseUpAnotherBudget() async throws {
+            try await withTestStore { _ in
+                let account = Account(name: "Giro", isMain: true)
+                let food = VariableBudget(name: "Essen", monthlyAmountCents: 20_000)
+                let leisure = VariableBudget(name: "Freizeit", monthlyAmountCents: 15_000)
+                let opening = LedgerEntry(
+                    date: date(2026, 12, 1), title: "Startsaldo", amountCents: 100_000, kind: .adjustment,
+                    accountID: account.id, createdAt: date(2026, 12, 1)
+                )
+                let overspent = LedgerEntry(
+                    date: date(2026, 12, 30, 9), title: "Essen", amountCents: -25_000, kind: .expense,
+                    accountID: account.id, variableBudgetID: food.id
+                )
+                // An expense without a budget never reduces a budget.
+                let loose = LedgerEntry(date: date(2026, 12, 30, 10), title: "Sonst", amountCents: -5_000, kind: .expense, accountID: account.id)
+                let period = ForecastPeriod(
+                    start: Calendar.current.startOfDay(for: date(2026, 12, 30)),
+                    end: Calendar.current.startOfDay(for: date(2027, 1, 28))
+                )
+                let result = FinanceService.periodForecast(
+                    period: period, periods: [period], accounts: [account], entries: [opening, overspent, loose], holdings: [],
+                    fixedCosts: [], variableBudgets: [food, leisure], splits: [], forecasts: [], shopping: [], now: now
+                )
+                #expect(result.remainingVariable == 15_000)
+            }
+        }
+
         @Test func openingBalanceOnTheStartDayStaysInTheStartsaldo() async throws {
             try await withTestStore { _ in
                 let account = Account(name: "Giro", isMain: true)

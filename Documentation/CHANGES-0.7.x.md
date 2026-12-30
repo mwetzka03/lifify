@@ -76,6 +76,13 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     forecast is open until a booking is assigned to it, and the end balance
     follows the same rule (`incomeFigures`, `incomeStillToReceive`). Income that
     no forecast claims counts as booked only. Tests: `PeriodStartDayTests`.
+  - The open amount of variable budgets is counted per budget. Before, all
+    budgets were set against all spending together, so an overspent budget used
+    up the remainder of another. Now each budget keeps its own remainder (50 €
+    over on food no longer lowers the 150 € of leisure). Open amount and
+    projected end balance follow the same rule, and expenses without a budget
+    change nothing (`remainingVariableCents`, `remainingVariable`). Effect: the
+    forecast is more cautious when a budget is overspent. Test: `PeriodStartDayTests`.
 
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
@@ -1363,6 +1370,13 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     ihr eine Buchung zugeordnet ist, und der Endsaldo folgt derselben Regel
     (`incomeFigures`, `incomeStillToReceive`). Einnahmen, die keine Prognose
     beansprucht, zählen nur als gebucht. Tests: `PeriodStartDayTests`.
+  - Der offene Betrag der variablen Budgets wird je Budget gerechnet. Vorher
+    wurden alle Budgets gegen alle Ausgaben zusammen verrechnet, ein überzogenes
+    Budget verbrauchte also den Rest eines anderen. Jetzt behält jedes Budget
+    seinen eigenen Rest (50 € drüber beim Essen senken die 150 € Freizeit nicht
+    mehr). Offener Betrag und Endsaldo folgen derselben Regel, Ausgaben ohne
+    Budget ändern nichts (`remainingVariableCents`, `remainingVariable`). Wirkung:
+    Die Prognose ist vorsichtiger, wenn ein Budget überzogen ist. Test: `PeriodStartDayTests`.
 
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch
