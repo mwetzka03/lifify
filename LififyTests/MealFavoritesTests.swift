@@ -31,15 +31,6 @@ extension LififyRuleTests {
             }
         }
 
-        @Test func recentMealsAreUniqueConfirmedAndNotFavorites() async throws {
-            try await withTestStore { _ in
-                MealFavorites.toggle(meal("Reis"))
-                let meals = [meal("Reis", day: 5), meal("Nudeln", day: 1), meal("nudeln", day: 4), meal("Entwurf", day: 6, status: .draft), meal("Suppe", day: 3)]
-                #expect(MealFavorites.recent(in: meals).map(\.title) == ["nudeln", "Suppe"])
-                #expect(MealFavorites.recent(in: meals, limit: 1).count == 1)
-            }
-        }
-
         @Test func aNewEntryCopiesValuesButNotPhotoOrCharge() async throws {
             try await withTestStore { _ in
                 var source = meal("Burger", kind: .fastFood)

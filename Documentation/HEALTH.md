@@ -85,8 +85,8 @@ Health has two parts: training with steps and Apple Health, and nutrition.
   hours from Apple Health only while it is shown. Below the chart, the highest
   walking badge opens all badges (CHALLENGES.md). A daily step goal becomes a challenge with coins, streak,
   freezes, and an evening note.
-- **Nutrition:** a day board of meals with calories and nutrients, favorites,
-  and "recently eaten". Meals come from Yummai, by hand, or from a barcode. The
+- **Nutrition:** a day board of meals with calories and nutrients.
+  Meals come from Yummai, by hand, or from a barcode. The
   calorie challenge follows the body goal and sends an evening note with the
   day's calories.
 - **Apple Health** (after you allow it): reads weight and steps, writes each
@@ -302,8 +302,8 @@ Gesundheit hat zwei Teile: Training mit Schritten und Apple Health, und Ernähru
   ist. Unter dem Diagramm öffnet das höchste Laufabzeichen alle Abzeichen
   (CHALLENGES.md). Ein tägliches Schrittziel wird zur
   Challenge mit Coins, Streak, Freezes und Abendmitteilung.
-- **Ernährung:** eine Tagesansicht der Mahlzeiten mit Kalorien und Nährwerten,
-  Favoriten und „zuletzt gegessen“. Mahlzeiten kommen aus Yummai, von Hand oder
+- **Ernährung:** eine Tagesansicht der Mahlzeiten mit Kalorien und Nährwerten.
+  Mahlzeiten kommen aus Yummai, von Hand oder
   aus einem Barcode. Die Kalorien-Challenge folgt dem Körperziel und schickt
   abends eine Mitteilung mit dem Tagesstand.
 - **Apple Health** (nach Freigabe): liest Gewicht und Schritte, schreibt jedes

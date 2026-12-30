@@ -58,24 +58,6 @@ public enum MealFavorites {
         RecordTable.set(StoredMealFavorite.self, key: id, value: isFavorite ? nil : MealTemplate(meal: meal))
     }
 
-    /// Lists recently confirmed meals that are not favorites, newest first and once per name.
-    ///
-    /// - Parameters:
-    ///   - meals: All logged meals.
-    ///   - limit: The maximum number of entries.
-    /// - Returns: Templates of the recent meals.
-    public static func recent(in meals: [MealRecord], limit: Int = 5) -> [MealTemplate] {
-        var seen = Set(all().map(\.id))
-        var result: [MealTemplate] = []
-        for meal in meals.sorted(by: { $0.createdAt > $1.createdAt }) where meal.status == .confirmed {
-            let id = key(for: meal.title)
-            guard !id.isEmpty, seen.insert(id).inserted else { continue }
-            result.append(MealTemplate(meal: meal))
-            if result.count == limit { break }
-        }
-        return result
-    }
-
     /// Builds a confirmed new meal from a template. Its photo and fast-food charge are not copied.
     public static func meal(from template: MealTemplate, dayKey: String, now: Date = .now) -> MealRecord {
         MealRecord(

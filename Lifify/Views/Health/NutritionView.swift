@@ -47,7 +47,6 @@ struct NutritionBoard: View {
             dayBar(today: today, calendar: calendar)
             targetCard(target: target, meals: dayMeals, trained: trained, measures: measures)
             addRow
-            quickAddRow(dayKey: key)
             mealCard(dayMeals)
             NavigationLink(value: HealthRoute.mealPlan) {
                 Label(Strings.Health.mealPlan, systemImage: "calendar")
@@ -281,46 +280,6 @@ struct NutritionBoard: View {
             }
             .buttonStyle(.bouncy)
         }
-    }
-
-    /// Favorites and recent meals, entered again with one tap.
-    @ViewBuilder
-    private func quickAddRow(dayKey: String) -> some View {
-        let favorites = MealFavorites.all()
-        let recent = MealFavorites.recent(in: meals)
-        if !favorites.isEmpty || !recent.isEmpty {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(favorites) { quickAddChip($0, symbol: "heart.fill", dayKey: dayKey) }
-                    ForEach(recent) { quickAddChip($0, symbol: "clock.arrow.circlepath", dayKey: dayKey) }
-                }
-            }
-            .scrollIndicators(.hidden)
-            .accessibilityLabel(Strings.Health.favoritesAndRecentMeals)
-        }
-    }
-
-    /// One meal that is added to the shown day on tap.
-    private func quickAddChip(_ template: MealTemplate, symbol: String, dayKey: String) -> some View {
-        Button {
-            MealLog.upsert(MealFavorites.meal(from: template, dayKey: dayKey))
-            reload()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(template.title)
-                    .lineLimit(1)
-                Text("\(template.calories) kcal")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .appGlassCard(radius: 14)
-        }
-        .buttonStyle(.plain)
     }
 
     /// The day's meals.

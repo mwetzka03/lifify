@@ -12,6 +12,12 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
 
 #### All changes
 
+- **The quick-add row on the nutrition page is gone.** The chips above the
+  meal list (favorites with a heart, recently eaten meals with a clock) are
+  removed, together with `MealFavorites.recent` and its test. *Why:* the
+  owner does not need them; the meal list shows the day. *Effect:* stored
+  favorites, the heart in the meal menu, and Siri are unchanged; no storage or
+  backup change.
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
   `YummaiClient`, LififyHealth) and keeps Lifify's meals in line with it.
@@ -1215,6 +1221,12 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
 
 #### Alle Änderungen
 
+- **Die Schnellauswahl auf der Ernährungsseite ist entfernt.** Die Chips über
+  der Mahlzeitenliste (Favoriten mit Herz, zuletzt gegessen mit Uhr) sind weg,
+  ebenso `MealFavorites.recent` und sein Test. *Warum:* Mario braucht sie nicht;
+  die Liste zeigt den Tag. *Wirkung:* Gespeicherte Favoriten, das Herz im
+  Mahlzeitenmenü und Siri bleiben unverändert; keine Änderung an Speicher oder
+  Backup.
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch
   (`YummaiSync`, `YummaiClient`, LififyHealth) und gleicht die Mahlzeiten in

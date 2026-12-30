@@ -74,7 +74,6 @@ public extension Strings {
         public static func workoutOnThisDayKcal(_ v1: Any) -> String { Localizer.format("Health", "workoutOnThisDayKcal", v1) }
         public static var addHeightAndWeightUnderUser: String { Localizer.text("Health", "addHeightAndWeightUnderUser") }
         public static func suggested(_ v1: Any, _ v2: Any) -> String { Localizer.format("Health", "suggested", v1, v2) }
-        public static var favoritesAndRecentMeals: String { Localizer.text("Health", "favoritesAndRecentMeals") }
         public static var removeFromFavorites: String { Localizer.text("Health", "removeFromFavorites") }
         public static var addToFavorites: String { Localizer.text("Health", "addToFavorites") }
         public static var favorite: String { Localizer.text("Health", "favorite") }
