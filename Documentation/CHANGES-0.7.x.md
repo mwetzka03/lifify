@@ -65,6 +65,11 @@ Version 0.7.2 reads the meals from Yummai: when the app opens, the nutrition dia
     planned and the real day change period, and their closing balances shift.
     Periods stay free of gaps and overlaps (the one before ends the day before).
   - No stored data changes, so there is no migration. Tests: `SalaryPaydayTests`.
+  - The Startsaldo of a period that starts today no longer contains the stored
+    current-balance pin of a bank import. The pin is the stand at the end of its
+    day and already holds that day's salary, so a period starting on the import
+    day counted the salary twice (`cashBalanceBeforePeriod`). An opening balance
+    dated on the start day still stays in. Tests: `PeriodStartDayTests`.
 
 - **Meals come from Yummai.** With a Yummai key stored in the Keychain, the
   app loads the Yummai nutrition diary when it opens (`YummaiSync`,
@@ -1340,6 +1345,11 @@ Version 0.7.2 liest die Mahlzeiten aus Yummai: Beim Öffnen wird das Ernährungs
     Endsalden ändern sich. Zeiträume bleiben ohne Lücken und Überschneidungen
     (der vorherige endet am Vortag).
   - Es ändern sich keine gespeicherten Daten, also keine Migration. Tests: `SalaryPaydayTests`.
+  - Der Startsaldo eines Zeitraums, der heute beginnt, enthält die gespeicherte
+    Stand-Korrektur eines Bankimports nicht mehr. Sie ist der Stand am Ende ihres
+    Tages und enthält das Gehalt des Tages schon, ein Zeitraum am Importtag zählte
+    es also doppelt (`cashBalanceBeforePeriod`). Ein Startsaldo am Starttag bleibt
+    drin. Tests: `PeriodStartDayTests`.
 
 - **Mahlzeiten kommen aus Yummai.** Liegt ein Yummai-Schlüssel im
   Schlüsselbund, lädt die App beim Öffnen das Yummai-Ernährungs-Tagebuch

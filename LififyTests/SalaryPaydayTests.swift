@@ -97,3 +97,61 @@ extension LififyRuleTests {
         }
     }
 }
+
+extension LififyRuleTests {
+    /// A period that starts today (for example on the salary day) must count the day's bookings once.
+    @Suite("Startsaldo on the first day of a period")
+    @MainActor
+    struct PeriodStartDayTests {
+        private let now = date(2026, 12, 30, 13)
+
+        private func forecast(_ account: Account, _ entries: [LedgerEntry]) -> PeriodForecast {
+            let period = ForecastPeriod(
+                start: Calendar.current.startOfDay(for: date(2026, 12, 30)),
+                end: Calendar.current.startOfDay(for: date(2027, 1, 28))
+            )
+            return FinanceService.periodForecast(
+                period: period, periods: [period], accounts: [account], entries: entries, holdings: [],
+                fixedCosts: [], variableBudgets: [], splits: [], forecasts: [], shopping: [], now: now
+            )
+        }
+
+        @Test func importPinOfTheStartDayIsNotPartOfTheStartsaldo() async throws {
+            try await withTestStore { _ in
+                let account = Account(name: "Giro", isMain: true)
+                let opening = LedgerEntry(
+                    date: date(2026, 12, 1), title: "Startsaldo", amountCents: 100_000, kind: .adjustment,
+                    accountID: account.id, createdAt: date(2026, 12, 1)
+                )
+                let salary = LedgerEntry(date: date(2026, 12, 30, 9), title: "Gehalt", amountCents: 300_000, kind: .income, accountID: account.id)
+                let rent = LedgerEntry(date: date(2026, 12, 30, 10), title: "Miete", amountCents: -20_000, kind: .expense, accountID: account.id)
+                // The pin is the stand read live: it already holds the day's salary and rent.
+                let pin = LedgerEntry(
+                    date: date(2026, 12, 30, 12), title: "Saldo", notes: "Typ: Saldo-Korrektur", amountCents: 380_000,
+                    kind: .adjustment, accountID: account.id, importFingerprint: ImportBalance.currentFingerprint
+                )
+                let result = forecast(account, [opening, salary, rent, pin])
+                #expect(result.startBalance == 100_000)
+                #expect(result.bookedIncome == 300_000)
+                #expect(result.startBalance + result.bookedIncome - result.bookedExpenses == 380_000)
+            }
+        }
+
+        @Test func openingBalanceOnTheStartDayStaysInTheStartsaldo() async throws {
+            try await withTestStore { _ in
+                let account = Account(name: "Giro", isMain: true)
+                let opening = LedgerEntry(
+                    date: date(2026, 12, 30, 0), title: "Startsaldo", amountCents: 100_000, kind: .adjustment,
+                    accountID: account.id, createdAt: date(2026, 12, 30, 0)
+                )
+                let salary = LedgerEntry(
+                    date: date(2026, 12, 30, 9), title: "Gehalt", amountCents: 300_000, kind: .income,
+                    accountID: account.id, createdAt: date(2026, 12, 30, 9)
+                )
+                let result = forecast(account, [opening, salary])
+                #expect(result.startBalance == 100_000)
+                #expect(result.bookedIncome == 300_000)
+            }
+        }
+    }
+}

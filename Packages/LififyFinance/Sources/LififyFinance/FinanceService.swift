@@ -186,9 +186,11 @@ public enum FinanceService {
         balance(for: account, entries: entries, holdings: holdings, through: endOfDay(FinanceClock.now))
     }
 
-    /// Cash at the end of the previous period. Adjustments dated on the period
-    /// start stay in, so a Startsaldo on that day is the opening figure. Other
-    /// bookings on the first day do not.
+    /// Cash at the end of the previous period. An opening balance dated on the period
+    /// start stays in, so a Startsaldo on that day is the opening figure. Other
+    /// bookings on the first day do not. The stored current-balance pin of a bank import
+    /// does not either: it is the stand at the end of its day and already holds that day's
+    /// bookings (such as a salary), which the period counts itself.
     static func cashBalanceBeforePeriod(
         accounts: [Account],
         entries: [LedgerEntry],
@@ -197,7 +199,9 @@ public enum FinanceService {
         let day = Calendar.current.startOfDay(for: start)
         let kept = entries.filter { entry in
             if entry.date < day { return true }
-            return entry.kind == .adjustment && Calendar.current.isDate(entry.date, inSameDayAs: day)
+            guard entry.kind == .adjustment, Calendar.current.isDate(entry.date, inSameDayAs: day) else { return false }
+            guard let accountID = entry.accountID else { return true }
+            return !ImportBalance.isCurrentPin(entry, accountID: accountID)
         }
         return cashBalance(accounts: accounts, entries: kept, through: endOfDay(day))
     }
