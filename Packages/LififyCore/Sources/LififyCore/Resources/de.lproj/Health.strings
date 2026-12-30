@@ -67,9 +67,6 @@
 "workoutOnThisDayKcal" = "Training an diesem Tag: +%1$@ kcal.";
 "addHeightAndWeightUnderUser" = "Trag Größe und Gewicht unter Nutzereinstellungen ein. Daraus wird das Tagesziel.";
 "suggested" = "%1$@ %2$@ empfohlen";
-"removeFromFavorites" = "Aus Favoriten entfernen";
-"addToFavorites" = "Zu Favoriten";
-"favorite" = "Favorit";
 "streak" = "Serie";
 "n0Coins" = "0 Coins";
 "fastFoodInTheShop" = "Fast Food im Shop";

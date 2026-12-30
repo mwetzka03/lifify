@@ -67,9 +67,6 @@
 "workoutOnThisDayKcal" = "Workout on this day: +%1$@ kcal.";
 "addHeightAndWeightUnderUser" = "Add height and weight under User settings. That sets the daily target.";
 "suggested" = "%1$@ %2$@ suggested";
-"removeFromFavorites" = "Remove from favorites";
-"addToFavorites" = "Add to favorites";
-"favorite" = "Favorite";
 "streak" = "Streak";
 "n0Coins" = "0 coins";
 "fastFoodInTheShop" = "Fast food in the shop";

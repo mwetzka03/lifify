@@ -66,9 +66,7 @@ enum SiriActions {
     static func logMeal(title: String, calories: Int?, context: ModelContext, sessions: [WorkoutSession], now: Date = .now) -> String {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return Strings.General.theMealNeedsAName }
-        let known = MealFavorites.all().first { $0.id == MealFavorites.key(for: name) }
-        var meal = known.map { MealFavorites.meal(from: $0, dayKey: NutritionPlan.dayKey(now), now: now) }
-            ?? MealRecord(dayKey: NutritionPlan.dayKey(now), title: name, createdAt: now, source: .manual, status: .confirmed)
+        var meal = MealRecord(dayKey: NutritionPlan.dayKey(now), title: name, createdAt: now, source: .manual, status: .confirmed)
         if let calories, calories > 0 { meal.nutrients[Nutrient.calories.rawValue] = Double(calories) }
         MealLog.upsert(meal)
         NutritionLedger.settle(context: context, sessions: sessions)

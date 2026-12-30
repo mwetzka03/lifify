@@ -7,49 +7,16 @@ import Testing
 @testable import Lifify
 
 extension LififyRuleTests {
-    /// Favorites and recent meals can be entered again and survive a Health backup.
+    /// Legacy favorites stay in old stores and survive a Health backup; fast food is charged per entry.
     @Suite("Meal favorites")
     @MainActor
     struct MealFavoritesTests {
-        /// Builds a confirmed meal.
-        private func meal(_ title: String, day: Int = 2, kind: MealKind = .balanced, status: MealStatus = .confirmed) -> MealRecord {
-            MealRecord(
-                dayKey: NutritionPlan.dayKey(date(2026, 3, day)), title: title, createdAt: date(2026, 3, day),
-                source: .photo, status: status, photoName: "foto.jpg", nutrients: [Nutrient.calories.rawValue: 640.4], kind: kind
-            )
-        }
-
-        @Test func aFavoriteTogglesByNameIgnoringCase() async throws {
-            try await withTestStore { _ in
-                MealFavorites.toggle(meal("Müsli"))
-                #expect(MealFavorites.contains(meal(" müsli ")))
-                #expect(MealFavorites.all().map(\.calories) == [640])
-                MealFavorites.toggle(meal("MUESLI"))
-                #expect(MealFavorites.all().count == 2)
-                MealFavorites.toggle(meal("müsli"))
-                #expect(MealFavorites.all().map(\.title) == ["MUESLI"])
-            }
-        }
-
-        @Test func aNewEntryCopiesValuesButNotPhotoOrCharge() async throws {
-            try await withTestStore { _ in
-                var source = meal("Burger", kind: .fastFood)
-                source.chargeID = UUID()
-                let copy = MealFavorites.meal(from: MealTemplate(meal: source), dayKey: "2026-03-09")
-                #expect(copy.id != source.id)
-                #expect(copy.dayKey == "2026-03-09")
-                #expect(copy.status == .confirmed)
-                #expect(copy.kind == .fastFood)
-                #expect(copy.nutrients == source.nutrients)
-                #expect(copy.photoName == nil)
-                #expect(copy.chargeID == nil)
-            }
-        }
-
-        @Test func aRepeatedFastFoodMealIsChargedAgain() async throws {
+        @Test func aFastFoodMealIsCharged() async throws {
             try await withTestStore { store in
-                let template = MealTemplate(meal: meal("Burger", kind: .fastFood))
-                MealLog.upsert(MealFavorites.meal(from: template, dayKey: NutritionPlan.dayKey(.now)))
+                MealLog.upsert(MealRecord(
+                    dayKey: NutritionPlan.dayKey(.now), title: "Burger", source: .manual, status: .confirmed,
+                    nutrients: [Nutrient.calories.rawValue: 640], kind: .fastFood
+                ))
                 NutritionLedger.settle(context: store.context, sessions: [])
                 try #expect(store.wallet() == -MealScore.fastFoodPrice)
             }
@@ -57,7 +24,7 @@ extension LififyRuleTests {
 
         @Test func favoritesSurviveAHealthBackup() async throws {
             try await withTestStore { store in
-                MealFavorites.toggle(meal("Reis"))
+                MealFavorites.restore(json: #"[{"id":"reis","title":"Reis","nutrients":{"calories":300},"kindRaw":"balanced"}]"#)
                 let data = try BackupService.exportData(
                     accounts: [], entries: [], splits: [], fixedCosts: [], variableBudgets: [], pools: [],
                     forecasts: [], shopping: [], debts: [], groups: [], lines: [], holdings: [],

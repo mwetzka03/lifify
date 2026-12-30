@@ -301,7 +301,6 @@ struct NutritionBoard: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    favoriteButton(meal)
                     if !meal.isReadOnly {
                         Button(role: .destructive) {
                             NutritionLedger.forget(meal, context: context)
@@ -319,20 +318,6 @@ struct NutritionBoard: View {
         .appGlassCard(radius: 18)
     }
 
-    /// Adds a meal to the favorites or removes it.
-    private func favoriteButton(_ meal: MealRecord) -> some View {
-        let isFavorite = MealFavorites.contains(meal)
-        return Button {
-            MealFavorites.toggle(meal)
-            reload()
-        } label: {
-            Label(
-                isFavorite ? Strings.Health.removeFromFavorites : Strings.Health.addToFavorites,
-                systemImage: isFavorite ? "heart.slash" : "heart"
-            )
-        }
-    }
-
     /// One meal row.
     private func mealRow(_ meal: MealRecord) -> some View {
         HStack(alignment: .top, spacing: 12) {
@@ -346,15 +331,6 @@ struct NutritionBoard: View {
             Spacer(minLength: 8)
             Text("\(NutritionPlan.rounded(.calories, meals: [meal])) kcal")
                 .font(.body.weight(.semibold))
-            Button {
-                MealFavorites.toggle(meal)
-                reload()
-            } label: {
-                Image(systemName: MealFavorites.contains(meal) ? "heart.fill" : "heart")
-                    .foregroundStyle(MealFavorites.contains(meal) ? Color.red : Color.secondary)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Strings.Health.favorite)
         }
         .padding(14)
         .contentShape(Rectangle())
