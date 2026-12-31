@@ -12,7 +12,7 @@ struct CheckOffRequest: Identifiable {
     private(set) var dayChoice: CheckOffDayChoice
     /// Whether the card offers a day choice: only for a new check-off by hand.
     let canChooseDay: Bool
-    private let resolve: (Date) -> (CheckOffPreview, CheckOffDayChoice)
+    private let resolve: @MainActor (Date) -> (CheckOffPreview, CheckOffDayChoice)
 
     /// Builds the request for a tap and works out its preview.
     ///
@@ -22,6 +22,7 @@ struct CheckOffRequest: Identifiable {
     ///   - completions: All check-offs.
     ///   - transactions: The wallet, for the coins a check-off booked.
     ///   - events: The calendar events, for streak goals and coins.
+    @MainActor
     static func make(
         challenge: ChallengeItem,
         on date: Date,
@@ -29,7 +30,7 @@ struct CheckOffRequest: Identifiable {
         transactions: [CoinTransaction],
         events: [ChallengeCalendarEvent]
     ) -> CheckOffRequest {
-        let resolve = { (day: Date) in
+        let resolve: @MainActor (Date) -> (CheckOffPreview, CheckOffDayChoice) = { day in
             (
                 ChallengeFinish.preview(challenge: challenge, on: day, completions: completions, transactions: transactions, events: events),
                 ChallengeFinish.dayChoice(challenge: challenge, on: day, completions: completions)
@@ -48,6 +49,7 @@ struct CheckOffRequest: Identifiable {
     }
 
     /// Moves the check-off to another day and works out its preview again.
+    @MainActor
     mutating func choose(day: Date) {
         let result = resolve(day)
         date = day
